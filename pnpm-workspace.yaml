@@ -25,7 +25,7 @@ catalog:
   astro-pagefind: 2.0.1
   budoux: 0.10.4
   fetch-site-metadata: 0.2.0
-  kiso.css: 1.2.4
+  kiso.css: 1.2.5
   linkedom: 0.18.15
   mdast-util-to-string: 4.0.0
   oxfmt: 0.80.0
