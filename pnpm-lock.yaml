@@ -234,8 +234,8 @@ catalogs:
       specifier: 0.63.2
       version: 0.63.2
     sharp:
-      specifier: 0.35.5
-      version: 0.35.5
+      specifier: 0.35.6
+      version: 0.35.6
     typescript:
       specifier: 6.0.3
       version: 6.0.3
@@ -299,7 +299,7 @@ importers:
         version: 0.63.2
       sharp:
         specifier: 'catalog:'
-        version: 0.35.5(@types/node@26.1.2)
+        version: 0.35.6(@types/node@26.1.2)
     devDependencies:
       '@astrojs/check':
         specifier: 'catalog:'
@@ -357,7 +357,7 @@ importers:
         version: 0.18.15
       sharp:
         specifier: 'catalog:'
-        version: 0.35.5(@types/node@26.1.2)
+        version: 0.35.6(@types/node@26.1.2)
     devDependencies:
       '@astrojs/check':
         specifier: 'catalog:'
@@ -415,7 +415,7 @@ importers:
         version: 0.63.2
       sharp:
         specifier: 'catalog:'
-        version: 0.35.5(@types/node@26.1.2)
+        version: 0.35.6(@types/node@26.1.2)
     devDependencies:
       '@astrojs/check':
         specifier: 'catalog:'
@@ -470,7 +470,7 @@ importers:
         version: 1.2.5
       sharp:
         specifier: 'catalog:'
-        version: 0.35.5(@types/node@26.1.2)
+        version: 0.35.6(@types/node@26.1.2)
     devDependencies:
       '@astrojs/check':
         specifier: 'catalog:'
@@ -570,7 +570,7 @@ importers:
         version: 1.2.5
       sharp:
         specifier: 'catalog:'
-        version: 0.35.5(@types/node@26.1.2)
+        version: 0.35.6(@types/node@26.1.2)
     devDependencies:
       '@astrojs/markdown-remark':
         specifier: 'catalog:'
@@ -694,7 +694,7 @@ importers:
         version: 0.63.2
       sharp:
         specifier: 'catalog:'
-        version: 0.35.5(@types/node@26.1.2)
+        version: 0.35.6(@types/node@26.1.2)
     devDependencies:
       '@astrojs/check':
         specifier: 'catalog:'
@@ -825,7 +825,7 @@ importers:
         version: 0.63.2
       sharp:
         specifier: 'catalog:'
-        version: 0.35.5(@types/node@26.1.2)
+        version: 0.35.6(@types/node@26.1.2)
     devDependencies:
       '@astrojs/check':
         specifier: 'catalog:'
@@ -868,7 +868,7 @@ importers:
         version: 0.63.2
       sharp:
         specifier: 'catalog:'
-        version: 0.35.5(@types/node@26.1.2)
+        version: 0.35.6(@types/node@26.1.2)
     devDependencies:
       '@types/bun':
         specifier: 'catalog:'
@@ -6819,7 +6819,7 @@ snapshots:
       zod: 4.6.7
     optionalDependencies:
       '@astrojs/markdown-remark': 7.3.10(supports-color@10.2.2)
-      sharp: 0.35.5(@types/node@26.1.2)
+      sharp: 0.35.6(@types/node@26.1.2)
     transitivePeerDependencies:
       - '@azure/app-configuration'
       - '@azure/cosmos'
