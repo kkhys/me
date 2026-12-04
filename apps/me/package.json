@@ -22,7 +22,7 @@
     "@astrojs/check": "catalog:",
     "@astrojs/mdx": "8.1.6",
     "@astrojs/react": "catalog:",
-    "@astrojs/rss": "4.0.19",
+    "@astrojs/rss": "4.0.20",
     "@astrojs/sitemap": "catalog:",
     "@justinribeiro/lite-youtube": "1.9.0",
     "@kkhys/analytics": "workspace:*",
