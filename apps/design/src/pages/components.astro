@@ -20,7 +20,6 @@ const linkCardSnippet = `import LinkCard from "@kkhys/ui/link-card.astro";
 <LinkCard
   href={url}
   title={title}
-  description={description}
   imageSrc={image?.src}
   favicon={favicon}
   external
@@ -155,8 +154,9 @@ const scrollbarSnippet = `::-webkit-scrollbar {
   <h2 id="link-card">LinkCard</h2>
   <p class="note">
     OG メタデータ付きの外部リンクカード(me / memo)。メタデータの取得は各アプリの
-    データ層が行い、このコンポーネントは表示だけを担う。og:image があれば
-    blur-up 付きで横型(モバイルは縦積み)になる。
+    データ層が行い、このコンポーネントは表示だけを担う。タイトル(最大 2 行)と
+    ホスト名の 1 行だけのコンパクトな横型で、og:image があれば右に blur-up 付きの
+    サムネイルを置く。幅が狭くても縦積みにはせず、サムネイルがカード幅に合わせて縮む。
   </p>
   <dl class="guidance">
     <div><dt>使う</dt><dd>本文中で単独の段落として置く外部参照。メタデータはビルド時に取得済みのものを渡す。</dd></div>
