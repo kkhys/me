@@ -531,13 +531,12 @@ try:
         check("fetches the historical source", by_id["hackernews"]["status"] == "ok")
         check("skips sources with no archive",
               all(by_id[i]["status"] == "skipped"
-                  for i in ("lobsters", "github", "techmeme",
-                            "hatena", "zenn")))
+                  for i in ("github", "techmeme", "hatena", "zenn")))
         check("skips the product updates too",
               all(by_id[p["id"]]["status"] == "skipped" for p in ft.UPDATE_PRODUCTS),
               [(p["id"], by_id[p["id"]]["status"]) for p in ft.UPDATE_PRODUCTS])
-        check("the default config leaves dev.to, HF Papers, Reddit and Qiita out entirely",
-              not ({"devto", "hfpapers", "reddit", "qiita"} & set(by_id)), sorted(by_id))
+        check("the default config leaves dev.to, HF Papers, Reddit, Qiita and Lobsters out entirely",
+              not ({"devto", "hfpapers", "reddit", "qiita", "lobsters"} & set(by_id)), sorted(by_id))
         check("explains why they were skipped",
               by_id["zenn"]["note"] == ft.BACKFILL_NOTE, by_id["zenn"]["note"])
         check("leaves seen.json alone", not (state / "seen.json").exists())
@@ -666,8 +665,8 @@ try:
         check("reports the hung source as an error with a note",
               by_id["hackernews"]["status"] == "error" and "打ち切り" in by_id["hackernews"]["note"],
               by_id["hackernews"])
-        check("keeps the sources that answered", by_id["lobsters"]["status"] == "ok",
-              by_id["lobsters"]["status"])
+        check("keeps the sources that answered", by_id["github"]["status"] == "ok",
+              by_id["github"]["status"])
 finally:
     ft.BACKFILL_FETCHERS = original_fetchers
     ft.attach_comments = original_attach

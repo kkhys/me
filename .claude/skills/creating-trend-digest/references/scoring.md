@@ -30,7 +30,7 @@ base_score = round(100 × (0.75 × engagement_pct + 0.25 × freshness))
   | Hugging Face Daily Papers | upvotes + comments÷2                                                    |
 
   dev.to と Hugging Face Daily Papers は 2026-09-05 から、Reddit は
-  2026-12-02 から、Qiita は 2026-12-05 の分を最後に既定で無効
+  2026-12-02 から、Qiita と Lobsters は 2026-12-05 の分を最後に既定で無効
   (`disabled_sources`)。行は過去分の説明と再有効化のために残している。
 
 - `freshness`: 公開からの経過時間による減衰。

@@ -1,6 +1,6 @@
 ---
 name: creating-trend-digest
-description: Collect today's trends from 6 sources (HN, Lobsters, GitHub Trending, Techmeme, Hatena, Zenn) and the notable release notes of 7 products (Claude, OpenAI, Devin, Cursor, GitHub, Orca, Slack), score them against a personal interest profile, and publish the digest to trends.kkhys.me
+description: Collect today's trends from 5 sources (HN, GitHub Trending, Techmeme, Hatena, Zenn) and the notable release notes of 7 products (Claude, OpenAI, Devin, Cursor, GitHub, Orca, Slack), score them against a personal interest profile, and publish the digest to trends.kkhys.me
 argument-hint: "[今日の関心・調整指示、または遡る日付 (省略可)]"
 disable-model-invocation: true
 allowed-tools:
@@ -73,14 +73,15 @@ are left out of `raw.json` entirely and must not appear in the digest. The
 default disables `devto` and `hfpapers` (dev.to and Hugging Face Daily
 Papers, dropped on 2026-09-05) and `reddit` (Reddit shut down its RSS feeds
 in November 2026, and every run from 2026-11-18 got 404; dropped on
-2026-12-02) and `qiita` (Qiita, dropped at the user's request after the
-2026-12-05 run). Their fetchers stay in the script, so re-enabling is a
-config edit — for Reddit, only once a working feed exists again. Runs
-published before then still contain them — leave those files alone.
+2026-12-02), `qiita` and `lobsters` (Qiita and Lobsters, dropped at the
+user's request after the 2026-12-05 run). Their fetchers stay in the
+script, so re-enabling is a config edit — for Reddit, only once a working
+feed exists again. Runs published before then still contain them — leave
+those files alone.
 
 #### Product updates
 
-Besides the 6 trend sources, the script collects the release notes of 7
+Besides the 5 trend sources, the script collects the release notes of 7
 products as services of market `updates`, one service per product:
 
 | id                 | label  | feeds                                                                                                                    |
@@ -124,7 +125,7 @@ archive and come back `skipped` with a note, which renders as a notice on
 the site — carry it through like any other skipped service, except that
 the `updates` services are not written to the digest at all (`"updates":
 []`). Tell the user up front that a backfilled digest covers Hacker News
-only, not all 6 sources and no product updates.
+only, not all 5 sources and no product updates.
 
 - Freshness is scored against the end of the target day, so `base_score` is
   comparable to a live run.
@@ -162,7 +163,7 @@ list (top `items_per_service` per service after filtering):
   yourself.
 - **discussion_summary**: only for items whose raw.json entry has a
   `comments` array (the fetch script attaches top comments to the top
-  `comments_top_n` items of HN / Lobsters / はてなブックマーク —
+  `comments_top_n` items of HN / はてなブックマーク —
   with the default of 10 that is every displayed item of those services):
   2-3 short
   Japanese paragraphs, 300-450 chars total, separated by a blank line
@@ -315,7 +316,7 @@ Write `$REPO/apps/trends/src/content/runs/<date>.json` in this shape:
     {
       "id": "global",
       "label": "グローバル",
-      "services": ["... hackernews, lobsters, github, techmeme ..."]
+      "services": ["... hackernews, github, techmeme ..."]
     }
   ],
   "updates": [
@@ -347,7 +348,7 @@ Write `$REPO/apps/trends/src/content/runs/<date>.json` in this shape:
 - Every string field is required — write `""` for missing values, never null.
 - Carry `status`/`note` from raw.json through unchanged (skipped/error
   services render as a notice). Japan services: hatena, zenn.
-  Global: hackernews, lobsters, github, techmeme. Sources absent
+  Global: hackernews, github, techmeme. Sources absent
   from raw.json (disabled ones) stay absent here — never add an empty
   section for them.
 - `updates` lists every `updates` service of raw.json in its order (claude,
