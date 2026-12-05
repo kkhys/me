@@ -1,0 +1,160 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+const SITE = "https://example.com";
+
+type MockEntry = {
+  id: string;
+  body: string;
+  data: { title: string; status: "published" | "draft"; publishedAt: Date };
+};
+
+const entries: MockEntry[] = [
+  {
+    id: "b1linked",
+    body: "リンク先の本文です。\n\n## 見出し\n\n続きの文です。",
+    data: { title: "リンク先", status: "published", publishedAt: new Date("2025-01-01") },
+  },
+  {
+    id: "b1draft",
+    body: "下書きです。",
+    data: { title: "下書き", status: "draft", publishedAt: new Date("2025-01-02") },
+  },
+];
+
+const loadModule = ({ nodeEnv = "production" }: { nodeEnv?: string } = {}) => {
+  vi.doMock("astro:env/client", () => ({ NODE_ENV: nodeEnv }));
+  vi.doMock("astro:content", () => ({
+    getCollection: vi.fn<() => Promise<MockEntry[]>>().mockResolvedValue(entries),
+  }));
+  return import("#/features/blog/utils/own-post");
+};
+
+/** Answers every probe with `status`, and records what was asked for. */
+const mockFetch = (status: number) => {
+  const spy = vi
+    .fn<typeof fetch>()
+    .mockImplementation(() => Promise.resolve(new Response(null, { status })));
+  vi.stubGlobal("fetch", spy);
+  return spy;
+};
+
+describe("own-post", () => {
+  beforeEach(() => {
+    vi.resetModules();
+    vi.stubEnv("CI", "");
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+  });
+
+  describe("getOwnPostId", () => {
+    it("returns the slug of a post URL on this site", async () => {
+      const { getOwnPostId } = await loadModule();
+
+      expect(getOwnPostId(`${SITE}/blog/posts/b1linked`)).toBe("b1linked");
+      expect(getOwnPostId(`${SITE}/blog/posts/b1linked/`)).toBe("b1linked");
+    });
+
+    it("ignores other sites, other pages and deeper paths", async () => {
+      const { getOwnPostId } = await loadModule();
+
+      expect(getOwnPostId("https://other.example/blog/posts/b1linked")).toBeUndefined();
+      expect(getOwnPostId(`${SITE}/about`)).toBeUndefined();
+      expect(getOwnPostId(`${SITE}/blog/posts/`)).toBeUndefined();
+      expect(getOwnPostId(`${SITE}/blog/posts/b1linked/extra`)).toBeUndefined();
+      expect(getOwnPostId(`${SITE}/blog/posts/b1linked#heading`)).toBeUndefined();
+    });
+  });
+
+  describe("getLinkedPostIds", () => {
+    it("collects post URLs that stand alone on a line, once each", async () => {
+      const { getLinkedPostIds } = await loadModule();
+      const body = [
+        "前回の記事です。",
+        "",
+        `${SITE}/blog/posts/b1linked`,
+        "",
+        `  ${SITE}/blog/posts/b1other  `,
+        "",
+        `本文中の[リンク](${SITE}/blog/posts/b1inline)は対象外です。`,
+        "",
+        `${SITE}/blog/posts/b1linked`,
+        "https://other.example/blog/posts/b1foreign",
+      ].join("\n");
+
+      expect(getLinkedPostIds(body)).toEqual(["b1linked", "b1other"]);
+    });
+  });
+
+  describe("getOwnPostMetadata", () => {
+    it("builds the card from the collection, with the og:image once it is deployed", async () => {
+      const fetchSpy = mockFetch(200);
+      const { getOwnPostMetadata } = await loadModule();
+
+      const metadata = await getOwnPostMetadata("b1linked");
+
+      expect(metadata?.title).toMatch(/^リンク先｜/u);
+      expect(metadata?.description).toBe("リンク先の本文です。 続きの文です。");
+      expect(metadata?.icon).toBe(`${SITE}/apple-touch-icon.png`);
+      expect(metadata?.image?.src).toBe(`${SITE}/api/og/b1linked.png`);
+      expect(fetchSpy).toHaveBeenCalledExactlyOnceWith(`${SITE}/api/og/b1linked.png`, {
+        method: "HEAD",
+      });
+    });
+
+    it("keeps the title and description when the og:image is not deployed yet", async () => {
+      mockFetch(404);
+      const { getOwnPostMetadata } = await loadModule();
+
+      const metadata = await getOwnPostMetadata("b1linked");
+
+      expect(metadata?.title).toMatch(/^リンク先｜/u);
+      expect(metadata?.image).toBeUndefined();
+    });
+
+    it("drops the og:image when the probe cannot reach the site", async () => {
+      vi.stubGlobal("fetch", vi.fn<typeof fetch>().mockRejectedValue(new Error("offline")));
+      const { getOwnPostMetadata } = await loadModule();
+
+      expect((await getOwnPostMetadata("b1linked"))?.image).toBeUndefined();
+    });
+
+    it("probes each post once per build", async () => {
+      const fetchSpy = mockFetch(200);
+      const { getOwnPostMetadata } = await loadModule();
+
+      const [first, second] = await Promise.all([
+        getOwnPostMetadata("b1linked"),
+        getOwnPostMetadata("b1linked"),
+      ]);
+
+      expect(first).toBe(second);
+      expect(fetchSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it("leaves unknown and draft slugs to the scraper", async () => {
+      const fetchSpy = mockFetch(200);
+      const { getOwnPostMetadata } = await loadModule();
+
+      expect(await getOwnPostMetadata("b1missing")).toBeUndefined();
+      expect(await getOwnPostMetadata("b1draft")).toBeUndefined();
+      expect(fetchSpy).not.toHaveBeenCalled();
+    });
+
+    it("stays off the network outside production builds and in CI", async () => {
+      const fetchSpy = mockFetch(200);
+
+      const dev = await loadModule({ nodeEnv: "development" });
+      expect(await dev.getOwnPostMetadata("b1linked")).toBeUndefined();
+
+      vi.resetModules();
+      vi.stubEnv("CI", "true");
+      const ci = await loadModule();
+      expect(await ci.getOwnPostMetadata("b1linked")).toBeUndefined();
+
+      expect(fetchSpy).not.toHaveBeenCalled();
+    });
+  });
+});

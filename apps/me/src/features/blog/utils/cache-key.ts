@@ -25,11 +25,15 @@ export const toCacheKey = (value: unknown): string =>
 // whole collection, so both feed the key. Related
 // candidates are keyed on the fields the list displays (via `toListEntries`)
 // plus their score; a body-only edit elsewhere must not invalidate this page.
+// `linkedPosts` is what the entry's link cards to other posts of this site
+// render (`getOwnPostMetadata`): that data lives outside the entry, so a cached
+// page would otherwise keep a stale card.
 // `digest` is set by the glob loader from the file contents; without one we
 // cannot prove the page is unchanged, so it is left uncached.
 export const getPostCacheKey = (
   entries: CollectionEntry<"blog">[],
   entry: CollectionEntry<"blog">,
+  linkedPosts: readonly unknown[],
 ): string | undefined => {
   if (entry.digest === undefined) {
     return undefined;
@@ -44,7 +48,7 @@ export const getPostCacheKey = (
   const relatedEntries = toListEntries(related.map(({ post }) => post));
   const relatedScores = related.map(({ score }) => score);
 
-  return toCacheKey([entry.digest, relatedEntries, relatedScores]);
+  return toCacheKey([entry.digest, relatedEntries, relatedScores, linkedPosts]);
 };
 
 // `paginate()` has no cacheKey hook, so key each page on its full props. The
