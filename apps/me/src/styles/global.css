@@ -36,6 +36,11 @@
       oklch(var(--uchu-yang-raw) / 0.1)
     );
     --c-codeblock-gutter: light-dark(var(--uchu-gray-6), var(--uchu-gray-9));
+
+    /* Side inset of the fixed desktop chrome (brand, nav, search, ToC): 2rem
+       from the viewport edge up to an 80rem frame, then pinned to that frame
+       so the chrome stops drifting away from the content on wide screens. */
+    --chrome-inset: max(2rem, calc(50% - 38rem));
   }
 }
 

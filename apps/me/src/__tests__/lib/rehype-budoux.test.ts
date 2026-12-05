@@ -15,6 +15,11 @@ describe("rehypeBudoux", () => {
     expect(result).toContain("<wbr>");
   });
 
+  it("keeps the autospace marker for a break next to Latin text", () => {
+    const result = process("<p>何かあればhi@kkhys.meまでご連絡ください。</p>");
+    expect(result).toContain('<span class="budoux-autospace">ば</span><wbr>hi@kkhys.me');
+  });
+
   it("processes <h1> tags", () => {
     const result = process("<h1>今日はいい天気ですね</h1>");
     expect(result).toContain("<wbr>");

@@ -8,8 +8,8 @@ import { siteConfig } from "#/config/site";
 
 <style>
   /* Below the desktop breakpoint the brand sits in the top header band,
-     vertically centered against the fixed hamburger button (2.5rem tall at
-     top 1rem). It scrolls away with the page; only the hamburger persists. */
+     vertically centered against the fixed hamburger button (1.5rem tall at
+     top 1.5rem). It scrolls away with the page; only the hamburger persists. */
   .site-brand {
     position: absolute;
     top: 1.75rem;
@@ -19,9 +19,9 @@ import { siteConfig } from "#/config/site";
   @media (width >= 1280px) {
     .site-brand {
       position: fixed;
-      /* Pin to the very top-left of the viewport. */
+      /* Pin to the top-left of the desktop frame. */
       top: 2rem;
-      left: 2rem;
+      left: var(--chrome-inset);
     }
   }
 

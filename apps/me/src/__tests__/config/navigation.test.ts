@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { navItems } from "#/config/navigation";
-import { me } from "#/config/site";
 
 describe("navItems", () => {
   it("has a unique label and href for every item", () => {
@@ -10,16 +9,12 @@ describe("navItems", () => {
     expect(new Set(hrefs).size).toBe(hrefs.length);
   });
 
-  // isExternal picks the markup: a mismatch renders an off-site link without
-  // target/rel, or an internal one that never gets the active state.
-  it("marks exactly the absolute https links as external", () => {
-    for (const { href, isExternal } of navItems) {
-      expect(href.startsWith("https://")).toBe(isExternal);
-      expect(href.startsWith("/")).toBe(!isExternal);
+  // The nav components render every item as a same-tab link with an active
+  // state; an off-site href would ship without target/rel.
+  it("lists only in-site paths", () => {
+    for (const { href } of navItems) {
+      expect(href.startsWith("/")).toBe(true);
+      expect(href.startsWith("//")).toBe(false);
     }
-  });
-
-  it("links to the vlog channel", () => {
-    expect(navItems).toContainEqual({ label: "Vlog", href: me.youtube, isExternal: true });
   });
 });

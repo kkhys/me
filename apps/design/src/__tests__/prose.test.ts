@@ -11,6 +11,11 @@ describe("enhanceProse", () => {
     expect(html.replaceAll("<wbr>", "")).toContain(JA);
   });
 
+  it("restores the autospace gap at breaks next to Latin text", () => {
+    const { html } = enhanceProse("<p>何かあればhi@kkhys.meまでご連絡ください。</p>");
+    expect(html).toContain('<span class="budoux-autospace">ば</span><wbr>hi@kkhys.me');
+  });
+
   it("leaves highlighted code untouched", () => {
     const snippet = `<pre class="astro-code"><code><span>検索ボタンを置く</span></code></pre>`;
     const { html } = enhanceProse(`<p>${JA}</p>${snippet}`);

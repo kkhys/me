@@ -8,12 +8,11 @@ import SiteBrand from "#/components/ui/site-brand.astro";
 import Separator from "#/components/ui/separator.astro";
 import { me } from "#/config/site";
 import EntryList from "#/features/blog/components/ui/entry-list.astro";
-import PostNavigation from "#/features/blog/components/ui/post-navigation.astro";
 import TagCloud from "#/features/blog/components/ui/tag-cloud.astro";
 import Toc from "#/features/blog/components/ui/toc.astro";
 import { getCategoryByTitle } from "#/features/blog/config/category";
 import { tags as allTags } from "#/features/blog/config/tag";
-import { getRelatedPosts, type PostNavItem, toListEntries } from "#/features/blog/utils/entry";
+import { getRelatedPosts, toListEntries } from "#/features/blog/utils/entry";
 import {
   buildBodyMeta,
   buildCategoryFilter,
@@ -29,8 +28,6 @@ interface Props extends InferEntrySchema<"blog"> {
   publishedAtString: string;
   updatedAtString?: string | undefined;
   headings: MarkdownHeading[];
-  newerPost: PostNavItem | undefined;
-  olderPost: PostNavItem | undefined;
 }
 
 const {
@@ -46,8 +43,6 @@ const {
   description,
   status,
   headings,
-  newerPost,
-  olderPost,
 } = Astro.props;
 
 const updatedInfo =
@@ -157,13 +152,14 @@ const pagefindCategoryFilter = buildCategoryFilter(category);
     {tagCloudItems.length > 0 && (
         <TagCloud tags={tagCloudItems} class="post-tags" />
     )}
-    <Separator class="post-separator" />
-    <PostNavigation olderPost={olderPost} newerPost={newerPost} class="post-nav" />
     {relatedPosts.length > 0 && (
-      <div class="related-posts">
-        <div class="related-posts-title">こちらもおすすめ</div>
-        <EntryList entries={toListEntries(relatedPosts)} umamiEvent="related-post" />
-      </div>
+      <Fragment>
+        <Separator class="post-separator" />
+        <div class="related-posts">
+          <div class="related-posts-title">こちらもおすすめ</div>
+          <EntryList entries={toListEntries(relatedPosts)} umamiEvent="related-post" />
+        </div>
+      </Fragment>
     )}
   </section>
 </BaseLayout>
@@ -171,11 +167,11 @@ const pagefindCategoryFilter = buildCategoryFilter(category);
 <style>
   @media (width >= 1280px) {
     /* Notion-style ToC: top-anchored like Notion's floating outline
-       (~13rem from the viewport top), inset 2rem to mirror the left nav. */
+       (~13rem from the viewport top), inset to mirror the left nav. */
     .sidebar {
       position: fixed;
       top: 13rem;
-      right: 2rem;
+      right: var(--chrome-inset);
       width: fit-content;
     }
   }
@@ -301,10 +297,6 @@ const pagefindCategoryFilter = buildCategoryFilter(category);
     margin-top: var(--space-12);
   }
 
-  .post-nav {
-    margin-top: var(--space-12);
-  }
-
   .related-posts {
     margin-top: var(--space-12);
     display: grid;
@@ -312,6 +304,7 @@ const pagefindCategoryFilter = buildCategoryFilter(category);
   }
 
   .related-posts-title {
+    font-size: var(--fs-sm);
     font-weight: var(--fw-medium);
     line-height: 1.75;
   }

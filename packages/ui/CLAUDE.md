@@ -9,7 +9,10 @@ step).
   `role="status"` with a `label` prop (default "Loading"; memo passes
   読み込み中 through `loadingLabel`).
 - `budoux.astro` — wraps its slot and inserts `<wbr>` at Japanese phrase
-  boundaries (me / trends / design demo).
+  boundaries (me / trends / design demo). A `<wbr>` between Japanese and
+  Latin text suppresses `text-autospace`, so the character before it is
+  wrapped in `.budoux-autospace` (styled in `@kkhys/styles` base.css):
+  write copy without spaces around Latin words.
 - `budoux` (`src/budoux.ts`) — cached BudouX HTML parser behind the
   component; also used directly for OG image titles, me's rehype plugin,
   and design's prose helper.
@@ -112,7 +115,7 @@ step).
 resolve them); `./budoux` is the plain-TS entry for `.ts` / `.tsx`
 consumers. `vitest run` covers `src/__tests__/`: `blur-load` (selector
 targeting, reveal on error), `budoux` (cached parser, `<wbr>` insertion,
-tags preserved), `favicon` (data-URI inlining, rejections, per-URL cache),
+tags preserved, autospace markers), `favicon` (data-URI inlining, rejections, per-URL cache),
 `history-back` (same-origin referrer check, label swap, modified clicks
 left to the browser),
 `infinite-scroll` (trigger margin, page append, spinner minimum, end /
