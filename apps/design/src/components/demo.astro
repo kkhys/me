@@ -103,6 +103,16 @@ const favicon = { kind: "inline", src: `data:image/svg+xml,${encodeURIComponent(
         />
       </figure>
       <figure>
+        <figcaption>1:1 の og:image(画像自身の比率で置く)</figcaption>
+        <LinkCard
+          href="https://kkhys.me"
+          title="Keisuke Hayashi"
+          imageSrc="/preview/og-square.svg"
+          favicon={favicon}
+          external
+        />
+      </figure>
+      <figure>
         <figcaption>og:image なし、favicon なし(globe にフォールバック)</figcaption>
         <LinkCard
           href="https://kkhys.me"

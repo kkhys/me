@@ -73,7 +73,7 @@ apps/design/
 │   ├── utils/        # token / color / prose / search / icon helpers
 │   └── __tests__/    # Vitest unit tests
 ├── vrt/              # Playwright spec, static server, committed screenshots
-└── public/           # favicon.svg, robots.txt, preview/og.svg
+└── public/           # favicon.svg, robots.txt, preview/og.svg, preview/og-square.svg
 ```
 
 For detailed architecture, see [CLAUDE.md](./CLAUDE.md).

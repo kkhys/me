@@ -1,5 +1,5 @@
 ---
-import { getImage, Image } from "astro:assets";
+import { getImage, Image, inferRemoteSize } from "astro:assets";
 import type { HTMLAttributes } from "astro/types";
 import { blurLoadHandlers } from "./blur-load";
 import type { Favicon } from "./favicon";
@@ -24,6 +24,18 @@ const {
   ...rest
 } = Astro.props;
 
+// The image's own proportions, so the card shows it whole whatever its ratio
+// (1200x630, 16:9, square). A local path or an unreachable host has none to
+// read and falls back to the standard OG size.
+const OG_SIZE = { width: 1200, height: 630 };
+const size = imageSrc ? await inferRemoteSize(imageSrc).catch(() => OG_SIZE) : OG_SIZE;
+
+// A host that cannot measure the image while building (memo links it straight
+// from its origin) corrects the ratio once the browser has the image.
+const { onload, onerror } = blurLoadHandlers(".link-card-blur-load");
+const adoptRatio =
+  "this.naturalWidth&&this.closest('.link-card-image')?.style.setProperty('--aspect-ratio',this.naturalWidth+' / '+this.naturalHeight)";
+
 // Tiny blurred placeholder shown until the real OG image loads, matching the
 // blur-load effect used by content and memo-card images. A remote og:image can
 // be unreachable or undecodable at build time, so degrade to no placeholder
@@ -31,7 +43,12 @@ const {
 let blurryImage: Awaited<ReturnType<typeof getImage>> | undefined;
 if (imageSrc) {
   try {
-    blurryImage = await getImage({ src: imageSrc, width: 20, height: 11, format: "avif" });
+    blurryImage = await getImage({
+      src: imageSrc,
+      width: 20,
+      height: Math.round((20 * size.height) / size.width),
+      format: "avif",
+    });
   } catch {
     blurryImage = undefined;
   }
@@ -79,7 +96,7 @@ if (imageSrc) {
       </div>
     </div>
     {imageSrc && (
-        <div class="link-card-image">
+        <div class="link-card-image" style={`--aspect-ratio: ${size.width} / ${size.height}`}>
           <div
               class="link-card-blur-load blur-load"
               style={blurryImage && `background-image: url(${blurryImage.src})`}
@@ -87,14 +104,15 @@ if (imageSrc) {
             <Image
                 src={imageSrc}
                 alt={`${title}のカバー画像`}
-                width={1200}
-                height={630}
+                width={size.width}
+                height={size.height}
                 widths={[168, 336, 504]}
                 sizes="10.5rem"
                 format="avif"
                 quality={80}
                 class="link-card-img"
-                {...blurLoadHandlers(".link-card-blur-load")}
+                onload={size === OG_SIZE ? `${onload};${adoptRatio}` : onload}
+                onerror={onerror}
             />
           </div>
         </div>
@@ -118,13 +136,15 @@ if (imageSrc) {
     transform: scale(0.99);
   }
 
-  /* One row at every width: text first, image after it. The height is that of
-     a two-line title with its domain row, so a one-line title does not make
-     the image shorter. The radius is repeated here, not clipped by the
+  /* One row at every width: text first, image after it. The row is as tall
+     as a two-line title with its domain row, so a one-line title does not
+     make the image shorter. The radius is repeated here, not clipped by the
      wrapper, so the focus ring stays whole. */
   .link-card-inner {
+    --link-card-row: 5.5rem;
+
     display: flex;
-    min-height: 5.5rem;
+    min-height: var(--link-card-row);
     border-radius: inherit;
     color: inherit;
     text-decoration: none;
@@ -195,15 +215,18 @@ if (imageSrc) {
     line-height: var(--lh-sm);
   }
 
-  /* Flush with the card's edge. 10.5rem is the standard OG ratio (40:21) at
-     the row's 5.5rem; a narrow card caps the width, and the image is cropped
-     at the sides instead of squeezing the title. overflow: hidden clips the
-     blur halo and rounds the outer corners; the divider keeps a near-white OG
-     image from blending into the card in light mode. */
+  /* Flush with the card's edge, as tall as the row and as wide as the image's
+     own ratio makes it, so nothing is cropped. Half the card is the limit:
+     only past it (a panorama, a very narrow card) are the sides cut.
+     overflow: hidden clips the blur halo and rounds the outer corners; the
+     divider keeps a near-white OG image from blending into the card in light
+     mode. */
   .link-card-image {
     position: relative;
     flex-shrink: 0;
-    width: min(40cqi, 10.5rem);
+    height: var(--link-card-row);
+    aspect-ratio: var(--aspect-ratio);
+    max-width: 50cqi;
     overflow: hidden;
     border-left: 1px solid var(--c-border);
     border-radius: 0 calc(var(--radius-md) - 1px) calc(var(--radius-md) - 1px) 0;
@@ -230,5 +253,17 @@ if (imageSrc) {
     width: 100%;
     height: 100%;
     object-fit: cover;
+  }
+
+  /* A phone-width card: a shorter row keeps a 1.91:1 image under half the
+     card, and tighter padding gives the width back to the title. */
+  @container (inline-size < 24rem) {
+    .link-card-inner {
+      --link-card-row: 5rem;
+    }
+
+    .link-card-content {
+      padding: var(--space-2) var(--space-3);
+    }
   }
 </style>
