@@ -72,7 +72,7 @@ const menuId = `page-menu-${currentPage}-${lastPage}`;
         <p class="page-menu-total">
           <span class="page-menu-total-num">{total}</span> posts
         </p>
-        <ul class="page-menu-list">
+        <ul class="page-menu-list" style={`--cols: ${Math.min(lastPage, 7)}`}>
           {pages.map((n) =>
             n === currentPage ? (
               <li>
@@ -105,7 +105,7 @@ const menuId = `page-menu-${currentPage}-${lastPage}`;
   .pager {
     display: inline-flex;
     align-items: stretch;
-    height: 2.5rem;
+    height: 2rem;
     border: 1px solid var(--c-border);
     border-radius: var(--radius-full);
     /* Clip each segment's hover fill to the pill's rounded ends.
@@ -117,7 +117,7 @@ const menuId = `page-menu-${currentPage}-${lastPage}`;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 2.5rem;
+    width: 2rem;
     color: var(--c-sub);
     transition:
       color 0.18s ease,
@@ -125,8 +125,8 @@ const menuId = `page-menu-${currentPage}-${lastPage}`;
   }
 
   .pager-arrow svg {
-    width: 1.125rem;
-    height: 1.125rem;
+    width: 0.875rem;
+    height: 0.875rem;
   }
 
   .pager-arrow:hover {
@@ -143,8 +143,8 @@ const menuId = `page-menu-${currentPage}-${lastPage}`;
   .pager-current {
     display: inline-flex;
     align-items: center;
-    gap: 0.35rem;
-    padding-inline: 0.95rem;
+    gap: var(--space-1);
+    padding-inline: var(--space-2);
     /* Reset native button, keep only the inline dividers. */
     appearance: none;
     background: none;
@@ -152,8 +152,8 @@ const menuId = `page-menu-${currentPage}-${lastPage}`;
     border-inline: 1px solid var(--c-border);
     color: var(--c-text);
     font-family: var(--font-mono);
-    font-size: var(--fs-sm);
-    letter-spacing: 0.08em;
+    font-size: var(--fs-xs);
+    letter-spacing: 0.04em;
     font-variant-numeric: tabular-nums;
     cursor: pointer;
     anchor-name: --pager;
@@ -176,8 +176,8 @@ const menuId = `page-menu-${currentPage}-${lastPage}`;
 
   .pager-caret {
     align-self: center;
-    width: 0.9rem;
-    height: 0.9rem;
+    width: 0.75rem;
+    height: 0.75rem;
     color: var(--c-sub);
     transition: rotate 0.2s ease;
   }
@@ -266,7 +266,7 @@ const menuId = `page-menu-${currentPage}-${lastPage}`;
   /* Total-count header, echoing sizu's "計Nページ（M記事）" idea. */
   .page-menu-total {
     margin: 0;
-    padding: 0.4rem var(--space-3);
+    padding: var(--space-1) var(--space-3);
     border-bottom: 1px solid var(--c-border);
     color: var(--c-sub);
     font-size: var(--fs-2xs);
@@ -281,14 +281,19 @@ const menuId = `page-menu-${currentPage}-${lastPage}`;
     color: var(--c-text);
   }
 
+  /* Rows of up to seven cells: the card stops growing sideways at seven
+     pages and downward at max-height, then the list scrolls. */
   .page-menu-list {
     display: grid;
-    grid-auto-flow: row;
+    grid-template-columns: repeat(var(--cols), 1.75rem);
+    /* Centre the tracks when the header is wider than a short row. */
+    justify-content: center;
     gap: 2px;
     margin: 0;
-    padding: 0.3rem;
+    padding: var(--space-1);
     list-style: none;
-    max-height: 14rem;
+    /* Five and a half rows: the cut-off row shows there is more to scroll. */
+    max-height: 10.5rem;
     overflow-y: auto;
     overscroll-behavior: contain;
   }
@@ -302,13 +307,11 @@ const menuId = `page-menu-${currentPage}-${lastPage}`;
     display: flex;
     align-items: center;
     justify-content: center;
-    min-width: 2.5rem;
-    padding: 0.4rem 0.6rem;
-    border-radius: var(--radius-sm);
+    aspect-ratio: 1;
+    border-radius: var(--radius-full);
     color: var(--c-text);
     font-family: var(--font-mono);
-    font-size: var(--fs-sm);
-    letter-spacing: 0.06em;
+    font-size: var(--fs-xs);
     font-variant-numeric: tabular-nums;
     text-decoration: none;
     transition:
@@ -332,5 +335,8 @@ const menuId = `page-menu-${currentPage}-${lastPage}`;
     color: var(--c-primary-text);
     font-weight: var(--fw-medium);
     cursor: default;
+    /* Open a scrolling list at the current page; where unsupported it opens
+       at the top. */
+    scroll-initial-target: nearest;
   }
 </style>
