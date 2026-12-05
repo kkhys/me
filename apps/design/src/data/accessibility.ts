@@ -65,8 +65,8 @@ export const A11Y_GROUPS: ConventionGroup[] = [
         evidence: [
           at("packages/styles/components.css", 21),
           at("packages/styles/components.css", 42),
-          at("packages/search/src/dialog.astro", 173),
-          at("packages/search/src/dialog.astro", 178),
+          at("packages/search/src/dialog.astro", 174),
+          at("packages/search/src/dialog.astro", 179),
         ],
       },
       {
@@ -146,8 +146,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
         detail:
           "サイトナビ・フッターナビ・目次・ページャ・日付ナビが 1 ページに同居する。共有コンポーネントはラベルを prop で受ける(SiteFooter の navLabel、SiteHeader の backLabel)。",
         evidence: [
-          at("apps/me/src/components/ui/site-nav.astro", 12),
-          at("apps/me/src/components/ui/site-footer.astro", 11),
+          at("apps/me/src/components/ui/site-nav.astro", 11),
           at("apps/me/src/features/blog/components/ui/toc.astro", 15),
           at("apps/trends/src/components/date-nav.astro", 13),
           at("apps/art/src/components/pager.astro", 16),
@@ -157,7 +156,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
       {
         rule: 'ナビの現在地は aria-current="page"。見た目は --fw-medium + --c-text',
         evidence: [
-          at("apps/me/src/components/ui/site-nav.astro", 34),
+          at("apps/me/src/components/ui/site-nav.astro", 18),
           at("apps/me/src/features/blog/components/ui/pagination.astro", 79),
           at("apps/design/src/components/site-sidebar.astro", 38),
         ],
@@ -167,7 +166,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
         detail:
           "lgtm の一覧・詳細と memo のフィード・スレッド・タグがその形。memo のプロフィールは名前が h1 なので heading を切る。lgtm の法務ページはタイトルを h1 として描く。",
         evidence: [
-          at("apps/me/src/layouts/blog-layout.astro", 113),
+          at("apps/me/src/layouts/blog-layout.astro", 108),
           at("apps/memo/src/components/profile-header.astro", 44),
           at("apps/trends/src/components/digest-hero.astro", 15),
           at("packages/ui/src/site-header.astro", 47),
@@ -267,7 +266,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
           at("packages/search/src/dialog.astro", 20),
           at("packages/search/src/dialog-setup.ts", 180),
           at("packages/search/src/dialog-setup.ts", 222),
-          at("apps/me/src/components/ui/site-nav.astro", 58),
+          at("apps/me/src/components/ui/site-nav.astro", 41),
           at("apps/me/src/features/blog/components/ui/pagination.astro", 71),
         ],
       },
@@ -331,7 +330,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
           at("packages/styles/components.css", 23),
           at("packages/ui/src/site-header.astro", 109),
           at("apps/trends/src/components/seen-filter.astro", 79),
-          at("packages/search/src/dialog.astro", 215),
+          at("packages/search/src/dialog.astro", 216),
           at("apps/design/src/components/theme-toggle.astro", 87),
         ],
       },
@@ -350,7 +349,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
           "iOS がフォーカス時にページをズームするのを防ぐ。拡大を禁止する viewport 設定は持たない。",
         values: ["font-size: max(16px, var(--fs-base))", "width=device-width, initial-scale=1"],
         evidence: [
-          at("packages/search/src/dialog.astro", 164),
+          at("packages/search/src/dialog.astro", 165),
           at("packages/ui/src/head-meta.astro", 19),
         ],
       },
@@ -361,7 +360,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
         values: ['<span class="sr-only">(新しいタブで開く)</span>'],
         evidence: [
           at("apps/me/src/features/blog/components/link-handler.astro", 25),
-          at("apps/me/src/components/ui/site-nav.astro", 27),
+          at("apps/me/src/features/blog/components/ui/entry-list.astro", 40),
           at("packages/ui/src/link-card.astro", 53),
           at("apps/trends/src/components/item-row.astro", 35),
           at("apps/memo/astro.config.ts", 49),
@@ -390,7 +389,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
           "display: none にするとライブリージョンから外れ、最初の告知が落ちる。空のときは sr-only 相当で残す。",
         evidence: [
           at("packages/search/src/dialog.astro", 42),
-          at("packages/search/src/dialog.astro", 235),
+          at("packages/search/src/dialog.astro", 236),
         ],
       },
       {
@@ -415,7 +414,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
       {
         rule: ".sr-only は clip-path 版の定型",
         detail: "overflow: clip の祖先の中でも隠れたままになる。",
-        evidence: [at("packages/styles/base.css", 68)],
+        evidence: [at("packages/styles/base.css", 82)],
       },
       {
         rule: "title 属性だけに情報を持たせない",
