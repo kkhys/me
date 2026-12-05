@@ -5,6 +5,7 @@ import { me } from "#/config/site";
 import { categoryTitles } from "#/features/blog/config/category";
 import { externalSites } from "#/features/blog/config/external-site";
 import { allTagTitles } from "#/features/blog/config/tag";
+import { thingCategorySlugs } from "#/features/things/config/category";
 import { zennLoader } from "#/lib/loaders/zenn";
 
 // Blog content lives in the `me-content` git submodule. CI sets
@@ -50,6 +51,31 @@ const bucketList = defineCollection({
   ),
 });
 
+const things = defineCollection({
+  loader: file(`${contentDir}/things/data.yaml`),
+  schema: ({ image }) =>
+    z
+      .array(
+        z.object({
+          // Doubles as the URL fragment and as part of a view-transition-name,
+          // so it has to be a CSS identifier.
+          id: z.string().regex(/^[a-z][a-z0-9-]*$/u),
+          name: z.string(),
+          brand: z.string().optional(),
+          category: z.enum(thingCategorySlugs),
+          // Relative to the data file, so a thing can reuse a blog post's photo.
+          image: image(),
+          note: z.string(),
+          // Slug of the blog post the thing appears in.
+          post: z.string().optional(),
+          url: z.url().optional(),
+        }),
+      )
+      .refine((items) => new Set(items.map(({ id }) => id)).size === items.length, {
+        message: "Thing ids must be unique",
+      }),
+});
+
 const externalPost = defineCollection({
   loader: file("src/content/external-posts/data.yaml"),
   schema: z.object({
@@ -77,4 +103,4 @@ const zennPost = defineCollection({
   }),
 });
 
-export const collections = { blog, pages, bucketList, externalPost, zennPost };
+export const collections = { blog, pages, bucketList, things, externalPost, zennPost };

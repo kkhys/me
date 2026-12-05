@@ -1,0 +1,531 @@
+---
+import { getEntry } from "astro:content";
+import BlurImage from "@kkhys/ui/blur-image.astro";
+import Budoux from "@kkhys/ui/budoux.astro";
+import SEO from "#/components/seo/seo.astro";
+import SiteBrand from "#/components/ui/site-brand.astro";
+import { defaultOgImage } from "#/config/constant";
+import { getPublicBlogEntries } from "#/features/blog/utils/entry";
+import ThingViewer from "#/features/things/components/thing-viewer.astro";
+import { thingCategories } from "#/features/things/config/category";
+import { countByCategory } from "#/features/things/utils/gallery";
+import BaseLayout from "#/layouts/base-layout.astro";
+
+const entry = await getEntry("things", "data");
+
+if (!entry) {
+  throw new Error("Things not found");
+}
+
+const postTitles = new Map(
+  (await getPublicBlogEntries()).map(({ id, data }) => [id, data.title]),
+);
+const categoryLabels = new Map<string, string>(
+  thingCategories.map(({ slug, label }) => [slug, label]),
+);
+
+const things = entry.data.map(({ id, name, brand, category, image, note, post, url }) => {
+  const postTitle = post === undefined ? undefined : postTitles.get(post);
+
+  return {
+    id,
+    name,
+    brand,
+    category,
+    image,
+    note,
+    url,
+    categoryLabel: categoryLabels.get(category) ?? category,
+    // A draft or missing post simply drops the row instead of linking to a 404.
+    post: post !== undefined && postTitle !== undefined ? { id: post, title: postTitle } : undefined,
+  };
+});
+
+const counts = countByCategory(things);
+const filters = [
+  { slug: "", label: "すべて", count: things.length },
+  ...thingCategories.flatMap(({ slug, label }) => {
+    const count = counts.get(slug);
+    return count === undefined ? [] : [{ slug, label, count }];
+  }),
+];
+
+const description = "仕事と暮らしで使っているモノの一覧です。";
+---
+
+<BaseLayout>
+  <SEO
+    title="Things"
+    description={description}
+    image={defaultOgImage}
+    slot='seo'
+  />
+  <SiteBrand />
+  <div data-things>
+    <h1 class="page-title">
+      Things
+    </h1>
+    <Budoux>
+      <p class="page-description">{description}</p>
+    </Budoux>
+    <div class="things-filters palt" role="group" aria-label="カテゴリで絞り込む">
+      {filters.map(({ slug, label, count }) => (
+        <button
+          type="button"
+          class="things-filter"
+          aria-pressed={slug === "" ? "true" : "false"}
+          data-filter={slug}
+          data-label={label}
+        >
+          {label}<span class="things-filter-count">{count}</span>
+        </button>
+      ))}
+    </div>
+    <p class="sr-only" role="status" data-things-status></p>
+    <ul class="things-grid" data-things-grid>
+      {things.map(({ id, name, brand, category, image }, index) => (
+        <li class="thing" data-thing={id} data-category={category} style={`--vt-name: thing-${id}`}>
+          <a href={`#${id}`} class="thing-link" data-umami-event="thing-open" data-umami-event-id={id}>
+            {/* The photo is decorative here: the link is named by the caption. `sizes` is 1.5x the
+                tile width because a 3:2 photo is cover-cropped into the square. */}
+            <BlurImage
+              src={image}
+              alt=""
+              aspectRatio="1"
+              widths={[320, 480, 640, 960]}
+              sizes="(min-width: 768px) 20rem, (min-width: 640px) 50vw, 75vw"
+              radius="var(--radius-md)"
+              framed
+              priority={index < 4}
+            />
+            <span class="thing-caption">
+              <span class="thing-name">{name}</span>
+              {brand && <span class="thing-brand">{brand}</span>}
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+  <ThingViewer things={things} />
+</BaseLayout>
+
+<script>
+  import {
+    clampIndex,
+    formatIndex,
+    nearestIndex,
+    thingIdFromHash,
+  } from "#/features/things/utils/gallery";
+
+  const HERO = "thing-hero";
+
+  const canAnimate = () =>
+    "startViewTransition" in document &&
+    !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // The photo frame that morphs between a tile and its slide.
+  const frameOf = (element: HTMLElement | undefined) =>
+    element?.querySelector<HTMLElement>(".blur-image") ?? undefined;
+
+  const root = document.querySelector<HTMLElement>("[data-things]");
+  const grid = root?.querySelector<HTMLElement>("[data-things-grid]");
+  const dialog = document.querySelector<HTMLDialogElement>("[data-viewer]");
+  const track = dialog?.querySelector<HTMLElement>("[data-viewer-track]");
+
+  if (root && grid && dialog && track) {
+    const tiles = [...grid.querySelectorAll<HTMLElement>("[data-thing]")];
+    const slides = [...track.querySelectorAll<HTMLElement>("[data-thing]")];
+    const filters = [...root.querySelectorAll<HTMLButtonElement>("[data-filter]")];
+    const steps = [...dialog.querySelectorAll<HTMLButtonElement>("[data-viewer-step]")];
+    const filterStatus = root.querySelector<HTMLElement>("[data-things-status]");
+    const viewerStatus = dialog.querySelector<HTMLElement>("[data-viewer-status]");
+    const currentLabel = dialog.querySelector<HTMLElement>("[data-viewer-current]");
+    const totalLabel = dialog.querySelector<HTMLElement>("[data-viewer-total]");
+    const ids = new Set(tiles.flatMap(({ dataset }) => dataset.thing ?? []));
+
+    // Position within the visible slides; `pending` is where a button or key
+    // press is still scrolling to, so rapid presses build on it.
+    let current = 0;
+    let pending: number | undefined;
+
+    // The view transition animates the dialog itself; see .viewer[data-instant].
+    dialog.toggleAttribute("data-instant", "startViewTransition" in document);
+
+    const visibleSlides = () => slides.filter((slide) => !slide.hidden);
+    const tileOf = (id: string | undefined) => tiles.find(({ dataset }) => dataset.thing === id);
+
+    // Morphs one photo frame into the other: both carry the same
+    // view-transition-name, one before the DOM update and one after.
+    const morph = (from: HTMLElement, to: HTMLElement, update: () => void) => {
+      from.style.viewTransitionName = HERO;
+      const transition = document.startViewTransition(() => {
+        from.style.viewTransitionName = "";
+        update();
+        to.style.viewTransitionName = HERO;
+      });
+      void transition.finished.finally(() => {
+        to.style.viewTransitionName = "";
+      });
+    };
+
+    const renderPosition = (index: number) => {
+      const { length } = visibleSlides();
+      if (currentLabel) currentLabel.textContent = formatIndex(index + 1);
+      if (totalLabel) totalLabel.textContent = formatIndex(length);
+      for (const step of steps) {
+        const target = clampIndex(index + Number(step.dataset.viewerStep), length);
+        step.setAttribute("aria-disabled", String(target === index));
+      }
+    };
+
+    const applyFilter = (category: string) => {
+      for (const element of [...tiles, ...slides]) {
+        element.hidden = category !== "" && element.dataset.category !== category;
+      }
+      for (const filter of filters) {
+        const pressed = filter.dataset.filter === category;
+        filter.setAttribute("aria-pressed", String(pressed));
+        if (pressed && filterStatus) {
+          const count = tiles.filter((tile) => !tile.hidden).length;
+          filterStatus.textContent = `${filter.dataset.label}：${count}件`;
+        }
+      }
+    };
+
+    const show = (id: string, animate: boolean) => {
+      const slide = slides.find(({ dataset }) => dataset.thing === id);
+      if (!slide) return;
+      // A link or history entry can point at a thing the filter is hiding.
+      if (slide.hidden) applyFilter("");
+
+      const wasOpen = dialog.open;
+      const open = () => {
+        if (!dialog.open) dialog.showModal();
+        current = visibleSlides().indexOf(slide);
+        pending = undefined;
+        track.scrollTo({ left: slide.offsetLeft, behavior: "instant" });
+        renderPosition(current);
+      };
+
+      const from = frameOf(tileOf(id));
+      const to = frameOf(slide);
+      if (animate && !wasOpen && from && to && canAnimate()) {
+        morph(from, to, open);
+      } else {
+        open();
+      }
+    };
+
+    const hide = (animate: boolean) => {
+      if (!dialog.open) return;
+      // Closing mid-scroll lands on the thing the visitor was heading to.
+      const slide = visibleSlides()[pending ?? current];
+      const tile = tileOf(slide?.dataset.thing);
+
+      const close = () => {
+        dialog.close();
+        // close() hands focus back to the tile that opened the viewer; move it
+        // to the thing the visitor ended on instead.
+        tile?.querySelector<HTMLElement>("a")?.focus({ preventScroll: true });
+        tile?.scrollIntoView({ block: "nearest" });
+      };
+
+      const from = frameOf(slide);
+      const to = frameOf(tile);
+      if (animate && from && to && canAnimate()) {
+        morph(from, to, close);
+      } else {
+        close();
+      }
+    };
+
+    const step = (direction: number) => {
+      const list = visibleSlides();
+      const origin = pending ?? current;
+      const target = clampIndex(origin + direction, list.length);
+      const slide = list[target];
+      if (!slide || target === origin) return;
+      pending = target;
+      renderPosition(target);
+      track.scrollTo({ left: slide.offsetLeft });
+    };
+
+    const measure = () => {
+      const list = visibleSlides();
+      const index = nearestIndex(
+        list.map((slide) => slide.offsetLeft),
+        track.scrollLeft,
+      );
+      return { index, slide: list[index] };
+    };
+
+    const settle = () => {
+      if (!dialog.open) return;
+      const { index, slide } = measure();
+      if (!slide) return;
+      // A scroll the next button press interrupted: that press is still in flight.
+      if (pending !== undefined && pending !== index) return;
+      pending = undefined;
+      renderPosition(index);
+      if (index === current) return;
+      current = index;
+      if (viewerStatus) {
+        viewerStatus.textContent = `${slide.dataset.name}、${visibleSlides().length}件中${index + 1}件目`;
+      }
+      history.replaceState(history.state, "", `#${slide.dataset.thing}`);
+    };
+
+    let frame = 0;
+    let settleTimer = 0;
+    const hasScrollEnd = "onscrollend" in window;
+
+    track.addEventListener(
+      "scroll",
+      () => {
+        if (!hasScrollEnd) {
+          window.clearTimeout(settleTimer);
+          settleTimer = window.setTimeout(settle, 120);
+        }
+        // A scripted smooth scroll already shows its target.
+        if (pending !== undefined || frame !== 0) return;
+        frame = requestAnimationFrame(() => {
+          frame = 0;
+          const { index } = measure();
+          if (index >= 0) renderPosition(index);
+        });
+      },
+      { passive: true },
+    );
+    if (hasScrollEnd) track.addEventListener("scrollend", settle);
+
+    // The visitor took over mid-scroll, so the scripted target no longer holds.
+    const release = () => {
+      pending = undefined;
+    };
+    track.addEventListener("pointerdown", release, { passive: true });
+    track.addEventListener("wheel", release, { passive: true });
+
+    root.addEventListener("click", (event) => {
+      if (!(event.target instanceof Element)) return;
+
+      const filter = event.target.closest<HTMLElement>("[data-filter]");
+      if (filter) {
+        if (filter.getAttribute("aria-pressed") === "true") return;
+        const update = () => applyFilter(filter.dataset.filter ?? "");
+        if (!canAnimate()) {
+          update();
+          return;
+        }
+        // Tiles carry a view-transition-name only while they reflow.
+        grid.toggleAttribute("data-reflow", true);
+        void document.startViewTransition(update).finished.finally(() => {
+          grid.toggleAttribute("data-reflow", false);
+        });
+        return;
+      }
+
+      const id = event.target.closest<HTMLElement>("[data-thing]")?.dataset.thing;
+      // Modified clicks keep their browser meaning: the fragment opens the thing in the new tab.
+      if (!id || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      history.pushState({ thing: true }, "", `#${id}`);
+      show(id, true);
+    });
+
+    dialog.addEventListener("click", (event) => {
+      const { target } = event;
+      if (!(target instanceof Element)) return;
+      const stepButton = target.closest<HTMLElement>("[data-viewer-step]");
+      if (stepButton) {
+        step(Number(stepButton.dataset.viewerStep));
+        return;
+      }
+      // The close button, or the empty space around a slide's content.
+      if (target.closest("[data-viewer-close]") || target === track || slides.includes(target as HTMLElement)) {
+        hide(true);
+      }
+    });
+
+    dialog.addEventListener("keydown", (event) => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+      event.preventDefault();
+      step(event.key === "ArrowLeft" ? -1 : 1);
+    });
+
+    // Esc and the platform's back / dismiss gesture: close through hide() so
+    // the photo morphs back into its tile.
+    dialog.addEventListener("cancel", (event) => {
+      event.preventDefault();
+      hide(true);
+    });
+
+    // However the dialog closed, the fragment must stop naming a thing. An
+    // entry this page pushed is popped, so Back does not reopen the viewer.
+    dialog.addEventListener("close", () => {
+      if (!thingIdFromHash(location.hash, ids)) return;
+      if ((history.state as { thing?: boolean } | null)?.thing) {
+        history.back();
+      } else {
+        history.replaceState(null, "", location.pathname + location.search);
+      }
+    });
+
+    const route = (animate: boolean) => {
+      const id = thingIdFromHash(location.hash, ids);
+      if (id) {
+        show(id, animate);
+      } else {
+        hide(animate);
+      }
+    };
+
+    window.addEventListener("popstate", () => route(true));
+    route(false);
+  }
+</script>
+
+<style is:global>
+  /* The snapshots sit above the page and would swallow clicks until the
+     transition ends; let a quick second click reach the page underneath. */
+  ::view-transition {
+    pointer-events: none;
+  }
+
+  /* The tile is a square crop and the viewer shows the whole photo, so the
+     two snapshots differ in aspect ratio: fill the morphing box instead of
+     letting them stretch. */
+  ::view-transition-old(thing-hero),
+  ::view-transition-new(thing-hero) {
+    height: 100%;
+    object-fit: cover;
+  }
+</style>
+
+<style>
+  .page-description {
+    margin-top: var(--space-2);
+    font-size: var(--fs-sm);
+    color: var(--c-sub);
+  }
+
+  .things-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+    margin-top: var(--space-6);
+  }
+
+  .things-filter {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    height: 1.5rem;
+    appearance: none;
+    padding: 0 var(--space-2);
+    background: transparent;
+    border: none;
+    border-radius: var(--radius-full);
+    font: inherit;
+    font-size: var(--fs-xs);
+    white-space: nowrap;
+    color: var(--c-sub);
+    cursor: pointer;
+    transition:
+      color 0.2s,
+      background-color 0.2s;
+  }
+
+  .things-filter:hover {
+    color: var(--c-primary);
+  }
+
+  .things-filter[aria-pressed="true"] {
+    background-color: var(--c-primary);
+    color: var(--c-primary-text);
+    font-weight: var(--fw-medium);
+  }
+
+  .things-filter-count {
+    font-family: var(--font-mono);
+    font-size: var(--fs-2xs);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Same symmetric breakout as wide blog images (see image.astro): up to
+     14rem beyond the 42rem column, keeping 2rem of margin on each side. */
+  .things-grid {
+    --breakout: max(0px, min(14rem, 100vw - 46rem));
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-8) var(--space-4);
+    margin: var(--space-8) calc(-1 * var(--breakout) / 2) 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (width >= 640px) {
+    .things-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (width >= 768px) {
+    .things-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .thing {
+    margin: 0;
+    padding: 0;
+  }
+
+  .thing[hidden] {
+    display: none;
+  }
+
+  .things-grid[data-reflow] .thing {
+    view-transition-name: var(--vt-name);
+  }
+
+  .thing-link {
+    display: grid;
+    gap: var(--space-2);
+    border-radius: var(--radius-md);
+    color: inherit;
+    text-decoration: none;
+    transition: transform 0.15s ease;
+  }
+
+  .thing-link:active {
+    transform: scale(0.98);
+  }
+
+  /* The frame clips the photo, so the zoom stays inside the square. */
+  .thing-link :global(img) {
+    transition: transform 0.2s;
+  }
+
+  @media (hover: hover) {
+    .thing-link:hover :global(img) {
+      transform: scale(1.05);
+    }
+  }
+
+  .thing-caption {
+    display: grid;
+    min-width: 0;
+    font-size: var(--fs-xs);
+    line-height: var(--lh-sm);
+  }
+
+  .thing-name {
+    overflow-wrap: anywhere;
+  }
+
+  .thing-brand {
+    color: var(--c-sub);
+  }
+</style>

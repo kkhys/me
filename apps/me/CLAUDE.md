@@ -4,13 +4,13 @@ Personal blog (kkhys.me), the `@kkhys/me` app of the kkhys monorepo. Astro 7 sta
 
 ## Project Map
 
-- `src/features/` — Self-contained feature modules (blog, pages, search)
+- `src/features/` — Self-contained feature modules (blog, pages, search, things)
 - `src/lib/` — remark/rehype plugins, API wrappers (`api/`), content loaders (`loaders/zenn.ts`), JSON-LD builders (`json-ld.ts`), Expressive Code options (`expressive-code.ts`)
 - `src/utils/` — Pure helpers (date, hash, font-loader, base-url, extract-description, image-alt)
 - `src/content/` — Repo-side content: `pages/*.mdx` and `external-posts/data.yaml` (not part of the submodule)
 - `src/styles/` — Global CSS with light-dark() theme switching
 - `src/__tests__/` — Vitest unit tests mirroring source structure
-- `me-content/` — Blog MDX and bucket-list YAML (Git submodule)
+- `me-content/` — Blog MDX, bucket-list YAML, and things YAML (Git submodule)
 
 ## Shared Packages
 
@@ -25,11 +25,13 @@ Consumed as source (no build step); this app supplies its own config via thin wr
 
 ## Content System
 
-5 collections in `src/content.config.ts`: blog (MDX in `me-content/blog/`), pages (MDX in `src/content/pages/`), bucketList (YAML in `me-content/`), externalPost (YAML in `src/content/external-posts/`), zennPost (auto-imported at build time from the Zenn RSS feed `me.zenn.feed` in `src/config/site.ts` by `src/lib/loaders/zenn.ts`). Blog frontmatter requires `title`, `emoji`, `category`, `publishedAt`. Slugs are Bech32m hashed (7 chars) via `src/utils/hash.ts`.
+6 collections in `src/content.config.ts`: blog (MDX in `me-content/blog/`), pages (MDX in `src/content/pages/`), bucketList (YAML in `me-content/`), things (YAML in `me-content/things/`), externalPost (YAML in `src/content/external-posts/`), zennPost (auto-imported at build time from the Zenn RSS feed `me.zenn.feed` in `src/config/site.ts` by `src/lib/loaders/zenn.ts`). Blog frontmatter requires `title`, `emoji`, `category`, `publishedAt`. Slugs are Bech32m hashed (7 chars) via `src/utils/hash.ts`.
 
 zennPost entries carry no category or tags, so `siteName` is fixed to Zenn and `category` to Tech; to override one article, add a manual externalPost with the same URL (it takes precedence in `getPublicListEntries`). The loader keeps the previous `Last-Modified` in the loader meta store for conditional requests, and a fetch/parse failure logs and keeps the previously loaded entries instead of failing the build.
 
-`USE_FIXTURE_DATA=true` points blog and bucketList at `src/__fixtures__/content` instead of `me-content`. It is the only switch CI uses; plain `pnpm dev` without the submodule reads an empty `me-content`. The Zenn loader has no fixture mode and still fetches the feed.
+`USE_FIXTURE_DATA=true` points blog, bucketList, and things at `src/__fixtures__/content` instead of `me-content`. It is the only switch CI uses; plain `pnpm dev` without the submodule reads an empty `me-content`. The Zenn loader has no fixture mode and still fetches the feed.
+
+things (`/things`, the catalogue of things in use) is one YAML list; each item's `id` doubles as the URL fragment that opens it and as a view-transition-name, and `image` is a path relative to the data file, so an item can point at a blog post's photo (`../blog/2026-06-20/03.jpg`). Its categories live in `src/features/things/config/category.ts`. The grid filter, the viewer dialog, and the fragment routing are wired by the script in `src/pages/things.astro`; the index arithmetic it uses is unit-tested in `src/features/things/utils/gallery.ts`.
 
 4 categories (Tech, Life, Object, DIY) in `src/features/blog/config/category.ts`. Tags scoped per category in `src/features/blog/config/tag.ts`, validated via `z.enum`.
 

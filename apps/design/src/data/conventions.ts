@@ -89,6 +89,8 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
           at("apps/art/src/components/pager.astro", 43),
           at("apps/memo/src/components/social-icon.astro", 39),
         ],
+        deviation:
+          "me の Things グリッドは色が変わる要素を持たない写真タイルなので、枠内で写真を scale(1.05) に拡大して hover を示す(apps/me/src/pages/things.astro:512)。",
       },
       {
         rule: "リスト行・カードの hover 背景は --c-surface の 50% 透過で固定",
