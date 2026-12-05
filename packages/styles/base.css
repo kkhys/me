@@ -66,6 +66,13 @@ h6 {
   text-decoration-inset: 0;
 }
 
+/* A <wbr> between Japanese and Latin text suppresses `text-autospace`, so
+   BudouX output wraps the character before such a break (see @kkhys/ui
+   budoux.ts) and the gap is redrawn here at the property's 1/8em. */
+.budoux-autospace {
+  letter-spacing: 0.125em;
+}
+
 .palt {
   font-feature-settings: "palt";
 }

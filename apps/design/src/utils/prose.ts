@@ -1,4 +1,4 @@
-import { getBudouxParser } from "@kkhys/ui/budoux";
+import { getBudouxParser, restoreAutospace } from "@kkhys/ui/budoux";
 import { parseHTML } from "linkedom";
 
 export interface Section {
@@ -31,6 +31,7 @@ export const enhanceProse = (html: string): EnhancedProse => {
   for (const element of document.querySelectorAll<HTMLElement>(PROSE_SELECTOR)) {
     if (element.closest(OPT_OUT_SELECTOR)) continue;
     parser.applyToElement(element);
+    restoreAutospace(element);
   }
 
   const sections: Section[] = [];
