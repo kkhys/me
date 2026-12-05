@@ -15,6 +15,7 @@ export interface IconNote {
 export const ICON_NOTES: Record<string, IconNote> = {
   search: { role: "検索を開く", usedBy: ["me", "memo", "trends", "@kkhys/search SearchDialog"] },
   "arrow-left": { role: "戻る", usedBy: ["lgtm", "@kkhys/ui SiteHeader"] },
+  x: { role: "閉じる", usedBy: ["me"] },
   "move-up-right": { role: "外部リンク", usedBy: ["me"] },
   link: { role: "見出しのアンカー", usedBy: ["me"] },
   globe: { role: "favicon の代替", usedBy: ["@kkhys/ui LinkCard"] },
