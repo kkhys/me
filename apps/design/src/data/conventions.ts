@@ -59,7 +59,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         values: ["transition: filter 250ms ease-in-out", "filter: blur(36px)", "width: 20"],
         evidence: [
           at("packages/ui/src/link-card.astro", 222),
-          at("apps/me/src/components/ui/image/image.astro", 128),
+          at("apps/me/src/components/ui/image/image.astro", 160),
           at("packages/ui/src/blur-image.astro", 88),
           at("apps/lgtm/src/pages/[...page].astro", 237),
         ],
@@ -416,7 +416,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         rule: "CLS 回避のため aspect-ratio を CSS 変数で流し込む",
         values: ["aspect-ratio: var(--aspect-ratio)"],
         evidence: [
-          at("apps/me/src/components/ui/image/image.astro", 53),
+          at("apps/me/src/components/ui/image/image.astro", 130),
           at("packages/ui/src/link-card.astro", 210),
         ],
       },
@@ -480,6 +480,8 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
           at("apps/me/src/components/ui/site-nav.astro", 32),
           at("apps/me/src/features/blog/components/ui/pagination.astro", 46),
         ],
+        deviation:
+          "me の画像ズームはスクリプトで開く。拡大サイズと読み込むファイルを画面の devicePixelRatio から決める必要があり、dialog 自体も初回クリックで生成する(apps/me/src/components/ui/image/image.astro:401)。",
       },
       {
         rule: "モーダル dialog の ::backdrop は 30% の yin スクリムに blur(8px) を重ねる",
@@ -489,6 +491,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         evidence: [
           at("packages/search/src/dialog.astro", 107),
           at("apps/trends/src/features/ask/components/ask-dialog.astro", 157),
+          at("apps/me/src/components/ui/image/image.astro", 220),
         ],
         deviation:
           "me の things ビューアは全画面の dialog 自体を 85% の --c-bg と blur(40px) にし、::backdrop は透明のまま(apps/me/src/features/things/components/thing-viewer.astro:143)。",
@@ -521,7 +524,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         rule: "クリック可能なカードは user-select: none",
         evidence: [
           at("packages/ui/src/link-card.astro", 111),
-          at("apps/me/src/components/ui/image/image.astro", 80),
+          at("apps/me/src/components/ui/image/image.astro", 110),
         ],
       },
       {
@@ -729,7 +732,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         rule: "影とグローはダークでだけ効かせ、ライトでは透明に落とす",
         evidence: [
           at("apps/me/src/features/blog/components/ui/toc.astro", 93),
-          at("apps/me/src/components/ui/image/image.astro", 83),
+          at("apps/me/src/components/ui/image/image.astro", 116),
         ],
       },
       {

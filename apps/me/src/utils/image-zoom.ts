@@ -1,0 +1,80 @@
+/* Geometry and source selection for the zoomed image view (the dialog wired
+   in components/ui/image/image.astro). The one invariant: a source pixel never
+   covers more than one device pixel, unless the inline image already does. */
+
+export interface ZoomCandidate {
+  url: string;
+  /** Intrinsic width of the file in px. */
+  width: number;
+}
+
+interface Size {
+  width: number;
+  height: number;
+}
+
+interface Box extends Size {
+  left: number;
+  top: number;
+}
+
+/** Gap kept between the zoomed image and the viewport edge, in CSS px. */
+export const ZOOM_MARGIN = 16;
+
+/** Parses a width-descriptor srcset into candidates sorted narrowest first. */
+export const parseSrcset = (srcset: string): ZoomCandidate[] =>
+  srcset
+    .split(",")
+    .flatMap((entry) => {
+      const [url, descriptor] = entry.trim().split(/\s+/u);
+      const width = Number(/^(\d+)w$/u.exec(descriptor ?? "")?.[1]);
+      return url && width > 0 ? [{ url, width }] : [];
+    })
+    .toSorted((a, b) => a.width - b.width);
+
+/**
+ * Size of the zoomed image in CSS px: as large as the viewport allows, but
+ * never past the point where the source runs out of pixels (`natural / dpr`).
+ * An image the page already shows larger than that keeps its inline size, so
+ * zooming never shrinks it.
+ *
+ * @param natural Width of the largest available file; `Infinity` for vectors.
+ */
+export const zoomedSize = ({
+  thumb,
+  natural,
+  viewport,
+  dpr,
+}: {
+  thumb: Size;
+  natural: number;
+  viewport: Size;
+  dpr: number;
+}): Size => {
+  const ratio = thumb.width / thumb.height;
+  const fit = Math.min(
+    viewport.width - ZOOM_MARGIN * 2,
+    (viewport.height - ZOOM_MARGIN * 2) * ratio,
+  );
+  const width = Math.max(0, Math.min(fit, Math.max(thumb.width, natural / dpr)));
+  return { width, height: width / ratio };
+};
+
+/**
+ * The narrowest candidate that covers `devicePixels`, else the widest one.
+ * Chosen here rather than through `srcset`/`sizes` because browsers may pick
+ * a candidate slightly below the display density and upscale it.
+ */
+export const pickCandidate = (
+  candidates: ZoomCandidate[],
+  devicePixels: number,
+): ZoomCandidate | undefined =>
+  // Half a pixel of slack absorbs the float error of `natural / dpr * dpr`.
+  candidates.find(({ width }) => width >= devicePixels - 0.5) ?? candidates.at(-1);
+
+/** Transform that lays a `size` box centred in `stage` over `thumb` (FLIP). */
+export const flipTransform = (thumb: Box, size: Size, stage: Box) => ({
+  x: thumb.left + thumb.width / 2 - (stage.left + stage.width / 2),
+  y: thumb.top + thumb.height / 2 - (stage.top + stage.height / 2),
+  scale: size.width > 0 ? thumb.width / size.width : 1,
+});

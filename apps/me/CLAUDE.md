@@ -6,7 +6,7 @@ Personal blog (kkhys.me), the `@kkhys/me` app of the kkhys monorepo. Astro 7 sta
 
 - `src/features/` — Self-contained feature modules (blog, pages, search, things)
 - `src/lib/` — remark/rehype plugins, API wrappers (`api/`), content loaders (`loaders/zenn.ts`), JSON-LD builders (`json-ld.ts`), Expressive Code options (`expressive-code.ts`)
-- `src/utils/` — Pure helpers (date, hash, font-loader, base-url, extract-description, image-alt)
+- `src/utils/` — Pure helpers (date, hash, font-loader, base-url, extract-description, image-alt, image-zoom)
 - `src/content/` — Repo-side content: `pages/*.mdx` and `external-posts/data.yaml` (not part of the submodule)
 - `src/styles/` — Global CSS with light-dark() theme switching
 - `src/__tests__/` — Vitest unit tests mirroring source structure
@@ -19,7 +19,7 @@ Consumed as source (no build step); this app supplies its own config via thin wr
 - `@kkhys/styles` — uchu.css OKLCH palette + shared semantic tokens / base styles; me keeps only prose- and code-specific tokens local
 - `@kkhys/seo` — BaseSEO / OpenGraph / TwitterCard primitives, wrapped in `src/components/seo/`
 - `@kkhys/og` — Satori OG image + favicon generators, wired in `src/pages/api/`
-- `@kkhys/ui` — shared Astro components and the helpers behind them; me uses head-meta, skip-link, blur-load / blur-load-noscript, link-card + link-metadata, favicon, toc-observer (`src/features/blog/components/ui/toc.astro`), the SVG icons under `@kkhys/ui/icons/` (9 in use), and the cached BudouX parser (`src/lib/rehype-budoux.ts`, OG image titles)
+- `@kkhys/ui` — shared Astro components and the helpers behind them; me uses head-meta, skip-link, blur-load / blur-load-noscript, link-card + link-metadata, favicon, toc-observer (`src/features/blog/components/ui/toc.astro`), the SVG icons under `@kkhys/ui/icons/` (10 in use), and the cached BudouX parser (`src/lib/rehype-budoux.ts`, OG image titles)
 - `@kkhys/search` — Pagefind dialog shell, runner, and query helpers, wrapped in `src/features/search/` (see Search below)
 - `@kkhys/analytics` — Umami tracker, mounted in `src/layouts/base-layout.astro`
 
@@ -32,6 +32,8 @@ zennPost entries carry no category or tags, so `siteName` is fixed to Zenn and `
 `USE_FIXTURE_DATA=true` points blog, bucketList, and things at `src/__fixtures__/content` instead of `me-content`. It is the only switch CI uses; plain `pnpm dev` without the submodule reads an empty `me-content`. The Zenn loader has no fixture mode and still fetches the feed.
 
 things (`/things`, the catalogue of things in use) is one YAML list; each item's `id` doubles as the URL fragment that opens it and as a view-transition-name, and `image` is a path relative to the data file, so an item can point at a blog post's photo (`../blog/2026-06-20/03.jpg`). Its categories live in `src/features/things/config/category.ts`. The grid filter, the viewer dialog, and the fragment routing are wired by the script in `src/pages/_things.astro`; the index arithmetic it uses is unit-tested in `src/features/things/utils/gallery.ts`.
+
+Content images (`src/components/ui/image/image.astro`) open a zoomed view on click: the picture sits in a `<button data-zoom>`, and the component's script builds one `<dialog>` on first use. The zoomed size stops where one source pixel would exceed one device pixel (`natural width / devicePixelRatio`, never below the inline size), and the file is picked by hand from `data-zoom-srcset` — the inline widths plus 1920 / 2560 / 3840 and the source's own width — because `srcset` selection may settle for a file below the display density. That arithmetic lives in `src/utils/image-zoom.ts` (unit-tested). SVGs zoom to the viewport; remote images and `zoom={false}` (the about avatar) get no button.
 
 ## Feature Flags
 
