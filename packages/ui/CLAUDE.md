@@ -53,11 +53,13 @@ step).
 - `blur-load` (`src/blur-load.ts`) — inline load/error handlers that
   clear a blur-up placeholder; used by me's content images (`image.astro`,
   `memo-card.astro`) and lgtm's feed (`pages/[...page].astro`).
-- `blur-image.astro` — the blur-up `<Picture>` itself (memo / diary / art /
-  design demo): 20px placeholder behind a `blur(36px)`, aspect ratio
+- `blur-image.astro` — the blur-up `<Picture>` itself (me's things page / memo /
+  diary / art / design demo): 20px placeholder behind a `blur(36px)`, aspect ratio
   reserved. Required: `src` (ImageMetadata) / `alt` / `widths` / `sizes`;
   optional: `width` / `formats` / `quality` / `priority` /
-  `transitionName` / `framed` / `radius` / `class`. me's `image.astro`
+  `transitionName` / `framed` / `radius` / `aspectRatio` (crops to that
+  ratio with a centered cover instead of reserving the source's own — me's
+  things grid) / `class`. me's `image.astro`
   keeps its own wrapper (figure, wide breakout).
 - `head-meta.astro` — charset, viewport, the color-scheme meta (must come
   before any stylesheet), the @kkhys/og favicon set, and the sitemap link;
