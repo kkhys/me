@@ -531,13 +531,13 @@ try:
         check("fetches the historical source", by_id["hackernews"]["status"] == "ok")
         check("skips sources with no archive",
               all(by_id[i]["status"] == "skipped"
-                  for i in ("lobsters", "reddit", "github", "techmeme",
-                            "hatena", "zenn", "qiita")))
+                  for i in ("lobsters", "github", "techmeme",
+                            "hatena", "zenn")))
         check("skips the product updates too",
               all(by_id[p["id"]]["status"] == "skipped" for p in ft.UPDATE_PRODUCTS),
               [(p["id"], by_id[p["id"]]["status"]) for p in ft.UPDATE_PRODUCTS])
-        check("the default config leaves dev.to and HF Papers out entirely",
-              not ({"devto", "hfpapers"} & set(by_id)), sorted(by_id))
+        check("the default config leaves dev.to, HF Papers, Reddit and Qiita out entirely",
+              not ({"devto", "hfpapers", "reddit", "qiita"} & set(by_id)), sorted(by_id))
         check("explains why they were skipped",
               by_id["zenn"]["note"] == ft.BACKFILL_NOTE, by_id["zenn"]["note"])
         check("leaves seen.json alone", not (state / "seen.json").exists())

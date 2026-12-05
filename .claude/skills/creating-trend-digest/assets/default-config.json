@@ -3,7 +3,7 @@
   "fetch_limit": 30,
   "hatena_categories": ["it"],
   "subreddits": ["programming"],
-  "disabled_sources": ["devto", "hfpapers"],
+  "disabled_sources": ["devto", "hfpapers", "reddit", "qiita"],
   "comments_top_n": 10,
   "articles_top_n": 10,
   "updates_window_days": 7,
