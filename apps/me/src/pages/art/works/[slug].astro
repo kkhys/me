@@ -1,0 +1,44 @@
+---
+import type { GetStaticPaths, InferGetStaticPropsType } from "astro";
+import ArtFigure from "#/features/art/components/art-figure.astro";
+import Pager from "#/features/art/components/pager.astro";
+import { loadWorks } from "#/features/art/lib/gallery";
+import { buildOgImage } from "#/features/art/lib/og-image";
+import { thumbnailPath, workPath, workTransitionName } from "#/features/art/utils/routes";
+import { tallestAspectRatio } from "#/features/art/utils/works";
+import ArtLayout from "#/layouts/art-layout.astro";
+
+export const getStaticPaths = (async () => {
+  const works = await loadWorks();
+  const stageRatio = tallestAspectRatio(works.map(({ src }) => src));
+  return works.map((work, i) => ({
+    params: { slug: work.slug },
+    props: { work, prev: works[i - 1], next: works[i + 1], stageRatio },
+  }));
+}) satisfies GetStaticPaths;
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+
+const { work, prev, next, stageRatio } = Astro.props;
+
+const ogImage = await buildOgImage(work.src);
+---
+
+<ArtLayout
+  title={`${work.title} (${work.year})`}
+  description={`${work.title}（${work.year}年）。Keisuke Hayashiの作品です。`}
+  image={ogImage}
+>
+  <ArtFigure
+    title={work.title}
+    meta={String(work.year)}
+    src={work.src}
+    transitionName={workTransitionName(work.slug)}
+    stageRatio={stageRatio}
+  />
+  <Pager
+    prev={prev && { href: workPath(prev.slug), label: prev.title }}
+    next={next && { href: workPath(next.slug), label: next.title }}
+    back={{ href: thumbnailPath(workTransitionName(work.slug)), label: "Works" }}
+  />
+</ArtLayout>

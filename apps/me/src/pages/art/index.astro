@@ -1,0 +1,191 @@
+---
+import GalleryThumb from "#/features/art/components/gallery-thumb.astro";
+import { loadFashionSeries, loadWorks } from "#/features/art/lib/gallery";
+import { buildOgImage } from "#/features/art/lib/og-image";
+import {
+  fashionPath,
+  fashionTransitionName,
+  workPath,
+  workTransitionName,
+} from "#/features/art/utils/routes";
+import { padNumber } from "#/features/art/utils/sheet-number";
+import ArtLayout from "#/layouts/art-layout.astro";
+
+const works = await loadWorks();
+const series = await loadFashionSeries();
+
+const featured = works[0];
+const ogImage = featured ? await buildOgImage(featured.src) : undefined;
+
+const description = "描いた絵とファッションデザインの作品集です。";
+---
+
+<ArtLayout title="Art" description={description} image={ogImage}>
+  <h1 class="page-title">Art</h1>
+  <p class="page-description">{description}</p>
+
+  {/* Arriving from a piece, its thumbnail takes over the image (see
+      art-layout). One outside the viewport would send the image flying off
+      screen, so only the thumbnails in view take part, until the transition
+      is over. The browser scrolls to the fragment only after this first
+      frame, so a fresh navigation to a thumbnail is scrolled here, ahead of
+      the check (a history traversal keeps the position it restores). Inline,
+      to be registered before the first frame. */}
+  <script is:inline>
+    addEventListener("pagereveal", (event) => {
+      if (!event.viewTransition) return;
+      if (location.hash && globalThis.navigation?.activation?.navigationType === "push") {
+        document
+          .querySelector(`#${CSS.escape(location.hash.slice(1))}`)
+          ?.scrollIntoView({ behavior: "instant" });
+      }
+      const skipped = [];
+      for (const image of document.querySelectorAll(".thumb .blur-image")) {
+        const { top, bottom } = image.getBoundingClientRect();
+        if (bottom > 0 && top < innerHeight) continue;
+        skipped.push([image, image.style.viewTransitionName]);
+        image.style.viewTransitionName = "none";
+      }
+      event.viewTransition.finished.finally(() => {
+        for (const [image, name] of skipped) image.style.viewTransitionName = name;
+      });
+    });
+  </script>
+
+  <section>
+    <h2 class="section-title">Works</h2>
+    <ul class="grid grid-works" role="list">
+      {works.map((work, i) => (
+        <li id={workTransitionName(work.slug)}>
+          <GalleryThumb
+            href={workPath(work.slug)}
+            src={work.src}
+            alt={work.title}
+            title={work.title}
+            meta={String(work.year)}
+            transitionName={workTransitionName(work.slug)}
+            width={328}
+            widths={[320, 480, 640, 960]}
+            sizes="(min-width: 672px) 20.5rem, (min-width: 640px) 50vw, 100vw"
+            priority={i < 2}
+          />
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section>
+    <h2 class="section-title">Fashion Design</h2>
+    {series.map((entry) => (
+      <section>
+        <h3 class="series-title">
+          {entry.title}
+          <span class="series-year">{entry.year}</span>
+        </h3>
+        <ul class="grid grid-fashion" role="list">
+          {entry.images.map((image) => (
+            <li id={fashionTransitionName(entry.slug, image.number)}>
+              <GalleryThumb
+                href={fashionPath(entry.slug, image.number)}
+                src={image.src}
+                alt={`${entry.title} / ${padNumber(image.number)}`}
+                meta={padNumber(image.number)}
+                transitionName={fashionTransitionName(entry.slug, image.number)}
+                width={214}
+                widths={[240, 360, 480, 720]}
+                sizes="(min-width: 672px) 13.5rem, (min-width: 640px) 33vw, 50vw"
+              />
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </section>
+</ArtLayout>
+
+<style>
+  .page-description {
+    margin-top: var(--space-2);
+    font-size: var(--fs-sm);
+    color: var(--c-sub);
+  }
+
+  /* Mirrors the prose headings (prose.css): the same size, weight, rhythm,
+     and leading bar, without the rest of the prose styles. */
+  .section-title,
+  .series-title {
+    position: relative;
+    padding-left: var(--space-3);
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-medium);
+    line-height: 1.75;
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset-block: 0;
+      left: 0;
+      border-radius: var(--radius-full);
+    }
+  }
+
+  .section-title {
+    margin-block: 3.5rem 1.25rem;
+
+    &::before {
+      width: 3px;
+      background: var(--c-text);
+    }
+  }
+
+  .series-title {
+    margin-block: 2.5rem var(--space-4);
+
+    &::before {
+      width: 2px;
+      background: var(--c-sub);
+    }
+  }
+
+  .series-year {
+    margin-left: var(--space-2);
+    font-weight: var(--fw-normal);
+    font-variant-numeric: tabular-nums;
+    color: var(--c-sub);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    gap: var(--space-6) var(--space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    /* A detail page's way back lands on the item (not on its link, which
+       would take the focus ring with it); clear the fixed chrome. */
+    & > li {
+      margin: 0;
+      padding: 0;
+      scroll-margin-top: 7rem;
+    }
+  }
+
+  .grid-works {
+    --cols: 1;
+  }
+
+  .grid-fashion {
+    --cols: 2;
+  }
+
+  @media (width >= 640px) {
+    .grid-works {
+      --cols: 2;
+    }
+
+    .grid-fashion {
+      --cols: 3;
+    }
+  }
+</style>

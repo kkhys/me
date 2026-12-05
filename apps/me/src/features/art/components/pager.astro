@@ -1,0 +1,77 @@
+---
+interface Link {
+  href: string;
+  label: string;
+}
+
+interface Props {
+  prev?: Link | undefined;
+  next?: Link | undefined;
+  back: Link;
+}
+
+const { prev, next, back } = Astro.props;
+---
+
+<nav class="pager" aria-label="前後の作品">
+  {prev ? <a href={prev.href} rel="prev">← {prev.label}</a> : <span />}
+  <a href={back.href} class="back">{back.label}</a>
+  {next ? <a href={next.href} rel="next">{next.label} →</a> : <span />}
+</nav>
+
+{/* Stepping to the next piece should swap it in place, but a navigation starts
+    at the top, so a scrolled page would jump. Carry the scroll position over to
+    the page the link points at. Inline and synchronous, so it is in place
+    before the first frame (and before the view transition's snapshot): waiting
+    for an event let a frame at the top through. Everything above this script
+    is laid out by now; the footer is not parsed yet, so the page is held tall
+    enough to scroll that far until it is. */}
+<script is:inline>
+  (() => {
+    const KEY = "art-pager-scroll";
+    const saved = sessionStorage.getItem(KEY);
+    sessionStorage.removeItem(KEY);
+    if (saved !== null) {
+      const [path, top] = saved.split(" ");
+      if (path === location.pathname) {
+        const root = document.documentElement;
+        root.style.minHeight = `${Number(top) + innerHeight}px`;
+        scrollTo({ top: Number(top), behavior: "instant" });
+        addEventListener("DOMContentLoaded", () => root.style.removeProperty("min-height"), {
+          once: true,
+        });
+      }
+    }
+    document.querySelector("nav.pager").addEventListener("click", (event) => {
+      const link = event.target.closest("a[rel]");
+      if (link) sessionStorage.setItem(KEY, `${link.pathname} ${scrollY}`);
+    });
+  })();
+</script>
+
+<style>
+  .pager {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: var(--space-4);
+    align-items: baseline;
+    margin-top: var(--space-12);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--c-border);
+    font-size: var(--fs-xs);
+
+    & > :last-child {
+      text-align: end;
+    }
+  }
+
+  a {
+    color: var(--c-sub);
+    text-decoration: none;
+    transition: color 0.2s;
+
+    &:hover {
+      color: var(--c-text);
+    }
+  }
+</style>

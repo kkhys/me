@@ -11,5 +11,5 @@
 	path = apps/diary/diary-content
 	url = https://github.com/kkhys/diary-content.git
 [submodule "art-content"]
-	path = apps/art/art-content
+	path = apps/me/art-content
 	url = https://github.com/kkhys/art-content.git

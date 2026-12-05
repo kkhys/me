@@ -30,7 +30,6 @@ const getHumansTxt = () => `# TXT for Human Beings
   YouTube:   ${me.youtube}
   Memo:      ${me.memo}
   Diary:     ${me.diary}
-  Art:       ${me.art}
 
 ## SITE
 

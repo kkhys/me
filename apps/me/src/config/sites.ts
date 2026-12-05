@@ -20,11 +20,6 @@ export const sites = [
     description: "日付を添えた写真の記録",
   },
   {
-    label: "Art",
-    href: me.art,
-    description: "描いた絵とファッションデザインの作品集",
-  },
-  {
     label: "Trends",
     href: me.trends,
     description: "国内外で話題になった技術記事を1日1回まとめるダイジェスト",

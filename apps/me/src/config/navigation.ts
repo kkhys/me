@@ -15,4 +15,8 @@ export const navItems = [
     label: "About",
     href: "/about",
   },
+  {
+    label: "Art",
+    href: "/art",
+  },
 ] as const satisfies NavItem[];

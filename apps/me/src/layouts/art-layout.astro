@@ -1,0 +1,87 @@
+---
+import OpenGraph from "@kkhys/seo/open-graph.astro";
+import TwitterCard from "@kkhys/seo/twitter-card.astro";
+import BaseSEO from "#/components/seo/base-seo.astro";
+import SiteBrand from "#/components/ui/site-brand.astro";
+import { me, resolveTitle, siteConfig } from "#/config/site";
+import type { OgImage } from "#/features/art/lib/og-image";
+import BaseLayout from "#/layouts/base-layout.astro";
+
+interface Props {
+  title: string;
+  description: string;
+  image?: OgImage | undefined;
+}
+
+const { title, description, image } = Astro.props;
+
+const ogTitle = resolveTitle(title);
+const ogImageUrl = image ? new URL(image.src, Astro.site).href : undefined;
+---
+
+<BaseLayout>
+  <Fragment slot="head">
+    {/* Cross-document view transition opt-in, on the gallery pages only. Must
+        be inline: Chromium checks it before the external stylesheet applies on
+        a fresh load (see CLAUDE.md). */}
+    <style is:inline>
+      @media (prefers-reduced-motion: no-preference) {
+        @view-transition {
+          navigation: auto;
+        }
+
+        /* Only the image takes part. With the root in the transition the whole
+           page is swapped for two snapshots that cross-fade, and the chrome
+           around the image (brand, nav, search, title) visibly drifted while
+           they did; left out, the page itself changes at once and stays put. */
+        :root {
+          view-transition-name: none;
+        }
+
+        /* And only an image that is on both pages animates, morphing between
+           its thumbnail and its detail size. One that is on a single page
+           comes and goes with the page instead of fading over it. */
+        ::view-transition-old(*):only-child {
+          animation: none;
+          opacity: 0;
+        }
+
+        ::view-transition-new(*):only-child {
+          animation: none;
+        }
+      }
+    </style>
+
+    {/* The new page is snapshotted as soon as it renders; hold rendering until
+        <main> is parsed so the image that should morph is already in the DOM. */}
+    <link rel="expect" href="#main" blocking="render">
+  </Fragment>
+
+  <Fragment slot="seo">
+    <BaseSEO title={title} description={description} />
+
+    {/* The OG image is the work itself: a variable-height JPEG, not the
+        1200x630 PNG card the rest of the site uses. */}
+    <OpenGraph
+      title={ogTitle}
+      description={description}
+      image={ogImageUrl}
+      imageAlt={ogTitle}
+      imageType="image/jpeg"
+      imageWidth={image?.width}
+      imageHeight={image?.height}
+      siteName={siteConfig.title}
+    />
+    <TwitterCard
+      title={ogTitle}
+      description={description}
+      image={ogImageUrl}
+      imageAlt={ogTitle}
+      site={me.twitter}
+      card={ogImageUrl ? "summary_large_image" : "summary"}
+    />
+  </Fragment>
+
+  <SiteBrand />
+  <slot />
+</BaseLayout>

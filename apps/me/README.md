@@ -1,6 +1,6 @@
 # kkhys.me
 
-Source code for [kkhys.me](https://kkhys.me) — a personal website and blog built with Astro. The `@kkhys/me` app of the [kkhys monorepo](../../README.md).
+Source code for [kkhys.me](https://kkhys.me) — a personal website, blog, and artwork gallery (`/art`) built with Astro. The `@kkhys/me` app of the [kkhys monorepo](../../README.md).
 
 ## Tech Stack
 
@@ -30,8 +30,10 @@ Open [http://localhost:4321](http://localhost:4321) to view the site.
 Blog content lives in the `me-content` Git submodule. Without it, set `USE_FIXTURE_DATA=true` to read the fixtures in `src/__fixtures__/content` (CI does this automatically); plain `pnpm dev` without the submodule sees an empty `me-content`. A production build needs the submodule:
 
 ```bash
-git submodule update --init apps/me/me-content
+git submodule update --init apps/me/me-content apps/me/art-content
 ```
+
+The `/art` gallery reads its captions and images from the private `art-content` submodule. Unlike the blog, a build without it (and without `USE_FIXTURE_DATA=true`) fails at content-config load instead of rendering an empty gallery.
 
 ## Scripts
 
@@ -60,7 +62,7 @@ apps/me/
 │   ├── components/       # Shared UI components + SEO wrappers
 │   ├── config/           # Site configuration
 │   ├── content/          # Repo-side content: pages/*.mdx, external-posts/data.yaml
-│   ├── features/         # Feature modules (blog, pages, search)
+│   ├── features/         # Feature modules (art, blog, pages, search, things)
 │   ├── layouts/          # Page layouts
 │   ├── lib/              # remark/rehype plugins, API wrappers, loaders/zenn.ts, json-ld.ts, expressive-code.ts
 │   ├── pages/            # File-based routing
@@ -68,6 +70,7 @@ apps/me/
 │   ├── utils/            # Pure helper functions
 │   └── content.config.ts # Content schema definitions
 ├── me-content/           # Blog MDX + bucket-list / things YAML (Git submodule)
+├── art-content/          # /art captions (YAML) + images (private Git submodule)
 └── scripts/              # create-entry, render-mermaid
 ```
 
