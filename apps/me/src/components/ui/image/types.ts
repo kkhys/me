@@ -8,4 +8,9 @@ export type CustomImageProps = (LocalImageProps | RemoteImageProps) & {
    * previous large display.
    */
   allowWide?: boolean | undefined;
+  /**
+   * Whether a click opens the zoomed view. On by default for local images;
+   * turn it off for images that are not content (an avatar).
+   */
+  zoom?: boolean | undefined;
 };
