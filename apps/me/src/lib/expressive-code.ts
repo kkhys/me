@@ -17,7 +17,7 @@ export const expressiveCodeOptions: AstroExpressiveCodeOptions = {
     codePaddingBlock: "1.5rem",
     gutterBorderWidth: "0.5px",
     codePaddingInline: "1rem",
-    uiPaddingBlock: "0.5rem",
+    uiPaddingBlock: "0.25rem",
     codeLineHeight: "1.5rem",
     uiFontSize: "13px",
     uiLineHeight: "1.5rem",
