@@ -82,7 +82,8 @@ describe("budouxProcess autospace", () => {
   it("restores the gap at a phrase boundary next to Latin text", () => {
     const result = budouxProcess("<p>何かあればhi@kkhys.meまでご連絡ください。</p>");
     expect(result).toContain('<span class="budoux-autospace">ば</span><wbr>hi@kkhys.me');
-    expect(result.replaceAll(/<[^>]+>/gu, "")).toBe("何かあればhi@kkhys.meまでご連絡ください。");
+    const { document } = parseHTML(`<!doctype html><html><body>${result}</body></html>`);
+    expect(document.body.textContent).toBe("何かあればhi@kkhys.meまでご連絡ください。");
   });
 
   it("returns pure Japanese output without the extra pass changing it", () => {
