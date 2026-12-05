@@ -311,7 +311,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         detail: "42rem をフルに使う。",
         values: ["padding-inline: 1rem", "@media (width >= 640px) { padding-inline: 0 }"],
         evidence: [
-          at("apps/me/src/layouts/base-layout.astro", 85),
+          at("apps/me/src/layouts/base-layout.astro", 80),
           at("apps/me/src/components/ui/site-footer.astro", 24),
           at("apps/trends/src/components/digest-view.astro", 94),
         ],
@@ -320,7 +320,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         rule: "ブレークポイントは 640 / 768 / 1280px の 3 段。range syntax で書く",
         values: ["(width >= 640px)", "(width >= 768px)", "(width >= 1280px)"],
         evidence: [
-          at("apps/me/src/layouts/base-layout.astro", 90),
+          at("apps/me/src/layouts/base-layout.astro", 86),
           at("packages/ui/src/link-card.astro", 238),
           at("apps/art/src/layouts/base-layout.astro", 96),
           at("apps/diary/src/layouts/base-layout.astro", 85),
