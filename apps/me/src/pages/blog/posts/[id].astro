@@ -7,6 +7,7 @@ import ContentWrapper from "#/features/blog/components/content-wrapper.astro";
 import { getCategoryByTitle } from "#/features/blog/config/category";
 import { getPostCacheKey } from "#/features/blog/utils/cache-key";
 import { getPublicBlogEntries } from "#/features/blog/utils/entry";
+import { getLinkedPostIds, getOwnPostMetadata } from "#/features/blog/utils/own-post";
 import BlogLayout from "#/layouts/blog-layout.astro";
 import { getBlogPostingSchema } from "#/lib/json-ld";
 import { BASE_URL } from "#/utils/base-url";
@@ -16,20 +17,25 @@ import { extractDescription } from "#/utils/extract-description";
 export const getStaticPaths = (async () => {
   const entries = await getPublicBlogEntries();
 
-  return entries.map((entry) => {
-    const cacheKey = getPostCacheKey(entries, entry);
-    const path = {
-      params: {
-        id: entry.id,
-      },
-      props: {
-        entry,
-        description: extractDescription(entry.body ?? ""),
-      },
-    };
+  return Promise.all(
+    entries.map(async (entry) => {
+      const linkedPosts = await Promise.all(
+        getLinkedPostIds(entry.body ?? "").map((id) => getOwnPostMetadata(id)),
+      );
+      const cacheKey = getPostCacheKey(entries, entry, linkedPosts);
+      const path = {
+        params: {
+          id: entry.id,
+        },
+        props: {
+          entry,
+          description: extractDescription(entry.body ?? ""),
+        },
+      };
 
-    return cacheKey === undefined ? path : Object.assign(path, { cacheKey });
-  });
+      return cacheKey === undefined ? path : Object.assign(path, { cacheKey });
+    }),
+  );
 }) satisfies GetStaticPaths;
 
 const { entry, description } = Astro.props;
