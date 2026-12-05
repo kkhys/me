@@ -1,0 +1,14 @@
+data:
+  - id: sample-device
+    name: Sample device
+    brand: Fixture
+    category: device
+    image: ../blog/sample-post/sample.png
+    note: A fixture thing with every optional field set.
+    post: fixt001
+    url: https://example.com/sample-device
+  - id: sample-desk
+    name: Sample desk
+    category: desk
+    image: ../blog/sample-post/sample.png
+    note: A fixture thing with only the required fields.

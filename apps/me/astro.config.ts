@@ -2,9 +2,11 @@ import { unified } from "@astrojs/markdown-remark";
 import mdx from "@astrojs/mdx";
 import react from "@astrojs/react";
 import sitemap from "@astrojs/sitemap";
+import type { AstroIntegration } from "astro";
 import { defineConfig, envField } from "astro/config";
 import expressiveCode from "astro-expressive-code";
 import pagefind from "astro-pagefind";
+import { getFeatures } from "./src/config/feature";
 import { expressiveCodeOptions } from "./src/lib/expressive-code";
 import rehypeBudoux from "./src/lib/rehype-budoux";
 import rehypeMermaidCached from "./src/lib/rehype-mermaid-cached";
@@ -15,9 +17,30 @@ import remarkLinkCard from "./src/lib/remark-link-card";
 import remarkUnwrapImages from "./src/lib/remark-unwrap-images";
 import remarkYoutubeBlock from "./src/lib/remark-youtube-block";
 
+// A flagged page is `_`-prefixed so file-based routing skips it, and its route
+// is injected only while the flag is on. A guard inside the page would still
+// leave the route in the sitemap and its script and styles in the build.
+const featureRoutes: AstroIntegration = {
+  name: "feature-routes",
+  hooks: {
+    "astro:config:setup": ({ command, injectRoute }) => {
+      if (getFeatures(command === "dev").things) {
+        injectRoute({ pattern: "/things", entrypoint: "./src/pages/_things.astro" });
+      }
+    },
+  },
+};
+
 export default defineConfig({
   site: "https://kkhys.me",
-  integrations: [expressiveCode(expressiveCodeOptions), react(), mdx(), sitemap(), pagefind()],
+  integrations: [
+    expressiveCode(expressiveCodeOptions),
+    react(),
+    mdx(),
+    sitemap(),
+    pagefind(),
+    featureRoutes,
+  ],
   build: {
     format: "file",
     // Post pages await the network while rendering (link-card metadata, embedded
