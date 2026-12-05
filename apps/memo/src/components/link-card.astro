@@ -10,7 +10,7 @@ interface Props extends HTMLAttributes<"a"> {
 
 const props = Astro.props;
 
-const { title, description, image, icon } = await getMetadata(props.href);
+const { title, image, icon } = await getMetadata(props.href);
 
 const favicon: Favicon = icon ? await getFavicon(icon) : { kind: "none" };
 ---
@@ -18,7 +18,6 @@ const favicon: Favicon = icon ? await getFavicon(icon) : { kind: "none" };
 <LinkCard
   {...props}
   title={title}
-  description={description}
   imageSrc={image?.src}
   favicon={favicon}
   external

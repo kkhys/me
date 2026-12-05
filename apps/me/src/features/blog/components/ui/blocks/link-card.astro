@@ -15,7 +15,7 @@ const props = Astro.props;
 const isExternal = !props.href.startsWith(BASE_URL);
 const ownPostId = getOwnPostId(props.href);
 const ownPost = ownPostId ? await getOwnPostMetadata(ownPostId) : undefined;
-const { title, description, image, icon } = ownPost ?? (await getMetadata(props.href));
+const { title, image, icon } = ownPost ?? (await getMetadata(props.href));
 
 const favicon: Favicon = icon ? await getFavicon(icon) : { kind: "none" };
 ---
@@ -23,7 +23,6 @@ const favicon: Favicon = icon ? await getFavicon(icon) : { kind: "none" };
 <LinkCard
   {...props}
   title={title}
-  description={description}
   imageSrc={image?.src}
   favicon={favicon}
   external={isExternal}
