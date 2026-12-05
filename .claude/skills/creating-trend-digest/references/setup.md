@@ -1,16 +1,17 @@
 # セットアップ
 
-認証不要の8ソース (Hacker News, Lobsters, Reddit, GitHub Trending, Techmeme,
-はてなブックマーク, Zenn, Qiita) のみで動作する。追加設定なしで使い始められる。
+認証不要の6ソース (Hacker News, Lobsters, GitHub Trending, Techmeme,
+はてなブックマーク, Zenn) のみで動作する。追加設定なしで使い始められる。
 
-dev.to と Hugging Face Daily Papers は 2026-09-05 に対象から外した。fetcher
-は残してあり、config.json の `disabled_sources` (既定で `devto`, `hfpapers`)
-で無効化しているだけなので、復活させるには該当 id を外せばよい。無効化した
-ソースは raw.json に一切現れない (skipped 扱いにもならない)。
+dev.to と Hugging Face Daily Papers は 2026-09-05 に、Reddit は 2026-12-02
+に、Qiita は 2026-12-05 の分を最後に対象から外した。fetcher は残してあり、
+config.json の `disabled_sources` (既定で `devto`, `hfpapers`, `reddit`,
+`qiita`) で無効化しているだけなので、復活させるには該当 id を外せばよい。
+無効化したソースは raw.json に一切現れない (skipped 扱いにもならない)。
 
 ## 製品アップデート
 
-トレンド 8 ソースとは別に、7 製品のリリースノートを market `updates` の
+トレンド 6 ソースとは別に、7 製品のリリースノートを market `updates` の
 サービスとして取得する (fetch_trends.py の `UPDATE_PRODUCTS`)。認証不要。
 
 | id                 | フィード                                                                                                                                                                                                                                                                                                                         |
@@ -42,12 +43,19 @@ dev.to と Hugging Face Daily Papers は 2026-09-05 に対象から外した。f
 
 ## Qiita トークン (任意)
 
+既定で無効 (2026-12-05 の分を最後に外した)。以下は `disabled_sources` から
+`qiita` を外して復活させたときのための設定。
+
 未認証だと IP あたり 60リクエスト/時。1回の実行で最大26リクエスト使うため、
 同一時間内に何度も実行するなら
 https://qiita.com/settings/applications で read_qiita スコープのトークンを
 発行し `QIITA_ACCESS_TOKEN` に設定すると 1000/時 になる。
 
 ## Reddit について
+
+既定で無効。Reddit は 2026 年 11 月に RSS の提供を終了し、subreddit と記事の
+`.rss` は Atom の「Not Found」を 404 で返す (2026-11-18 以降の実行はすべて
+失敗)。以下は fetcher の仕様で、動く配信元が戻ったときのために残している。
 
 Reddit Data API (JSON) はアプリ作成が Responsible Builder Policy への同意・
 承認制でゲートされているため使わず、認証不要で公式提供されている RSS

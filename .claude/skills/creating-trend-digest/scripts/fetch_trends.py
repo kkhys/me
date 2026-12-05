@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Fetch trending items for the creating-trend-digest skill.
 
-Sources: Hacker News, Lobsters, Reddit, GitHub Trending, Techmeme, Hatena
-Bookmark, Zenn, Qiita. dev.to and Hugging Face Daily Papers keep their
-fetchers but sit in config.json's disabled_sources by default; a disabled
-source is left out of the run entirely. Stdlib only.
+Sources: Hacker News, Lobsters, GitHub Trending, Techmeme, Hatena Bookmark,
+Zenn. dev.to, Hugging Face Daily Papers, Reddit (whose RSS feeds ended in
+November 2026) and Qiita keep their fetchers but sit in config.json's
+disabled_sources by default; a disabled source is left out of the run
+entirely. Stdlib only.
 
 A second group of services, market "updates", collects the release notes of
 the products in UPDATE_PRODUCTS (Claude, OpenAI, Devin, Cursor, GitHub, Orca,
