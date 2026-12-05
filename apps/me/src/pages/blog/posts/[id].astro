@@ -6,7 +6,7 @@ import JsonLd from "#/components/seo/json-ld.astro";
 import ContentWrapper from "#/features/blog/components/content-wrapper.astro";
 import { getCategoryByTitle } from "#/features/blog/config/category";
 import { getPostCacheKey } from "#/features/blog/utils/cache-key";
-import { getPublicBlogEntries, toPostNavItem } from "#/features/blog/utils/entry";
+import { getPublicBlogEntries } from "#/features/blog/utils/entry";
 import BlogLayout from "#/layouts/blog-layout.astro";
 import { getBlogPostingSchema } from "#/lib/json-ld";
 import { BASE_URL } from "#/utils/base-url";
@@ -14,13 +14,10 @@ import { convertDateToString } from "#/utils/date";
 import { extractDescription } from "#/utils/extract-description";
 
 export const getStaticPaths = (async () => {
-  // Entries are sorted newest first, so the previous index is the newer post.
   const entries = await getPublicBlogEntries();
 
-  return entries.map((entry, index) => {
-    const newerPost = toPostNavItem(entries[index - 1]);
-    const olderPost = toPostNavItem(entries[index + 1]);
-    const cacheKey = getPostCacheKey(entries, entry, newerPost, olderPost);
+  return entries.map((entry) => {
+    const cacheKey = getPostCacheKey(entries, entry);
     const path = {
       params: {
         id: entry.id,
@@ -28,8 +25,6 @@ export const getStaticPaths = (async () => {
       props: {
         entry,
         description: extractDescription(entry.body ?? ""),
-        newerPost,
-        olderPost,
       },
     };
 
@@ -37,7 +32,7 @@ export const getStaticPaths = (async () => {
   });
 }) satisfies GetStaticPaths;
 
-const { entry, description, newerPost, olderPost } = Astro.props;
+const { entry, description } = Astro.props;
 const { Content, headings } = await render(entry);
 const publishedAtString = convertDateToString(entry.data.publishedAt);
 const updatedAtString = entry.data.updatedAt
@@ -86,7 +81,7 @@ const jsonLd = {
 };
 ---
 
-<BlogLayout id={entry.id} publishedAtString={publishedAtString} description={description} headings={headings} newerPost={newerPost} olderPost={olderPost} {...entry.data} updatedAtString={updatedAtString}>
+<BlogLayout id={entry.id} publishedAtString={publishedAtString} description={description} headings={headings} {...entry.data} updatedAtString={updatedAtString}>
   <JsonLd schema={jsonLd} slot='head' />
   <ContentWrapper content={Content} />
 </BlogLayout>

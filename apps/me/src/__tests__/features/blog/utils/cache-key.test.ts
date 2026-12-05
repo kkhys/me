@@ -90,54 +90,45 @@ describe("getPostCacheKey", () => {
   const target = createEntry("target", { digest: "d-target", tags: ["React"] });
   const sibling = createEntry("sibling", { digest: "d-sibling", tags: ["React"] });
   const unrelated = createEntry("unrelated", { digest: "d-unrelated", category: "Life" });
-  const nav = { id: "sibling", title: "title-sibling", emoji: "📝" };
 
   it("returns undefined when the entry has no digest", async () => {
     const { getPostCacheKey } = await loadModule();
     const noDigest = createEntry("no-digest");
 
-    expect(
-      getPostCacheKey(asEntries([noDigest]), asEntries([noDigest])[0]!, undefined, undefined),
-    ).toBeUndefined();
+    expect(getPostCacheKey(asEntries([noDigest]), asEntries([noDigest])[0]!)).toBeUndefined();
   });
 
   it("is deterministic across calls", async () => {
     const { getPostCacheKey } = await loadModule();
     const entries = asEntries([target, sibling, unrelated]);
 
-    expect(getPostCacheKey(entries, entries[0]!, nav, undefined)).toBe(
-      getPostCacheKey(entries, entries[0]!, nav, undefined),
-    );
+    expect(getPostCacheKey(entries, entries[0]!)).toBe(getPostCacheKey(entries, entries[0]!));
   });
 
-  it("changes when the entry body, a nav item, or a related post's displayed data changes", async () => {
+  it("changes when the entry body or a related post's displayed data changes", async () => {
     const { getPostCacheKey } = await loadModule();
     const entries = asEntries([target, sibling, unrelated]);
-    const base = getPostCacheKey(entries, entries[0]!, nav, undefined);
+    const base = getPostCacheKey(entries, entries[0]!);
 
     const edited = asEntries([
       createEntry("target", { digest: "d-target-2", tags: ["React"] }),
       sibling,
       unrelated,
     ]);
-    expect(getPostCacheKey(edited, edited[0]!, nav, undefined)).not.toBe(base);
-
-    expect(getPostCacheKey(entries, entries[0]!, { ...nav, title: "renamed" }, undefined)).not.toBe(
-      base,
-    );
+    expect(getPostCacheKey(edited, edited[0]!)).not.toBe(base);
 
     const renamedSibling = asEntries([
       target,
       createEntry("sibling", { digest: "d-sibling", tags: ["React"], title: "renamed" }),
       unrelated,
     ]);
-    expect(getPostCacheKey(renamedSibling, renamedSibling[0]!, nav, undefined)).not.toBe(base);
+    expect(getPostCacheKey(renamedSibling, renamedSibling[0]!)).not.toBe(base);
   });
 
   it("changes when a new related post appears but not when an unrelated post changes", async () => {
     const { getPostCacheKey } = await loadModule();
     const entries = asEntries([target, sibling, unrelated]);
-    const base = getPostCacheKey(entries, entries[0]!, nav, undefined);
+    const base = getPostCacheKey(entries, entries[0]!);
 
     const withNewRelated = asEntries([
       target,
@@ -145,25 +136,25 @@ describe("getPostCacheKey", () => {
       unrelated,
       createEntry("newcomer", { digest: "d-new", tags: ["React"] }),
     ]);
-    expect(getPostCacheKey(withNewRelated, withNewRelated[0]!, nav, undefined)).not.toBe(base);
+    expect(getPostCacheKey(withNewRelated, withNewRelated[0]!)).not.toBe(base);
 
     const unrelatedEdited = asEntries([
       target,
       sibling,
       createEntry("unrelated", { digest: "d-unrelated-2", category: "Life", title: "renamed" }),
     ]);
-    expect(getPostCacheKey(unrelatedEdited, unrelatedEdited[0]!, nav, undefined)).toBe(base);
+    expect(getPostCacheKey(unrelatedEdited, unrelatedEdited[0]!)).toBe(base);
   });
 
   it("ignores body-only edits of a related post", async () => {
     const { getPostCacheKey } = await loadModule();
     const entries = asEntries([target, sibling]);
-    const base = getPostCacheKey(entries, entries[0]!, nav, undefined);
+    const base = getPostCacheKey(entries, entries[0]!);
 
     const siblingBodyEdited = asEntries([
       target,
       createEntry("sibling", { digest: "d-sibling-2", tags: ["React"] }),
     ]);
-    expect(getPostCacheKey(siblingBodyEdited, siblingBodyEdited[0]!, nav, undefined)).toBe(base);
+    expect(getPostCacheKey(siblingBodyEdited, siblingBodyEdited[0]!)).toBe(base);
   });
 });

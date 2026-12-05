@@ -2,7 +2,6 @@ import { createHash } from "node:crypto";
 import type { GetStaticPathsItem } from "astro";
 import type { CollectionEntry } from "astro:content";
 import {
-  type PostNavItem,
   type RelatedPostsInput,
   scoreRelatedPosts,
   toListEntries,
@@ -22,8 +21,8 @@ export const toCacheKey = (value: unknown): string =>
     .digest("hex")
     .slice(0, 16);
 
-// The post page renders the entry, the prev/next nav items, and a related-post
-// list picked from the whole collection, so all three feed the key. Related
+// The post page renders the entry and a related-post list picked from the
+// whole collection, so both feed the key. Related
 // candidates are keyed on the fields the list displays (via `toListEntries`)
 // plus their score; a body-only edit elsewhere must not invalidate this page.
 // `digest` is set by the glob loader from the file contents; without one we
@@ -31,8 +30,6 @@ export const toCacheKey = (value: unknown): string =>
 export const getPostCacheKey = (
   entries: CollectionEntry<"blog">[],
   entry: CollectionEntry<"blog">,
-  newerPost: PostNavItem | undefined,
-  olderPost: PostNavItem | undefined,
 ): string | undefined => {
   if (entry.digest === undefined) {
     return undefined;
@@ -47,7 +44,7 @@ export const getPostCacheKey = (
   const relatedEntries = toListEntries(related.map(({ post }) => post));
   const relatedScores = related.map(({ score }) => score);
 
-  return toCacheKey([entry.digest, newerPost, olderPost, relatedEntries, relatedScores]);
+  return toCacheKey([entry.digest, relatedEntries, relatedScores]);
 };
 
 // `paginate()` has no cacheKey hook, so key each page on its full props. The

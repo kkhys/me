@@ -15,19 +15,19 @@ import { searchConfig } from "#/features/search/config";
 </button>
 
 <style>
-  /* Sits beside the hamburger (2.5rem wide at right 1rem) below the desktop
+  /* Sits beside the hamburger (1.5rem wide at right 1rem) below the desktop
      breakpoint; above it the hamburger disappears and the button takes the
-     corner, aligned with the fixed site brand's 2rem inset. */
+     corner, aligned with the fixed site brand's inset. */
   .search-button {
     position: fixed;
-    top: 1rem;
-    right: 4rem;
+    top: 1.5rem;
+    right: 3rem;
     z-index: 10;
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 2.5rem;
-    height: 2.5rem;
+    width: 1.5rem;
+    height: 1.5rem;
     appearance: none;
     padding: 0;
     background: var(--c-bg);
@@ -43,14 +43,22 @@ import { searchConfig } from "#/features/search/config";
   }
 
   .search-button svg {
-    width: 1.125rem;
-    height: 1.125rem;
+    width: 0.875rem;
+    height: 0.875rem;
+  }
+
+  /* The circle is 24px; extend the hit area to 32px without changing the
+     visual. The hamburger does the same, and the two stay 8px apart. */
+  .search-button::before {
+    content: "";
+    position: absolute;
+    inset: -0.25rem;
   }
 
   @media (width >= 1280px) {
     .search-button {
-      top: 1.25rem;
-      right: 2rem;
+      top: 1.75rem;
+      right: var(--chrome-inset);
     }
   }
 </style>

@@ -1,5 +1,4 @@
 ---
-import MoveUpRightIcon from "@kkhys/ui/icons/move-up-right.svg";
 import { navItems } from "#/config/navigation";
 import { normalizePathname } from "@kkhys/seo/pathname";
 
@@ -11,33 +10,17 @@ const isActive = (href: string) =>
 
 <nav class="site-nav" aria-label="サイトナビゲーション">
   <ul class="site-nav-list">
-    {navItems.map(({ label, href, isExternal }) => (
+    {navItems.map(({ label, href }) => (
       <li>
-        {isExternal ? (
-          <a
-            href={href}
-            target="_blank"
-            rel="noreferrer"
-            class="site-nav-link"
-            data-astro-prefetch="false"
-            data-umami-event="sidebar-nav"
-            data-umami-event-label={label}
-          >
-            {label}
-            <span class="sr-only">(新しいタブで開く)</span>
-            <MoveUpRightIcon class="site-nav-external-icon" />
-          </a>
-        ) : (
-          <a
-            href={href}
-            class:list={["site-nav-link", isActive(href) && "site-nav-link--active"]}
-            aria-current={isActive(href) ? "page" : undefined}
-            data-umami-event="sidebar-nav"
-            data-umami-event-label={label}
-          >
-            {label}
-          </a>
-        )}
+        <a
+          href={href}
+          class:list={["site-nav-link", isActive(href) && "site-nav-link--active"]}
+          aria-current={isActive(href) ? "page" : undefined}
+          data-umami-event="sidebar-nav"
+          data-umami-event-label={label}
+        >
+          {label}
+        </a>
       </li>
     ))}
   </ul>
@@ -58,33 +41,17 @@ const isActive = (href: string) =>
 <div id="site-menu" popover class="site-menu">
   <nav aria-label="サイトメニュー">
     <ul class="site-menu-list">
-      {navItems.map(({ label, href, isExternal }) => (
+      {navItems.map(({ label, href }) => (
         <li>
-          {isExternal ? (
-            <a
-              href={href}
-              target="_blank"
-              rel="noreferrer"
-              class="site-menu-link"
-              data-astro-prefetch="false"
-              data-umami-event="menu-nav"
-              data-umami-event-label={label}
-            >
-              {label}
-              <span class="sr-only">(新しいタブで開く)</span>
-              <MoveUpRightIcon class="site-nav-external-icon" />
-            </a>
-          ) : (
-            <a
-              href={href}
-              class:list={["site-menu-link", isActive(href) && "site-menu-link--active"]}
-              aria-current={isActive(href) ? "page" : undefined}
-              data-umami-event="menu-nav"
-              data-umami-event-label={label}
-            >
-              {label}
-            </a>
-          )}
+          <a
+            href={href}
+            class:list={["site-menu-link", isActive(href) && "site-menu-link--active"]}
+            aria-current={isActive(href) ? "page" : undefined}
+            data-umami-event="menu-nav"
+            data-umami-event-label={label}
+          >
+            {label}
+          </a>
         </li>
       ))}
     </ul>
@@ -102,7 +69,7 @@ const isActive = (href: string) =>
       position: fixed;
       /* Align with the content column's top padding (7rem at >=768px). */
       top: 7rem;
-      left: 2rem;
+      left: var(--chrome-inset);
     }
   }
 
@@ -137,17 +104,9 @@ const isActive = (href: string) =>
     font-weight: var(--fw-medium);
   }
 
-  .site-nav-external-icon {
-    display: inline-block;
-    margin-left: var(--space-1);
-    width: 0.625rem;
-    height: 0.625rem;
-    vertical-align: -0.05em;
-  }
-
   .menu-button {
     position: fixed;
-    top: 1rem;
+    top: 1.5rem;
     right: 1rem;
     /* The button is rendered at the top of <body>, so without a stacking
        order later content (e.g. code blocks) paints over it. */
@@ -155,8 +114,8 @@ const isActive = (href: string) =>
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 2.5rem;
-    height: 2.5rem;
+    width: 1.5rem;
+    height: 1.5rem;
     appearance: none;
     padding: 0;
     background: var(--c-bg);
@@ -173,8 +132,16 @@ const isActive = (href: string) =>
   }
 
   .menu-button svg {
-    width: 1.125rem;
-    height: 1.125rem;
+    width: 0.875rem;
+    height: 0.875rem;
+  }
+
+  /* The circle is 24px; extend the hit area to 32px without changing the
+     visual. */
+  .menu-button::before {
+    content: "";
+    position: absolute;
+    inset: -0.25rem;
   }
 
   @media (width >= 1280px) {
@@ -213,7 +180,7 @@ const isActive = (href: string) =>
      fall back to a fixed offset below where the trigger sits. */
   @supports not (anchor-name: --menu-button) {
     .site-menu {
-      inset: 4rem 1rem auto auto;
+      inset: 3.5rem 1rem auto auto;
     }
   }
 
