@@ -43,12 +43,16 @@ step).
   `[data-blur-load], .blur-load`).
 - `link-card.astro` — display-only compact OG link card (me / memo / design
   demo): a two-line title over the favicon + hostname row, and the og:image
-  flush with the right edge at the row's height. One row at every width; the
-  card is a size container and caps the image at 40% of its width (`cqi`,
-  cropped at the sides), so it never stacks. No description: the scraped one is not shown. Metadata fetching
-  stays in each app's data layer. Props extend `HTMLAttributes<"a">`: `href`
-  required, `title` / `imageSrc` / `favicon` / `external` optional; it does
-  the blur-up + responsive image work.
+  flush with the right edge at the row's height. The image keeps its own
+  ratio (1.91:1, 16:9, square), so it is never cropped short of half the
+  card's width: `inferRemoteSize` reads it at build time, and where that
+  cannot run (memo has no `image.remotePatterns`, the demo uses a local
+  path) the inline `onload` adopts the loaded image's ratio. One row at
+  every width; the card is a size container, and under 24rem the row gets
+  shorter instead of stacking. No description: the scraped one is not
+  shown. Metadata fetching stays in each app's data layer. Props extend
+  `HTMLAttributes<"a">`: `href` required, `title` / `imageSrc` / `favicon` /
+  `external` optional; it does the blur-up + responsive image work.
 - `favicon` (`src/favicon.ts`) — resolves a declared icon URL into the
   card's `favicon` prop at build time (raster → Astro image pipeline,
   ICO/SVG → data URI, anything dubious → the globe fallback), cached per

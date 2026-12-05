@@ -58,7 +58,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
           "5 アプリと共有パッケージで同一の値。プレースホルダは幅 20px、ぼかしは blur(36px)。",
         values: ["transition: filter 250ms ease-in-out", "filter: blur(36px)", "width: 20"],
         evidence: [
-          at("packages/ui/src/link-card.astro", 220),
+          at("packages/ui/src/link-card.astro", 243),
           at("apps/me/src/components/ui/image/image.astro", 160),
           at("packages/ui/src/blur-image.astro", 88),
           at("apps/lgtm/src/pages/[...page].astro", 237),
@@ -70,7 +70,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         values: ["scale(0.99)", "scale(0.98)", "scale(0.95)", "scale(0.9)"],
         evidence: [
           at("packages/styles/components.css", 33),
-          at("packages/ui/src/link-card.astro", 118),
+          at("packages/ui/src/link-card.astro", 136),
           at("apps/me/src/features/blog/components/ui/blocks/memo-card.astro", 155),
           at("apps/me/src/features/blog/components/ui/tag-cloud.astro", 59),
           at("apps/lgtm/src/pages/[...page].astro", 166),
@@ -98,7 +98,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
           "8 箇所で完全一致。ベタ塗りの --c-surface はメニュー項目など「明確に選択する」要素だけに使う。",
         values: ["background-color: oklch(from var(--c-surface) l c h / 50%)"],
         evidence: [
-          at("packages/ui/src/link-card.astro", 135),
+          at("packages/ui/src/link-card.astro", 155),
           at("apps/me/src/features/blog/components/ui/entry-list.astro", 109),
           at("apps/me/src/features/blog/components/ui/blocks/memo-card.astro", 169),
           at("apps/memo/src/features/search/components/search-dialog.astro", 46),
@@ -356,10 +356,10 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
       {
         rule: "コンテナクエリは局所レイアウトにだけ使う",
         detail:
-          "メディアクエリの代替ではない。alert ブロック、design のステージ列、link-card のサムネイル幅(cqi)。",
+          "メディアクエリの代替ではない。alert ブロック、design のステージ列、link-card の画像幅の上限(cqi)と狭いカードの行高。",
         evidence: [
           at("apps/me/src/features/blog/components/ui/blocks/alert-block.astro", 42),
-          at("packages/ui/src/link-card.astro", 110),
+          at("packages/ui/src/link-card.astro", 128),
         ],
       },
     ],
@@ -372,7 +372,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         rule: "blur-up はプレースホルダを背景に敷き、.image-loaded で blur(36px) を解く",
         values: ['getImage({ width: 20, height: 11, format: "avif" })', "filter: blur(36px)"],
         evidence: [
-          at("packages/ui/src/link-card.astro", 34),
+          at("packages/ui/src/link-card.astro", 46),
           at("packages/ui/src/blur-image.astro", 45),
           at("apps/me/src/components/ui/image/image.astro", 12),
         ],
@@ -403,14 +403,14 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
           at("apps/me/src/components/ui/image/image.astro", 33),
           at("apps/diary/src/components/diary-image.astro", 25),
           at("apps/art/src/components/work-figure.astro", 20),
-          at("packages/ui/src/link-card.astro", 92),
+          at("packages/ui/src/link-card.astro", 109),
         ],
       },
       {
         rule: "遅延読み込みは loading=lazy と decoding=async を対で。優先画像は eager + fetchpriority=high",
         values: ['loading="lazy" decoding="async"', 'loading="eager" fetchpriority="high"'],
         evidence: [
-          at("packages/ui/src/link-card.astro", 69),
+          at("packages/ui/src/link-card.astro", 86),
           at("apps/lgtm/src/pages/[...page].astro", 104),
           at("packages/ui/src/blur-image.astro", 67),
         ],
@@ -418,7 +418,10 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
       {
         rule: "CLS 回避のため aspect-ratio を CSS 変数で流し込む",
         values: ["aspect-ratio: var(--aspect-ratio)"],
-        evidence: [at("apps/me/src/components/ui/image/image.astro", 130)],
+        evidence: [
+          at("apps/me/src/components/ui/image/image.astro", 130),
+          at("packages/ui/src/link-card.astro", 228),
+        ],
       },
       {
         rule: "装飾画像と、キャプションが本文を持つ画像は alt を空にする",
@@ -428,7 +431,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         evidence: [
           at("apps/art/src/components/work-figure.astro", 16),
           at("apps/memo/src/components/profile-header.astro", 25),
-          at("packages/ui/src/link-card.astro", 57),
+          at("packages/ui/src/link-card.astro", 74),
           at("apps/me/src/utils/image-alt.ts", 6),
         ],
       },
@@ -523,7 +526,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
       {
         rule: "クリック可能なカードは user-select: none",
         evidence: [
-          at("packages/ui/src/link-card.astro", 111),
+          at("packages/ui/src/link-card.astro", 129),
           at("apps/me/src/components/ui/image/image.astro", 110),
         ],
       },
@@ -737,7 +740,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
       },
       {
         rule: "外部由来の画像(favicon)はダークでもライト地を敷く",
-        evidence: [at("packages/ui/src/link-card.astro", 186)],
+        evidence: [at("packages/ui/src/link-card.astro", 206)],
       },
       {
         rule: "box-shadow は原則 --shadow-sm だけ。多層の落ち影はモーダルとポップオーバーの 3 箇所に限る",
@@ -792,7 +795,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         rule: "行数を切るときは text-overflow ではなく -webkit-line-clamp",
         values: ["-webkit-line-clamp: 2", "-webkit-line-clamp: 1"],
         evidence: [
-          at("packages/ui/src/link-card.astro", 157),
+          at("packages/ui/src/link-card.astro", 177),
           at("apps/me/src/features/blog/components/ui/toc.astro", 185),
           at("apps/trends/src/components/source-toc.astro", 138),
         ],

@@ -56,6 +56,7 @@ src/
 public/
   favicon.svg                 # The only icon; linked by hand since HeadMeta runs with icons={false}
   preview/og.svg              # imageSrc of the LinkCard demo (no network at build time)
+  preview/og-square.svg       # 1:1 imageSrc of the LinkCard demo (ratio adopted on load)
   robots.txt
 vrt/
   pages.spec.ts               # Playwright full-page screenshots of all eight pages
