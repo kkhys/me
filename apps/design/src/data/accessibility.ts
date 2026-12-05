@@ -188,8 +188,8 @@ export const A11Y_GROUPS: ConventionGroup[] = [
         detail:
           'Safari は list-style: none のリストをリストとして読まない。kiso.css は list-style-type: "" で全体を守っているので、明示は me の /art のグリッドだけ。',
         evidence: [
-          at("apps/me/src/pages/art/index.astro", 57),
-          at("apps/me/src/pages/art/index.astro", 85),
+          at("apps/me/src/pages/art/index.astro", 65),
+          at("apps/me/src/pages/art/index.astro", 93),
         ],
       },
       {
@@ -215,7 +215,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
           "LGTM over <description>",
         ],
         evidence: [
-          at("apps/me/src/pages/art/index.astro", 63),
+          at("apps/me/src/pages/art/index.astro", 71),
           at("apps/diary/src/pages/index.astro", 39),
           at("apps/memo/src/components/thread-post.astro", 80),
           at("apps/me/src/features/art/components/art-figure.astro", 55),

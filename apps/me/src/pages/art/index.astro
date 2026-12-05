@@ -25,24 +25,32 @@ const description = "描いた絵とファッションデザインの作品集�
   <p class="page-description">{description}</p>
 
   {/* Arriving from a piece, its thumbnail takes over the image (see
-      art-layout). One outside the viewport would send the image flying off
-      screen, so only the thumbnails in view take part, until the transition
-      is over. The browser scrolls to the fragment only after this first
-      frame, so a fresh navigation to a thumbnail is scrolled here, ahead of
-      the check (a history traversal keeps the position it restores). Inline,
-      to be registered before the first frame. */}
+      art-layout). Only that thumbnail takes part, and only while it is in
+      view: one outside the viewport would send the image flying off screen,
+      and the other thumbnails, each a layer of its own in the transition,
+      would paint over the image as it lands. They get their names back when
+      the transition is over. The browser scrolls to the fragment only after
+      this first frame, so a fresh navigation to a thumbnail is scrolled
+      here, ahead of the check (a history traversal keeps the position it
+      restores). Inline, to be registered before the first frame. */}
   <script is:inline>
     addEventListener("pagereveal", (event) => {
       if (!event.viewTransition) return;
-      if (location.hash && globalThis.navigation?.activation?.navigationType === "push") {
+      const activation = globalThis.navigation?.activation;
+      if (location.hash && activation?.navigationType === "push") {
         document
           .querySelector(`#${CSS.escape(location.hash.slice(1))}`)
           ?.scrollIntoView({ behavior: "instant" });
       }
+      // Without the Navigation API the piece we came from is unknown: every
+      // thumbnail in view keeps its name, and the one that matches morphs.
+      const from = activation?.from ? new URL(activation.from.url).pathname : undefined;
       const skipped = [];
-      for (const image of document.querySelectorAll(".thumb .blur-image")) {
+      for (const thumb of document.querySelectorAll(".thumb")) {
+        const image = thumb.querySelector(".blur-image");
         const { top, bottom } = image.getBoundingClientRect();
-        if (bottom > 0 && top < innerHeight) continue;
+        const inView = bottom > 0 && top < innerHeight;
+        if (inView && (from === undefined || thumb.pathname === from)) continue;
         skipped.push([image, image.style.viewTransitionName]);
         image.style.viewTransitionName = "none";
       }

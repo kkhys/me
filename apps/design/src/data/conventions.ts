@@ -316,7 +316,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         values: ["(width >= 640px)", "(width >= 768px)", "(width >= 1280px)"],
         evidence: [
           at("apps/me/src/layouts/base-layout.astro", 86),
-          at("apps/me/src/pages/art/index.astro", 182),
+          at("apps/me/src/pages/art/index.astro", 190),
           at("apps/diary/src/layouts/base-layout.astro", 85),
         ],
       },
@@ -772,7 +772,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         evidence: [
           at("apps/me/src/features/blog/components/ui/blocks/heading.astro", 25),
           at("apps/trends/src/components/source-card.astro", 49),
-          at("apps/me/src/pages/art/index.astro", 170),
+          at("apps/me/src/pages/art/index.astro", 178),
         ],
       },
       {
