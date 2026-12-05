@@ -309,7 +309,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
         detail:
           "link-card はカード全体が a。memo のフィードはカード全体クリックを持たない。本文は一覧で読み切れるうえ、誤タップで無限スクロールの位置を失うので、投稿への入口は日時のリンクに絞る。",
         evidence: [
-          at("packages/ui/src/link-card.astro", 44),
+          at("packages/ui/src/link-card.astro", 42),
           at("apps/memo/src/components/post-header.astro", 33),
           at("apps/memo/src/components/quote-embed.astro", 39),
         ],
@@ -361,7 +361,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
         evidence: [
           at("apps/me/src/features/blog/components/link-handler.astro", 25),
           at("apps/me/src/features/blog/components/ui/entry-list.astro", 40),
-          at("packages/ui/src/link-card.astro", 53),
+          at("packages/ui/src/link-card.astro", 51),
           at("apps/trends/src/components/item-row.astro", 35),
           at("apps/memo/astro.config.ts", 49),
         ],

@@ -97,7 +97,6 @@ const favicon = { kind: "inline", src: `data:image/svg+xml,${encodeURIComponent(
         <LinkCard
           href="https://kkhys.me"
           title="Keisuke Hayashi"
-          description="Software Engineer based in Tokyo."
           imageSrc="/preview/og.svg"
           favicon={favicon}
           external
@@ -108,13 +107,17 @@ const favicon = { kind: "inline", src: `data:image/svg+xml,${encodeURIComponent(
         <LinkCard
           href="https://kkhys.me"
           title="Keisuke Hayashi"
-          description="Software Engineer based in Tokyo."
           external
         />
       </figure>
       <figure>
-        <figcaption>タイトルのみ(内部リンク)</figcaption>
-        <LinkCard href="https://memo.kkhys.me/some-thread" title="memo のスレッド" />
+        <figcaption>長いタイトルは 2 行で切る(内部リンク)</figcaption>
+        <LinkCard
+          href="https://kkhys.me/blog/posts/example"
+          title="ストライプジャケットの製作日記(8/9)|肩入れと衿ぐり編、そして袖付けの前に確かめておきたい肩線と衿ぐりの寸法のこと"
+          imageSrc="/preview/og.svg"
+          favicon={favicon}
+        />
       </figure>
     </div>
   )

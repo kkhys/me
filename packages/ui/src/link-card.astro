@@ -8,7 +8,6 @@ import GlobeIcon from "./icons/globe.svg";
 interface Props extends HTMLAttributes<"a"> {
   href: string;
   title?: string | undefined;
-  description?: string | undefined;
   /** og:image URL, already validated by the consumer's metadata layer. */
   imageSrc?: string | undefined;
   favicon?: Favicon | undefined;
@@ -19,7 +18,6 @@ interface Props extends HTMLAttributes<"a"> {
 const {
   href,
   title,
-  description,
   imageSrc,
   favicon = { kind: "none" },
   external = false,
@@ -51,9 +49,6 @@ if (imageSrc) {
       <span class="link-card-title">
       <span class="link-card-title-text">{title}</span>
       {external && <span class="sr-only">(新しいタブで開く)</span>}
-      </span>
-      <span class="link-card-description">
-      {description}
       </span>
       <div class="link-card-domain">
         {favicon.kind === "remote" ? (
@@ -94,8 +89,8 @@ if (imageSrc) {
                 alt={`${title}のカバー画像`}
                 width={1200}
                 height={630}
-                widths={[230, 460, 690, 920, 1200]}
-                sizes="(max-width: 639.98px) 100vw, 230px"
+                widths={[120, 240, 360]}
+                sizes="7.5rem"
                 format="avif"
                 class="link-card-img"
                 {...blurLoadHandlers(".link-card-blur-load")}
@@ -107,9 +102,12 @@ if (imageSrc) {
 </div>
 
 <style>
+  /* A size container so the thumbnail can follow the card's own width: the
+     card also sits in memo's threads and quote embeds, far narrower than a
+     blog column. */
   .link-card {
+    container-type: inline-size;
     user-select: none;
-    overflow: hidden;
     border-radius: var(--radius-md);
     border: 1px solid var(--c-border);
     transition: transform 0.15s ease;
@@ -119,15 +117,16 @@ if (imageSrc) {
     transform: scale(0.99);
   }
 
-  /* Mobile: stack vertically with the image on top (image is the last child,
-     so column-reverse lifts it above the text). */
+  /* One row at every width: text first, thumbnail after it. The radius is
+     repeated here, not clipped by the wrapper, so the focus ring stays whole. */
   .link-card-inner {
     display: flex;
-    flex-direction: column-reverse;
-    width: 100%;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    border-radius: inherit;
     color: inherit;
     text-decoration: none;
-    box-shadow: var(--shadow-sm);
     transition: background-color 0.2s;
   }
 
@@ -136,20 +135,18 @@ if (imageSrc) {
   }
 
   .link-card-content {
+    flex: 1;
     min-width: 0;
-    width: 100%;
-    padding: var(--space-2) var(--space-4);
   }
 
   /* Explicit so the card renders the same in every host: me's .prose is
      already --fs-sm, but memo mounts it under the 1rem body. */
   .link-card-title {
     display: block;
-    max-height: 3rem;
     overflow-wrap: break-word;
     font-size: var(--fs-sm);
     font-weight: var(--fw-medium);
-    line-height: 1.625;
+    line-height: var(--lh-sm);
   }
 
   .link-card-title-text {
@@ -159,28 +156,18 @@ if (imageSrc) {
     overflow: hidden;
   }
 
-  .link-card-description {
-    display: block;
-    margin-top: var(--space-2);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    overflow-wrap: break-word;
-    font-size: var(--fs-xs);
-    color: var(--c-sub);
-  }
-
   .link-card-domain {
     display: flex;
     align-items: center;
-    margin-top: var(--space-2);
+    gap: var(--space-1);
+    margin-top: var(--space-1);
+    color: var(--c-sub);
   }
 
   .link-card-globe {
     width: 0.75rem;
     height: 0.75rem;
     flex-shrink: 0;
-    margin-top: 1.5px;
   }
 
   /* Slightly larger than the globe fallback so the glyph stays legible inside
@@ -191,7 +178,6 @@ if (imageSrc) {
     width: 0.875rem;
     height: 0.875rem;
     flex-shrink: 0;
-    margin-top: 1.5px;
     padding: 1.5px;
     border-radius: 3px;
     background-color: light-dark(var(--uchu-yang), var(--uchu-gray-3));
@@ -199,20 +185,24 @@ if (imageSrc) {
   }
 
   .link-card-hostname {
-    margin-left: var(--space-1);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     font-size: var(--fs-xs);
+    line-height: var(--lh-sm);
   }
 
-  /* Mobile: full-width banner on top, kept at the standard OG ratio.
-     overflow: hidden clips the blur halo so it doesn't bleed past the image
-     box into the adjacent text on the desktop horizontal layout.
-     The divider keeps near-white OG images from blending into the card
-     background in light mode; it sits on the edge facing the text. */
+  /* A thumbnail at the standard OG ratio, as tall as a two-line title with
+     its domain row at full width and narrower with the card. overflow: hidden
+     clips the blur halo; the hairline keeps a near-white OG image from
+     blending into the card in light mode. */
   .link-card-image {
-    width: 100%;
+    flex-shrink: 0;
+    width: clamp(4.5rem, 30cqi, 7.5rem);
     aspect-ratio: 40 / 21;
     overflow: hidden;
-    border-bottom: 1px solid var(--c-border);
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--c-border);
   }
 
   .link-card-blur-load {
@@ -235,26 +225,5 @@ if (imageSrc) {
     width: 100%;
     height: 100%;
     object-fit: cover;
-  }
-
-  /* Desktop: horizontal row with the image beside the text, same ratio. */
-  @media (width >= 640px) {
-    .link-card-inner {
-      flex-direction: row;
-      height: 120px;
-      align-items: center;
-    }
-
-    .link-card-content {
-      flex: 1;
-      width: auto;
-    }
-
-    .link-card-image {
-      width: auto;
-      height: 100%;
-      border-bottom: none;
-      border-left: 1px solid var(--c-border);
-    }
   }
 </style>
