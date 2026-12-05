@@ -59,6 +59,13 @@ h6 {
   overflow-wrap: anywhere;
 }
 
+/* kiso.css sets `text-decoration-inset: auto` on links, which insets the
+   underline at every text fragment; BudouX splits link text at each <wbr>,
+   so the underline would break between phrases. */
+.budoux :any-link {
+  text-decoration-inset: 0;
+}
+
 .palt {
   font-feature-settings: "palt";
 }
