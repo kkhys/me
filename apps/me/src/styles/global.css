@@ -145,13 +145,38 @@
     }
 
     & .copy button {
+      width: 2rem !important;
+      height: 2rem !important;
       border-radius: var(--radius-md) !important;
 
+      @media (hover: hover) {
+        width: 1.5rem !important;
+        height: 1.5rem !important;
+      }
+
       &::after {
-        mask-size: 0.8rem;
+        mask-size: 0.75rem;
         mask-position: center;
         margin: 0 !important;
       }
+    }
+
+    /* Copying swaps the icon for a check instead of showing the tooltip. The
+       "Copied!" text stays for screen readers, and keeps its opacity fade:
+       the plugin removes the message once that has run. */
+    & .copy .feedback {
+      position: absolute !important;
+      width: 1px !important;
+      height: 1px !important;
+      padding: 0 !important;
+      margin: -1px !important;
+      overflow: hidden !important;
+      clip-path: inset(50%) !important;
+      white-space: nowrap !important;
+    }
+
+    & .copy:has(.feedback.show) button::after {
+      mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") !important;
     }
   }
 }
