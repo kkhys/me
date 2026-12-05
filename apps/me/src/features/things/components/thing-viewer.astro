@@ -1,0 +1,354 @@
+---
+import type { ImageMetadata } from "astro";
+import BlurImage from "@kkhys/ui/blur-image.astro";
+import Budoux from "@kkhys/ui/budoux.astro";
+import ArrowLeftIcon from "@kkhys/ui/icons/arrow-left.svg";
+import MoveUpRightIcon from "@kkhys/ui/icons/move-up-right.svg";
+
+/* Full-screen detail view of the things grid: one slide per thing in a
+   native scroll-snap track, so a swipe moves between things on touch and
+   the buttons / arrow keys do the same elsewhere. Opening, closing and the
+   URL fragment are wired by the script in pages/things.astro. */
+interface Props {
+  things: {
+    id: string;
+    name: string;
+    brand?: string | undefined;
+    category: string;
+    categoryLabel: string;
+    image: ImageMetadata;
+    note: string;
+    post?: { id: string; title: string } | undefined;
+    url?: string | undefined;
+  }[];
+}
+
+const { things } = Astro.props;
+---
+
+<dialog class="viewer" aria-label="アイテムの詳細" data-viewer>
+  <section class="viewer-carousel" aria-roledescription="carousel" aria-label="アイテム">
+    <header class="viewer-bar">
+      <button type="button" class="btn btn--ghost btn--size-sm viewer-close" data-viewer-close>
+        閉じる
+      </button>
+      <p class="viewer-count" aria-hidden="true">
+        <span data-viewer-current>01</span> / <span data-viewer-total>{String(things.length).padStart(2, "0")}</span>
+      </p>
+      <div class="viewer-steps">
+        <button
+          type="button"
+          class="btn btn--outline btn--size-icon viewer-step"
+          data-viewer-step="-1"
+          aria-label="前のアイテム"
+        >
+          <ArrowLeftIcon />
+        </button>
+        <button
+          type="button"
+          class="btn btn--outline btn--size-icon viewer-step"
+          data-viewer-step="1"
+          aria-label="次のアイテム"
+        >
+          <ArrowLeftIcon class="viewer-step-next" />
+        </button>
+      </div>
+    </header>
+    <div class="viewer-track" tabindex="0" role="group" aria-label="スライド" data-viewer-track>
+      {things.map(({ id, name, brand, category, categoryLabel, image, note, post, url }, index) => (
+        <article
+          class="viewer-slide"
+          role="group"
+          aria-roledescription="slide"
+          aria-label={`${things.length}件中${index + 1}件目`}
+          data-thing={id}
+          data-category={category}
+          data-name={name}
+        >
+          <div class="viewer-figure" style={`--ratio: ${image.width / image.height}`}>
+            <BlurImage
+              src={image}
+              alt={name}
+              widths={[640, 960, 1280, 1792]}
+              sizes="(min-width: 60rem) 56rem, 100vw"
+              radius="var(--radius-lg)"
+              framed
+            />
+          </div>
+          <div class="viewer-body">
+            <div>
+              {brand && <p class="viewer-brand">{brand}</p>}
+              <h2 class="viewer-name">{name}</h2>
+              <Budoux><p class="viewer-note">{note}</p></Budoux>
+            </div>
+            <dl class="viewer-meta">
+              <div>
+                <dt>Category</dt>
+                <dd>{categoryLabel}</dd>
+              </div>
+              {post && (
+                <div>
+                  <dt>Post</dt>
+                  <dd><a href={`/blog/posts/${post.id}`} class="viewer-link">{post.title}</a></dd>
+                </div>
+              )}
+              {url && (
+                <div>
+                  <dt>Link</dt>
+                  <dd>
+                    <a
+                      href={url}
+                      target="_blank"
+                      rel="noreferrer"
+                      class="viewer-link"
+                      data-umami-event="thing-link"
+                      data-umami-event-id={id}
+                    >
+                      製品ページ<span class="sr-only">(新しいタブで開く)</span><MoveUpRightIcon class="viewer-external-icon" />
+                    </a>
+                  </dd>
+                </div>
+              )}
+            </dl>
+          </div>
+        </article>
+      ))}
+    </div>
+    <p class="sr-only" role="status" data-viewer-status></p>
+  </section>
+</dialog>
+
+<style>
+  /* Same lock as the search dialog: only overflow changes, and the base
+     styles' `scrollbar-gutter: stable both-edges` keeps the page from
+     shifting. */
+  :global(html:has(.viewer:modal)) {
+    overflow: hidden;
+  }
+
+  .viewer {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    overscroll-behavior: contain;
+    border: none;
+    /* The grid stays faintly visible behind the detail view. */
+    background: oklch(from var(--c-bg) l c h / 85%);
+    backdrop-filter: blur(40px);
+    color: var(--c-text);
+    opacity: 1;
+    transition:
+      opacity 0.2s,
+      display 0.2s allow-discrete,
+      overlay 0.2s allow-discrete;
+  }
+
+  @starting-style {
+    .viewer[open] {
+      opacity: 0;
+    }
+  }
+
+  .viewer:not([open]) {
+    opacity: 0;
+  }
+
+  /* Set by the page script where view transitions run: the transition
+     already animates the dialog, and a fade on top would leave a ghost of
+     the photo while it morphs back into its tile. */
+  .viewer[data-instant] {
+    transition: none;
+  }
+
+  .viewer::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
+    background: transparent;
+  }
+
+  .viewer-carousel {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    height: 100%;
+  }
+
+  .viewer-bar {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    padding: var(--space-3) var(--space-4);
+  }
+
+  .viewer-close {
+    justify-self: start;
+    color: var(--c-sub);
+  }
+
+  .viewer-count {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    font-variant-numeric: tabular-nums;
+    color: var(--c-sub);
+  }
+
+  .viewer-steps {
+    display: flex;
+    justify-self: end;
+    gap: var(--space-2);
+  }
+
+  .viewer-step {
+    border-radius: var(--radius-full);
+    background-color: transparent;
+    box-shadow: none;
+    touch-action: manipulation;
+  }
+
+  /* aria-disabled rather than disabled: a button that disables itself
+     while focused drops keyboard focus out of the dialog. */
+  .viewer-step[aria-disabled="true"] {
+    pointer-events: none;
+    opacity: 0.5;
+  }
+
+  .viewer-step-next {
+    rotate: 180deg;
+  }
+
+  .viewer-track {
+    /* Makes the track the slides' offsetParent, which the script measures against. */
+    position: relative;
+    display: flex;
+    overflow: auto hidden;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    touch-action: manipulation;
+  }
+
+  .viewer-track::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* The dialog clips its overflow, so draw the ring inset. */
+  .viewer-track:focus-visible {
+    outline-offset: calc(-1 * var(--ring-width));
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .viewer-track {
+      scroll-behavior: smooth;
+    }
+  }
+
+  .viewer-slide {
+    display: grid;
+    flex: 0 0 100%;
+    align-content: safe center;
+    justify-items: center;
+    gap: var(--space-8);
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    padding: var(--space-4) var(--space-4) var(--space-12);
+    scroll-snap-align: center;
+    scroll-snap-stop: always;
+  }
+
+  .viewer-slide[hidden] {
+    display: none;
+  }
+
+  /* As large as the viewport allows while the text below stays in view:
+     capped by the wide-image width (56rem) and by 56% of the viewport height. */
+  .viewer-figure {
+    width: min(100%, 56rem, calc(56dvh * var(--ratio)));
+  }
+
+  .viewer-body {
+    display: grid;
+    gap: var(--space-6);
+    width: min(100%, var(--content-width));
+  }
+
+  @media (width >= 768px) {
+    .viewer-body {
+      grid-template-columns: minmax(0, 1fr) 15rem;
+      gap: var(--space-12);
+    }
+  }
+
+  .viewer-brand {
+    margin: 0;
+    font-size: var(--fs-xs);
+    color: var(--c-sub);
+  }
+
+  .viewer-name {
+    margin: var(--space-1) 0 0;
+    font-size: var(--fs-lg);
+    font-weight: var(--fw-medium);
+    line-height: var(--lh-xs);
+  }
+
+  .viewer-note {
+    margin: var(--space-3) 0 0;
+    font-size: var(--fs-sm);
+    line-height: var(--lh-base);
+    color: var(--c-prose-text);
+  }
+
+  .viewer-meta {
+    margin: 0;
+    border-top: 1px solid var(--c-border);
+    font-size: var(--fs-xs);
+    line-height: var(--lh-sm);
+  }
+
+  .viewer-meta > div {
+    display: grid;
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+    gap: var(--space-3);
+    align-items: baseline;
+    padding-block: var(--space-2);
+    border-bottom: 1px solid var(--c-border);
+  }
+
+  .viewer-meta dt {
+    font-family: var(--font-mono);
+    font-size: var(--fs-2xs);
+    letter-spacing: 0.02em;
+    color: var(--c-sub);
+  }
+
+  .viewer-meta dd {
+    margin: 0;
+  }
+
+  .viewer-link {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-color: oklch(from var(--c-sub) l c h / 50%);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+    transition: text-decoration-color 0.2s;
+  }
+
+  .viewer-link:hover {
+    text-decoration-color: var(--c-text);
+  }
+
+  .viewer-external-icon {
+    display: inline-block;
+    margin-left: var(--space-1);
+    width: 0.625rem;
+    height: 0.625rem;
+    vertical-align: -0.05em;
+  }
+</style>

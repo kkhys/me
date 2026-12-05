@@ -1,10 +1,12 @@
 import type { APIRoute } from "astro";
+import { getFeatures } from "#/config/feature";
 import { me, siteConfig } from "#/config/site";
 import { sites } from "#/config/sites";
 import { getPublicBlogEntries } from "#/features/blog/utils/entry";
 import { BASE_URL } from "#/utils/base-url";
 
 const blogEntries = await getPublicBlogEntries();
+const features = getFeatures(import.meta.env.DEV);
 
 const getLlmsTxt = () => `# ${siteConfig.title}'s website
 
@@ -15,7 +17,7 @@ ${blogEntries.map((entry) => `- [${entry.data.title}](${BASE_URL}/blog/posts/${e
 ## Other
 
 - [About me](${BASE_URL}/about)
-- [Bucket list](${BASE_URL}/bucket-list)
+- [Bucket list](${BASE_URL}/bucket-list)${features.things ? `\n- [Things](${BASE_URL}/things)` : ""}
 
 ## Sites
 

@@ -67,7 +67,7 @@ apps/me/
 │   ├── styles/           # Global styles (global.css, prose.css)
 │   ├── utils/            # Pure helper functions
 │   └── content.config.ts # Content schema definitions
-├── me-content/           # Blog MDX + bucket-list YAML (Git submodule)
+├── me-content/           # Blog MDX + bucket-list / things YAML (Git submodule)
 └── scripts/              # create-entry, render-mermaid
 ```
 

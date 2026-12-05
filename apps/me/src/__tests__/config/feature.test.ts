@@ -1,0 +1,12 @@
+import { describe, expect, it } from "vitest";
+import { getFeatures } from "#/config/feature";
+
+describe("getFeatures", () => {
+  it("turns unreleased features on in development", () => {
+    expect(getFeatures(true).things).toBe(true);
+  });
+
+  it("keeps unreleased features out of a build", () => {
+    expect(getFeatures(false).things).toBe(false);
+  });
+});
