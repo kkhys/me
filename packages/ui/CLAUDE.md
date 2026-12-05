@@ -43,9 +43,9 @@ step).
   `[data-blur-load], .blur-load`).
 - `link-card.astro` — display-only compact OG link card (me / memo / design
   demo): a two-line title over the favicon + hostname row, and the og:image
-  as a small thumbnail on the right. One row at every width; the card is a
-  size container and the thumbnail narrows with it (`cqi`), so it never
-  stacks. No description: the scraped one is not shown. Metadata fetching
+  flush with the right edge at the row's height. One row at every width; the
+  card is a size container and caps the image at 40% of its width (`cqi`,
+  cropped at the sides), so it never stacks. No description: the scraped one is not shown. Metadata fetching
   stays in each app's data layer. Props extend `HTMLAttributes<"a">`: `href`
   required, `title` / `imageSrc` / `favicon` / `external` optional; it does
   the blur-up + responsive image work.

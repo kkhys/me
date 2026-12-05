@@ -89,9 +89,10 @@ if (imageSrc) {
                 alt={`${title}のカバー画像`}
                 width={1200}
                 height={630}
-                widths={[120, 240, 360]}
-                sizes="7.5rem"
+                widths={[168, 336, 504]}
+                sizes="10.5rem"
                 format="avif"
+                quality={80}
                 class="link-card-img"
                 {...blurLoadHandlers(".link-card-blur-load")}
             />
@@ -117,13 +118,13 @@ if (imageSrc) {
     transform: scale(0.99);
   }
 
-  /* One row at every width: text first, thumbnail after it. The radius is
-     repeated here, not clipped by the wrapper, so the focus ring stays whole. */
+  /* One row at every width: text first, image after it. The height is that of
+     a two-line title with its domain row, so a one-line title does not make
+     the image shorter. The radius is repeated here, not clipped by the
+     wrapper, so the focus ring stays whole. */
   .link-card-inner {
     display: flex;
-    align-items: center;
-    gap: var(--space-3);
-    padding: var(--space-3) var(--space-4);
+    min-height: 5.5rem;
     border-radius: inherit;
     color: inherit;
     text-decoration: none;
@@ -136,7 +137,9 @@ if (imageSrc) {
 
   .link-card-content {
     flex: 1;
+    align-self: center;
     min-width: 0;
+    padding: var(--space-3) var(--space-4);
   }
 
   /* Explicit so the card renders the same in every host: me's .prose is
@@ -192,22 +195,24 @@ if (imageSrc) {
     line-height: var(--lh-sm);
   }
 
-  /* A thumbnail at the standard OG ratio, as tall as a two-line title with
-     its domain row at full width and narrower with the card. overflow: hidden
-     clips the blur halo; the hairline keeps a near-white OG image from
-     blending into the card in light mode. */
+  /* Flush with the card's edge. 10.5rem is the standard OG ratio (40:21) at
+     the row's 5.5rem; a narrow card caps the width, and the image is cropped
+     at the sides instead of squeezing the title. overflow: hidden clips the
+     blur halo and rounds the outer corners; the divider keeps a near-white OG
+     image from blending into the card in light mode. */
   .link-card-image {
+    position: relative;
     flex-shrink: 0;
-    width: clamp(4.5rem, 30cqi, 7.5rem);
-    aspect-ratio: 40 / 21;
+    width: min(40cqi, 10.5rem);
     overflow: hidden;
-    border-radius: var(--radius-sm);
-    border: 1px solid var(--c-border);
+    border-left: 1px solid var(--c-border);
+    border-radius: 0 calc(var(--radius-md) - 1px) calc(var(--radius-md) - 1px) 0;
   }
 
+  /* Out of flow, so the image takes the row's height and never sets it. */
   .link-card-blur-load {
-    width: 100%;
-    height: 100%;
+    position: absolute;
+    inset: 0;
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
