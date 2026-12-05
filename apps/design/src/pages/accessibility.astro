@@ -221,8 +221,8 @@ const totalRules = A11Y_GROUPS.reduce((sum, group) => sum + group.items.length, 
       は触らない。唯一の時間ベースでないアニメーションが端フェードのマスクで、これは利用者のスクロールに従うだけだから。
     </p>
     <p>
-      装飾的な動きは局所で opt-in する。art のページ間 view transition は
-      <code>prefers-reduced-motion: no-preference</code> の中でだけ宣言され(<SourceRefs text="apps/art/src/layouts/base-layout.astro:30" />)、
+      装飾的な動きは局所で opt-in する。me の /art のページ間 view transition は
+      <code>prefers-reduced-motion: no-preference</code> の中でだけ宣言され(<SourceRefs text="apps/me/src/layouts/art-layout.astro:28" />)、
       me の 404 の WebGL 演出は <code>matchMedia</code> で同じ設定を読む(<SourceRefs text="apps/me/src/features/pages/components/not-found-art.astro:191" />)。
       popover と dialog の開閉は 0.2s の移動 4〜8px。自動再生や点滅、視差はどのサイトにもない。
     </p>

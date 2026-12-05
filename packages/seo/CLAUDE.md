@@ -1,8 +1,9 @@
 # CLAUDE.md
 
 `@kkhys/seo` — BaseSEO / OpenGraph / TwitterCard Astro primitives,
-consumed as source by all seven apps: me, memo, lgtm (via thin app-local
-adapters in `src/components/seo/`), diary, art, trends (directly in their
+consumed as source by all six apps: me, memo, lgtm (via thin app-local
+adapters in `src/components/seo/`; me's /art layout also uses OpenGraph and
+TwitterCard directly for its JPEG image), diary, trends (directly in their
 layouts), and design (BaseSEO only). `@kkhys/search` also imports
 `normalizePathname` for result hrefs.
 
@@ -33,5 +34,5 @@ layouts), and design (BaseSEO only). `@kkhys/search` also imports
   `Astro.url.pathname` reintroduces the `.html` suffix.
 - `check` runs tsc over the `.ts` sources only; the `.astro` components
   are type-checked by each consuming app's `astro check`.
-- API changes ripple into seven apps and `@kkhys/search` — grep consumers
+- API changes ripple into six apps and `@kkhys/search` — grep consumers
   before changing props.

@@ -102,7 +102,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
       {
         rule: "スキップリンクを body の先頭に置き、main#main へ飛ばす",
         detail:
-          "共有 SkipLink。フォーカスされるまで sr-only で、Tab の 1 回目に左上へ現れる。ラベルはページの言語で渡す。ヘッダーが本文の中にある art と diary には置かない。",
+          "共有 SkipLink。フォーカスされるまで sr-only で、Tab の 1 回目に左上へ現れる。ラベルはページの言語で渡す。ヘッダーが本文の中にある diary には置かない。",
         values: ['<SkipLink label="本文へ移動" />', '<main id="main">'],
         evidence: [
           at("packages/ui/src/skip-link.astro", 15),
@@ -119,12 +119,11 @@ export const A11Y_GROUPS: ConventionGroup[] = [
     title: "Structure",
     items: [
       {
-        rule: "html lang は文書の言語。日本語サイトは ja、英語だけの art と lgtm は en",
+        rule: "html lang は文書の言語。日本語サイトは ja、英語だけの lgtm は en",
         detail: "lgtm の法務ページは日本語版があるので、レイアウトが lang を prop で受ける。",
         evidence: [
           at("apps/me/src/layouts/base-layout.astro", 20),
           at("apps/memo/src/layouts/layout.astro", 12),
-          at("apps/art/src/layouts/base-layout.astro", 23),
           at("apps/lgtm/src/layouts/layout.astro", 25),
           at("apps/lgtm/src/components/legal-page.astro", 27),
         ],
@@ -149,7 +148,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
           at("apps/me/src/components/ui/site-nav.astro", 11),
           at("apps/me/src/features/blog/components/ui/toc.astro", 15),
           at("apps/trends/src/components/date-nav.astro", 13),
-          at("apps/art/src/components/pager.astro", 16),
+          at("apps/me/src/features/art/components/pager.astro", 16),
           at("packages/ui/src/site-footer.astro", 17),
         ],
       },
@@ -187,10 +186,10 @@ export const A11Y_GROUPS: ConventionGroup[] = [
       {
         rule: 'list-style を消したリストには role="list"',
         detail:
-          'Safari は list-style: none のリストをリストとして読まない。kiso.css は list-style-type: "" で全体を守っているので、明示は art のグリッドだけ。',
+          'Safari は list-style: none のリストをリストとして読まない。kiso.css は list-style-type: "" で全体を守っているので、明示は me の /art のグリッドだけ。',
         evidence: [
-          at("apps/art/src/pages/index.astro", 22),
-          at("apps/art/src/pages/index.astro", 51),
+          at("apps/me/src/pages/art/index.astro", 57),
+          at("apps/me/src/pages/art/index.astro", 85),
         ],
       },
       {
@@ -209,17 +208,17 @@ export const A11Y_GROUPS: ConventionGroup[] = [
       {
         rule: "alt は 3 通り: 内容を表す文、空、キャプションに任せて空",
         detail:
-          'art の一覧は作品名、diary は日付と番号、アバターは人名。figcaption が本文を持つ図版と装飾は alt="" で二重読みを避ける。me の図版はキャプションが alt と同文のときだけ空にし、別文なら alt を残す。memo の添付は frontmatter の images[].alt、lgtm はエントリの description.txt を "LGTM over …" にして alt にする。',
+          'me の /art の一覧は作品名、diary は日付と番号、アバターは人名。figcaption が本文を持つ図版と装飾は alt="" で二重読みを避ける。me の図版はキャプションが alt と同文のときだけ空にし、別文なら alt を残す。memo の添付は frontmatter の images[].alt、lgtm はエントリの description.txt を "LGTM over …" にして alt にする。',
         values: [
           "images:\n  - file: 01.jpg\n    alt: 干し芋の袋",
           "description.txt",
           "LGTM over <description>",
         ],
         evidence: [
-          at("apps/art/src/pages/index.astro", 28),
+          at("apps/me/src/pages/art/index.astro", 63),
           at("apps/diary/src/pages/index.astro", 39),
           at("apps/memo/src/components/thread-post.astro", 80),
-          at("apps/art/src/components/work-figure.astro", 19),
+          at("apps/me/src/features/art/components/art-figure.astro", 55),
           at("apps/memo/src/components/profile-header.astro", 25),
           at("apps/me/src/utils/image-alt.ts", 6),
           at("apps/memo/src/content.config.ts", 20),
@@ -470,7 +469,10 @@ export const GAPS: Gap[] = [
     fix: "新規の UI では --fs-xs(12px)を下限にし、--fs-2xs は等幅のメタ情報に限る。",
     sc: "1.4.4 Resize Text",
     severity: "low",
-    evidence: [at("packages/styles/tokens.css", 6), at("apps/art/src/components/pager.astro", 31)],
+    evidence: [
+      at("packages/styles/tokens.css", 6),
+      at("apps/me/src/features/blog/components/ui/pagination.astro", 272),
+    ],
   },
 ];
 
