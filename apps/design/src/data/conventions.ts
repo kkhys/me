@@ -168,7 +168,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         values: ["text-decoration-thickness: 1px", "text-underline-offset: 4px"],
         evidence: [
           at("apps/me/src/styles/prose.css", 103),
-          at("apps/me/src/pages/index.astro", 46),
+          at("apps/me/src/pages/index.astro", 45),
         ],
       },
       {
@@ -190,7 +190,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         evidence: [
           at("packages/styles/tokens.css", 55),
           at("apps/me/src/styles/prose.css", 114),
-          at("apps/me/src/pages/index.astro", 65),
+          at("apps/me/src/pages/index.astro", 52),
         ],
       },
       {
@@ -200,7 +200,6 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         evidence: [
           at("apps/me/src/features/things/components/thing-viewer.astro", 347),
           at("apps/me/src/features/blog/components/ui/entry-list.astro", 142),
-          at("apps/me/src/pages/index.astro", 57),
         ],
       },
     ],
