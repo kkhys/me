@@ -18,8 +18,9 @@ import { websiteSchema } from "#/lib/json-ld";
     </h1>
     <Budoux>
       <div class="home-body prose">
-        <p><a href="/about" class="home-link">コードを書いて暮らしています</a>。色々なものを作ることが好きです。プログラミングのことから手縫いの服づくりまで、日々のことや手に馴染む道具の話をブログに残しています。</p>
-        <p><a href="/blog" class="home-link">私の文章</a>を読んだり<a href={me.github.url} target="_blank" rel="noreferrer" class="home-link external-link">GitHub<MoveUpRightIcon class="external-icon" /></a>でコードを見ることができます。何かあれば<a href="mailto:hi@kkhys.me" class="home-link">ご連絡ください</a>。</p>
+        <p>AIにコードを書かせて暮らしています。色々なものを作ることが好きです。プログラミングのことから手縫いの服づくりまで、日々のことや手に馴染む道具の話をブログに残しています。</p>
+        <p>私のことは<a href="/about" class="home-link">自己紹介</a>に、書いた文章は<a href="/blog" class="home-link">ブログ</a>に、コードは<a href={me.github.url} target="_blank" rel="noreferrer" class="home-link external-link">GitHub<MoveUpRightIcon class="external-icon" /></a>に置いています。</p>
+        <p>何かあれば<a href={`mailto:${me.email}`} class="home-link">{me.email}</a>までご連絡ください。</p>
       </div>
     </Budoux>
   </div>
