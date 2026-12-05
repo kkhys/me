@@ -24,6 +24,8 @@ interface Props {
   framed?: boolean | undefined;
   /** Corner radius, any CSS length. */
   radius?: string | undefined;
+  /** Any CSS `aspect-ratio` value. Crops the image to it (centered cover) instead of reserving the source's own ratio. */
+  aspectRatio?: string | undefined;
   class?: string | undefined;
 }
 
@@ -39,6 +41,7 @@ const {
   transitionName,
   framed = false,
   radius,
+  aspectRatio,
   class: className,
 } = Astro.props;
 
@@ -46,7 +49,7 @@ const blurryImage = await getImage({ src, width: 20 });
 
 const style = [
   `--bg-image: url(${blurryImage.src})`,
-  `--aspect-ratio: ${src.width} / ${src.height}`,
+  `--aspect-ratio: ${aspectRatio ?? `${src.width} / ${src.height}`}`,
   radius === undefined ? undefined : `--blur-radius: ${radius}`,
   transitionName === undefined ? undefined : `view-transition-name: ${transitionName}`,
 ]
@@ -54,7 +57,14 @@ const style = [
   .join("; ");
 ---
 
-<div class:list={["blur-image", { "blur-image--framed": framed }, className]} style={style}>
+<div
+  class:list={[
+    "blur-image",
+    { "blur-image--framed": framed, "blur-image--cropped": aspectRatio !== undefined },
+    className,
+  ]}
+  style={style}
+>
   <div class="blur-load">
     <Picture
       src={src}
@@ -101,5 +111,10 @@ const style = [
     display: block;
     width: 100%;
     height: auto;
+  }
+
+  .blur-image--cropped :global(img) {
+    aspect-ratio: var(--aspect-ratio);
+    object-fit: cover;
   }
 </style>
