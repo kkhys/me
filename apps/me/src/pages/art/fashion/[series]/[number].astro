@@ -1,0 +1,55 @@
+---
+import type { GetStaticPaths, InferGetStaticPropsType } from "astro";
+import ArtFigure from "#/features/art/components/art-figure.astro";
+import Pager from "#/features/art/components/pager.astro";
+import { loadFashionSeries } from "#/features/art/lib/gallery";
+import { buildOgImage } from "#/features/art/lib/og-image";
+import { type FashionSheet, flattenFashionSheets } from "#/features/art/utils/fashion";
+import {
+  fashionPath,
+  fashionTransitionName,
+  thumbnailPath,
+} from "#/features/art/utils/routes";
+import { padNumber } from "#/features/art/utils/sheet-number";
+import ArtLayout from "#/layouts/art-layout.astro";
+
+export const getStaticPaths = (async () => {
+  const sheets = flattenFashionSheets(await loadFashionSeries());
+  return sheets.map((sheet, i) => ({
+    params: { series: sheet.series.slug, number: padNumber(sheet.image.number) },
+    props: { sheet, prev: sheets[i - 1], next: sheets[i + 1] },
+  }));
+}) satisfies GetStaticPaths;
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+
+const { sheet, prev, next } = Astro.props;
+const { series, image } = sheet;
+
+const label = (target: FashionSheet<unknown>) =>
+  `${target.series.title} ${padNumber(target.image.number)}`;
+
+const ogImage = await buildOgImage(image.src);
+---
+
+<ArtLayout
+  title={`${label(sheet)} (${series.year})`}
+  description={`${series.title}のシート${padNumber(image.number)}（${series.year}年）。Keisuke Hayashiのファッションデザインです。`}
+  image={ogImage}
+>
+  <ArtFigure
+    title={series.title}
+    meta={`${padNumber(image.number)} / ${series.year}`}
+    src={image.src}
+    transitionName={fashionTransitionName(series.slug, image.number)}
+    fitHeight
+  />
+  <Pager
+    prev={prev && { href: fashionPath(prev.series.slug, prev.image.number), label: label(prev) }}
+    next={next && { href: fashionPath(next.series.slug, next.image.number), label: label(next) }}
+    back={{
+      href: thumbnailPath(fashionTransitionName(series.slug, image.number)),
+      label: "Fashion Design",
+    }}
+  />
+</ArtLayout>

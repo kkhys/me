@@ -1,0 +1,132 @@
+---
+import type { ImageMetadata } from "astro";
+import { getImage } from "astro:assets";
+import BlurImage from "@kkhys/ui/blur-image.astro";
+import ImageZoom from "#/components/ui/image/image-zoom.astro";
+
+interface Props {
+  title: string;
+  /** The line under the title: the year, or the sheet number and year. */
+  meta: string;
+  src: ImageMetadata;
+  transitionName: string;
+  /** Portrait sheets are capped by viewport height so one fits on screen. */
+  fitHeight?: boolean | undefined;
+  /**
+   * Aspect ratio to reserve for the image, taller than or equal to its own:
+   * neighbouring pages that pass the same one keep the pager at one height.
+   */
+  stageRatio?: number | undefined;
+}
+
+const { title, meta, src, transitionName, fitHeight = false, stageRatio } = Astro.props;
+
+const WIDTHS = [640, 900, 1344, 2016];
+
+// The zoomed view picks from the inline files plus the source's own width
+// (Astro appends it). Same format and quality as the inline avif candidates,
+// so the shared widths resolve to the same files.
+// Share of the viewport height a portrait sheet may take (see the styles).
+const MAX_HEIGHT_VH = 60;
+const ratio = src.width / src.height;
+const sizes = fitHeight
+  ? `min(${Math.round(MAX_HEIGHT_VH * ratio)}vh, 42rem, 100vw)`
+  : "(min-width: 672px) 42rem, 100vw";
+
+const zoomSrcset = (await getImage({ src, format: "avif", quality: 80, widths: WIDTHS })).srcSet
+  .attribute;
+---
+
+<figure class="piece">
+  <figcaption>
+    <h1 class="title">{title}</h1>
+    <p class="meta">{meta}</p>
+  </figcaption>
+  <div class="stage" style={stageRatio === undefined ? undefined : `aspect-ratio: ${stageRatio}`}>
+    <div
+      class:list={["frame", fitHeight && "frame--fit-height"]}
+      style={fitHeight ? `--ratio: ${ratio}; --max-height: ${MAX_HEIGHT_VH}dvh` : undefined}
+      data-zoom
+      data-zoom-srcset={zoomSrcset}
+    >
+      {/* The figcaption carries the text; an alt would be read twice. */}
+      <BlurImage
+        src={src}
+        alt=""
+        width={672}
+        widths={WIDTHS}
+        sizes={sizes}
+        transitionName={transitionName}
+        radius="var(--radius-lg)"
+        framed
+        priority
+      />
+      {/* A real button over the image, so the zoom is reachable by keyboard
+          without nesting the picture's block markup inside a button. */}
+      <button type="button" class="zoom-button" aria-label={`拡大表示: ${title}`}></button>
+    </div>
+  </div>
+</figure>
+
+<ImageZoom />
+
+<style>
+  .piece {
+    margin: 0;
+  }
+
+  .title {
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-medium);
+  }
+
+  .meta {
+    margin-top: var(--space-2);
+    font-size: var(--fs-sm);
+    font-variant-numeric: tabular-nums;
+    color: var(--c-sub);
+  }
+
+  /* A size container, so a capped sheet can be sized against the column. */
+  .stage {
+    margin-top: var(--space-8);
+    container-type: inline-size;
+  }
+
+  .frame {
+    position: relative;
+  }
+
+  .zoom-button {
+    position: absolute;
+    inset: 0;
+    appearance: none;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-lg);
+    background: transparent;
+    cursor: zoom-in;
+
+    /* The frame clips its overflow, so draw the ring inset. */
+    &:focus-visible {
+      outline-offset: calc(-1 * var(--ring-width));
+    }
+  }
+
+  /* Shrink the frame to the sheet, so the rounded hairline hugs it. */
+  .frame--fit-height {
+    inline-size: fit-content;
+  }
+
+  .frame--fit-height :global(.blur-load) {
+    inline-size: fit-content;
+  }
+
+  /* A portrait sheet is as tall as the viewport share allows, and never wider
+     than the column (its height at the column's width is the second term).
+     Both terms are definite, so the box exists before the image decodes. */
+  .frame--fit-height :global(img) {
+    block-size: min(var(--max-height), calc(100cqi / var(--ratio)));
+    inline-size: auto;
+  }
+</style>

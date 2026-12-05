@@ -66,6 +66,7 @@
     "typescript": "catalog:",
     "unist-util-visit": "catalog:",
     "vitest": "catalog:",
-    "wrangler": "catalog:"
+    "wrangler": "catalog:",
+    "yaml": "catalog:"
   }
 }

@@ -19,7 +19,7 @@ step).
 - `site-header.astro` / `site-footer.astro` — the centered small-site
   chrome. Header: memo (`components/header.astro`) and lgtm
   (`layouts/layout.astro`); design renders it only in its component demo.
-  Footer: memo / lgtm, plus the design demo. me, art, trends, and the
+  Footer: memo / lgtm, plus the design demo. me, trends, and the
   design shell keep their own header / footer. Both expect the consumer's
   body grid to define the `[top]` / `[main-start]` / `[main-end]` /
   `[bottom]` row names. Header props: `title` (required), `href` (renders
@@ -37,7 +37,7 @@ step).
 - `skip-link.astro` — the "skip to content" link placed first in `<body>`;
   hidden until keyboard focus, targets `#main` (every layout gives its
   `<main>` that id). `label` is required, in the page's language. Rendered
-  by me / memo / lgtm / trends / design; art and diary do not render it.
+  by me / memo / lgtm / trends / design; diary does not render it.
 - `blur-load-noscript.astro` — the no-JS fallback for blur-up images;
   `selector` prop defaults to `.blur-load` (memo passes
   `[data-blur-load], .blur-load`).
@@ -63,8 +63,8 @@ step).
 - `blur-load` (`src/blur-load.ts`) — inline load/error handlers that
   clear a blur-up placeholder; used by me's content images (`image.astro`,
   `memo-card.astro`) and lgtm's feed (`pages/[...page].astro`).
-- `blur-image.astro` — the blur-up `<Picture>` itself (me's things page / memo /
-  diary / art / design demo): 20px placeholder behind a `blur(36px)`, aspect ratio
+- `blur-image.astro` — the blur-up `<Picture>` itself (me's things page and /art
+  gallery / memo / diary / design demo): 20px placeholder behind a `blur(36px)`, aspect ratio
   reserved. Required: `src` (ImageMetadata) / `alt` / `widths` / `sizes`;
   optional: `width` / `formats` / `quality` / `priority` /
   `transitionName` / `framed` / `radius` / `aspectRatio` (crops to that
@@ -73,8 +73,8 @@ step).
   keeps its own wrapper (figure, wide breakout).
 - `head-meta.astro` — charset, viewport, the color-scheme meta (must come
   before any stylesheet), the @kkhys/og favicon set, and the sitemap link;
-  rendered first in `<head>` by all seven apps. `colorScheme="light"` for
-  art / diary, `icons={false}` for design, `sitemap={false}` for an app
+  rendered first in `<head>` by all six apps. `colorScheme="light"` for
+  diary, `icons={false}` for design, `sitemap={false}` for an app
   without `@astrojs/sitemap` (none passes it today).
 - `infinite-scroll.astro` / `paginated-guard.astro` — append-next-page
   scrolling for memo / lgtm feeds (container carries `data-current-page`

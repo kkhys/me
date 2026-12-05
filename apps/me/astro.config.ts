@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 import { unified } from "@astrojs/markdown-remark";
 import mdx from "@astrojs/mdx";
 import react from "@astrojs/react";
@@ -7,6 +8,7 @@ import { defineConfig, envField } from "astro/config";
 import expressiveCode from "astro-expressive-code";
 import pagefind from "astro-pagefind";
 import { getFeatures } from "./src/config/feature";
+import { useFixtureData } from "./src/features/art/config/content-path";
 import { expressiveCodeOptions } from "./src/lib/expressive-code";
 import rehypeBudoux from "./src/lib/rehype-budoux";
 import rehypeMermaidCached from "./src/lib/rehype-mermaid-cached";
@@ -81,6 +83,19 @@ export default defineConfig({
   },
   vite: {
     resolve: {
+      // `import.meta.glob` patterns must be literals, so each /art image tree is
+      // its own module and the alias picks one; an `eager` glob in a dead branch
+      // would still bundle every art-content image into a fixture build.
+      alias: {
+        "#art-images": fileURLToPath(
+          new URL(
+            useFixtureData()
+              ? "./src/features/art/lib/images/fixtures.ts"
+              : "./src/features/art/lib/images/art-content.ts",
+            import.meta.url,
+          ),
+        ),
+      },
       // satori bundles harfbuzzjs, whose Emscripten glue reads `__dirname` and
       // loads `hb.wasm` from beside itself. Both break once inlined into the ESM
       // prerender bundle, so resolve it from node_modules at runtime instead.

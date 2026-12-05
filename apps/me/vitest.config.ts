@@ -9,6 +9,7 @@ export default defineConfig({
   plugins: [react()],
   resolve: {
     alias: {
+      "#art-images": path.resolve(__dirname, "./src/features/art/lib/images/fixtures.ts"),
       "#": path.resolve(__dirname, "./src"),
     },
   },
@@ -21,10 +22,10 @@ export default defineConfig({
       include: ["src/utils/*.ts", "src/lib/**/*.ts", "src/features/**/*.ts"],
       exclude: ["src/lib/expressive-code.ts", "src/lib/rehype-mermaid-options.ts"],
       thresholds: {
-        lines: 96.8,
-        functions: 92.66,
-        branches: 93.33,
-        statements: 95.55,
+        lines: 97.03,
+        functions: 94.08,
+        branches: 93.92,
+        statements: 96.07,
         autoUpdate: true,
       },
     },

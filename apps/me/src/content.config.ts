@@ -1,7 +1,11 @@
+import { fileURLToPath } from "node:url";
 import { defineCollection } from "astro:content";
 import { file, glob } from "astro/loaders";
 import { z } from "astro/zod";
 import { me } from "#/config/site";
+import { resolveContentBase, useFixtureData } from "#/features/art/config/content-path";
+import { parseCaptionYaml, readCaptionFile } from "#/features/art/lib/caption-file";
+import { orderedCaptionSchema } from "#/features/art/utils/caption";
 import { categoryTitles } from "#/features/blog/config/category";
 import { externalSites } from "#/features/blog/config/external-site";
 import { allTagTitles } from "#/features/blog/config/tag";
@@ -103,4 +107,27 @@ const zennPost = defineCollection({
   }),
 });
 
-export const collections = { blog, pages, bucketList, things, externalPost, zennPost };
+// The gallery at /art: captions from the `art-content` submodule (or fixtures).
+const artBase = resolveContentBase(useFixtureData());
+
+const captionCollection = (rootRelativePath: string) => {
+  readCaptionFile(fileURLToPath(new URL(`../${rootRelativePath}`, import.meta.url)));
+  return defineCollection({
+    loader: file(rootRelativePath, { parser: parseCaptionYaml }),
+    schema: orderedCaptionSchema,
+  });
+};
+
+const artWorks = captionCollection(`${artBase}/works/works.yaml`);
+const artFashion = captionCollection(`${artBase}/fashion/fashion.yaml`);
+
+export const collections = {
+  blog,
+  pages,
+  bucketList,
+  things,
+  externalPost,
+  zennPost,
+  artWorks,
+  artFashion,
+};
