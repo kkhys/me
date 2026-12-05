@@ -22,6 +22,9 @@ export const opengraphImage = async ({ title }: { title: string }) => {
         alignItems: "flex-end",
         justifyContent: "flex-start",
         padding: "80px",
+        // satori sizes content-box by default: without this the padding is
+        // added to the 100% box and pushes the text out of the frame.
+        boxSizing: "border-box",
       }}
     >
       <div

@@ -45,6 +45,7 @@
     "@types/mdast": "catalog:",
     "@types/react": "catalog:",
     "@types/unist": "3.0.3",
+    "@vitejs/plugin-react": "6.3.1",
     "@vitest/coverage-v8": "catalog:",
     "bech32": "2.0.0",
     "fetch-site-metadata": "catalog:",
