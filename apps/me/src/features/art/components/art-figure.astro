@@ -124,8 +124,12 @@ const zoomSrcset = (await getImage({ src, format: "avif", quality: 80, widths: W
 
   /* A portrait sheet is as tall as the viewport share allows, and never wider
      than the column (its height at the column's width is the second term).
-     Both terms are definite, so the box exists before the image decodes. */
-  .frame--fit-height :global(img) {
+     Both terms are definite, so the box exists before the image decodes.
+     The doubled class outranks BlurImage's own `img { width: 100%; height:
+     auto }`: at equal specificity the bundle order decides, and in a build
+     BlurImage's rule came last, so until the image loaded the sheet (and the
+     stage with it) had no size at all. */
+  .frame.frame--fit-height :global(img) {
     block-size: min(var(--max-height), calc(100cqi / var(--ratio)));
     inline-size: auto;
   }
