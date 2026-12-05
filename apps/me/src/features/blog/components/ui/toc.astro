@@ -144,8 +144,20 @@ const items = headings.filter(({ depth }) => depth === 2 || depth === 3);
     padding: 0;
   }
 
+  /* Items sit flush, so consecutive h3 borders join into one thread line
+     that breaks at the next h2. */
+  .toc-item--depth-3 {
+    margin-inline-start: 8px;
+    border-inline-start: 1px solid var(--c-border);
+    transition: border-color 0.15s;
+  }
+
+  .toc-item--depth-3:has(.toc-link--active) {
+    border-color: light-dark(var(--uchu-blue-5), var(--uchu-blue-3));
+  }
+
   .toc-item--depth-3 .toc-link {
-    margin-inline-start: 12px;
+    padding-inline-start: 8px;
   }
 
   .toc-link {

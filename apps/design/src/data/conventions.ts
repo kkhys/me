@@ -793,7 +793,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         values: ["-webkit-line-clamp: 2", "-webkit-line-clamp: 1"],
         evidence: [
           at("packages/ui/src/link-card.astro", 152),
-          at("apps/me/src/features/blog/components/ui/toc.astro", 184),
+          at("apps/me/src/features/blog/components/ui/toc.astro", 185),
           at("apps/trends/src/components/source-toc.astro", 138),
         ],
       },
