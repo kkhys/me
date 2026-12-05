@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Fetch trending items for the creating-trend-digest skill.
 
-Sources: Hacker News, Lobsters, GitHub Trending, Techmeme, Hatena Bookmark,
-Zenn. dev.to, Hugging Face Daily Papers, Reddit (whose RSS feeds ended in
-November 2026) and Qiita keep their fetchers but sit in config.json's
+Sources: Hacker News, GitHub Trending, Techmeme, Hatena Bookmark, Zenn.
+dev.to, Hugging Face Daily Papers, Reddit (whose RSS feeds ended in November
+2026), Qiita and Lobsters keep their fetchers but sit in config.json's
 disabled_sources by default; a disabled source is left out of the run
 entirely. Stdlib only.
 

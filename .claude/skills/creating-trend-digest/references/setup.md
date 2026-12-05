@@ -1,17 +1,18 @@
 # セットアップ
 
-認証不要の6ソース (Hacker News, Lobsters, GitHub Trending, Techmeme,
-はてなブックマーク, Zenn) のみで動作する。追加設定なしで使い始められる。
+認証不要の5ソース (Hacker News, GitHub Trending, Techmeme, はてなブックマーク,
+Zenn) のみで動作する。追加設定なしで使い始められる。
 
 dev.to と Hugging Face Daily Papers は 2026-09-05 に、Reddit は 2026-12-02
-に、Qiita は 2026-12-05 の分を最後に対象から外した。fetcher は残してあり、
-config.json の `disabled_sources` (既定で `devto`, `hfpapers`, `reddit`,
-`qiita`) で無効化しているだけなので、復活させるには該当 id を外せばよい。
-無効化したソースは raw.json に一切現れない (skipped 扱いにもならない)。
+に、Qiita と Lobsters は 2026-12-05 の分を最後に対象から外した。fetcher は
+残してあり、config.json の `disabled_sources` (既定で `devto`, `hfpapers`,
+`reddit`, `qiita`, `lobsters`) で無効化しているだけなので、復活させるには
+該当 id を外せばよい。無効化したソースは raw.json に一切現れない (skipped
+扱いにもならない)。
 
 ## 製品アップデート
 
-トレンド 6 ソースとは別に、7 製品のリリースノートを market `updates` の
+トレンド 5 ソースとは別に、7 製品のリリースノートを market `updates` の
 サービスとして取得する (fetch_trends.py の `UPDATE_PRODUCTS`)。認証不要。
 
 | id                 | フィード                                                                                                                                                                                                                                                                                                                         |
