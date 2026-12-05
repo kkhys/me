@@ -16,7 +16,7 @@ catalog:
   "@astrojs/react": 7.1.9
   "@astrojs/sitemap": 3.7.7
   "@playform/compress": 0.2.6
-  "@playwright/test": 1.65.1
+  "@playwright/test": 1.65.2
   "@types/bun": 1.4.5
   "@types/mdast": 4.0.4
   "@types/react": 19.3.3
