@@ -17,9 +17,9 @@ ${blogEntries.map((entry) => `- [${entry.data.title}](${BASE_URL}/blog/posts/${e
 ## Other
 
 - [About me](${BASE_URL}/about)
-- [Memo](${BASE_URL}/memo)
+- [Notes](${BASE_URL}/notes)
 - [Art](${BASE_URL}/art)
-- [Diary](${BASE_URL}/diary)
+- [Photos](${BASE_URL}/photos)
 - [Bucket list](${BASE_URL}/bucket-list)${features.things ? `\n- [Things](${BASE_URL}/things)` : ""}
 
 ## Sites

@@ -1,0 +1,57 @@
+---
+import type { GetStaticPaths } from "astro";
+import JsonLd from "@kkhys/seo/json-ld.astro";
+import PaginatedFeed from "#/features/notes/components/paginated-feed.astro";
+import ThreadPost from "#/features/notes/components/thread-post.astro";
+import { DESCRIPTION, PAGE_SIZE, SITE_OWNER_SLUG, TITLE } from "#/features/notes/config/constants";
+import { getNotesWithCommentsAndPinned } from "#/features/notes/utils/note";
+import { NOTES_PATH } from "#/features/notes/utils/routes";
+import { getAuthorInfo } from "#/features/notes/utils/user";
+import NotesLayout from "#/layouts/notes-layout.astro";
+
+export const getStaticPaths = (async ({ paginate }) => {
+  const { pinned, notes } = await getNotesWithCommentsAndPinned();
+  return paginate(notes, { pageSize: PAGE_SIZE, props: { pinned } });
+}) satisfies GetStaticPaths;
+
+const { page, pinned } = Astro.props;
+
+const isFirstPage = page.currentPage === 1;
+
+const siteOwner = await getAuthorInfo(SITE_OWNER_SLUG);
+---
+
+<NotesLayout title={TITLE} description={DESCRIPTION} noindex={!isFirstPage}>
+  <JsonLd
+    type="WebSite"
+    data={{
+      name: TITLE,
+      description: DESCRIPTION,
+      author: {
+        "@type": "Person",
+        name: siteOwner.name,
+      },
+    }}
+    slot="head"
+  />
+  <h1 class="page-title">{TITLE}</h1>
+  <PaginatedFeed page={page} basePath={NOTES_PATH} containerId="note-container">
+    {
+      isFirstPage && pinned.map(({ main, comments }) => (
+        <ThreadPost
+          note={main}
+          comments={comments}
+          isPinned={true}
+        />
+      ))
+    }
+    {
+      page.data.map(({ main, comments }) => (
+        <ThreadPost
+          note={main}
+          comments={comments}
+        />
+      ))
+    }
+  </PaginatedFeed>
+</NotesLayout>

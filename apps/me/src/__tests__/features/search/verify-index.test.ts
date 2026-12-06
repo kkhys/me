@@ -24,11 +24,11 @@ afterEach(() => {
 });
 
 describe("countIndexablePages", () => {
-  it("counts the blog post pages and the memo pages together", async () => {
+  it("counts the blog post pages and the note pages together", async () => {
     const dir = dist([
       "blog/posts/b1dl3tp.html",
       "blog/posts/b12jxrn.html",
-      "memo/posts/01kamfkgq06rsnxh0aqart3bp1.html",
+      "notes/posts/01kamfkgq06rsnxh0aqart3bp1.html",
     ]);
 
     expect(await countIndexablePages(dir)).toBe(3);
@@ -39,10 +39,10 @@ describe("countIndexablePages", () => {
       "blog.html",
       "blog/posts/b1dl3tp.html",
       "blog/posts/b1dl3tp.png",
-      "memo.html",
-      "memo/2.html",
-      "memo/tag/tech.html",
-      "memo/posts/01kamfkgq06rsnxh0aqart3bp1.html",
+      "notes.html",
+      "notes/2.html",
+      "notes/tags/tech.html",
+      "notes/posts/01kamfkgq06rsnxh0aqart3bp1.html",
     ]);
 
     expect(await countIndexablePages(dir)).toBe(2);

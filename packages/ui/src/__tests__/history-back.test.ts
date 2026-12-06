@@ -2,7 +2,7 @@ import { parseHTML } from "linkedom";
 import { describe, expect, it, vi } from "vitest";
 import { cameFromThisSite, type HistoryBackWindow, initHistoryBack } from "../history-back";
 
-const ORIGIN = "https://memo.example";
+const ORIGIN = "https://notes.example";
 
 const fakeWindow = ({ referrer = `${ORIGIN}/`, length = 2 } = {}) => {
   const back = vi.fn<() => void>();

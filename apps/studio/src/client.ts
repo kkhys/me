@@ -3,17 +3,17 @@
  * feed rendering, and sync trigger. Bundled by Bun's HTML import.
  */
 
-import { filterMemos } from "./memo-filter";
+import { filterNotes } from "./note-filter";
 import {
-  countMemoChars,
+  countNoteChars,
   MAX_BODY_LENGTH,
   MAX_IMAGES,
-  type MemoSummary,
+  type NoteSummary,
   toCreatedAt,
-} from "./memo-format";
+} from "./note-format";
 
 const FEED_PAGE_SIZE = 20;
-const SITE_URL = "https://kkhys.me/memo";
+const SITE_URL = "https://kkhys.me/notes";
 
 const $ = <T extends HTMLElement>(id: string): T => {
   const element = document.querySelector<T>(`#${id}`);
@@ -44,9 +44,9 @@ const feed = $<HTMLOListElement>("feed");
 const loadMoreButton = $<HTMLButtonElement>("load-more");
 const searchInput = $<HTMLInputElement>("search");
 
-let memos: MemoSummary[] = [];
+let notes: NoteSummary[] = [];
 let attachedImages: { file: File; alt: string }[] = [];
-let replyTarget: { type: "comment" | "quote"; memo: MemoSummary } | null = null;
+let replyTarget: { type: "comment" | "quote"; note: NoteSummary } | null = null;
 let feedLimit = FEED_PAGE_SIZE;
 
 const showMessage = (text: string, isError = false): void => {
@@ -58,7 +58,7 @@ const showMessage = (text: string, isError = false): void => {
 const updateCounter = (): void => {
   // Count rendered text, not raw markdown, so the counter agrees with the
   // server-side limit (remark-word-limit semantics).
-  const count = countMemoChars(bodyInput.value);
+  const count = countNoteChars(bodyInput.value);
   counter.textContent = `${count} / ${MAX_BODY_LENGTH}`;
   counter.classList.toggle("compose__counter--over", count > MAX_BODY_LENGTH);
 };
@@ -103,7 +103,7 @@ const addImages = (files: Iterable<File>): void => {
   for (const file of files) {
     if (file.type !== "image/jpeg" && file.type !== "image/png") continue;
     if (attachedImages.length >= MAX_IMAGES) {
-      showMessage(`Up to ${MAX_IMAGES} images per memo`, true);
+      showMessage(`Up to ${MAX_IMAGES} images per note`, true);
       break;
     }
     attachedImages.push({ file, alt: "" });
@@ -111,10 +111,10 @@ const addImages = (files: Iterable<File>): void => {
   renderPreviews();
 };
 
-const setReplyTarget = (type: "comment" | "quote", memo: MemoSummary): void => {
-  replyTarget = { type, memo };
+const setReplyTarget = (type: "comment" | "quote", note: NoteSummary): void => {
+  replyTarget = { type, note };
   replyLabel.textContent = type === "comment" ? "Reply to" : "Quote";
-  replyExcerpt.textContent = memo.body.slice(0, 60) || memo.dirName;
+  replyExcerpt.textContent = note.body.slice(0, 60) || note.dirName;
   replyBanner.hidden = false;
   bodyInput.focus();
 };
@@ -125,7 +125,7 @@ const clearReplyTarget = (): void => {
 };
 
 const renderTagList = (): void => {
-  const tags = [...new Set(memos.map((memo) => memo.tag).filter(Boolean))] as string[];
+  const tags = [...new Set(notes.map((note) => note.tag).filter(Boolean))] as string[];
   tagList.replaceChildren(
     ...tags.toSorted().map((tag) => {
       const option = document.createElement("option");
@@ -135,7 +135,7 @@ const renderTagList = (): void => {
   );
 };
 
-const renderFeedItem = (memo: MemoSummary): HTMLLIElement => {
+const renderFeedItem = (note: NoteSummary): HTMLLIElement => {
   const item = document.createElement("li");
   item.className = "feed__item";
 
@@ -143,40 +143,40 @@ const renderFeedItem = (memo: MemoSummary): HTMLLIElement => {
   meta.className = "feed__meta";
 
   const time = document.createElement("time");
-  time.textContent = memo.createdAt;
+  time.textContent = note.createdAt;
 
-  if (memo.isDraft) {
+  if (note.isDraft) {
     meta.append(time);
   } else {
-    // Drafts are filtered out in production, so only published memos get a link
+    // Drafts are filtered out in production, so only published notes get a link
     const permalink = document.createElement("a");
     permalink.className = "feed__permalink";
-    permalink.href = `${SITE_URL}/posts/${memo.id}`;
+    permalink.href = `${SITE_URL}/posts/${note.id}`;
     permalink.target = "_blank";
     permalink.rel = "noopener";
     permalink.append(time);
     meta.append(permalink);
   }
 
-  if (memo.tag) {
+  if (note.tag) {
     const tag = document.createElement("span");
     tag.className = "chip";
-    tag.textContent = `#${memo.tag}`;
+    tag.textContent = `#${note.tag}`;
     meta.append(tag);
   }
-  if (memo.isDraft) {
+  if (note.isDraft) {
     const draft = document.createElement("span");
     draft.className = "chip chip--draft";
     draft.textContent = "draft";
     meta.append(draft);
   }
-  if (memo.comment) {
+  if (note.comment) {
     const reply = document.createElement("span");
     reply.className = "chip";
     reply.textContent = "reply";
     meta.append(reply);
   }
-  if (memo.quote) {
+  if (note.quote) {
     const quote = document.createElement("span");
     quote.className = "chip";
     quote.textContent = "quote";
@@ -185,16 +185,16 @@ const renderFeedItem = (memo: MemoSummary): HTMLLIElement => {
 
   const body = document.createElement("p");
   body.className = "feed__body";
-  body.textContent = memo.body;
+  body.textContent = note.body;
 
   item.append(meta, body);
 
-  if (memo.images.length > 0) {
+  if (note.images.length > 0) {
     const gallery = document.createElement("div");
     gallery.className = "feed__images";
-    for (const image of memo.images) {
+    for (const image of note.images) {
       const img = document.createElement("img");
-      img.src = `/api/images/${memo.dirName}/${image}`;
+      img.src = `/api/images/${note.dirName}/${image}`;
       img.alt = "";
       img.loading = "lazy";
       gallery.append(img);
@@ -212,7 +212,7 @@ const renderFeedItem = (memo: MemoSummary): HTMLLIElement => {
     button.type = "button";
     button.className = "btn btn--ghost btn--size-sm";
     button.textContent = label;
-    button.addEventListener("click", () => setReplyTarget(type, memo));
+    button.addEventListener("click", () => setReplyTarget(type, note));
     actions.append(button);
   }
   item.append(actions);
@@ -221,15 +221,15 @@ const renderFeedItem = (memo: MemoSummary): HTMLLIElement => {
 };
 
 const renderFeed = (): void => {
-  const visible = filterMemos(memos, searchInput.value);
-  feed.replaceChildren(...visible.slice(0, feedLimit).map((memo) => renderFeedItem(memo)));
+  const visible = filterNotes(notes, searchInput.value);
+  feed.replaceChildren(...visible.slice(0, feedLimit).map((note) => renderFeedItem(note)));
   loadMoreButton.hidden = visible.length <= feedLimit;
 };
 
-const refreshMemos = async (): Promise<void> => {
-  const response = await fetch("/api/memos");
-  const data = (await response.json()) as { memos: MemoSummary[] };
-  memos = data.memos;
+const refreshNotes = async (): Promise<void> => {
+  const response = await fetch("/api/notes");
+  const data = (await response.json()) as { notes: NoteSummary[] };
+  notes = data.notes;
   renderFeed();
   renderTagList();
 };
@@ -254,7 +254,7 @@ form.addEventListener("submit", async (event) => {
     const createdAt = toCreatedAt(createdAtInput.value);
     if (createdAt) formData.set("createdAt", createdAt);
     if (tagInput.value.trim()) formData.set("tag", tagInput.value.trim());
-    if (replyTarget) formData.set(replyTarget.type, replyTarget.memo.id);
+    if (replyTarget) formData.set(replyTarget.type, replyTarget.note.id);
     if (isDraftInput.checked) formData.set("isDraft", "true");
     if (hideLinkCardInput.checked) formData.set("hideLinkCard", "true");
     for (const { file, alt } of attachedImages) {
@@ -262,8 +262,8 @@ form.addEventListener("submit", async (event) => {
       formData.append("imageAlts", alt.trim());
     }
 
-    const response = await fetch("/api/memos", { method: "POST", body: formData });
-    const data = (await response.json()) as { memo?: MemoSummary; error?: string };
+    const response = await fetch("/api/notes", { method: "POST", body: formData });
+    const data = (await response.json()) as { note?: NoteSummary; error?: string };
 
     if (!response.ok) {
       showMessage(data.error ?? `Failed to post (${response.status})`, true);
@@ -275,8 +275,8 @@ form.addEventListener("submit", async (event) => {
     renderPreviews();
     clearReplyTarget();
     updateCounter();
-    showMessage(`Posted: ${data.memo?.dirName ?? ""}`);
-    await Promise.all([refreshMemos(), refreshStatus()]);
+    showMessage(`Posted: ${data.note?.dirName ?? ""}`);
+    await Promise.all([refreshNotes(), refreshStatus()]);
   } catch (error) {
     showMessage(error instanceof Error ? error.message : String(error), true);
   } finally {
@@ -340,5 +340,5 @@ searchInput.addEventListener("input", () => {
 });
 
 updateCounter();
-void refreshMemos();
+void refreshNotes();
 void refreshStatus();

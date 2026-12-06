@@ -159,10 +159,10 @@ export const A11Y_GROUPS: ConventionGroup[] = [
       {
         rule: "ページに h1 を 1 つ。他に見出しのないページは chrome のタイトルを h1 にする",
         detail:
-          "lgtm の一覧・詳細は SiteHeader の heading がその形。lgtm の法務ページはタイトルを h1 として描く。me の /memo はスレッドとタグの戻るボタン横のタイトルを h1 にする。",
+          "lgtm の一覧・詳細は SiteHeader の heading がその形。lgtm の法務ページはタイトルを h1 として描く。me の /notes はスレッドとタグの戻るボタン横のタイトルを h1 にする。",
         evidence: [
           at("apps/me/src/layouts/blog-layout.astro", 108),
-          at("apps/me/src/features/memo/components/memo-header.astro", 25),
+          at("apps/me/src/features/notes/components/note-header.astro", 25),
           at("apps/trends/src/components/digest-hero.astro", 15),
           at("packages/ui/src/site-header.astro", 47),
           at("apps/lgtm/src/components/legal-page.astro", 35),
@@ -173,7 +173,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
         detail: "意味を持つ HTML 要素があるものは role で作り直さない。",
         evidence: [
           at("apps/me/src/features/blog/components/ui/entry-list.astro", 46),
-          at("apps/me/src/features/memo/components/post-header.astro", 27),
+          at("apps/me/src/features/notes/components/post-header.astro", 27),
           at("apps/trends/src/components/item-row.astro", 49),
           at("packages/search/src/dialog.astro", 21),
         ],
@@ -181,11 +181,11 @@ export const A11Y_GROUPS: ConventionGroup[] = [
       {
         rule: 'list-style を消したリストには role="list"',
         detail:
-          'Safari は list-style: none のリストをリストとして読まない。kiso.css は list-style-type: "" で全体を守っているので、明示は me の /art のグリッドと /diary の月別アーカイブだけ。',
+          'Safari は list-style: none のリストをリストとして読まない。kiso.css は list-style-type: "" で全体を守っているので、明示は me の /art のグリッドと /photos の月別アーカイブだけ。',
         evidence: [
           at("apps/me/src/pages/art/index.astro", 64),
           at("apps/me/src/pages/art/index.astro", 92),
-          at("apps/me/src/features/diary/components/diary-archive.astro", 18),
+          at("apps/me/src/features/photos/components/photo-archive.astro", 18),
         ],
       },
       {
@@ -204,7 +204,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
       {
         rule: "alt は 3 通り: 内容を表す文、空、キャプションに任せて空",
         detail:
-          'me の /art の一覧は作品名、/diary は日付と番号、アバターは人名。figcaption が本文を持つ図版と装飾は alt="" で二重読みを避ける。me の図版はキャプションが alt と同文のときだけ空にし、別文なら alt を残す。me の /memo の添付は frontmatter の images[].alt、lgtm はエントリの description.txt を "LGTM over …" にして alt にする。',
+          'me の /art の一覧は作品名、/photos は日付と番号、アバターは人名。figcaption が本文を持つ図版と装飾は alt="" で二重読みを避ける。me の図版はキャプションが alt と同文のときだけ空にし、別文なら alt を残す。me の /notes の添付は frontmatter の images[].alt、lgtm はエントリの description.txt を "LGTM over …" にして alt にする。',
         values: [
           "images:\n  - file: 01.jpg\n    alt: 干し芋の袋",
           "description.txt",
@@ -212,12 +212,12 @@ export const A11Y_GROUPS: ConventionGroup[] = [
         ],
         evidence: [
           at("apps/me/src/pages/art/index.astro", 70),
-          at("apps/me/src/pages/diary/[...month].astro", 62),
-          at("apps/me/src/features/memo/components/thread-post.astro", 76),
+          at("apps/me/src/pages/photos/[...month].astro", 62),
+          at("apps/me/src/features/notes/components/thread-post.astro", 76),
           at("apps/me/src/features/art/components/art-figure.astro", 57),
           at("apps/me/src/utils/image-alt.ts", 6),
           at("apps/me/src/content.config.ts", 142),
-          at("apps/me/src/features/memo/components/memo-images.astro", 23),
+          at("apps/me/src/features/notes/components/note-images.astro", 23),
           at("apps/lgtm/src/loaders/lgtm-dir-loader.ts", 32),
           at("apps/lgtm/src/utils/alt.ts", 5),
         ],
@@ -300,11 +300,11 @@ export const A11Y_GROUPS: ConventionGroup[] = [
       {
         rule: "カード全体クリックはポインタ向けの拡張。キーボードには中に本物の a を置く",
         detail:
-          "link-card はカード全体が a。me の /memo のフィードはカード全体クリックを持たない。本文は一覧で読み切れるうえ、誤タップで無限スクロールの位置を失うので、投稿への入口は日時のリンクに絞る。",
+          "link-card はカード全体が a。me の /notes のフィードはカード全体クリックを持たない。本文は一覧で読み切れるうえ、誤タップで無限スクロールの位置を失うので、投稿への入口は日時のリンクに絞る。",
         evidence: [
           at("packages/ui/src/link-card.astro", 69),
-          at("apps/me/src/features/memo/components/post-header.astro", 26),
-          at("apps/me/src/features/memo/components/quote-embed.astro", 35),
+          at("apps/me/src/features/notes/components/post-header.astro", 26),
+          at("apps/me/src/features/notes/components/quote-embed.astro", 35),
         ],
       },
       {
@@ -349,14 +349,14 @@ export const A11Y_GROUPS: ConventionGroup[] = [
       {
         rule: "新しいタブで開くリンクは sr-only で「(新しいタブで開く)」を添える",
         detail:
-          "アイコンは aria-hidden なので、読み上げには文字で伝える。me の /memo の本文リンクは rehype-external-links の content で同じ span を差し込む。",
+          "アイコンは aria-hidden なので、読み上げには文字で伝える。me の /notes の本文リンクは rehype-external-links の content で同じ span を差し込む。",
         values: ['<span class="sr-only">(新しいタブで開く)</span>'],
         evidence: [
           at("apps/me/src/features/blog/components/link-handler.astro", 25),
           at("apps/me/src/features/blog/components/ui/entry-list.astro", 40),
           at("packages/ui/src/link-card.astro", 78),
           at("apps/trends/src/components/item-row.astro", 35),
-          at("apps/me/src/features/memo/lib/markdown.ts", 26),
+          at("apps/me/src/features/notes/lib/markdown.ts", 26),
         ],
       },
     ],
@@ -393,12 +393,12 @@ export const A11Y_GROUPS: ConventionGroup[] = [
           at("packages/ui/src/infinite-scroll.astro", 31),
           at("packages/ui/src/infinite-scroll.ts", 63),
           at("packages/ui/src/infinite-scroll.ts", 72),
-          at("apps/me/src/features/memo/components/paginated-feed.astro", 31),
+          at("apps/me/src/features/notes/components/paginated-feed.astro", 31),
         ],
       },
       {
         rule: 'スピナーは role="status" + aria-label。回転だけを見せない',
-        detail: 'ラベルは label prop。既定は "Loading"、me の /memo は「読み込み中」。',
+        detail: 'ラベルは label prop。既定は "Loading"、me の /notes は「読み込み中」。',
         evidence: [
           at("packages/ui/src/spinner.astro", 21),
           at("packages/ui/src/spinner.astro", 22),
@@ -414,7 +414,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
         detail:
           "title はポインタの hover でしか出ず、タッチとキーボードには届かない。日時の完全表記のように、見える文字の補足に限る。意味を持つ記号には sr-only の名前を添える。",
         evidence: [
-          at("apps/me/src/features/memo/components/post-header.astro", 30),
+          at("apps/me/src/features/notes/components/post-header.astro", 30),
           at("apps/trends/src/components/item-row.astro", 61),
           at("apps/trends/src/components/item-row.astro", 64),
         ],
@@ -445,15 +445,15 @@ export interface Gap {
    the cited lines; the contrast figures come from the table above. */
 export const GAPS: Gap[] = [
   {
-    issue: "alt 未記入の memo 添付画像",
+    issue: "alt 未記入の note 添付画像",
     impact:
-      'frontmatter に images[].alt を持たない memo(旧 memo だけで 151 件、155 枚)は "Image 1" のような番号だけで、何が写っているか伝わらない。studio の alt は任意入力なので、未記入の新規投稿でも増える。',
-    fix: "memo-content の各 index.md に images[].alt を書く(コンテンツ側の作業)。書いた分から番号の alt が消える。",
+      'frontmatter に images[].alt を持たない note(旧 note だけで 151 件、155 枚)は "Image 1" のような番号だけで、何が写っているか伝わらない。studio の alt は任意入力なので、未記入の新規投稿でも増える。',
+    fix: "notes-content の各 index.md に images[].alt を書く(コンテンツ側の作業)。書いた分から番号の alt が消える。",
     sc: "1.1.1 Non-text Content",
     severity: "medium",
     evidence: [
-      at("apps/me/src/features/memo/utils/image-alt.ts", 15),
-      at("apps/studio/src/memo-store.ts", 208),
+      at("apps/me/src/features/notes/utils/image-alt.ts", 15),
+      at("apps/studio/src/note-store.ts", 208),
     ],
   },
   {

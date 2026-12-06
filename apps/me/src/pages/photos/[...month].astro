@@ -1,0 +1,107 @@
+---
+import type { GetStaticPaths, ImageMetadata } from "astro";
+import PhotoSeo from "#/components/seo/photo-seo.astro";
+import SiteBrand from "#/components/ui/site-brand.astro";
+import PhotoArchive from "#/features/photos/components/photo-archive.astro";
+import PhotoImage from "#/features/photos/components/photo-image.astro";
+import { buildEntries, groupByMonth } from "#/features/photos/utils/entries";
+import BaseLayout from "#/layouts/base-layout.astro";
+import { buildOgImage } from "#/lib/photo-og-image";
+
+// One page per month, so a page stays light however many photos there are and
+// every month has an address that never moves. /photos shows the newest month
+// too: the same photos as that month's own page.
+export const getStaticPaths = (() => {
+  const months = groupByMonth(
+    buildEntries(
+      import.meta.glob<{ default: ImageMetadata }>("../../../photos-content/photos/**/*.jpg", {
+        eager: true,
+      }),
+    ),
+  );
+  const archive = months.map(({ key }) => ({ key, href: `/photos/${key}` }));
+  const pages = months.map(({ key, entries }, i) => ({
+    params: { month: key },
+    props: { entries, archive, newer: archive[i - 1], older: archive[i + 1] },
+  }));
+  const [newest] = pages;
+
+  return [
+    // No fixture tree: without the photos-content submodule (CI) the glob is
+    // empty, and /photos still has to exist for the site nav.
+    newest
+      ? { ...newest, params: { month: undefined } }
+      : { params: { month: undefined }, props: { entries: [], archive } },
+    ...pages,
+  ];
+}) satisfies GetStaticPaths;
+
+const { month } = Astro.params;
+const { entries, archive, newer, older } = Astro.props;
+
+const newest = entries[0];
+const current = newest?.date.slice(0, 7);
+const ogImage = newest ? await buildOgImage(newest.src) : undefined;
+---
+
+<BaseLayout>
+  <PhotoSeo
+    title={month ? `Photos ${month}` : "Photos"}
+    description="日付を添えた写真の記録です。"
+    image={ogImage}
+    slot="seo"
+  />
+  <SiteBrand />
+  <h1 class="page-title">Photos</h1>
+  <PhotoArchive months={archive} current={current} />
+
+  <div class="photos">
+    {entries.map((entry, i) => (
+      <PhotoImage
+        src={entry.src}
+        alt={`${entry.date} / ${entry.number}`}
+        date={entry.date}
+        number={entry.number}
+        href={`/photos/${current}#${entry.number}`}
+        priority={i === 0}
+      />
+    ))}
+  </div>
+
+  {(newer || older) && (
+    <nav class="pager" aria-label="前後の月">
+      {newer ? <a href={newer.href}>← {newer.key}</a> : <span />}
+      {older ? <a href={older.href}>{older.key} →</a> : <span />}
+    </nav>
+  )}
+</BaseLayout>
+
+<style>
+  .photos {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-12);
+    margin-top: var(--space-8);
+  }
+
+  .pager {
+    display: flex;
+    justify-content: space-between;
+    margin-top: var(--space-12);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--c-border);
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    font-variant-numeric: tabular-nums;
+
+    & a {
+      color: var(--c-sub);
+      text-decoration: none;
+      transition: color 0.2s;
+
+      &:hover {
+        color: var(--c-text);
+      }
+    }
+  }
+</style>

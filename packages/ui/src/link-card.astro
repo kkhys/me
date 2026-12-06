@@ -16,7 +16,7 @@ interface Props extends HTMLAttributes<"a"> {
   /**
    * Links the og:image straight from its origin: nothing is measured, blurred
    * or optimised while building. For a card whose metadata was resolved ahead
-   * of the build (me's memos), where the image may be gone by now and Astro
+   * of the build (me's notes), where the image may be gone by now and Astro
    * fails the build on a remote image it cannot fetch.
    */
   hotlinkImage?: boolean | undefined;
@@ -47,7 +47,7 @@ const adoptRatio =
   "this.naturalWidth&&this.closest('.link-card-image')?.style.setProperty('--aspect-ratio',this.naturalWidth+' / '+this.naturalHeight)";
 
 // Tiny blurred placeholder shown until the real OG image loads, matching the
-// blur-load effect used by content and memo-card images. A remote og:image can
+// blur-load effect used by content and note-card images. A remote og:image can
 // be unreachable or undecodable at build time, so degrade to no placeholder
 // rather than failing the build.
 let blurryImage: Awaited<ReturnType<typeof getImage>> | undefined;
@@ -146,7 +146,7 @@ if (imageSrc && !hotlinkImage) {
 
 <style>
   /* A size container so the thumbnail can follow the card's own width: the
-     card also sits in the memo threads and quote embeds, far narrower than a
+     card also sits in the note threads and quote embeds, far narrower than a
      blog column. */
   .link-card {
     container-type: inline-size;
@@ -187,7 +187,7 @@ if (imageSrc && !hotlinkImage) {
   }
 
   /* Explicit so the card renders the same in every host: me's .prose is
-     already --fs-sm, but the memo feed mounts it under the 1rem body. */
+     already --fs-sm, but the note feed mounts it under the 1rem body. */
   .link-card-title {
     display: block;
     overflow-wrap: break-word;
