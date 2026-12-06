@@ -1,3 +1,0 @@
-/api/*
-  Access-Control-Allow-Origin: https://kkhys.me
-  Access-Control-Allow-Methods: GET
