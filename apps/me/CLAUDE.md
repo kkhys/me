@@ -92,7 +92,7 @@ Link cards (a URL alone in its paragraph, `src/lib/remark-link-card.ts`) scrape 
 - Run scripts from this directory, or from the repo root via `pnpm --filter @kkhys/me <script>`.
 - CI: lint → test → type check → build, against fixtures (`USE_FIXTURE_DATA=true`). Add the `skip-ci` label to PRs to skip.
 - Deploy: built and shipped locally via `pnpm deploy`; me is not deployed from CI. That is also how a note is published: studio's Deploy checkbox runs the same command after a sync.
-- Lint/format: runs automatically via Stop hook (oxlint + oxfmt auto-fix). Fix remaining errors before completing.
+- Lint/format: nothing runs it for you. Run `pnpm lint:fix` (oxlint + oxfmt auto-fix) and `pnpm check` from the repo root, and fix remaining errors before completing.
 - Search: `astro-pagefind` indexes `dist` after `astro build`; only elements marked `data-pagefind-body` (blog post title + body in `src/layouts/blog-layout.astro`, and the root post of a note page) are indexed, and `verifyPagefindIndex` (`src/features/search/verify-index.ts`) fails the build when the index is missing or covers a different number of pages than `dist/blog/posts/*.html` plus `dist/notes/posts/*.html`. The dev server serves `/pagefind/` from `dist`, so run `pnpm build` once before `pnpm dev` to try search locally. The dialog lives in `src/features/search/` as a thin wrapper over `@kkhys/search` (shell, runner, keyboard handling); only the category filter, the result-row template, and the Pagefind meta keys are app-local. No CSP is configured today; adding one needs `script-src` for the dynamic `import()` of `/pagefind/pagefind.js`, `wasm-unsafe-eval` for the Pagefind WASM, and `connect-src 'self'` for fragment fetches.
 
 ## Key Context Files
