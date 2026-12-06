@@ -11,14 +11,14 @@
       "id": "studio",
       "type": "frontend",
       "label": "studio",
-      "sublabel": "local memo composer",
+      "sublabel": "local note composer",
       "pos": [10, 60],
       "size": [140, 56]
     },
     {
-      "id": "memo_content",
+      "id": "notes_content",
       "type": "database",
-      "label": "memo-content",
+      "label": "notes-content",
       "sublabel": "git submodule",
       "pos": [250, 60],
       "size": [140, 56]
@@ -32,19 +32,11 @@
       "size": [140, 56]
     },
     {
-      "id": "lgtm_content",
+      "id": "photos_content",
       "type": "database",
-      "label": "lgtm-content",
+      "label": "photos-content",
       "sublabel": "git submodule",
       "pos": [250, 240],
-      "size": [140, 56]
-    },
-    {
-      "id": "diary_content",
-      "type": "database",
-      "label": "diary-content",
-      "sublabel": "git submodule",
-      "pos": [250, 330],
       "size": [140, 56]
     },
     {
@@ -52,15 +44,15 @@
       "type": "database",
       "label": "art-content",
       "sublabel": "git submodule",
-      "pos": [250, 420],
+      "pos": [250, 330],
       "size": [140, 56]
     },
     {
-      "id": "memo",
-      "type": "frontend",
-      "label": "memo",
-      "sublabel": "memo.kkhys.me",
-      "pos": [460, 60],
+      "id": "lgtm_content",
+      "type": "database",
+      "label": "lgtm-content",
+      "sublabel": "git submodule",
+      "pos": [250, 420],
       "size": [140, 56]
     },
     {
@@ -68,7 +60,7 @@
       "type": "frontend",
       "label": "me",
       "sublabel": "kkhys.me",
-      "pos": [460, 150],
+      "pos": [460, 195],
       "size": [140, 56]
     },
     {
@@ -76,22 +68,6 @@
       "type": "frontend",
       "label": "lgtm",
       "sublabel": "lgtm.kkhys.me",
-      "pos": [460, 240],
-      "size": [140, 56]
-    },
-    {
-      "id": "diary",
-      "type": "frontend",
-      "label": "diary",
-      "sublabel": "diary.kkhys.me",
-      "pos": [460, 330],
-      "size": [140, 56]
-    },
-    {
-      "id": "art",
-      "type": "frontend",
-      "label": "art",
-      "sublabel": "art.kkhys.me",
       "pos": [460, 420],
       "size": [140, 56]
     },
@@ -115,25 +91,16 @@
       "id": "packages",
       "type": "backend",
       "label": "Shared packages",
-      "sublabel": "styles · ui · seo · og · analytics",
+      "sublabel": "7 packages · consumed as source",
       "pos": [430, 690],
       "size": [200, 56]
-    },
-    {
-      "id": "actions",
-      "type": "cloud",
-      "label": "GitHub Actions",
-      "sublabel": "deploy-memo.yml",
-      "pos": [720, 60],
-      "size": [150, 56],
-      "brand": "github"
     },
     {
       "id": "wrangler",
       "type": "external",
       "label": "Developer machine",
       "sublabel": "pnpm deploy:<app>",
-      "pos": [720, 330],
+      "pos": [720, 420],
       "size": [150, 56]
     },
     {
@@ -141,7 +108,7 @@
       "type": "cloud",
       "label": "Cloudflare Pages",
       "sublabel": "one project per app",
-      "pos": [1000, 195],
+      "pos": [1000, 420],
       "size": [150, 56],
       "brand": "cloudflare"
     },
@@ -150,7 +117,7 @@
       "type": "external",
       "label": "Visitors",
       "sublabel": "browser",
-      "pos": [1200, 195],
+      "pos": [1200, 420],
       "size": [120, 56]
     }
   ],
@@ -158,7 +125,7 @@
     {
       "kind": "region",
       "label": "pnpm workspace · Astro static sites",
-      "wraps": ["memo", "me", "lgtm", "diary", "art", "trends", "design", "packages"],
+      "wraps": ["me", "lgtm", "trends", "design", "packages"],
       "pad": 16
     }
   ],
@@ -166,21 +133,57 @@
     {
       "id": "studio-writes",
       "from": "studio",
-      "to": "memo_content",
-      "label": "writes memos",
+      "to": "notes_content",
+      "label": "writes notes",
       "variant": "dashed"
     },
     {
-      "id": "content-memo",
-      "from": "memo_content",
-      "to": "memo",
-      "variant": "dashed"
+      "id": "content-notes",
+      "from": "notes_content",
+      "to": "me",
+      "variant": "dashed",
+      "fromSide": "right",
+      "toSide": "left",
+      "via": [
+        [402, 88],
+        [402, 223]
+      ]
     },
     {
       "id": "content-me",
       "from": "me_content",
       "to": "me",
-      "variant": "dashed"
+      "variant": "dashed",
+      "fromSide": "right",
+      "toSide": "left",
+      "via": [
+        [402, 178],
+        [402, 223]
+      ]
+    },
+    {
+      "id": "content-photos",
+      "from": "photos_content",
+      "to": "me",
+      "variant": "dashed",
+      "fromSide": "right",
+      "toSide": "left",
+      "via": [
+        [402, 268],
+        [402, 223]
+      ]
+    },
+    {
+      "id": "content-art",
+      "from": "art_content",
+      "to": "me",
+      "variant": "dashed",
+      "fromSide": "right",
+      "toSide": "left",
+      "via": [
+        [402, 358],
+        [402, 223]
+      ]
     },
     {
       "id": "content-lgtm",
@@ -189,62 +192,21 @@
       "variant": "dashed"
     },
     {
-      "id": "content-diary",
-      "from": "diary_content",
-      "to": "diary",
-      "variant": "dashed"
-    },
-    {
-      "id": "content-art",
-      "from": "art_content",
-      "to": "art",
-      "variant": "dashed"
-    },
-    {
-      "id": "memo-actions",
-      "from": "memo",
-      "to": "actions",
-      "label": "push to main",
-      "variant": "emphasis"
-    },
-    {
       "id": "me-wrangler",
       "from": "me",
       "to": "wrangler",
       "fromSide": "right",
       "toSide": "left",
       "via": [
-        [665, 178],
-        [665, 358]
+        [665, 223],
+        [665, 448]
       ]
     },
     {
       "id": "lgtm-wrangler",
       "from": "lgtm",
       "to": "wrangler",
-      "fromSide": "right",
-      "toSide": "left",
-      "via": [
-        [665, 268],
-        [665, 358]
-      ]
-    },
-    {
-      "id": "diary-wrangler",
-      "from": "diary",
-      "to": "wrangler",
       "route": "straight"
-    },
-    {
-      "id": "art-wrangler",
-      "from": "art",
-      "to": "wrangler",
-      "fromSide": "right",
-      "toSide": "left",
-      "via": [
-        [665, 448],
-        [665, 358]
-      ]
     },
     {
       "id": "trends-wrangler",
@@ -254,7 +216,7 @@
       "toSide": "left",
       "via": [
         [665, 538],
-        [665, 358]
+        [665, 448]
       ]
     },
     {
@@ -265,15 +227,8 @@
       "toSide": "left",
       "via": [
         [665, 628],
-        [665, 358]
+        [665, 448]
       ]
-    },
-    {
-      "id": "actions-pages",
-      "from": "actions",
-      "to": "pages",
-      "label": "deploy dist",
-      "variant": "emphasis"
     },
     {
       "id": "wrangler-pages",
@@ -294,16 +249,16 @@
       "dot": "cyan",
       "title": "Content",
       "items": [
-        "me, memo, lgtm, diary, and art read their content (Markdown, YAML captions, images) from their own content submodule",
+        "me reads four content submodules: blog posts (me-content), notes (notes-content), photos (photos-content), and artwork (art-content); lgtm reads lgtm-content",
         "trends keeps its digest data inside the repo",
-        "studio writes memo-content locally and is never deployed"
+        "studio writes notes-content locally and is never deployed"
       ]
     },
     {
       "dot": "emerald",
       "title": "Workspace",
       "items": [
-        "Seven Astro apps consume the shared packages as source, no build step",
+        "Four Astro sites consume the shared packages as source, no build step",
         "Dependency versions live in the pnpm catalog",
         "CI lints, tests, type-checks, and builds every app against fixtures on each PR"
       ]
@@ -312,9 +267,8 @@
       "dot": "amber",
       "title": "Deploy",
       "items": [
-        "memo ships from GitHub Actions on every push to main",
-        "The other apps ship from a developer machine via pnpm deploy:<app>",
-        "Every app is its own Cloudflare Pages project; page views go to self-hosted Umami"
+        "Nothing deploys from CI: every site ships from a developer machine via pnpm deploy:<app>",
+        "Every site is its own Cloudflare Pages project; page views go to self-hosted Umami"
       ]
     }
   ]
