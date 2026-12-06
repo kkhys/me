@@ -1,11 +1,11 @@
 ---
-import { getImage } from "astro:assets";
 import { getCollection } from "astro:content";
 import type { GetStaticPaths } from "astro";
 import { blurLoadHandlers } from "@kkhys/ui/blur-load";
+import { blurDataUri } from "@kkhys/ui/blur-placeholder";
 import CheckIcon from "@kkhys/ui/icons/check.svg";
 import CopyIcon from "@kkhys/ui/icons/copy.svg";
-import { formatForEntry } from "#/components/lgtm-image";
+import { formatForEntry, sourcePathForEntry } from "#/components/lgtm-image";
 import BaseSeo from "#/components/seo/base-seo.astro";
 import JsonLd from "@kkhys/seo/json-ld.astro";
 import OpenGraph from "#/components/seo/open-graph.astro";
@@ -31,13 +31,7 @@ const isFirstPage = page.currentPage === 1;
 const items = await Promise.all(
   page.data.map(async (entry) => {
     const format = formatForEntry(entry);
-    const blurryImage = await getImage({
-      src: `/${entry.id}-400.${format}`,
-      width: 20,
-      height: 13,
-      format: "webp",
-    });
-    return { entry, format, blurSrc: blurryImage.src };
+    return { entry, format, blurSrc: await blurDataUri(sourcePathForEntry(entry)) };
   }),
 );
 

@@ -13,6 +13,7 @@
     "./blur-load-noscript.astro": "./src/blur-load-noscript.astro",
     "./link-card.astro": "./src/link-card.astro",
     "./blur-load": "./src/blur-load.ts",
+    "./blur-placeholder": "./src/blur-placeholder.ts",
     "./favicon": "./src/favicon.ts",
     "./image-signature": "./src/image-signature.ts",
     "./head-meta.astro": "./src/head-meta.astro",
@@ -34,7 +35,8 @@
   "dependencies": {
     "budoux": "catalog:",
     "fetch-site-metadata": "catalog:",
-    "linkedom": "catalog:"
+    "linkedom": "catalog:",
+    "sharp": "catalog:"
   },
   "devDependencies": {
     "@types/bun": "catalog:",

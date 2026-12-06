@@ -59,9 +59,9 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         values: ["transition: filter 250ms ease-in-out", "filter: blur(36px)", "width: 20"],
         evidence: [
           at("packages/ui/src/link-card.astro", 243),
-          at("apps/me/src/components/ui/image/image.astro", 163),
-          at("packages/ui/src/blur-image.astro", 88),
-          at("apps/lgtm/src/pages/[...page].astro", 237),
+          at("apps/me/src/components/ui/image/image.astro", 167),
+          at("packages/ui/src/blur-image.astro", 102),
+          at("apps/lgtm/src/pages/[...page].astro", 223),
         ],
       },
       {
@@ -71,10 +71,10 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         evidence: [
           at("packages/styles/components.css", 33),
           at("packages/ui/src/link-card.astro", 136),
-          at("apps/me/src/features/blog/components/ui/blocks/memo-card.astro", 155),
+          at("apps/me/src/features/blog/components/ui/blocks/memo-card.astro", 159),
           at("apps/me/src/features/blog/components/ui/tag-cloud.astro", 59),
-          at("apps/lgtm/src/pages/[...page].astro", 166),
-          at("apps/lgtm/src/pages/[id].astro", 238),
+          at("apps/lgtm/src/pages/[...page].astro", 152),
+          at("apps/lgtm/src/pages/[id].astro", 234),
         ],
       },
       {
@@ -100,7 +100,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         evidence: [
           at("packages/ui/src/link-card.astro", 155),
           at("apps/me/src/features/blog/components/ui/entry-list.astro", 109),
-          at("apps/me/src/features/blog/components/ui/blocks/memo-card.astro", 169),
+          at("apps/me/src/features/blog/components/ui/blocks/memo-card.astro", 173),
           at("apps/memo/src/features/search/components/search-dialog.astro", 46),
           at("apps/trends/src/pages/archive.astro", 74),
         ],
@@ -362,13 +362,18 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
     title: "Images",
     items: [
       {
-        rule: "blur-up はプレースホルダを背景に敷き、.image-loaded で blur(36px) を解く",
-        values: ['getImage({ width: 20, height: 11, format: "avif" })', "filter: blur(36px)"],
+        rule: "blur-up は 20px のプレースホルダを data URI で背景に敷き、.image-loaded で blur(36px) を解く",
+        detail:
+          "HTML に埋め込むので初回描画から出る。URL 参照だと届くまで枠が空になり、ダークモードでは黒い画像に見える。",
+        values: ["blurDataUri(path)", "filter: blur(36px)"],
         evidence: [
-          at("packages/ui/src/link-card.astro", 46),
-          at("packages/ui/src/blur-image.astro", 45),
-          at("apps/me/src/components/ui/image/image.astro", 13),
+          at("packages/ui/src/blur-placeholder.ts", 28),
+          at("packages/ui/src/blur-image.astro", 52),
+          at("apps/me/src/components/ui/image/image.astro", 44),
+          at("apps/lgtm/src/pages/[...page].astro", 34),
         ],
+        deviation:
+          "link-card の og:image はリモートで、ビルド中に取得しないため URL 参照のまま: packages/ui/src/link-card.astro:46",
       },
       {
         rule: "解除ハンドラは onload と onerror の両方をインライン属性で付ける",
@@ -376,8 +381,8 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         values: ['blurLoadHandlers(".blur-load")'],
         evidence: [
           at("packages/ui/src/blur-load.ts", 11),
-          at("packages/ui/src/blur-image.astro", 69),
-          at("apps/me/src/components/ui/image/image.astro", 50),
+          at("packages/ui/src/blur-image.astro", 83),
+          at("apps/me/src/components/ui/image/image.astro", 55),
         ],
       },
       {
@@ -392,7 +397,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         rule: "配信形式は avif(写真は webp 併記)、quality 80、widths + 明示 sizes",
         values: ['format="avif"', "quality={80}", "widths={[...]}", 'sizes="..."'],
         evidence: [
-          at("apps/me/src/components/ui/image/image.astro", 34),
+          at("apps/me/src/components/ui/image/image.astro", 31),
           at("apps/me/src/features/diary/components/diary-image.astro", 37),
           at("apps/me/src/features/art/components/art-figure.astro", 58),
           at("packages/ui/src/link-card.astro", 109),
@@ -403,15 +408,15 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         values: ['loading="lazy" decoding="async"', 'loading="eager" fetchpriority="high"'],
         evidence: [
           at("packages/ui/src/link-card.astro", 86),
-          at("apps/lgtm/src/pages/[...page].astro", 104),
-          at("packages/ui/src/blur-image.astro", 67),
+          at("apps/lgtm/src/pages/[...page].astro", 95),
+          at("packages/ui/src/blur-image.astro", 81),
         ],
       },
       {
         rule: "CLS 回避のため aspect-ratio を CSS 変数で流し込む",
         values: ["aspect-ratio: var(--aspect-ratio)"],
         evidence: [
-          at("apps/me/src/components/ui/image/image.astro", 133),
+          at("apps/me/src/components/ui/image/image.astro", 137),
           at("packages/ui/src/link-card.astro", 228),
         ],
       },
@@ -519,7 +524,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         rule: "クリック可能なカードは user-select: none",
         evidence: [
           at("packages/ui/src/link-card.astro", 129),
-          at("apps/me/src/components/ui/image/image.astro", 113),
+          at("apps/me/src/components/ui/image/image.astro", 117),
         ],
       },
       {
@@ -629,7 +634,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         evidence: [
           at("packages/ui/src/infinite-scroll.ts", 142),
           at("packages/ui/src/infinite-scroll.ts", 9),
-          at("apps/lgtm/src/pages/[...page].astro", 124),
+          at("apps/lgtm/src/pages/[...page].astro", 118),
         ],
       },
       {
@@ -726,7 +731,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         rule: "影とグローはダークでだけ効かせ、ライトでは透明に落とす",
         evidence: [
           at("apps/me/src/features/blog/components/ui/toc.astro", 93),
-          at("apps/me/src/components/ui/image/image.astro", 119),
+          at("apps/me/src/components/ui/image/image.astro", 123),
         ],
       },
       {

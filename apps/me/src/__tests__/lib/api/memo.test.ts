@@ -1,3 +1,4 @@
+import sharp from "sharp";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { MemoPost } from "#/lib/api/memo";
 
@@ -101,6 +102,53 @@ describe("getMemoPost", () => {
     const second = await getMemoPost("ABC123");
     expect(first).toEqual(second);
     expect(fetch).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("getMemoImagePlaceholder", () => {
+  let getMemoImagePlaceholder: (src: string) => Promise<string | undefined>;
+  const src = "https://memo.kkhys.me/_astro/01.avif";
+
+  beforeEach(async () => {
+    vi.resetModules();
+    vi.stubGlobal("fetch", vi.fn());
+    vi.doMock("astro:env/client", () => ({ NODE_ENV: "production" }));
+    const mod = await import("#/lib/api/memo");
+    getMemoImagePlaceholder = mod.getMemoImagePlaceholder;
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("inlines the fetched image as a data URI", async () => {
+    const png = await sharp({
+      create: { width: 40, height: 20, channels: 3, background: "#3366cc" },
+    })
+      .png()
+      .toBuffer();
+    vi.mocked(fetch).mockResolvedValueOnce(new Response(new Uint8Array(png)));
+
+    expect(await getMemoImagePlaceholder(src)).toMatch(/^data:image\/webp;base64,/u);
+    expect(fetch).toHaveBeenCalledWith(src, { signal: expect.any(AbortSignal) });
+  });
+
+  it("is undefined when the response is not ok", async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(new Response(null, { status: 404 }));
+
+    expect(await getMemoImagePlaceholder(src)).toBeUndefined();
+  });
+
+  it("is undefined when the fetch throws", async () => {
+    vi.mocked(fetch).mockRejectedValueOnce(new Error("Network error"));
+
+    expect(await getMemoImagePlaceholder(src)).toBeUndefined();
+  });
+
+  it("is undefined when the body is not an image", async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(new Response("<html></html>"));
+
+    expect(await getMemoImagePlaceholder(src)).toBeUndefined();
   });
 });
 

@@ -378,8 +378,8 @@ export const A11Y_GROUPS: ConventionGroup[] = [
         values: ['<span class="sr-only" role="status">', 'status.textContent = "コピーしました"'],
         evidence: [
           at("apps/design/src/components/code-block.astro", 27),
-          at("apps/lgtm/src/pages/[...page].astro", 80),
-          at("apps/lgtm/src/pages/[id].astro", 92),
+          at("apps/lgtm/src/pages/[...page].astro", 74),
+          at("apps/lgtm/src/pages/[id].astro", 87),
         ],
       },
       {

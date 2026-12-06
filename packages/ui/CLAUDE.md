@@ -63,8 +63,19 @@ step).
 - `blur-load` (`src/blur-load.ts`) — inline load/error handlers that
   clear a blur-up placeholder; used by me's content images (`image.astro`,
   `memo-card.astro`) and lgtm's feed (`pages/[...page].astro`).
+- `blur-placeholder` (`src/blur-placeholder.ts`) — `blurDataUri(source)`:
+  the 20px placeholder as a WebP data URI, rendered with sharp from a file
+  path (cached per path) or from bytes. Inlined so the blur is there on the
+  first paint: behind a URL the placeholder is one more request, and until
+  it lands the reserved box is empty (a black image, in dark mode).
+  `sourcePath(image)` reads the path Astro keeps on an imported image's
+  private `fsPath`; it is undefined for a remote URL, and the caller then
+  keeps a `getImage` URL. Used by `blur-image.astro`, me's `image.astro`
+  (SVGs excepted) and `memo-card.astro` (bytes fetched from memo), and
+  lgtm's two pages. `link-card.astro` still points at a URL: its og:image
+  is remote and is not fetched while rendering.
 - `blur-image.astro` — the blur-up `<Picture>` itself (me's things page, /art
-  gallery and /diary / memo / design demo): 20px placeholder behind a `blur(36px)`, aspect ratio
+  gallery and /diary / memo / design demo): 20px inlined placeholder behind a `blur(36px)`, aspect ratio
   reserved. Required: `src` (ImageMetadata) / `alt` / `widths` / `sizes`;
   optional: `width` / `formats` / `quality` / `priority` /
   `transitionName` / `framed` / `radius` / `aspectRatio` (crops to that
@@ -121,7 +132,9 @@ step).
 `.astro` exports can only be imported from `.astro` files (tsc doesn't
 resolve them); `./budoux` is the plain-TS entry for `.ts` / `.tsx`
 consumers. `vitest run` covers `src/__tests__/`: `blur-load` (selector
-targeting, reveal on error), `budoux` (cached parser, `<wbr>` insertion,
+targeting, reveal on error), `blur-placeholder` (20px WebP data URI, EXIF
+orientation applied, per-path cache, undecodable source rejected, `fsPath`
+lookup), `budoux` (cached parser, `<wbr>` insertion,
 tags preserved, autospace markers), `favicon` (data-URI inlining, rejections, per-URL cache),
 `history-back` (same-origin referrer check, label swap, modified clicks
 left to the browser),
