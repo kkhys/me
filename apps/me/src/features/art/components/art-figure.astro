@@ -23,9 +23,10 @@ const { title, meta, src, transitionName, fitHeight = false, stageRatio } = Astr
 
 const WIDTHS = [640, 900, 1344, 2016];
 
-// The zoomed view picks from the inline files plus the source's own width
-// (Astro appends it). Same format and quality as the inline avif candidates,
-// so the shared widths resolve to the same files.
+// The zoomed view picks from the inline files plus the source's own width,
+// so it can grow until the source runs out of pixels (Astro drops the widths
+// beyond it). Same format and quality as the inline avif candidates, so the
+// shared widths resolve to the same files.
 // Share of the viewport height a portrait sheet may take (see the styles).
 const MAX_HEIGHT_VH = 60;
 const ratio = src.width / src.height;
@@ -33,8 +34,9 @@ const sizes = fitHeight
   ? `min(${Math.round(MAX_HEIGHT_VH * ratio)}vh, 42rem, 100vw)`
   : "(min-width: 672px) 42rem, 100vw";
 
-const zoomSrcset = (await getImage({ src, format: "avif", quality: 80, widths: WIDTHS })).srcSet
-  .attribute;
+const zoomSrcset = (
+  await getImage({ src, format: "avif", quality: 80, widths: [...WIDTHS, src.width] })
+).srcSet.attribute;
 ---
 
 <figure class="piece">
