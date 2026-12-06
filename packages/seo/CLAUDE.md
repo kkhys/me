@@ -1,10 +1,10 @@
 # CLAUDE.md
 
 `@kkhys/seo` — BaseSEO / OpenGraph / TwitterCard Astro primitives,
-consumed as source by all six apps: me, memo, lgtm (via thin app-local
-adapters in `src/components/seo/`; me's /art layout also uses OpenGraph and
-TwitterCard directly for its JPEG image), diary, trends (directly in their
-layouts), and design (BaseSEO only). `@kkhys/search` also imports
+consumed as source by all five apps: me, memo, lgtm (via thin app-local
+adapters in `src/components/seo/`; me's `photo-seo.astro`, for /art and
+/diary, also uses OpenGraph and TwitterCard directly for its JPEG image),
+trends (directly in its layout), and design (BaseSEO only). `@kkhys/search` also imports
 `normalizePathname` for result hrefs.
 
 ## API notes
@@ -23,7 +23,7 @@ layouts), and design (BaseSEO only). `@kkhys/search` also imports
   (`pnpm test`); the `.astro` components have no tests.
 - OpenGraph/TwitterCard image props are optional: omit `image` to emit no
   image block, and use `imageType` / `imageWidth` / `imageHeight` for
-  non-1200×630-PNG images (diary passes variable-height JPEGs).
+  non-1200×630-PNG images (me's /art and /diary pass variable-height JPEGs).
 - All optional props are `| undefined` (`exactOptionalPropertyTypes`).
 
 ## Constraints
@@ -34,5 +34,5 @@ layouts), and design (BaseSEO only). `@kkhys/search` also imports
   `Astro.url.pathname` reintroduces the `.html` suffix.
 - `check` runs tsc over the `.ts` sources only; the `.astro` components
   are type-checked by each consuming app's `astro check`.
-- API changes ripple into six apps and `@kkhys/search` — grep consumers
+- API changes ripple into five apps and `@kkhys/search` — grep consumers
   before changing props.
