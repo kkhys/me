@@ -1,0 +1,34 @@
+---
+interface Props {
+  id?: string;
+  "data-current-page"?: number;
+  "data-total-pages"?: number;
+  "data-base-path"?: string;
+}
+
+const {
+  id,
+  "data-current-page": currentPage,
+  "data-total-pages": totalPages,
+  "data-base-path": basePath,
+} = Astro.props;
+---
+
+<div
+  class="feed-container"
+  id={id}
+  data-current-page={currentPage}
+  data-total-pages={totalPages}
+  data-base-path={basePath}
+>
+  <slot />
+</div>
+
+<style>
+  /* With the first post's own top padding this leaves --space-8 under the
+     page title, the gap the blog, photos and gallery keep there. */
+  .feed-container {
+    width: 100%;
+    margin-top: var(--space-4);
+  }
+</style>

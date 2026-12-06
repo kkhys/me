@@ -12,7 +12,7 @@ import type {
   PagefindSearchResult,
 } from "../types";
 
-const searchConfig = { pageSize: 10, debounceMs: 120, noun: "メモ" } as const;
+const searchConfig = { pageSize: 10, debounceMs: 120, noun: "ノート" } as const;
 
 const fragment = (url: string): PagefindSearchFragment => ({
   url,
@@ -114,23 +114,25 @@ const startSuperseded = async (
 
 describe("formatResultStatus", () => {
   it("names the query when nothing matched", () => {
-    expect(formatResultStatus({ query: "abc", total: 0, shown: 0, failed: 0 }, "メモ")).toBe(
-      "「abc」に一致するメモはありません",
+    expect(formatResultStatus({ query: "abc", total: 0, shown: 0, failed: 0 }, "ノート")).toBe(
+      "「abc」に一致するノートはありません",
     );
   });
 
   it("shows only the total when every hit is rendered", () => {
-    expect(formatResultStatus({ query: "q", total: 3, shown: 3, failed: 0 }, "メモ")).toBe("3 件");
+    expect(formatResultStatus({ query: "q", total: 3, shown: 3, failed: 0 }, "ノート")).toBe(
+      "3 件",
+    );
   });
 
   it("says how many of the hits are on screen when the list is capped", () => {
-    expect(formatResultStatus({ query: "q", total: 42, shown: 10, failed: 0 }, "メモ")).toBe(
+    expect(formatResultStatus({ query: "q", total: 42, shown: 10, failed: 0 }, "ノート")).toBe(
       "42 件中 10 件を表示",
     );
   });
 
   it("mentions fragments that failed to load", () => {
-    expect(formatResultStatus({ query: "q", total: 5, shown: 4, failed: 1 }, "メモ")).toBe(
+    expect(formatResultStatus({ query: "q", total: 5, shown: 4, failed: 1 }, "ノート")).toBe(
       "5 件中 4 件を表示（1 件を読み込めませんでした）",
     );
   });
@@ -176,7 +178,7 @@ describe("createSearchRunner", () => {
     const { deps, run } = createHarness({ debouncedSearch: respond([]) });
     await run(" foo   bar ");
     expect(deps.render).toHaveBeenCalledWith([]);
-    expect(deps.setStatus).toHaveBeenLastCalledWith("「foo bar」に一致するメモはありません");
+    expect(deps.setStatus).toHaveBeenLastCalledWith("「foo bar」に一致するノートはありません");
   });
 
   it("does nothing when Pagefind reports the call as superseded", async () => {

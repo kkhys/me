@@ -9,8 +9,8 @@ import { orderedCaptionSchema } from "#/features/art/utils/caption";
 import { categoryTitles } from "#/features/blog/config/category";
 import { externalSites } from "#/features/blog/config/external-site";
 import { allTagTitles } from "#/features/blog/config/tag";
-import { resolveMemoContentBase } from "#/features/memo/config/content-path";
-import { memoLoader } from "#/features/memo/loaders/memo-loader";
+import { resolveNoteContentBase } from "#/features/notes/config/content-path";
+import { noteLoader } from "#/features/notes/loaders/note-loader";
 import { thingCategorySlugs } from "#/features/things/config/category";
 import { zennLoader } from "#/lib/loaders/zenn";
 
@@ -82,7 +82,7 @@ const things = defineCollection({
       }),
 });
 
-const externalPost = defineCollection({
+const externalPosts = defineCollection({
   loader: file("src/content/external-posts/data.yaml"),
   schema: z.object({
     title: z.string(),
@@ -94,12 +94,12 @@ const externalPost = defineCollection({
   }),
 });
 
-const zennPost = defineCollection({
+const zennPosts = defineCollection({
   loader: zennLoader({ feedUrl: me.zenn.feed }),
   // Zenn posts are auto-fetched from the RSS feed, which carries no category or
   // tags, so siteName is fixed to "Zenn" and category to "Tech". To override a
   // specific article's category/tags, add a manual entry with the same URL to
-  // the externalPost collection (it takes precedence in getPublicListEntries).
+  // the externalPosts collection (it takes precedence in getPublicListEntries).
   schema: z.object({
     title: z.string(),
     url: z.url(),
@@ -123,10 +123,10 @@ const captionCollection = (rootRelativePath: string) => {
 const artWorks = captionCollection(`${artBase}/works/works.yaml`);
 const artFashion = captionCollection(`${artBase}/fashion/fashion.yaml`);
 
-// The memos at /memo: directories from the `memo-content` submodule (or the
+// The notes at /notes: directories from the `notes-content` submodule (or the
 // fixture), plus the bot entries the loader adds.
-const memo = defineCollection({
-  loader: memoLoader(),
+const notes = defineCollection({
+  loader: noteLoader(),
   schema: z.object({
     id: z.string().min(1),
     createdAt: z.date(),
@@ -156,8 +156,8 @@ const memo = defineCollection({
   }),
 });
 
-const memoUsers = defineCollection({
-  loader: file(`${resolveMemoContentBase(useFixtureData())}/data/users.yaml`),
+const noteUsers = defineCollection({
+  loader: file(`${resolveNoteContentBase(useFixtureData())}/data/users.yaml`),
   schema: z.object({
     slug: z.string().regex(/^[a-z][a-z0-9_-]*$/u),
     name: z.string(),
@@ -170,10 +170,10 @@ export const collections = {
   pages,
   bucketList,
   things,
-  externalPost,
-  zennPost,
+  externalPosts,
+  zennPosts,
   artWorks,
   artFashion,
-  memo,
-  memoUsers,
+  notes,
+  noteUsers,
 };

@@ -118,7 +118,7 @@ const scrollbarSnippet = `::-webkit-scrollbar {
   </div>
 
   <h2 id="spinner">Spinner</h2>
-  <p class="note">無限スクロールの読み込み表示(me の /memo / lgtm)。色は <code>--c-sub</code> を参照する。</p>
+  <p class="note">無限スクロールの読み込み表示(me の /notes / lgtm)。色は <code>--c-sub</code> を参照する。</p>
   <dl class="guidance">
     <div><dt>使う</dt><dd>次ページの取得中だけ。最低 500ms は表示してチラつきを防ぐ。</dd></div>
     <div><dt>使わない</dt><dd>初回描画やボタン内。終端と失敗はスピナーではなくテキストで告げる。</dd></div>
@@ -153,7 +153,7 @@ const scrollbarSnippet = `::-webkit-scrollbar {
 
   <h2 id="link-card">LinkCard</h2>
   <p class="note">
-    OG メタデータ付きの外部リンクカード(me のブログと /memo)。メタデータの取得は各アプリの
+    OG メタデータ付きの外部リンクカード(me のブログと /notes)。メタデータの取得は各アプリの
     データ層が行い、このコンポーネントは表示だけを担う。タイトル(最大 2 行)と
     ホスト名の 1 行だけのコンパクトな横型で、og:image があれば右端いっぱいに
     blur-up 付きで置く。画像は行の高さに合わせ、幅は画像自身の比率(1.91:1、16:9、
@@ -177,7 +177,7 @@ const scrollbarSnippet = `::-webkit-scrollbar {
     でブランドリンクに、<code>showBack</code> で左端に戻るボタンが付く。<code>actions</code>
     スロットは右端に操作を置く。<code>historyBackLabel</code>
     を渡すと、同じサイトから来た訪問者には戻るボタンが <code>history.back()</code>
-    になり、無限スクロールのフィードが読んでいた位置のまま戻る(me の /memo は同じ処理を自前の戻るボタンで使う)。
+    になり、無限スクロールのフィードが読んでいた位置のまま戻る(me の /notes は同じ処理を自前の戻るボタンで使う)。
   </p>
   <dl class="guidance">
     <div><dt>使う</dt><dd>ページ数の少ないサイトのトップ chrome。下層ページは <code>showBack</code> でホームへ戻る導線を出す。</dd></div>
@@ -208,7 +208,7 @@ const scrollbarSnippet = `::-webkit-scrollbar {
 
   <h2 id="blur-image">BlurImage</h2>
   <p class="note">
-    blur-up 付きの <code>&lt;Picture&gt;</code>(me の /art と /diary と /memo)。20px のプレースホルダを
+    blur-up 付きの <code>&lt;Picture&gt;</code>(me の /art と /photos と /notes)。20px のプレースホルダを
     <code>blur(36px)</code> で敷き、読み込み(または失敗)で 250ms かけて解く。アスペクト比を先に確保するので
     レイアウトが動かない。
   </p>
@@ -227,7 +227,7 @@ const scrollbarSnippet = `::-webkit-scrollbar {
 
   <h2 id="search-dialog">SearchDialog</h2>
   <p class="note">
-    Pagefind 検索のコマンドパレット(me のブログと /memo / trends)。シェル・キーボード操作・読み込みは <code>@kkhys/search</code>
+    Pagefind 検索のコマンドパレット(me のブログと /notes / trends)。シェル・キーボード操作・読み込みは <code>@kkhys/search</code>
     が持ち、アプリは結果行のテンプレートと描画関数だけを書く。このサイト自身の 8 ページを索引にしてあるので
     実際に検索できる。結果行はヒットした <code>h2</code> の節を名指しし、その見出しへ直接飛ぶ。
   </p>
@@ -245,7 +245,7 @@ const scrollbarSnippet = `::-webkit-scrollbar {
 
   <h2 id="infinite-scroll">InfiniteScroll</h2>
   <p class="note">
-    次ページを取得してコンテナへ追記する(me の /memo / lgtm)。トリガーが見えてから 200px 手前で読み込み、
+    次ページを取得してコンテナへ追記する(me の /notes / lgtm)。トリガーが見えてから 200px 手前で読み込み、
     スピナーは最低 500ms 表示、終端と失敗はテキスト。2 ページ目以降への直接アクセスは
     <code>PaginatedGuard</code> が先頭へ戻す。下のフィードは 24 件を 6 件ずつ 4 ページに分けた固定データで、
     <code>/preview/infinite-scroll/2</code> 以降を実際に fetch している。

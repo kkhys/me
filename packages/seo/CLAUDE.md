@@ -3,14 +3,14 @@
 `@kkhys/seo` — BaseSEO / OpenGraph / TwitterCard Astro primitives,
 consumed as source by all four apps: me, lgtm (via thin app-local
 adapters in `src/components/seo/`; me's `photo-seo.astro`, for /art and
-/diary, also uses OpenGraph and TwitterCard directly for its JPEG image),
+/photos, also uses OpenGraph and TwitterCard directly for its JPEG image),
 trends (directly in its layout), and design (BaseSEO only). `@kkhys/search` also imports
 `normalizePathname` for result hrefs.
 
 ## API notes
 
 - `json-ld.astro` emits a schema.org block (`type` + `data`) whose `url`
-  is the normalized canonical; me's /memo pages and lgtm use it. me keeps its own
+  is the normalized canonical; me's /notes pages and lgtm use it. me keeps its own
   `schema-dts`-typed variant.
 - `truncate.ts` holds the shared description clamping; the three
   components import it.
@@ -23,7 +23,7 @@ trends (directly in its layout), and design (BaseSEO only). `@kkhys/search` also
   (`pnpm test`); the `.astro` components have no tests.
 - OpenGraph/TwitterCard image props are optional: omit `image` to emit no
   image block, and use `imageType` / `imageWidth` / `imageHeight` for
-  non-1200×630-PNG images (me's /art and /diary pass variable-height JPEGs).
+  non-1200×630-PNG images (me's /art and /photos pass variable-height JPEGs).
 - All optional props are `| undefined` (`exactOptionalPropertyTypes`).
 
 ## Constraints

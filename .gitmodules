@@ -1,15 +1,15 @@
 [submodule "me-content"]
 	path = apps/me/me-content
 	url = https://github.com/kkhys/me-content.git
-[submodule "memo-content"]
-	path = apps/me/memo-content
-	url = https://github.com/kkhys/memo-content
+[submodule "notes-content"]
+	path = apps/me/notes-content
+	url = https://github.com/kkhys/notes-content.git
 [submodule "lgtm-content"]
 	path = apps/lgtm/lgtm-content
 	url = https://github.com/kkhys/lgtm-content.git
-[submodule "diary-content"]
-	path = apps/me/diary-content
-	url = https://github.com/kkhys/diary-content.git
+[submodule "photos-content"]
+	path = apps/me/photos-content
+	url = https://github.com/kkhys/photos-content.git
 [submodule "art-content"]
 	path = apps/me/art-content
 	url = https://github.com/kkhys/art-content.git

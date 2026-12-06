@@ -16,12 +16,12 @@ export const navItems = [
     href: "/about",
   },
   {
-    label: "Memo",
-    href: "/memo",
+    label: "Notes",
+    href: "/notes",
   },
   {
-    label: "Diary",
-    href: "/diary",
+    label: "Photos",
+    href: "/photos",
   },
   {
     label: "Art",

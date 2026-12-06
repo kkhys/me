@@ -1,6 +1,6 @@
 /* Fixture feed for the InfiniteScroll demo. Page 1 renders on the Components
    page (and in /preview/infinite-scroll); the later pages exist only as the
-   fetch targets under `basePath`, exactly like a memo / lgtm feed. */
+   fetch targets under `basePath`, exactly like a note / lgtm feed. */
 export const FEED_DEMO = {
   containerId: "demo-feed",
   basePath: "/preview/infinite-scroll",

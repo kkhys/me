@@ -42,7 +42,7 @@ export interface SearchDialogOptions {
   /** Rows per search and per さらに表示. */
   pageSize: number;
   debounceMs: number;
-  /** What a result is called in the status line, e.g. 記事 / メモ. */
+  /** What a result is called in the status line, e.g. 記事 / ノート. */
   noun: string;
   /** Builds one result row from the app's `<template>`. */
   renderResult: (fragment: PagefindSearchFragment, template: HTMLTemplateElement) => Node;

@@ -1,7 +1,7 @@
 # CLAUDE.md
 
 `@kkhys/search` — the Pagefind search dialog shared by me (the blog's dialog and the one on
-/memo), design, and trends, consumed as source (no build step). Workspace deps:
+/notes), design, and trends, consumed as source (no build step). Workspace deps:
 `@kkhys/seo` (`normalizePathname` in `src/query.ts`) and `@kkhys/ui` (the
 search icon in `src/dialog.astro`).
 
@@ -42,7 +42,7 @@ search icon in `src/dialog.astro`).
   hits (10 in every app) and `loadMore` appends the next page of the same
   search, one batch in flight at a time. Stale-request discarding, partial
   fragment failures (counted across pages in the status line), and the
-  status strings (`noun` is 記事 / メモ / ページ) live here.
+  status strings (`noun` is 記事 / ノート / ページ) live here.
 - `sub-result` — `pickSubResult(fragment, prefer?)`: the heaviest
   `sub_results` entry (Pagefind returns them in document order), chosen
   among the sections `prefer` accepts when any of them matched (trends
@@ -71,9 +71,9 @@ App-local pieces: me and trends keep them in `src/features/search/` —
 (data-pagefind-* attribute builders), me's `buildSearchOptions` (category
 filter), the result-row markup + CSS, and the `verify-index.ts` wrapper
 that names the indexable pages (me: `/blog/posts/*.html` and
-`/memo/posts/*.html`; trends: `/<YYYY-MM-DD>.html`). me's second dialog,
-the memo one, keeps its own config, meta builders and result row in
-`src/features/memo/`; both read one index and each filters to its own
+`/notes/posts/*.html`; trends: `/<YYYY-MM-DD>.html`). me's second dialog,
+the note one, keeps its own config, meta builders and result row in
+`src/features/notes/`; both read one index and each filters to its own
 pages. design has no `features/` dir: the dialog is
 `src/components/search-dialog.astro`, config lives in `src/utils/search.ts`,
 and the wrapper is `src/integrations/verify-pagefind-index.ts` over

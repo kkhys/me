@@ -1,8 +1,8 @@
 /**
- * Local-only dev server for composing memos.
+ * Local-only dev server for composing notes.
  *
  * Serves the studio UI (bundled by Bun's HTML import) and a JSON API that
- * reads/writes the memo-content submodule directly. Never deployed; binds to
+ * reads/writes the notes-content submodule directly. Never deployed; binds to
  * localhost only.
  */
 
@@ -10,13 +10,13 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { $, type BunRequest } from "bun";
 import homepage from "./index.html";
-import { createMemo, listMemos, type MemoImageInput, MemoValidationError } from "./memo-store";
+import { createNote, listNotes, type NoteImageInput, NoteValidationError } from "./note-store";
 import { isAllowedRequest } from "./request-guard";
 
 const REPO_ROOT = fileURLToPath(new URL("../../..", import.meta.url));
 const ME_DIR_ROOT = fileURLToPath(new URL("../../me", import.meta.url));
-const CONTENT_DIR = fileURLToPath(new URL("../../me/memo-content", import.meta.url));
-const MEMO_DIR = join(CONTENT_DIR, "memo");
+const CONTENT_DIR = fileURLToPath(new URL("../../me/notes-content", import.meta.url));
+const NOTE_DIR = join(CONTENT_DIR, "notes");
 const PORT = Number(process.env.PORT ?? 5757);
 
 const ALLOWED_HOSTS: ReadonlySet<string> = new Set([`127.0.0.1:${PORT}`, `localhost:${PORT}`]);
@@ -31,7 +31,7 @@ const guarded =
 const DIR_NAME_PATTERN = /^\d{8}_\d{6}$/u;
 const IMAGE_NAME_PATTERN = /^\d{2}\.(jpg|png)$/u;
 
-const IMAGE_EXT_BY_MIME: Record<string, MemoImageInput["ext"]> = {
+const IMAGE_EXT_BY_MIME: Record<string, NoteImageInput["ext"]> = {
   "image/jpeg": "jpg",
   "image/png": "png",
 };
@@ -49,16 +49,16 @@ const formField = (form: FormData, name: string): string | undefined => {
 // refreshed file is part of what the commit pushes.
 const refreshLinkMetadata = async (): Promise<string | undefined> => {
   try {
-    await $`bun run scripts/refresh-memo-link-metadata.ts`.cwd(ME_DIR_ROOT).quiet();
+    await $`bun run scripts/refresh-notes-link-metadata.ts`.cwd(ME_DIR_ROOT).quiet();
     return undefined;
   } catch (error) {
     return error instanceof Error ? error.message : String(error);
   }
 };
 
-// The deploy ships the working tree of the whole site, not just the memos, so
+// The deploy ships the working tree of the whole site, not just the notes, so
 // it only runs from main with nothing uncommitted: a half-finished change on a
-// branch would otherwise go live along with the memo. The content submodules
+// branch would otherwise go live along with the note. The content submodules
 // are left out of the check; their checkouts are what a deploy is meant to
 // publish.
 const deployBlocker = async (): Promise<string | undefined> => {
@@ -98,8 +98,8 @@ const server = Bun.serve({
   routes: {
     "/": homepage,
 
-    "/api/memos": {
-      GET: guarded(() => Response.json({ memos: listMemos(MEMO_DIR) })),
+    "/api/notes": {
+      GET: guarded(() => Response.json({ notes: listNotes(NOTE_DIR) })),
 
       POST: guarded(async (req) => {
         try {
@@ -115,7 +115,7 @@ const server = Bun.serve({
             return errorResponse(`Expected ${files.length} imageAlts, got ${alts.length}`);
           }
 
-          const images: MemoImageInput[] = [];
+          const images: NoteImageInput[] = [];
           for (const [index, file] of files.entries()) {
             const ext = IMAGE_EXT_BY_MIME[file.type];
             if (!ext) return errorResponse(`Unsupported image type: ${file.type || "unknown"}`);
@@ -126,7 +126,7 @@ const server = Bun.serve({
             });
           }
 
-          const memo = createMemo(MEMO_DIR, {
+          const note = createNote(NOTE_DIR, {
             body: formField(form, "body") ?? "",
             createdAt: formField(form, "createdAt"),
             tag: formField(form, "tag"),
@@ -137,11 +137,11 @@ const server = Bun.serve({
             images,
           });
 
-          return Response.json({ memo }, { status: 201 });
+          return Response.json({ note }, { status: 201 });
         } catch (error) {
           // Validation problems are the client's fault; anything else (disk
           // errors, bugs) should surface as a server failure.
-          return errorResponse(error, error instanceof MemoValidationError ? 400 : 500);
+          return errorResponse(error, error instanceof NoteValidationError ? 400 : 500);
         }
       }),
     },
@@ -152,7 +152,7 @@ const server = Bun.serve({
         return new Response("Not Found", { status: 404 });
       }
 
-      const image = Bun.file(join(MEMO_DIR, dirName, file));
+      const image = Bun.file(join(NOTE_DIR, dirName, file));
       if (!(await image.exists())) {
         return new Response("Not Found", { status: 404 });
       }
@@ -188,7 +188,7 @@ const server = Bun.serve({
           }
 
           await $`git -C ${CONTENT_DIR} add -A`;
-          await $`git -C ${CONTENT_DIR} commit -m ${`feat: update memos ${syncTimestamp()}`}`;
+          await $`git -C ${CONTENT_DIR} commit -m ${`feat: update notes ${syncTimestamp()}`}`;
           await $`git -C ${CONTENT_DIR} push`;
         } catch (error) {
           return errorResponse(error, 500);
@@ -198,7 +198,7 @@ const server = Bun.serve({
           return Response.json({ synced: true, message: note("Synced successfully") });
         }
 
-        // The memos are part of kkhys.me, which is built and deployed from
+        // The notes are part of kkhys.me, which is built and deployed from
         // this machine: a full build and an upload, far longer than the
         // server's idle timeout.
         server.timeout(req, 0);

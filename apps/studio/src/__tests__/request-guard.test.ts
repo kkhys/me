@@ -4,7 +4,7 @@ import { isAllowedRequest } from "../request-guard";
 const ALLOWED = new Set(["127.0.0.1:5757", "localhost:5757"]);
 
 const request = (headers: Record<string, string>): Request =>
-  new Request("http://127.0.0.1:5757/api/memos", { headers });
+  new Request("http://127.0.0.1:5757/api/notes", { headers });
 
 describe("isAllowedRequest", () => {
   it("allows a same-origin request without an Origin header", () => {

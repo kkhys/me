@@ -1,0 +1,74 @@
+---
+import type { GetStaticPaths } from "astro";
+import JsonLd from "@kkhys/seo/json-ld.astro";
+import Feed from "#/features/notes/components/feed.astro";
+import NoteHeader from "#/features/notes/components/note-header.astro";
+import ThreadPost from "#/features/notes/components/thread-post.astro";
+import { DESCRIPTION, TITLE } from "#/features/notes/config/constants";
+import { getCommentsByNoteId, getPublishedNotes } from "#/features/notes/utils/note";
+import { getAuthorInfo } from "#/features/notes/utils/user";
+import NotesLayout from "#/layouts/notes-layout.astro";
+
+export const getStaticPaths = (async () => {
+  const allNotes = await getPublishedNotes();
+
+  return allNotes.map((note) => ({
+    params: {
+      id: note.data.id,
+    },
+    props: {
+      note,
+    },
+  }));
+}) satisfies GetStaticPaths;
+
+const { note } = Astro.props;
+
+const comments = await getCommentsByNoteId(note.data.id);
+const { name: authorName } = await getAuthorInfo(note.data.author);
+
+const noteContent =
+  note.body
+    ?.replaceAll('\n', " ")
+    .trim()
+    .replaceAll('<', "&lt;")
+    .replaceAll('>', "&gt;") || "";
+
+const pageTitle = noteContent ? `${noteContent}｜${TITLE}` : TITLE;
+---
+
+<NotesLayout
+  title={pageTitle}
+  description={DESCRIPTION}
+  type="article"
+  article={{
+    publishedTime: note.data.createdAt.toISOString(),
+    modifiedTime: note.data.createdAt.toISOString(),
+    authors: [authorName],
+    ...(note.data.tag && { tags: [note.data.tag] }),
+  }}
+>
+  <JsonLd
+    type="BlogPosting"
+    data={{
+      headline: noteContent,
+      description: noteContent,
+      datePublished: note.data.createdAt.toISOString(),
+      author: {
+        "@type": "Person",
+        name: authorName,
+      },
+      ...(note.data.tag && { keywords: note.data.tag }),
+    }}
+    slot="head"
+  />
+  <NoteHeader title="Thread" />
+  <Feed>
+    <ThreadPost
+      note={note}
+      comments={comments}
+      asLink={false}
+      indexable={true}
+    />
+  </Feed>
+</NotesLayout>

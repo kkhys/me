@@ -4,9 +4,9 @@
 step).
 
 - `spinner.astro` — loading spinner. Rendered inside `infinite-scroll.astro`
-  (me's /memo and lgtm never import it directly); the design demo imports
+  (me's /notes and lgtm never import it directly); the design demo imports
   it on its own. Colors via the shared `--c-*` tokens from `@kkhys/styles`.
-  `role="status"` with a `label` prop (default "Loading"; me's /memo passes
+  `role="status"` with a `label` prop (default "Loading"; me's /notes passes
   読み込み中 through `loadingLabel`).
 - `budoux.astro` — wraps its slot and inserts `<wbr>` at Japanese phrase
   boundaries (me / trends / design demo). A `<wbr>` between Japanese and
@@ -39,19 +39,19 @@ step).
   by me / lgtm / trends / design.
 - `history-back` (`src/history-back.ts`) — `initHistoryBack()`, the
   behaviour behind the header's `historyBackLabel`: it upgrades any
-  `a[data-history-back-label]`, so me's /memo wires its own back button
-  (`features/memo/components/memo-header.astro`) to it.
+  `a[data-history-back-label]`, so me's /notes wires its own back button
+  (`features/notes/components/note-header.astro`) to it.
 - `blur-load-noscript.astro` — the no-JS fallback for blur-up images;
   `selector` prop defaults to `.blur-load`.
 - `link-card.astro` — display-only compact OG link card (me's blog and
-  /memo, design demo): a two-line title over the favicon + hostname row, and the og:image
+  /notes, design demo): a two-line title over the favicon + hostname row, and the og:image
   flush with the right edge at the row's height. The image keeps its own
   ratio (1.91:1, 16:9, square), so it is never cropped short of half the
   card's width: `inferRemoteSize` reads it at build time, and where that
   cannot run (a `hotlinkImage` card, the demo's local path) the inline
   `onload` adopts the loaded image's ratio. `hotlinkImage` links the
   og:image straight from its origin, with no measuring, placeholder or
-  optimised copy: me's memo cards pass it, because their metadata is
+  optimised copy: me's note cards pass it, because their metadata is
   resolved ahead of the build and Astro fails a build on a remote image
   that has since gone. One row at
   every width; the card is a size container, and under 24rem the row gets
@@ -68,7 +68,7 @@ step).
   because content-type headers lie.
 - `blur-load` (`src/blur-load.ts`) — inline load/error handlers that
   clear a blur-up placeholder; used by me's content images (`image.astro`,
-  `memo-card.astro`) and lgtm's feed (`pages/[...page].astro`).
+  `note-card.astro`) and lgtm's feed (`pages/[...page].astro`).
 - `blur-placeholder` (`src/blur-placeholder.ts`) — `blurDataUri(source)`:
   the 20px placeholder as a WebP data URI, rendered with sharp from a file
   path (cached per path) or from bytes. Inlined so the blur is there on the
@@ -80,7 +80,7 @@ step).
   (SVGs excepted), and lgtm's two pages. `link-card.astro` still points at a URL: its og:image
   is remote and is not fetched while rendering.
 - `blur-image.astro` — the blur-up `<Picture>` itself (me's things page, /art
-  gallery, /diary and /memo, design demo): 20px inlined placeholder behind a `blur(36px)`, aspect ratio
+  gallery, /photos and /notes, design demo): 20px inlined placeholder behind a `blur(36px)`, aspect ratio
   reserved. Required: `src` (ImageMetadata) / `alt` / `widths` / `sizes`;
   optional: `width` / `formats` / `quality` / `priority` /
   `transitionName` / `framed` / `radius` / `aspectRatio` (crops to that
@@ -93,7 +93,7 @@ step).
   a light-only app (none passes it today), `icons={false}` for design, `sitemap={false}` for an app
   without `@astrojs/sitemap` (none passes it today).
 - `infinite-scroll.astro` / `paginated-guard.astro` — append-next-page
-  scrolling for the /memo (me) and lgtm feeds (container carries `data-current-page`
+  scrolling for the /notes (me) and lgtm feeds (container carries `data-current-page`
   / `data-total-pages` / `data-base-path`) and the redirect that bounces
   direct visits to non-first pages. `endMessage` / `errorMessage` /
   `loadingLabel` carry the announced text; the defaults are English, so
@@ -109,7 +109,7 @@ step).
   `fetch-site-metadata` plus the repairs link cards have needed (garbled
   legacy charsets, og:* meta the streaming parse never reaches, SVG /
   undecodable og:images, http-only image hosts), memoized per URL. me wraps
-  it twice, for the blog's cards and for the memos', behind one production
+  it twice, for the blog's cards and for the notes', behind one production
   check. `fetch-site-metadata`
   parses whatever body comes back without checking the status, so a
   scrape starts by reading the page itself: a non-2xx answer fails the
@@ -117,8 +117,8 @@ step).
   card titled "403" — and the bytes it read are what the repairs below
   re-parse, so the check costs no extra request. `preloaded` is metadata
   resolved ahead of the build and keyed by URL; a hit skips the network
-  entirely (me's memo cards pass what
-  `memo-content/data/link-metadata.json` holds). YouTube video URLs (`youtu.be`, `watch` / `shorts` / `embed` /
+  entirely (me's note cards pass what
+  `notes-content/data/link-metadata.json` holds). YouTube video URLs (`youtu.be`, `watch` / `shorts` / `embed` /
   `live`, the `m.` and `music.` hosts) skip the scraper and read oEmbed
   instead: YouTube serves clients it treats as automated a watch page with
   no video metadata, which is what a build on CI gets. oEmbed has no

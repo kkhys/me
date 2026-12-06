@@ -48,7 +48,7 @@ export default defineConfig({
   build: {
     format: "file",
     // Post pages await the network while rendering (link-card metadata, embedded
-    // memos, remote images), so a full render is latency-bound rather than
+    // notes, remote images), so a full render is latency-bound rather than
     // CPU-bound: 8 pages at a time took a cold build from 1m36s to 21s with
     // identical output.
     concurrency: 8,

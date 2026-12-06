@@ -27,7 +27,7 @@ export interface SearchRunnerConfig {
   /** Rows rendered per search and per `loadMore`. */
   pageSize: number;
   debounceMs: number;
-  /** What a result is called in the status line, e.g. 記事 / メモ. */
+  /** What a result is called in the status line, e.g. 記事 / ノート. */
   noun: string;
 }
 

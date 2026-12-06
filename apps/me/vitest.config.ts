@@ -23,9 +23,9 @@ export default defineConfig({
       exclude: [
         "src/lib/expressive-code.ts",
         "src/lib/rehype-mermaid-options.ts",
-        "src/features/memo/lib/markdown.ts",
-        "src/features/memo/loaders/memo-loader.ts",
-        "src/features/memo/utils/image.ts",
+        "src/features/notes/lib/markdown.ts",
+        "src/features/notes/loaders/note-loader.ts",
+        "src/features/notes/utils/image.ts",
       ],
       thresholds: {
         lines: 97.79,

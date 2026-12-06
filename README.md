@@ -15,13 +15,13 @@ A pnpm monorepo for kkhys's personal sites, built with [Astro](https://astro.bui
 
 ### Apps
 
-| Package                          | Site                                       | Description                                       |
-| -------------------------------- | ------------------------------------------ | ------------------------------------------------- |
-| [`@kkhys/me`](./apps/me)         | [kkhys.me](https://kkhys.me)               | Personal website, blog, memos, gallery, and diary |
-| [`@kkhys/lgtm`](./apps/lgtm)     | [lgtm.kkhys.me](https://lgtm.kkhys.me)     | LGTM images for GitHub Pull Requests              |
-| [`@kkhys/trends`](./apps/trends) | [trends.kkhys.me](https://trends.kkhys.me) | Daily tech trend digest                           |
-| [`@kkhys/design`](./apps/design) | [design.kkhys.me](https://design.kkhys.me) | Design system docs                                |
-| [`@kkhys/studio`](./apps/studio) | (local only)                               | Memo composer for memo-content                    |
+| Package                          | Site                                       | Description                                        |
+| -------------------------------- | ------------------------------------------ | -------------------------------------------------- |
+| [`@kkhys/me`](./apps/me)         | [kkhys.me](https://kkhys.me)               | Personal website, blog, notes, gallery, and photos |
+| [`@kkhys/lgtm`](./apps/lgtm)     | [lgtm.kkhys.me](https://lgtm.kkhys.me)     | LGTM images for GitHub Pull Requests               |
+| [`@kkhys/trends`](./apps/trends) | [trends.kkhys.me](https://trends.kkhys.me) | Daily tech trend digest                            |
+| [`@kkhys/design`](./apps/design) | [design.kkhys.me](https://design.kkhys.me) | Design system docs                                 |
+| [`@kkhys/studio`](./apps/studio) | (local only)                               | Note composer for notes-content                    |
 
 ### Packages
 
@@ -82,7 +82,7 @@ Per-app commands are documented in each app's README ([me](./apps/me/README.md),
 ## CI / Deploy
 
 - `.github/workflows/ci.yml` — runs on pull requests and the merge queue: lint, test, type check, and build across the workspace against fixtures.
-- me, lgtm, trends, and design are built and deployed locally via `pnpm deploy:me` / `pnpm deploy:lgtm` / `pnpm deploy:trends` / `pnpm deploy:design`. trends is normally published end-to-end by the `creating-trend-digest` Claude Code skill in `.claude/skills/` (data commit → deploy → push). Nothing deploys from CI: the memos at kkhys.me/memo ship with `pnpm deploy:me`, which studio can run after a sync.
+- me, lgtm, trends, and design are built and deployed locally via `pnpm deploy:me` / `pnpm deploy:lgtm` / `pnpm deploy:trends` / `pnpm deploy:design`. trends is normally published end-to-end by the `creating-trend-digest` Claude Code skill in `.claude/skills/` (data commit → deploy → push). Nothing deploys from CI: the notes at kkhys.me/notes ship with `pnpm deploy:me`, which studio can run after a sync.
 
 ## License
 

@@ -5,9 +5,9 @@ export default defineConfig({
     include: ["src/__tests__/**/*.test.ts"],
     coverage: {
       include: [
-        "src/memo-store.ts",
-        "src/memo-filter.ts",
-        "src/memo-format.ts",
+        "src/note-store.ts",
+        "src/note-filter.ts",
+        "src/note-format.ts",
         "src/request-guard.ts",
       ],
       thresholds: {
