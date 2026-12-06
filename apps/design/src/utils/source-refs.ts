@@ -3,7 +3,7 @@ export type SourceRefPart =
   | { kind: "ref"; path: string; line: number };
 
 /* Repo-relative `path:line` references as they appear in prose, e.g.
-   `apps/memo/src/components/avatar.astro:44`. Astro dynamic-route names may
+   `apps/me/src/features/memo/components/avatar.astro:25`. Astro dynamic-route names may
    contain brackets and dots. */
 const SOURCE_REF = /(?<path>(?:apps|packages)\/[\w./[\]-]+?):(?<line>\d+)/gu;
 

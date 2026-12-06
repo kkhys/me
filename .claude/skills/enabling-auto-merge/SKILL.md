@@ -4,8 +4,8 @@ description: >-
   Hand the current branch's pull request to GitHub auto-merge: mark it ready
   for review and enable auto-merge with a merge commit, so the `main` ruleset
   merges it the moment its checks pass on an up-to-date branch. Last step
-  after creating-pr in this repo; never for Renovate or the memo submodule
-  PRs, which merge themselves.
+  after creating-pr in this repo; never for Renovate PRs, which merge
+  themselves.
 when_to_use: >-
   Right after creating-pr opens a PR here, and whenever the user wants a PR to
   land on its own — "自動マージして", "CI 通ったらマージ", "auto-merge",

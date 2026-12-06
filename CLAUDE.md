@@ -1,13 +1,12 @@
 # CLAUDE.md
 
-pnpm monorepo for kkhys's personal sites: six apps (five Astro static sites deployed on Cloudflare Pages, plus studio, which is local-only) and shared packages. TypeScript strictest mode throughout. Dev tools are managed by a Nix Flake (`flake.nix`) — run `direnv allow` to autoload Node.js, pnpm, and Bun.
+pnpm monorepo for kkhys's personal sites: five apps (four Astro static sites deployed on Cloudflare Pages, plus studio, which is local-only) and shared packages. TypeScript strictest mode throughout. Dev tools are managed by a Nix Flake (`flake.nix`) — run `direnv allow` to autoload Node.js, pnpm, and Bun.
 
 ## Workspace
 
 Apps:
 
-- `apps/me` — `@kkhys/me`, the blog at kkhys.me, with the artwork and fashion design gallery under `/art` and the photo diary under `/diary`. See `apps/me/CLAUDE.md`.
-- `apps/memo` — `@kkhys/memo`, short threaded memos at memo.kkhys.me. See `apps/memo/CLAUDE.md`.
+- `apps/me` — `@kkhys/me`, the blog at kkhys.me, with the short threaded memos under `/memo`, the artwork and fashion design gallery under `/art` and the photo diary under `/diary`. See `apps/me/CLAUDE.md`.
 - `apps/lgtm` — `@kkhys/lgtm`, LGTM images for GitHub PRs at lgtm.kkhys.me. See `apps/lgtm/CLAUDE.md`.
 - `apps/trends` — `@kkhys/trends`, daily tech trend digest at trends.kkhys.me. See `apps/trends/CLAUDE.md`.
 - `apps/design` — `@kkhys/design`, design system docs at design.kkhys.me. See `apps/design/CLAUDE.md`.
@@ -20,7 +19,7 @@ Packages:
 - `packages/og` — `@kkhys/og`, Satori OG image + favicon generators.
 - `packages/ui` — `@kkhys/ui`, shared Astro components: site header / footer chrome, head meta, skip link, blur-up images, link card, infinite scroll + paginated guard, TOC scrollspy, link-metadata fetcher, Lucide icons, and the BudouX wrapper + cached parser.
 - `packages/analytics` — `@kkhys/analytics`, self-hosted Umami tracker component.
-- `packages/search` — `@kkhys/search`, the Pagefind search dialog shell, setup script, runner, memoised bundle loader, and helpers shared by me, memo, design, and trends.
+- `packages/search` — `@kkhys/search`, the Pagefind search dialog shell, setup script, runner, memoised bundle loader, and helpers shared by me, design, and trends.
 - `packages/release` — `@kkhys/release`, date-based release tagging used by `scripts/release.ts`.
 
 Shared packages are consumed as source (no build step); each app supplies its own config via thin wrappers. Dependency versions are centralized in the `catalog:` of `pnpm-workspace.yaml`.
@@ -33,7 +32,7 @@ Run from the repo root:
 - `pnpm coverage` — the test suite with coverage thresholds enforced; this is what CI runs instead of `pnpm test`
 - `pnpm lint` / `pnpm lint:fix` — oxlint + oxfmt over the whole repo
 - `pnpm dev:me` / `pnpm build:me` / `pnpm deploy:me` — me shortcuts (`:lgtm` / `:trends` / `:design` variants too)
-- `pnpm --filter @kkhys/memo <script>` — target a single app
+- `pnpm --filter @kkhys/lgtm <script>` — target a single app
 - `pnpm release` — tag a repo-wide release (the apps ship independently; one tag for the repo)
 
 ## CI / Deploy
@@ -41,9 +40,8 @@ Run from the repo root:
 - `.github/workflows/ci.yml` — runs on PRs. Lint → test with coverage thresholds → type check → build across the workspace against fixtures (all apps read `USE_FIXTURE_DATA`); content submodules are skipped. There is no opt-out label: a skipped required check counts as passing.
 - CodeQL runs through GitHub's default setup (no workflow file) on every PR and push to main; the `main` ruleset requires its results, so an error-level or high-severity alert blocks the merge.
 - `.github/workflows/update-behind-prs.yml` — on every push to main, merges main into each open, auto-merge-armed, non-Renovate PR that fell behind, so its checks re-run against the new main. Needed because the ruleset requires an up-to-date branch and auto-merge never updates a branch itself. Uses `SUBMODULE_TOKEN`, since a branch updated with `GITHUB_TOKEN` triggers no workflows.
-- `.github/workflows/deploy-memo.yml` — on push to main touching `apps/memo/**` or `packages/**`, re-runs memo's checks then deploys to Cloudflare Pages.
 - `.github/workflows/verify-lockfile.yml` — runs `gh actions-lock --verify` on PRs and weekly. Every `uses:` is a version tag; the commit it resolves to is pinned in `.github/workflows/actions.lock`, which is machine-generated (never edit by hand). After adding a workflow or changing any `uses:` (including `.github/actions/*/action.yml`), run `gh actions-lock` and commit the lockfile with the change. Same-repo actions are referenced as `$/.github/actions/...`, which runs at the workflow's own commit. Renovate regenerates the lockfile when it bumps an action.
-- me, lgtm, trends, and design are built and deployed locally (`pnpm deploy:me` / `pnpm deploy:lgtm` / `pnpm deploy:trends` / `pnpm deploy:design`), not from CI. trends is normally published end-to-end by the `creating-trend-digest` skill in `.claude/skills/` (data commit → deploy → push).
+- Nothing deploys from CI: me, lgtm, trends, and design are built and deployed locally (`pnpm deploy:me` / `pnpm deploy:lgtm` / `pnpm deploy:trends` / `pnpm deploy:design`). The memos are part of me, so a new memo goes live with `pnpm deploy:me`; studio's Deploy checkbox runs it after a sync. trends is normally published end-to-end by the `creating-trend-digest` skill in `.claude/skills/` (data commit → deploy → push).
 - PRs land through GitHub auto-merge: the `main` ruleset requires the CI check, `Verify actions.lock`, CodeQL results, and an up-to-date branch (a merge queue is unavailable on user-owned repositories), and two skills in `.claude/skills/` follow `creating-pr`: `labeling-pr` gives the PR its `type: *` label as soon as it opens, then `enabling-auto-merge` marks it ready and enables auto-merge with a merge commit as the last step.
 - The daily trends digest is the one direct push to main (the `creating-trend-digest` skill); the ruleset's admin bypass exists for that, so keep `bypass_mode` at `always`.
 

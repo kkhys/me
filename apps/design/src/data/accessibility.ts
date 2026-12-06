@@ -106,8 +106,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
         values: ['<SkipLink label="本文へ移動" />', '<main id="main">'],
         evidence: [
           at("packages/ui/src/skip-link.astro", 15),
-          at("apps/me/src/layouts/base-layout.astro", 41),
-          at("apps/memo/src/layouts/layout.astro", 23),
+          at("apps/me/src/layouts/base-layout.astro", 43),
           at("apps/lgtm/src/layouts/layout.astro", 35),
           at("apps/trends/src/layouts/base-layout.astro", 33),
         ],
@@ -122,8 +121,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
         rule: "html lang は文書の言語。日本語サイトは ja、英語だけの lgtm は en",
         detail: "lgtm の法務ページは日本語版があるので、レイアウトが lang を prop で受ける。",
         evidence: [
-          at("apps/me/src/layouts/base-layout.astro", 20),
-          at("apps/memo/src/layouts/layout.astro", 12),
+          at("apps/me/src/layouts/base-layout.astro", 23),
           at("apps/lgtm/src/layouts/layout.astro", 25),
           at("apps/lgtm/src/components/legal-page.astro", 27),
         ],
@@ -133,8 +131,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
         detail:
           "レイアウトが main を持つのが基本形。trends はページ側(digest-view、About、Archive)が持つ。",
         evidence: [
-          at("apps/me/src/layouts/base-layout.astro", 44),
-          at("apps/memo/src/layouts/layout.astro", 25),
+          at("apps/me/src/layouts/base-layout.astro", 46),
           at("apps/trends/src/components/digest-view.astro", 35),
           at("apps/trends/src/pages/archive.astro", 14),
         ],
@@ -160,15 +157,14 @@ export const A11Y_GROUPS: ConventionGroup[] = [
         ],
       },
       {
-        rule: "ページに h1 を 1 つ。他に見出しのないページは SiteHeader の heading でタイトルを h1 にする",
+        rule: "ページに h1 を 1 つ。他に見出しのないページは chrome のタイトルを h1 にする",
         detail:
-          "lgtm の一覧・詳細と memo のフィード・スレッド・タグがその形。memo のプロフィールは名前が h1 なので heading を切る。lgtm の法務ページはタイトルを h1 として描く。",
+          "lgtm の一覧・詳細は SiteHeader の heading がその形。lgtm の法務ページはタイトルを h1 として描く。me の /memo はスレッドとタグの戻るボタン横のタイトルを h1 にする。",
         evidence: [
           at("apps/me/src/layouts/blog-layout.astro", 108),
-          at("apps/memo/src/components/profile-header.astro", 44),
+          at("apps/me/src/features/memo/components/memo-header.astro", 25),
           at("apps/trends/src/components/digest-hero.astro", 15),
           at("packages/ui/src/site-header.astro", 47),
-          at("apps/memo/src/components/header.astro", 44),
           at("apps/lgtm/src/components/legal-page.astro", 35),
         ],
       },
@@ -177,7 +173,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
         detail: "意味を持つ HTML 要素があるものは role で作り直さない。",
         evidence: [
           at("apps/me/src/features/blog/components/ui/entry-list.astro", 46),
-          at("apps/memo/src/components/post-header.astro", 34),
+          at("apps/me/src/features/memo/components/post-header.astro", 27),
           at("apps/trends/src/components/item-row.astro", 49),
           at("packages/search/src/dialog.astro", 21),
         ],
@@ -208,7 +204,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
       {
         rule: "alt は 3 通り: 内容を表す文、空、キャプションに任せて空",
         detail:
-          'me の /art の一覧は作品名、/diary は日付と番号、アバターは人名。figcaption が本文を持つ図版と装飾は alt="" で二重読みを避ける。me の図版はキャプションが alt と同文のときだけ空にし、別文なら alt を残す。memo の添付は frontmatter の images[].alt、lgtm はエントリの description.txt を "LGTM over …" にして alt にする。',
+          'me の /art の一覧は作品名、/diary は日付と番号、アバターは人名。figcaption が本文を持つ図版と装飾は alt="" で二重読みを避ける。me の図版はキャプションが alt と同文のときだけ空にし、別文なら alt を残す。me の /memo の添付は frontmatter の images[].alt、lgtm はエントリの description.txt を "LGTM over …" にして alt にする。',
         values: [
           "images:\n  - file: 01.jpg\n    alt: 干し芋の袋",
           "description.txt",
@@ -217,12 +213,11 @@ export const A11Y_GROUPS: ConventionGroup[] = [
         evidence: [
           at("apps/me/src/pages/art/index.astro", 70),
           at("apps/me/src/pages/diary/[...month].astro", 62),
-          at("apps/memo/src/components/thread-post.astro", 80),
+          at("apps/me/src/features/memo/components/thread-post.astro", 76),
           at("apps/me/src/features/art/components/art-figure.astro", 57),
-          at("apps/memo/src/components/profile-header.astro", 25),
           at("apps/me/src/utils/image-alt.ts", 6),
-          at("apps/memo/src/content.config.ts", 20),
-          at("apps/memo/src/components/memo-images.astro", 19),
+          at("apps/me/src/content.config.ts", 142),
+          at("apps/me/src/features/memo/components/memo-images.astro", 23),
           at("apps/lgtm/src/loaders/lgtm-dir-loader.ts", 32),
           at("apps/lgtm/src/utils/alt.ts", 5),
         ],
@@ -238,8 +233,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
         rule: "JS 無効でも画像が見えるよう、全レイアウトが BlurLoadNoscript でぼかしを解く",
         evidence: [
           at("packages/ui/src/blur-load-noscript.astro", 11),
-          at("apps/me/src/layouts/base-layout.astro", 32),
-          at("apps/memo/src/layouts/layout.astro", 22),
+          at("apps/me/src/layouts/base-layout.astro", 34),
         ],
       },
       {
@@ -247,7 +241,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
         detail: "Conventions の Icons と同じ。lgtm はさらに title で hover 時の説明を重ねる。",
         evidence: [
           at("packages/ui/src/site-header.astro", 38),
-          at("apps/me/src/features/search/components/search-button.astro", 11),
+          at("apps/me/src/features/search/components/search-button.astro", 17),
           at("apps/design/src/components/code-block.astro", 22),
           at("apps/me/src/features/blog/components/ui/blocks/alert-block.astro", 32),
         ],
@@ -306,11 +300,11 @@ export const A11Y_GROUPS: ConventionGroup[] = [
       {
         rule: "カード全体クリックはポインタ向けの拡張。キーボードには中に本物の a を置く",
         detail:
-          "link-card はカード全体が a。memo のフィードはカード全体クリックを持たない。本文は一覧で読み切れるうえ、誤タップで無限スクロールの位置を失うので、投稿への入口は日時のリンクに絞る。",
+          "link-card はカード全体が a。me の /memo のフィードはカード全体クリックを持たない。本文は一覧で読み切れるうえ、誤タップで無限スクロールの位置を失うので、投稿への入口は日時のリンクに絞る。",
         evidence: [
-          at("packages/ui/src/link-card.astro", 59),
-          at("apps/memo/src/components/post-header.astro", 33),
-          at("apps/memo/src/components/quote-embed.astro", 39),
+          at("packages/ui/src/link-card.astro", 69),
+          at("apps/me/src/features/memo/components/post-header.astro", 26),
+          at("apps/me/src/features/memo/components/quote-embed.astro", 35),
         ],
       },
       {
@@ -355,14 +349,14 @@ export const A11Y_GROUPS: ConventionGroup[] = [
       {
         rule: "新しいタブで開くリンクは sr-only で「(新しいタブで開く)」を添える",
         detail:
-          "アイコンは aria-hidden なので、読み上げには文字で伝える。memo の本文リンクは rehype-external-links の content で同じ span を差し込む。",
+          "アイコンは aria-hidden なので、読み上げには文字で伝える。me の /memo の本文リンクは rehype-external-links の content で同じ span を差し込む。",
         values: ['<span class="sr-only">(新しいタブで開く)</span>'],
         evidence: [
           at("apps/me/src/features/blog/components/link-handler.astro", 25),
           at("apps/me/src/features/blog/components/ui/entry-list.astro", 40),
-          at("packages/ui/src/link-card.astro", 68),
+          at("packages/ui/src/link-card.astro", 78),
           at("apps/trends/src/components/item-row.astro", 35),
-          at("apps/memo/astro.config.ts", 49),
+          at("apps/me/src/features/memo/lib/markdown.ts", 26),
         ],
       },
     ],
@@ -399,12 +393,12 @@ export const A11Y_GROUPS: ConventionGroup[] = [
           at("packages/ui/src/infinite-scroll.astro", 31),
           at("packages/ui/src/infinite-scroll.ts", 63),
           at("packages/ui/src/infinite-scroll.ts", 72),
-          at("apps/memo/src/components/paginated-feed.astro", 31),
+          at("apps/me/src/features/memo/components/paginated-feed.astro", 31),
         ],
       },
       {
         rule: 'スピナーは role="status" + aria-label。回転だけを見せない',
-        detail: 'ラベルは label prop。既定は "Loading"、memo は「読み込み中」。',
+        detail: 'ラベルは label prop。既定は "Loading"、me の /memo は「読み込み中」。',
         evidence: [
           at("packages/ui/src/spinner.astro", 21),
           at("packages/ui/src/spinner.astro", 22),
@@ -420,7 +414,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
         detail:
           "title はポインタの hover でしか出ず、タッチとキーボードには届かない。日時の完全表記のように、見える文字の補足に限る。意味を持つ記号には sr-only の名前を添える。",
         evidence: [
-          at("apps/memo/src/components/post-header.astro", 37),
+          at("apps/me/src/features/memo/components/post-header.astro", 30),
           at("apps/trends/src/components/item-row.astro", 61),
           at("apps/trends/src/components/item-row.astro", 64),
         ],
@@ -458,7 +452,7 @@ export const GAPS: Gap[] = [
     sc: "1.1.1 Non-text Content",
     severity: "medium",
     evidence: [
-      at("apps/memo/src/utils/image-alt.ts", 15),
+      at("apps/me/src/features/memo/utils/image-alt.ts", 15),
       at("apps/studio/src/memo-store.ts", 208),
     ],
   },

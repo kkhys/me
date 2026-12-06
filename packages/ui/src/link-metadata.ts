@@ -221,7 +221,7 @@ const repairMetadata = (page: Page, metadata: Metadata): Metadata => {
 
 // YouTube answers clients it treats as automated with a metadata-less variant
 // of the watch page — title " - YouTube", the generic site description, no
-// og:image — which is what memo's CI build (GitHub Actions IPs) gets. The
+// og:image — which is what a build on GitHub Actions IPs gets. The
 // public oEmbed endpoint has no such gate, so video URLs go through it instead
 // of the scraper. It carries no description; the channel name takes that slot.
 const YOUTUBE_OEMBED_ENDPOINT = "https://www.youtube.com/oembed";

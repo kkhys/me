@@ -1,6 +1,6 @@
 # kkhys.me
 
-Source code for [kkhys.me](https://kkhys.me) — a personal website, blog, artwork gallery (`/art`), and photo diary (`/diary`) built with Astro. The `@kkhys/me` app of the [kkhys monorepo](../../README.md).
+Source code for [kkhys.me](https://kkhys.me) — a personal website, blog, short memos (`/memo`), artwork gallery (`/art`), and photo diary (`/diary`) built with Astro. The `@kkhys/me` app of the [kkhys monorepo](../../README.md).
 
 ## Tech Stack
 
@@ -8,7 +8,7 @@ Source code for [kkhys.me](https://kkhys.me) — a personal website, blog, artwo
 - [React](https://react.dev/) — Server-side OG image generation (via Satori, `@kkhys/og`)
 - [Vanilla CSS](https://developer.mozilla.org/en-US/docs/Web/CSS) — [kiso.css](https://github.com/build-trust/kiso.css) reset + [uchu.css](https://github.com/kkhys/uchu.css) palette (`@kkhys/styles`)
 - [TypeScript](https://www.typescriptlang.org/) — Strictest mode type safety
-- [Pagefind](https://pagefind.app/) — Full-text search over blog posts (`astro-pagefind`, indexed after `astro build`)
+- [Pagefind](https://pagefind.app/) — Full-text search over blog posts and memos (`astro-pagefind`, indexed after `astro build`)
 - [Vitest](https://vitest.dev/) — Unit testing
 - [oxlint](https://oxc.rs/docs/guide/usage/linter.html) + [oxfmt](https://oxc.rs/docs/guide/usage/formatter.html) — Linting and formatting
 - [Cloudflare Pages](https://pages.cloudflare.com/) — Hosting and deployment
@@ -30,10 +30,12 @@ Open [http://localhost:4321](http://localhost:4321) to view the site.
 Blog content lives in the `me-content` Git submodule. Without it, set `USE_FIXTURE_DATA=true` to read the fixtures in `src/__fixtures__/content` (CI does this automatically); plain `pnpm dev` without the submodule sees an empty `me-content`. A production build needs the submodule:
 
 ```bash
-git submodule update --init apps/me/me-content apps/me/art-content apps/me/diary-content
+git submodule update --init apps/me/me-content apps/me/memo-content apps/me/art-content apps/me/diary-content
 ```
 
 The `/art` gallery reads its captions and images from the private `art-content` submodule. Unlike the blog, a build without it (and without `USE_FIXTURE_DATA=true`) fails at content-config load instead of rendering an empty gallery.
+
+The `/memo` pages read memos (`memo/<YYYYMMDD_HHMMSS>/index.md` + numbered images) and their authors from the private `memo-content` submodule, or from `src/__fixtures__/memo/content` with `USE_FIXTURE_DATA=true`. Memos are composed locally with [`@kkhys/studio`](../studio).
 
 The `/diary` photos come from the private `diary-content` submodule (`diary/<YYYY-MM-DD>/<n>.jpg`). It has no fixtures: without the submodule the page builds with no photos.
 
@@ -54,6 +56,7 @@ Run from this directory, or prefix with `pnpm --filter @kkhys/me`:
 | `pnpm playwright-install`     | Install Chromium for Mermaid rendering     |
 | `pnpm render:mermaid`         | Pre-render Mermaid diagrams to SVG cache   |
 | `pnpm create:entry`           | Scaffold a new blog post                   |
+| `pnpm memo:link-metadata`     | Resolve memo link-card metadata into cache |
 | `pnpm deploy`                 | Build and deploy to Cloudflare Pages       |
 
 ## Project Structure
@@ -64,7 +67,7 @@ apps/me/
 │   ├── components/       # Shared UI components + SEO wrappers
 │   ├── config/           # Site configuration
 │   ├── content/          # Repo-side content: pages/*.mdx, external-posts/data.yaml
-│   ├── features/         # Feature modules (art, blog, diary, pages, search, things)
+│   ├── features/         # Feature modules (art, blog, diary, memo, pages, search, things)
 │   ├── layouts/          # Page layouts
 │   ├── lib/              # remark/rehype plugins, API wrappers, loaders/zenn.ts, json-ld.ts, expressive-code.ts
 │   ├── pages/            # File-based routing
@@ -72,9 +75,10 @@ apps/me/
 │   ├── utils/            # Pure helper functions
 │   └── content.config.ts # Content schema definitions
 ├── me-content/           # Blog MDX + bucket-list / things YAML (Git submodule)
+├── memo-content/         # /memo memos + author and link-card data (private Git submodule)
 ├── art-content/          # /art captions (YAML) + images (private Git submodule)
 ├── diary-content/        # /diary photos (private Git submodule)
-└── scripts/              # create-entry, render-mermaid
+└── scripts/              # create-entry, render-mermaid, refresh-memo-link-metadata
 ```
 
 For detailed architecture, see [CLAUDE.md](./CLAUDE.md).
@@ -90,7 +94,7 @@ Blog posts are organized by date (`me-content/blog/YYYY-MM-DD/index.mdx`) and ca
 
 ## Deployment
 
-Built and deployed locally to [Cloudflare Pages](https://pages.cloudflare.com/) via `pnpm deploy`. Unlike memo, me is not deployed from CI.
+Built and deployed locally to [Cloudflare Pages](https://pages.cloudflare.com/) via `pnpm deploy`; me is not deployed from CI. A memo composed in studio goes live with the same deploy, which studio runs when its Deploy checkbox is on.
 
 ## License
 
