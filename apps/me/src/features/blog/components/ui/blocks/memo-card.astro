@@ -1,11 +1,15 @@
 ---
-import { getImage, Image } from "astro:assets";
+import { Image } from "astro:assets";
 import type { HTMLAttributes } from "astro/types";
+import BlurImage from "@kkhys/ui/blur-image.astro";
 import Budoux from "@kkhys/ui/budoux.astro";
 import MemoIcon from "#/components/icons/memo.svg";
-import { extractMemoId, getMemoImagePlaceholder, getMemoPost } from "#/lib/api/memo";
-import { blurLoadHandlers } from "@kkhys/ui/blur-load";
-import { convertDateToString } from "#/utils/date";
+import { formatDate } from "#/features/memo/utils/date";
+import { getImagesForMemo } from "#/features/memo/utils/image";
+import { memoImageAlt } from "#/features/memo/utils/image-alt";
+import { getQuotedMemo } from "#/features/memo/utils/memo";
+import { extractMemoId, postPath } from "#/features/memo/utils/routes";
+import { getAuthorInfo } from "#/features/memo/utils/user";
 
 interface Props extends HTMLAttributes<"a"> {
   href: string;
@@ -14,62 +18,39 @@ interface Props extends HTMLAttributes<"a"> {
 const props = Astro.props;
 
 const memoId = extractMemoId(props.href);
-const memo = memoId ? await getMemoPost(memoId) : null;
-const hasImages = memo && memo.images.length > 0;
+const memo = memoId ? await getQuotedMemo(memoId) : undefined;
+const author = memo ? await getAuthorInfo(memo.data.author) : undefined;
+const images = memo ? getImagesForMemo(memo.id) : [];
 
-// The memo API returns the raw markdown body, where items are separated by
-// blank lines. Split on blank lines so each chunk renders as its own paragraph,
-// mirroring how memo.kkhys.me displays the post (otherwise the line breaks
-// collapse into a single run-together block).
-const paragraphs = memo
-  ? memo.body
-      .split(/\n\s*\n/u)
-      .map((paragraph) => paragraph.trim())
-      .filter((paragraph) => paragraph.length > 0)
-  : [];
-
-const blurryImages = hasImages
-  ? await Promise.all(
-      memo.images.map(
-        async (img) =>
-          (await getMemoImagePlaceholder(img.src)) ??
-          (
-            await getImage({
-              src: img.src,
-              width: 20,
-              height: Math.round((20 * img.height) / img.width),
-              format: "webp",
-            })
-          ).src,
-      ),
-    )
-  : [];
+// The card shows the raw markdown body, where items are separated by blank
+// lines. Split on blank lines so each chunk renders as its own paragraph,
+// mirroring how /memo displays the post (otherwise the line breaks collapse
+// into a single run-together block).
+const paragraphs = (memo?.body ?? "")
+  .split(/\n\s*\n/u)
+  .map((paragraph) => paragraph.trim())
+  .filter((paragraph) => paragraph.length > 0);
 ---
 
 {
-  memo ? (
+  memo && author ? (
     <div class="memo-container">
       <div class="memo-card">
-        <a
-          class="memo-card-link"
-          href={props.href}
-          target="_blank"
-          rel="noreferrer"
-        >
+        <a class="memo-card-link" href={postPath(memo.data.id)}>
           {/* Header */}
           <div class="memo-header">
             <div class="memo-user">
               <Image
-                src={memo.author.avatar}
+                src={author.avatar}
                 width={96}
                 height={96}
                 format="avif"
-                alt={memo.author.name}
+                alt={author.name}
                 class="memo-avatar"
               />
               <div class="memo-user-info">
-                <span class="memo-name">{memo.author.name}</span>
-                <span class="memo-handle">@{memo.author.username}</span>
+                <span class="memo-name">{author.name}</span>
+                <span class="memo-handle">@{memo.data.author}</span>
               </div>
             </div>
             <MemoIcon class="memo-icon" />
@@ -85,37 +66,31 @@ const blurryImages = hasImages
           </div>
 
           {/* Tag */}
-          {memo.tag && (
+          {memo.data.tag && (
             <div class="memo-tag">
-              <span>#{memo.tag}</span>
+              <span>#{memo.data.tag}</span>
             </div>
           )}
 
           {/* Media */}
-          {hasImages && (
+          {images.length > 0 && (
             <div class="memo-media">
               <div
                 class:list={[
                   "memo-images",
-                  { "memo-images-single": memo.images.length === 1 },
+                  { "memo-images-single": images.length === 1 },
                 ]}
               >
-                {memo.images.map((img, i) => (
-                  <div
-                    class="memo-blur-load"
-                    style={`background-image: url(${blurryImages[i]})`}
-                    data-blur-load
-                  >
-                    <Image
-                      src={img.src}
-                      width={img.width}
-                      height={img.height}
-                      format="avif"
-                      alt={img.alt}
-                      class="memo-img"
-                      {...blurLoadHandlers("[data-blur-load]")}
-                    />
-                  </div>
+                {images.map(({ file, src }, index) => (
+                  <BlurImage
+                    src={src}
+                    alt={memoImageAlt(file, index, memo.data.images)}
+                    formats={["avif"]}
+                    widths={[320, 640, 960]}
+                    sizes="(min-width: 512px) 30rem, 100vw"
+                    radius="0.75rem"
+                    framed
+                  />
                 ))}
               </div>
             </div>
@@ -123,8 +98,8 @@ const blurryImages = hasImages
 
           {/* Footer */}
           <div class="memo-footer">
-            <time datetime={memo.createdAt}>
-              {convertDateToString(new Date(memo.createdAt))}
+            <time datetime={memo.data.createdAt.toISOString()}>
+              {formatDate(memo.data.createdAt)}
             </time>
           </div>
         </a>
@@ -260,28 +235,6 @@ const blurryImages = hasImages
 
   .memo-images-single {
     grid-template-columns: 1fr;
-  }
-
-  .memo-blur-load {
-    background-size: cover;
-    background-position: center;
-    filter: blur(36px);
-    transition: filter 250ms ease-in-out;
-    overflow: hidden;
-    border-radius: 0.75rem;
-    box-shadow: 0 0 0 1px var(--c-border);
-    line-height: 0;
-  }
-
-  .memo-blur-load.image-loaded {
-    background-image: none !important;
-    filter: none;
-  }
-
-  .memo-img {
-    width: 100%;
-    height: auto;
-    display: block;
   }
 
   .memo-tag {

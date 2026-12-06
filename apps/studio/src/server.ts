@@ -14,8 +14,8 @@ import { createMemo, listMemos, type MemoImageInput, MemoValidationError } from 
 import { isAllowedRequest } from "./request-guard";
 
 const REPO_ROOT = fileURLToPath(new URL("../../..", import.meta.url));
-const MEMO_DIR_ROOT = fileURLToPath(new URL("../../memo", import.meta.url));
-const CONTENT_DIR = fileURLToPath(new URL("../../memo/memo-content", import.meta.url));
+const ME_DIR_ROOT = fileURLToPath(new URL("../../me", import.meta.url));
+const CONTENT_DIR = fileURLToPath(new URL("../../me/memo-content", import.meta.url));
 const MEMO_DIR = join(CONTENT_DIR, "memo");
 const PORT = Number(process.env.PORT ?? 5757);
 
@@ -44,16 +44,37 @@ const formField = (form: FormData, name: string): string | undefined => {
   return typeof value === "string" && value.trim() !== "" ? value.trim() : undefined;
 };
 
-// Link-card metadata is resolved here rather than at build time: memo deploys
-// unattended from CI, where a failed or bot-gated fetch would bake an empty
-// card into the page. The refreshed file is part of what the commit pushes.
+// Link-card metadata is resolved here rather than at build time, where a
+// failed or bot-gated fetch would bake an empty card into the page. The
+// refreshed file is part of what the commit pushes.
 const refreshLinkMetadata = async (): Promise<string | undefined> => {
   try {
-    await $`bun run scripts/refresh-link-metadata.ts`.cwd(MEMO_DIR_ROOT).quiet();
+    await $`bun run scripts/refresh-memo-link-metadata.ts`.cwd(ME_DIR_ROOT).quiet();
     return undefined;
   } catch (error) {
     return error instanceof Error ? error.message : String(error);
   }
+};
+
+// The deploy ships the working tree of the whole site, not just the memos, so
+// it only runs from main with nothing uncommitted: a half-finished change on a
+// branch would otherwise go live along with the memo. The content submodules
+// are left out of the check; their checkouts are what a deploy is meant to
+// publish.
+const deployBlocker = async (): Promise<string | undefined> => {
+  const branch = (await $`git -C ${REPO_ROOT} branch --show-current`.text()).trim();
+  if (branch !== "main") return `the repository is on ${branch || "a detached HEAD"}, not main`;
+  const changes = await $`git -C ${REPO_ROOT} status --porcelain --ignore-submodules=all`.text();
+  return changes.trim() ? "the repository has uncommitted changes" : undefined;
+};
+
+/** The end of a failed command's stderr, where the cause usually is. */
+const failureReason = (error: unknown): string => {
+  if (error instanceof $.ShellError) {
+    const stderr = error.stderr.toString().trim();
+    if (stderr) return stderr.slice(-500);
+  }
+  return error instanceof Error ? error.message : String(error);
 };
 
 const syncTimestamp = () =>
@@ -177,19 +198,24 @@ const server = Bun.serve({
           return Response.json({ synced: true, message: note("Synced successfully") });
         }
 
-        // Bump the submodule pointer in the main repo so the push actually
-        // deploys (sync-submodule.yml opens an auto-merging PR).
+        // The memos are part of kkhys.me, which is built and deployed from
+        // this machine: a full build and an upload, far longer than the
+        // server's idle timeout.
+        server.timeout(req, 0);
         try {
-          await $`gh workflow run sync-submodule.yml`.cwd(REPO_ROOT).quiet();
-          return Response.json({
-            synced: true,
-            message: note("Synced, submodule sync triggered"),
-          });
+          const blocker = await deployBlocker();
+          if (blocker) {
+            return Response.json({
+              synced: true,
+              message: note(`Synced, but not deployed: ${blocker}`),
+            });
+          }
+          await $`pnpm --filter @kkhys/me run deploy`.cwd(REPO_ROOT).quiet();
+          return Response.json({ synced: true, message: note("Synced and deployed") });
         } catch (error) {
-          const reason = error instanceof Error ? error.message : String(error);
           return Response.json({
             synced: true,
-            message: note(`Synced, but workflow trigger failed: ${reason}`),
+            message: note(`Synced, but deploy failed: ${failureReason(error)}`),
           });
         }
       }),

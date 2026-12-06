@@ -1,0 +1,18 @@
+# Sample user data for fixture/CI builds (USE_FIXTURE_DATA=true).
+# Real data lives in the memo-content submodule (memo-content/data/users.yaml).
+# Avatar filenames must exist under src/features/memo/assets so getAvatarImage resolves.
+- slug: kkhys
+  name: Sample User
+  avatar: profile.jpg
+
+- slug: blog-feed
+  name: Blog Feed
+  avatar: bot.webp
+
+- slug: zenn-feed
+  name: Zenn Feed
+  avatar: zenn-bot.webp
+
+- slug: oss-project
+  name: OSS Project
+  avatar: oss-bot.webp

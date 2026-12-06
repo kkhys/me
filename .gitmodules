@@ -2,7 +2,7 @@
 	path = apps/me/me-content
 	url = https://github.com/kkhys/me-content.git
 [submodule "memo-content"]
-	path = apps/memo/memo-content
+	path = apps/me/memo-content
 	url = https://github.com/kkhys/memo-content
 [submodule "lgtm-content"]
 	path = apps/lgtm/lgtm-content

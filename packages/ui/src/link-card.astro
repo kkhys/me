@@ -13,6 +13,13 @@ interface Props extends HTMLAttributes<"a"> {
   favicon?: Favicon | undefined;
   /** Opens in a new tab when true. */
   external?: boolean | undefined;
+  /**
+   * Links the og:image straight from its origin: nothing is measured, blurred
+   * or optimised while building. For a card whose metadata was resolved ahead
+   * of the build (me's memos), where the image may be gone by now and Astro
+   * fails the build on a remote image it cannot fetch.
+   */
+  hotlinkImage?: boolean | undefined;
 }
 
 const {
@@ -21,6 +28,7 @@ const {
   imageSrc,
   favicon = { kind: "none" },
   external = false,
+  hotlinkImage = false,
   ...rest
 } = Astro.props;
 
@@ -28,10 +36,12 @@ const {
 // (1200x630, 16:9, square). A local path or an unreachable host has none to
 // read and falls back to the standard OG size.
 const OG_SIZE = { width: 1200, height: 630 };
-const size = imageSrc ? await inferRemoteSize(imageSrc).catch(() => OG_SIZE) : OG_SIZE;
+const size =
+  imageSrc && !hotlinkImage ? await inferRemoteSize(imageSrc).catch(() => OG_SIZE) : OG_SIZE;
 
-// A host that cannot measure the image while building (memo links it straight
-// from its origin) corrects the ratio once the browser has the image.
+// A card that could not measure the image while building (a hotlinked one, or
+// a host without `image.remotePatterns`) corrects the ratio once the browser
+// has the image.
 const { onload, onerror } = blurLoadHandlers(".link-card-blur-load");
 const adoptRatio =
   "this.naturalWidth&&this.closest('.link-card-image')?.style.setProperty('--aspect-ratio',this.naturalWidth+' / '+this.naturalHeight)";
@@ -39,9 +49,9 @@ const adoptRatio =
 // Tiny blurred placeholder shown until the real OG image loads, matching the
 // blur-load effect used by content and memo-card images. A remote og:image can
 // be unreachable or undecodable at build time, so degrade to no placeholder
-// rather than failing the build (memo deploys unattended from CI).
+// rather than failing the build.
 let blurryImage: Awaited<ReturnType<typeof getImage>> | undefined;
-if (imageSrc) {
+if (imageSrc && !hotlinkImage) {
   try {
     blurryImage = await getImage({
       src: imageSrc,
@@ -101,19 +111,33 @@ if (imageSrc) {
               class="link-card-blur-load blur-load"
               style={blurryImage && `background-image: url(${blurryImage.src})`}
           >
-            <Image
-                src={imageSrc}
-                alt={`${title}のカバー画像`}
-                width={size.width}
-                height={size.height}
-                widths={[168, 336, 504]}
-                sizes="10.5rem"
-                format="avif"
-                quality={80}
-                class="link-card-img"
-                onload={size === OG_SIZE ? `${onload};${adoptRatio}` : onload}
-                onerror={onerror}
-            />
+            {hotlinkImage ? (
+                <img
+                    src={imageSrc}
+                    alt={`${title}のカバー画像`}
+                    width={size.width}
+                    height={size.height}
+                    loading="lazy"
+                    decoding="async"
+                    class="link-card-img"
+                    onload={`${onload};${adoptRatio}`}
+                    onerror={onerror}
+                />
+            ) : (
+                <Image
+                    src={imageSrc}
+                    alt={`${title}のカバー画像`}
+                    width={size.width}
+                    height={size.height}
+                    widths={[168, 336, 504]}
+                    sizes="10.5rem"
+                    format="avif"
+                    quality={80}
+                    class="link-card-img"
+                    onload={size === OG_SIZE ? `${onload};${adoptRatio}` : onload}
+                    onerror={onerror}
+                />
+            )}
           </div>
         </div>
     )}
@@ -122,7 +146,7 @@ if (imageSrc) {
 
 <style>
   /* A size container so the thumbnail can follow the card's own width: the
-     card also sits in memo's threads and quote embeds, far narrower than a
+     card also sits in the memo threads and quote embeds, far narrower than a
      blog column. */
   .link-card {
     container-type: inline-size;
@@ -163,7 +187,7 @@ if (imageSrc) {
   }
 
   /* Explicit so the card renders the same in every host: me's .prose is
-     already --fs-sm, but memo mounts it under the 1rem body. */
+     already --fs-sm, but the memo feed mounts it under the 1rem body. */
   .link-card-title {
     display: block;
     overflow-wrap: break-word;

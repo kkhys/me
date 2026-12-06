@@ -7,15 +7,9 @@ workflows:
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-node@v7.2.0'
         - 'pnpm/action-setup@v6.1.1'
-    '.github/workflows/deploy-memo.yml':
-        - 'actions/checkout@v7.0.1'
-        - 'actions/setup-node@v7.2.0'
-        - 'pnpm/action-setup@v6.1.1'
     '.github/workflows/sync-labels.yml':
         - 'actions/checkout@v7.0.1'
         - 'kkhys/gh-labeler-actions@v1.0.0'
-    '.github/workflows/sync-submodule.yml':
-        - 'actions/checkout@v7.0.1'
     '.github/workflows/update-behind-prs.yml': []
     '.github/workflows/verify-lockfile.yml':
         - 'actions/checkout@v7.0.1'

@@ -1,7 +1,7 @@
 # CLAUDE.md
 
 `@kkhys/analytics` — Umami tracker script component, consumed as source by
-four published apps (me, memo, lgtm, trends); design does not
+three published apps (me, lgtm, trends); design does not
 render it.
 
 ## API notes

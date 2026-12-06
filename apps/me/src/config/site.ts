@@ -25,7 +25,6 @@ export const me = {
   },
   twitter: "@kkhys_",
   youtube: "https://www.youtube.com/@keisuke_life",
-  memo: "https://memo.kkhys.me",
   lgtm: "https://lgtm.kkhys.me",
   trends: "https://trends.kkhys.me",
   design: "https://design.kkhys.me",

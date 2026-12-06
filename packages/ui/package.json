@@ -17,6 +17,7 @@
     "./favicon": "./src/favicon.ts",
     "./image-signature": "./src/image-signature.ts",
     "./head-meta.astro": "./src/head-meta.astro",
+    "./history-back": "./src/history-back.ts",
     "./blur-image.astro": "./src/blur-image.astro",
     "./infinite-scroll.astro": "./src/infinite-scroll.astro",
     "./infinite-scroll": "./src/infinite-scroll.ts",

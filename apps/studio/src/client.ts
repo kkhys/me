@@ -13,7 +13,7 @@ import {
 } from "./memo-format";
 
 const FEED_PAGE_SIZE = 20;
-const SITE_URL = "https://memo.kkhys.me";
+const SITE_URL = "https://kkhys.me/memo";
 
 const $ = <T extends HTMLElement>(id: string): T => {
   const element = document.querySelector<T>(`#${id}`);
@@ -287,6 +287,8 @@ form.addEventListener("submit", async (event) => {
 syncButton.addEventListener("click", async () => {
   message.hidden = true;
   syncButton.disabled = true;
+  // A deploy builds the whole site before it answers.
+  if (deployInput.checked) showMessage("Syncing and deploying…", false);
 
   try {
     const response = await fetch("/api/sync", {

@@ -1,0 +1,87 @@
+---
+import type { GetStaticPaths } from "astro";
+import JsonLd from "@kkhys/seo/json-ld.astro";
+import MemoHeader from "#/features/memo/components/memo-header.astro";
+import PaginatedFeed from "#/features/memo/components/paginated-feed.astro";
+import ThreadPost from "#/features/memo/components/thread-post.astro";
+import { PAGE_SIZE, SITE_OWNER_SLUG, TITLE } from "#/features/memo/config/constants";
+import { getAllTags, getMemosByTag } from "#/features/memo/utils/memo";
+import { tagPath } from "#/features/memo/utils/routes";
+import { getAuthorInfo } from "#/features/memo/utils/user";
+import MemoLayout from "#/layouts/memo-layout.astro";
+
+export const getStaticPaths = (async ({ paginate }) => {
+  const tags = await getAllTags();
+
+  const paths = [];
+
+  for (const tag of tags) {
+    const memosWithComments = await getMemosByTag(tag);
+    const totalPosts = memosWithComments.length;
+
+    const pages = paginate(memosWithComments, {
+      pageSize: PAGE_SIZE,
+      params: { tag },
+      props: { tag, totalPosts },
+    });
+
+    paths.push(...pages);
+  }
+
+  return paths;
+}) satisfies GetStaticPaths;
+
+const { page } = Astro.props;
+const { tag, totalPosts } = Astro.props;
+
+const isFirstPage = page.currentPage === 1;
+
+const siteOwner = await getAuthorInfo(SITE_OWNER_SLUG);
+
+const pageTitle = `#${tag}｜${TITLE}`;
+const description = `「${tag}」タグが付けられた${totalPosts}件のメモを表示しています。`;
+---
+
+<MemoLayout title={pageTitle} description={description} noindex={!isFirstPage}>
+  <JsonLd
+    type="WebSite"
+    data={{
+      name: pageTitle,
+      description: description,
+      author: {
+        "@type": "Person",
+        name: siteOwner.name,
+      },
+    }}
+    slot="head"
+  />
+  <MemoHeader title={`#${tag}`} />
+  <PaginatedFeed page={page} basePath={tagPath(tag)} containerId="tag-memo-container">
+    {isFirstPage && (
+      <div class="tag-header">
+        <p>{totalPosts} {totalPosts === 1 ? "post" : "posts"}</p>
+      </div>
+    )}
+    {
+      page.data.map(({ main, comments }) => (
+        <ThreadPost
+          memo={main}
+          comments={comments}
+          hideTag={true}
+        />
+      ))
+    }
+  </PaginatedFeed>
+</MemoLayout>
+
+<style>
+    .tag-header {
+        margin: var(--space-4) 0;
+    }
+
+    .tag-header p {
+        margin: 0;
+        color: var(--c-sub);
+        font-size: var(--fs-xs);
+    }
+</style>

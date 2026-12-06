@@ -15,14 +15,13 @@ A pnpm monorepo for kkhys's personal sites, built with [Astro](https://astro.bui
 
 ### Apps
 
-| Package                          | Site                                       | Description                                      |
-| -------------------------------- | ------------------------------------------ | ------------------------------------------------ |
-| [`@kkhys/me`](./apps/me)         | [kkhys.me](https://kkhys.me)               | Personal website, blog, gallery, and photo diary |
-| [`@kkhys/memo`](./apps/memo)     | [memo.kkhys.me](https://memo.kkhys.me)     | Short threaded memos (max 500 chars)             |
-| [`@kkhys/lgtm`](./apps/lgtm)     | [lgtm.kkhys.me](https://lgtm.kkhys.me)     | LGTM images for GitHub Pull Requests             |
-| [`@kkhys/trends`](./apps/trends) | [trends.kkhys.me](https://trends.kkhys.me) | Daily tech trend digest                          |
-| [`@kkhys/design`](./apps/design) | [design.kkhys.me](https://design.kkhys.me) | Design system docs                               |
-| [`@kkhys/studio`](./apps/studio) | (local only)                               | Memo composer for memo-content                   |
+| Package                          | Site                                       | Description                                       |
+| -------------------------------- | ------------------------------------------ | ------------------------------------------------- |
+| [`@kkhys/me`](./apps/me)         | [kkhys.me](https://kkhys.me)               | Personal website, blog, memos, gallery, and diary |
+| [`@kkhys/lgtm`](./apps/lgtm)     | [lgtm.kkhys.me](https://lgtm.kkhys.me)     | LGTM images for GitHub Pull Requests              |
+| [`@kkhys/trends`](./apps/trends) | [trends.kkhys.me](https://trends.kkhys.me) | Daily tech trend digest                           |
+| [`@kkhys/design`](./apps/design) | [design.kkhys.me](https://design.kkhys.me) | Design system docs                                |
+| [`@kkhys/studio`](./apps/studio) | (local only)                               | Memo composer for memo-content                    |
 
 ### Packages
 
@@ -33,7 +32,7 @@ A pnpm monorepo for kkhys's personal sites, built with [Astro](https://astro.bui
 | `@kkhys/og`        | Satori OG image + favicon generators                                                                                                                   |
 | `@kkhys/ui`        | Shared Astro components + cached BudouX parser                                                                                                         |
 | `@kkhys/analytics` | Self-hosted Umami tracker component                                                                                                                    |
-| `@kkhys/search`    | Pagefind search dialog shell, runner, and helpers (used by me / memo / design)                                                                         |
+| `@kkhys/search`    | Pagefind search dialog shell, runner, and helpers (used by me / design / trends)                                                                       |
 | `@kkhys/release`   | Date-based release tagging                                                                                                                             |
 
 <!-- Shared packages are consumed as source (no build step); each app applies its own config via thin wrappers. Dependency versions are centralized in the `catalog:` of `pnpm-workspace.yaml`. -->
@@ -61,7 +60,7 @@ A pnpm monorepo for kkhys's personal sites, built with [Astro](https://astro.bui
 ```bash
 direnv allow   # Loads Node.js, pnpm, Bun via Nix Flake
 pnpm install
-pnpm dev:me    # or: pnpm --filter @kkhys/memo dev
+pnpm dev:me    # or: pnpm --filter @kkhys/lgtm dev
 ```
 
 ## Scripts
@@ -75,16 +74,15 @@ Run from the repo root:
 | `pnpm check`                                       | Type check across the workspace                    |
 | `pnpm lint` / `pnpm lint:fix`                      | Check / auto-fix with oxlint + oxfmt               |
 | `pnpm dev:me` / `pnpm build:me` / `pnpm deploy:me` | me shortcuts (`:lgtm` / `:trends` / `:design` too) |
-| `pnpm --filter @kkhys/memo <script>`               | Target a single app                                |
+| `pnpm --filter @kkhys/lgtm <script>`               | Target a single app                                |
 | `pnpm release`                                     | Tag a repo-wide release                            |
 
-Per-app commands are documented in each app's README ([me](./apps/me/README.md), [memo](./apps/memo/README.md), [lgtm](./apps/lgtm/README.md), [trends](./apps/trends/README.md), [design](./apps/design/README.md), [studio](./apps/studio/README.md)).
+Per-app commands are documented in each app's README ([me](./apps/me/README.md), [lgtm](./apps/lgtm/README.md), [trends](./apps/trends/README.md), [design](./apps/design/README.md), [studio](./apps/studio/README.md)).
 
 ## CI / Deploy
 
 - `.github/workflows/ci.yml` — runs on pull requests and the merge queue: lint, test, type check, and build across the workspace against fixtures.
-- `.github/workflows/deploy-memo.yml` — deploys memo to Cloudflare Pages on pushes to main that touch memo or shared packages.
-- me, lgtm, trends, and design are built and deployed locally via `pnpm deploy:me` / `pnpm deploy:lgtm` / `pnpm deploy:trends` / `pnpm deploy:design`. trends is normally published end-to-end by the `creating-trend-digest` Claude Code skill in `.claude/skills/` (data commit → deploy → push).
+- me, lgtm, trends, and design are built and deployed locally via `pnpm deploy:me` / `pnpm deploy:lgtm` / `pnpm deploy:trends` / `pnpm deploy:design`. trends is normally published end-to-end by the `creating-trend-digest` Claude Code skill in `.claude/skills/` (data commit → deploy → push). Nothing deploys from CI: the memos at kkhys.me/memo ship with `pnpm deploy:me`, which studio can run after a sync.
 
 ## License
 

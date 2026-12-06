@@ -2,9 +2,10 @@ import { describe, expect, it } from "vitest";
 import { buildSearchOptions } from "#/features/search/utils/query";
 
 describe("buildSearchOptions", () => {
-  it("returns no filters when no category is selected", () => {
-    expect(buildSearchOptions(undefined)).toEqual({});
-    expect(buildSearchOptions("")).toEqual({});
+  it("keeps to posts of any category when none is selected", () => {
+    const all = { filters: { category: { any: ["Tech", "Life", "Object", "DIY"] } } };
+    expect(buildSearchOptions(undefined)).toEqual(all);
+    expect(buildSearchOptions("")).toEqual(all);
   });
 
   it("filters by the selected category", () => {

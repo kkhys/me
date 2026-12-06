@@ -4,9 +4,9 @@
 step).
 
 - `spinner.astro` — loading spinner. Rendered inside `infinite-scroll.astro`
-  (memo / lgtm never import it directly); the design demo imports it on
-  its own. Colors via the shared `--c-*` tokens from `@kkhys/styles`.
-  `role="status"` with a `label` prop (default "Loading"; memo passes
+  (me's /memo and lgtm never import it directly); the design demo imports
+  it on its own. Colors via the shared `--c-*` tokens from `@kkhys/styles`.
+  `role="status"` with a `label` prop (default "Loading"; me's /memo passes
   読み込み中 through `loadingLabel`).
 - `budoux.astro` — wraps its slot and inserts `<wbr>` at Japanese phrase
   boundaries (me / trends / design demo). A `<wbr>` between Japanese and
@@ -17,37 +17,43 @@ step).
   component; also used directly for OG image titles, me's rehype plugin,
   and design's prose helper.
 - `site-header.astro` / `site-footer.astro` — the centered small-site
-  chrome. Header: memo (`components/header.astro`) and lgtm
-  (`layouts/layout.astro`); design renders it only in its component demo.
-  Footer: memo / lgtm, plus the design demo. me, trends, and the
+  chrome. Header: lgtm (`layouts/layout.astro`); design renders it only in
+  its component demo. Footer: lgtm, plus the design demo. me, trends, and the
   design shell keep their own header / footer. Both expect the consumer's
   body grid to define the `[top]` / `[main-start]` / `[main-end]` /
   `[bottom]` row names. Header props: `title` (required), `href` (renders
-  the title as a link — lgtm), `showBack` + `backLabel` (memo subpages),
-  `historyBackLabel` (memo: opts the back button into `history.back()`
+  the title as a link — lgtm), `showBack` + `backLabel` (a back-to-home
+  button on subpages),
+  `historyBackLabel` (opts the back button into `history.back()`
   for a visitor who came from the same site, so the bfcache brings an
   infinite-scroll feed back where they left it; the value replaces the
   accessible name then. Behaviour in `history-back.ts`, a plain home
   link otherwise),
-  `heading` (renders the title as the page's `<h1>` — lgtm, memo feed /
-  thread / tag), and the `actions` slot that pins controls to the right
-  edge (memo's search button). Footer props: `author` (required),
+  `heading` (renders the title as the page's `<h1>` — lgtm), and the
+  `actions` slot that pins controls to the right edge. Footer props: `author` (required),
   `authorUrl`, `links`, and `navLabel` (names the footer nav in the page's
   language).
 - `skip-link.astro` — the "skip to content" link placed first in `<body>`;
   hidden until keyboard focus, targets `#main` (every layout gives its
   `<main>` that id). `label` is required, in the page's language. Rendered
-  by me / memo / lgtm / trends / design.
+  by me / lgtm / trends / design.
+- `history-back` (`src/history-back.ts`) — `initHistoryBack()`, the
+  behaviour behind the header's `historyBackLabel`: it upgrades any
+  `a[data-history-back-label]`, so me's /memo wires its own back button
+  (`features/memo/components/memo-header.astro`) to it.
 - `blur-load-noscript.astro` — the no-JS fallback for blur-up images;
-  `selector` prop defaults to `.blur-load` (memo passes
-  `[data-blur-load], .blur-load`).
-- `link-card.astro` — display-only compact OG link card (me / memo / design
-  demo): a two-line title over the favicon + hostname row, and the og:image
+  `selector` prop defaults to `.blur-load`.
+- `link-card.astro` — display-only compact OG link card (me's blog and
+  /memo, design demo): a two-line title over the favicon + hostname row, and the og:image
   flush with the right edge at the row's height. The image keeps its own
   ratio (1.91:1, 16:9, square), so it is never cropped short of half the
   card's width: `inferRemoteSize` reads it at build time, and where that
-  cannot run (memo has no `image.remotePatterns`, the demo uses a local
-  path) the inline `onload` adopts the loaded image's ratio. One row at
+  cannot run (a `hotlinkImage` card, the demo's local path) the inline
+  `onload` adopts the loaded image's ratio. `hotlinkImage` links the
+  og:image straight from its origin, with no measuring, placeholder or
+  optimised copy: me's memo cards pass it, because their metadata is
+  resolved ahead of the build and Astro fails a build on a remote image
+  that has since gone. One row at
   every width; the card is a size container, and under 24rem the row gets
   shorter instead of stacking. No description: the scraped one is not
   shown. Metadata fetching stays in each app's data layer. Props extend
@@ -71,11 +77,10 @@ step).
   `sourcePath(image)` reads the path Astro keeps on an imported image's
   private `fsPath`; it is undefined for a remote URL, and the caller then
   keeps a `getImage` URL. Used by `blur-image.astro`, me's `image.astro`
-  (SVGs excepted) and `memo-card.astro` (bytes fetched from memo), and
-  lgtm's two pages. `link-card.astro` still points at a URL: its og:image
+  (SVGs excepted), and lgtm's two pages. `link-card.astro` still points at a URL: its og:image
   is remote and is not fetched while rendering.
 - `blur-image.astro` — the blur-up `<Picture>` itself (me's things page, /art
-  gallery and /diary / memo / design demo): 20px inlined placeholder behind a `blur(36px)`, aspect ratio
+  gallery, /diary and /memo, design demo): 20px inlined placeholder behind a `blur(36px)`, aspect ratio
   reserved. Required: `src` (ImageMetadata) / `alt` / `widths` / `sizes`;
   optional: `width` / `formats` / `quality` / `priority` /
   `transitionName` / `framed` / `radius` / `aspectRatio` (crops to that
@@ -84,11 +89,11 @@ step).
   keeps its own wrapper (figure, wide breakout).
 - `head-meta.astro` — charset, viewport, the color-scheme meta (must come
   before any stylesheet), the @kkhys/og favicon set, and the sitemap link;
-  rendered first in `<head>` by all five apps. `colorScheme="light"` for
+  rendered first in `<head>` by all four apps. `colorScheme="light"` for
   a light-only app (none passes it today), `icons={false}` for design, `sitemap={false}` for an app
   without `@astrojs/sitemap` (none passes it today).
 - `infinite-scroll.astro` / `paginated-guard.astro` — append-next-page
-  scrolling for memo / lgtm feeds (container carries `data-current-page`
+  scrolling for the /memo (me) and lgtm feeds (container carries `data-current-page`
   / `data-total-pages` / `data-base-path`) and the redirect that bounces
   direct visits to non-first pages. `endMessage` / `errorMessage` /
   `loadingLabel` carry the announced text; the defaults are English, so
@@ -103,19 +108,20 @@ step).
   `createMetadataFetcher({ enabled, placeholder, notFound, preloaded })`:
   `fetch-site-metadata` plus the repairs link cards have needed (garbled
   legacy charsets, og:* meta the streaming parse never reaches, SVG /
-  undecodable og:images, http-only image hosts), memoized per URL. me /
-  memo wrap it with their own production check. `fetch-site-metadata`
+  undecodable og:images, http-only image hosts), memoized per URL. me wraps
+  it twice, for the blog's cards and for the memos', behind one production
+  check. `fetch-site-metadata`
   parses whatever body comes back without checking the status, so a
   scrape starts by reading the page itself: a non-2xx answer fails the
   fetch — a host that blocks the build's IPs would otherwise become a
   card titled "403" — and the bytes it read are what the repairs below
   re-parse, so the check costs no extra request. `preloaded` is metadata
   resolved ahead of the build and keyed by URL; a hit skips the network
-  entirely (memo passes what `memo-content/data/link-metadata.json`
-  holds). YouTube video URLs (`youtu.be`, `watch` / `shorts` / `embed` /
+  entirely (me's memo cards pass what
+  `memo-content/data/link-metadata.json` holds). YouTube video URLs (`youtu.be`, `watch` / `shorts` / `embed` /
   `live`, the `m.` and `music.` hosts) skip the scraper and read oEmbed
   instead: YouTube serves clients it treats as automated a watch page with
-  no video metadata, which is what memo's CI build gets. oEmbed has no
+  no video metadata, which is what a build on CI gets. oEmbed has no
   description, so the channel name fills that slot, and the thumbnail is
   `maxresdefault` where it exists, else the one oEmbed returns. A channel
   URL has no oEmbed endpoint and carries its og:* meta some 50KB past

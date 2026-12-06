@@ -17,6 +17,7 @@ ${blogEntries.map((entry) => `- [${entry.data.title}](${BASE_URL}/blog/posts/${e
 ## Other
 
 - [About me](${BASE_URL}/about)
+- [Memo](${BASE_URL}/memo)
 - [Art](${BASE_URL}/art)
 - [Diary](${BASE_URL}/diary)
 - [Bucket list](${BASE_URL}/bucket-list)${features.things ? `\n- [Things](${BASE_URL}/things)` : ""}
@@ -30,7 +31,6 @@ ${sites.map(({ label, href, description }) => `- [${label}](${href}): ${descript
 - **Email**: ${me.email}
 - **GitHub**: ${me.github.url}
 - **YouTube**: ${me.youtube}
-- **Memo**: ${me.memo}
 - **Website**: ${BASE_URL}
 - **Support**: ${siteConfig.support}
 `;

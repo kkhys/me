@@ -1,7 +1,7 @@
 # CLAUDE.md
 
 `@kkhys/og` — Satori-based OG image and favicon generation, consumed as
-source by me, memo, and lgtm in full; trends uses only the
+source by me and lgtm in full; trends uses only the
 favicon route (`src/pages/api/favicon/[file].ts`).
 
 ## Exports

@@ -1,6 +1,12 @@
 ---
 import SearchIcon from "@kkhys/ui/icons/search.svg";
 import { searchConfig } from "#/features/search/config";
+
+interface Props {
+  label?: string | undefined;
+}
+
+const { label = "記事を検索" } = Astro.props;
 ---
 
 <button
@@ -8,7 +14,7 @@ import { searchConfig } from "#/features/search/config";
   class="search-button"
   commandfor={searchConfig.dialogId}
   command="show-modal"
-  aria-label="記事を検索"
+  aria-label={label}
   data-umami-event="search-open"
 >
   <SearchIcon />

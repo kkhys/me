@@ -1,7 +1,7 @@
 # CLAUDE.md
 
-`@kkhys/search` — the Pagefind search dialog shared by me, memo, design,
-and trends, consumed as source (no build step). Workspace deps:
+`@kkhys/search` — the Pagefind search dialog shared by me (the blog's dialog and the one on
+/memo), design, and trends, consumed as source (no build step). Workspace deps:
 `@kkhys/seo` (`normalizePathname` in `src/query.ts`) and `@kkhys/ui` (the
 search icon in `src/dialog.astro`).
 
@@ -66,12 +66,15 @@ search icon in `src/dialog.astro`).
 - `keyboard`, `query`, `types` — the pure helpers and the hand-written
   Pagefind browser types.
 
-App-local pieces: me, memo and trends keep them in `src/features/search/` —
+App-local pieces: me and trends keep them in `src/features/search/` —
 `config.ts` (dialog id, bundle path, meta keys, `pageSize`), `utils/meta.ts`
 (data-pagefind-* attribute builders), me's `buildSearchOptions` (category
 filter), the result-row markup + CSS, and the `verify-index.ts` wrapper
-that names the indexable pages (memo: `/posts/*.html`; trends:
-`/<YYYY-MM-DD>.html`). design has no `features/` dir: the dialog is
+that names the indexable pages (me: `/blog/posts/*.html` and
+`/memo/posts/*.html`; trends: `/<YYYY-MM-DD>.html`). me's second dialog,
+the memo one, keeps its own config, meta builders and result row in
+`src/features/memo/`; both read one index and each filters to its own
+pages. design has no `features/` dir: the dialog is
 `src/components/search-dialog.astro`, config lives in `src/utils/search.ts`,
 and the wrapper is `src/integrations/verify-pagefind-index.ts` over
 `src/utils/pagefind-index.ts` (`isDocPage`). `vitest run` covers runner /

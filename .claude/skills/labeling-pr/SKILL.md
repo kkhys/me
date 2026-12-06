@@ -15,8 +15,8 @@ allowed-tools:
 # Labeling PR
 
 Every PR in this repo carries exactly one `type: *` label from the moment it
-opens. PRs from Renovate (`type: bump-version`) and `sync-submodule.yml`
-(`type: submodule`) arrive labelled; leave those as they are.
+opens. PRs from Renovate (`type: bump-version`) arrive labelled; leave those
+as they are.
 
 ## Current PR
 

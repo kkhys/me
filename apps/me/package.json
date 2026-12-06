@@ -16,6 +16,7 @@
     "playwright-install": "pnpm dlx playwright-core install chromium",
     "render:mermaid": "bun run scripts/render-mermaid.ts",
     "create:entry": "bun run scripts/create-entry.ts",
+    "memo:link-metadata": "bun run scripts/refresh-memo-link-metadata.ts",
     "deploy": "pnpm build && wrangler pages deploy dist --project-name=me"
   },
   "dependencies": {
@@ -54,6 +55,7 @@
     "linkedom": "catalog:",
     "mdast-util-mdx-jsx": "3.2.2",
     "mdast-util-to-hast": "13.2.2",
+    "mdast-util-to-string": "catalog:",
     "mermaid-isomorphic": "3.1.0",
     "mini-svg-data-uri": "1.4.4",
     "oxfmt": "catalog:",
@@ -61,9 +63,12 @@
     "playwright": "1.65.2",
     "react": "catalog:",
     "react-dom": "catalog:",
+    "rehype-external-links": "3.0.0",
+    "remark": "catalog:",
     "satori": "catalog:",
     "schema-dts": "2.1.0",
     "typescript": "catalog:",
+    "unified": "11.0.5",
     "unist-util-visit": "catalog:",
     "vitest": "catalog:",
     "wrangler": "catalog:",

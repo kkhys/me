@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Local-only browser app for composing memos into `apps/memo/memo-content`. Never deployed — it runs on the developer's machine (`pnpm dev:studio`, binds to 127.0.0.1:5757; the port follows the `PORT` env var, and the allowed Host list in `server.ts` follows it) and writes directly to the memo-content submodule.
+Local-only browser app for composing memos into `apps/me/memo-content`. Never deployed — it runs on the developer's machine (`pnpm dev:studio`, binds to 127.0.0.1:5757; the port follows the `PORT` env var, and the allowed Host list in `server.ts` follows it) and writes directly to the memo-content submodule.
 
 ## Codebase Map
 
@@ -25,7 +25,7 @@ All API routes are guarded by a Host/Origin check (`request-guard.ts`) against D
 - `POST /api/memos` — multipart: `body`, `createdAt?`, `tag?`, `comment?`, `quote?`, `isDraft?`, `hideLinkCard?`, `images` (≤4, JPG/PNG) with one `imageAlts` entry per image (may be blank; non-blank ones are written to the memo's `images[].alt` frontmatter)
 - `GET /api/images/:dirName/:file` — serve memo images for the feed
 - `GET /api/status` — uncommitted change count in memo-content
-- `POST /api/sync` — refreshes the link-card metadata cache, then git add/commit/push of memo-content (same message format as memo-content's sync.ts). With JSON body `{"deploy": true}` (the header's Deploy checkbox, off by default) it also triggers `sync-submodule.yml` via `gh workflow run` so the pushed content deploys. The refresh runs `apps/memo/scripts/refresh-link-metadata.ts` before the status check, since a refreshed `memo-content/data/link-metadata.json` can be the only thing to commit; a failure there is reported in the response message but does not stop the sync
+- `POST /api/sync` — refreshes the link-card metadata cache, then git add/commit/push of memo-content (same message format as memo-content's sync.ts). With JSON body `{"deploy": true}` (the header's Deploy checkbox, off by default) it then runs `pnpm --filter @kkhys/me run deploy` from the repo root: the memos are part of kkhys.me, which is built and deployed from this machine, so the request stays open for the length of a build and an upload (the idle timeout is lifted for it). The deploy ships the whole working tree, so it is skipped, with the reason in the response message, unless the repository is on `main` with nothing uncommitted (submodule checkouts aside). The refresh runs `apps/me/scripts/refresh-memo-link-metadata.ts` before the status check, since a refreshed `memo-content/data/link-metadata.json` can be the only thing to commit; a failure there is reported in the response message but does not stop the sync
 
 ## Constraints
 

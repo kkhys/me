@@ -28,7 +28,6 @@ const getHumansTxt = () => `# TXT for Human Beings
   Location:  Tokyo, Japan
   GitHub:    ${me.github.url}
   YouTube:   ${me.youtube}
-  Memo:      ${me.memo}
 
 ## SITE
 

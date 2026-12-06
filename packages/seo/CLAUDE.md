@@ -1,7 +1,7 @@
 # CLAUDE.md
 
 `@kkhys/seo` — BaseSEO / OpenGraph / TwitterCard Astro primitives,
-consumed as source by all five apps: me, memo, lgtm (via thin app-local
+consumed as source by all four apps: me, lgtm (via thin app-local
 adapters in `src/components/seo/`; me's `photo-seo.astro`, for /art and
 /diary, also uses OpenGraph and TwitterCard directly for its JPEG image),
 trends (directly in its layout), and design (BaseSEO only). `@kkhys/search` also imports
@@ -10,7 +10,7 @@ trends (directly in its layout), and design (BaseSEO only). `@kkhys/search` also
 ## API notes
 
 - `json-ld.astro` emits a schema.org block (`type` + `data`) whose `url`
-  is the normalized canonical; memo and lgtm use it. me keeps its own
+  is the normalized canonical; me's /memo pages and lgtm use it. me keeps its own
   `schema-dts`-typed variant.
 - `truncate.ts` holds the shared description clamping; the three
   components import it.
@@ -34,5 +34,5 @@ trends (directly in its layout), and design (BaseSEO only). `@kkhys/search` also
   `Astro.url.pathname` reintroduces the `.html` suffix.
 - `check` runs tsc over the `.ts` sources only; the `.astro` components
   are type-checked by each consuming app's `astro check`.
-- API changes ripple into five apps and `@kkhys/search` — grep consumers
+- API changes ripple into four apps and `@kkhys/search` — grep consumers
   before changing props.

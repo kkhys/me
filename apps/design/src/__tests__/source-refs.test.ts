@@ -9,13 +9,13 @@ describe("splitSourceRefs", () => {
   it("splits path:line references out of prose", () => {
     expect(
       splitSourceRefs(
-        "opacity に落とすもの: packages/ui/src/site-header.astro:68、apps/memo/src/components/avatar.astro:44",
+        "opacity に落とすもの: packages/ui/src/site-header.astro:68、apps/me/src/features/memo/components/avatar.astro:25",
       ),
     ).toEqual([
       { kind: "text", text: "opacity に落とすもの: " },
       { kind: "ref", path: "packages/ui/src/site-header.astro", line: 68 },
       { kind: "text", text: "、" },
-      { kind: "ref", path: "apps/memo/src/components/avatar.astro", line: 44 },
+      { kind: "ref", path: "apps/me/src/features/memo/components/avatar.astro", line: 25 },
     ]);
   });
 

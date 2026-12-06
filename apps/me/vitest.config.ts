@@ -20,12 +20,18 @@ export default defineConfig({
     exclude: ["node_modules", ".direnv"],
     coverage: {
       include: ["src/utils/*.ts", "src/lib/**/*.ts", "src/features/**/*.ts"],
-      exclude: ["src/lib/expressive-code.ts", "src/lib/rehype-mermaid-options.ts"],
+      exclude: [
+        "src/lib/expressive-code.ts",
+        "src/lib/rehype-mermaid-options.ts",
+        "src/features/memo/lib/markdown.ts",
+        "src/features/memo/loaders/memo-loader.ts",
+        "src/features/memo/utils/image.ts",
+      ],
       thresholds: {
-        lines: 97.12,
-        functions: 94.35,
-        branches: 94.09,
-        statements: 96.19,
+        lines: 97.79,
+        functions: 95.84,
+        branches: 94.22,
+        statements: 97.04,
         autoUpdate: true,
       },
     },

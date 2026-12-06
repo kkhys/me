@@ -9,6 +9,7 @@ import expressiveCode from "astro-expressive-code";
 import pagefind from "astro-pagefind";
 import { getFeatures } from "./src/config/feature";
 import { useFixtureData } from "./src/features/art/config/content-path";
+import { verifyPagefindIndex } from "./src/features/search/verify-index";
 import { expressiveCodeOptions } from "./src/lib/expressive-code";
 import rehypeBudoux from "./src/lib/rehype-budoux";
 import rehypeMermaidCached from "./src/lib/rehype-mermaid-cached";
@@ -41,6 +42,7 @@ export default defineConfig({
     mdx(),
     sitemap(),
     pagefind(),
+    verifyPagefindIndex(),
     featureRoutes,
   ],
   build: {

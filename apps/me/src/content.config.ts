@@ -9,6 +9,8 @@ import { orderedCaptionSchema } from "#/features/art/utils/caption";
 import { categoryTitles } from "#/features/blog/config/category";
 import { externalSites } from "#/features/blog/config/external-site";
 import { allTagTitles } from "#/features/blog/config/tag";
+import { resolveMemoContentBase } from "#/features/memo/config/content-path";
+import { memoLoader } from "#/features/memo/loaders/memo-loader";
 import { thingCategorySlugs } from "#/features/things/config/category";
 import { zennLoader } from "#/lib/loaders/zenn";
 
@@ -121,6 +123,48 @@ const captionCollection = (rootRelativePath: string) => {
 const artWorks = captionCollection(`${artBase}/works/works.yaml`);
 const artFashion = captionCollection(`${artBase}/fashion/fashion.yaml`);
 
+// The memos at /memo: directories from the `memo-content` submodule (or the
+// fixture), plus the bot entries the loader adds.
+const memo = defineCollection({
+  loader: memoLoader(),
+  schema: z.object({
+    id: z.string().min(1),
+    createdAt: z.date(),
+    tag: z
+      .string()
+      .min(1)
+      .regex(/^[a-z0-9_]+$/u)
+      .optional(),
+    comment: z.ulid().optional(),
+    quote: z.ulid().optional(),
+    // Alt text per attached image file (`01.jpg`, ...). Images are discovered
+    // from the directory; this only describes them.
+    images: z
+      .array(
+        z.object({
+          file: z.string().regex(/^\d{2}\.(jpg|png)$/u),
+          alt: z.string(),
+        }),
+      )
+      .optional(),
+    isDraft: z.boolean().default(false),
+    author: z.string().default("kkhys"),
+    hideLinkCard: z.boolean().default(false),
+    isBot: z.boolean().default(false),
+    isPinned: z.boolean().default(false),
+    hideComments: z.boolean().default(false),
+  }),
+});
+
+const memoUsers = defineCollection({
+  loader: file(`${resolveMemoContentBase(useFixtureData())}/data/users.yaml`),
+  schema: z.object({
+    slug: z.string().regex(/^[a-z][a-z0-9_-]*$/u),
+    name: z.string(),
+    avatar: z.string(),
+  }),
+});
+
 export const collections = {
   blog,
   pages,
@@ -130,4 +174,6 @@ export const collections = {
   zennPost,
   artWorks,
   artFashion,
+  memo,
+  memoUsers,
 };
