@@ -6,11 +6,11 @@ pnpm monorepo for kkhys's personal sites: five apps (four Astro static sites dep
 
 Apps:
 
-- `apps/me` — `@kkhys/me`, the blog at kkhys.me, with the short threaded memos under `/memo`, the artwork and fashion design gallery under `/art` and the photo diary under `/diary`. See `apps/me/CLAUDE.md`.
+- `apps/me` — `@kkhys/me`, the blog at kkhys.me, with the short threaded notes under `/notes`, the artwork and fashion design gallery under `/art` and the dated photos under `/photos`. See `apps/me/CLAUDE.md`.
 - `apps/lgtm` — `@kkhys/lgtm`, LGTM images for GitHub PRs at lgtm.kkhys.me. See `apps/lgtm/CLAUDE.md`.
 - `apps/trends` — `@kkhys/trends`, daily tech trend digest at trends.kkhys.me. See `apps/trends/CLAUDE.md`.
 - `apps/design` — `@kkhys/design`, design system docs at design.kkhys.me. See `apps/design/CLAUDE.md`.
-- `apps/studio` — `@kkhys/studio`, local-only memo composer (never deployed). See `apps/studio/CLAUDE.md`.
+- `apps/studio` — `@kkhys/studio`, local-only note composer (never deployed). See `apps/studio/CLAUDE.md`.
 
 Packages:
 
@@ -41,7 +41,7 @@ Run from the repo root:
 - CodeQL runs through GitHub's default setup (no workflow file) on every PR and push to main; the `main` ruleset requires its results, so an error-level or high-severity alert blocks the merge.
 - `.github/workflows/update-behind-prs.yml` — on every push to main, merges main into each open, auto-merge-armed, non-Renovate PR that fell behind, so its checks re-run against the new main. Needed because the ruleset requires an up-to-date branch and auto-merge never updates a branch itself. Uses `SUBMODULE_TOKEN`, since a branch updated with `GITHUB_TOKEN` triggers no workflows.
 - `.github/workflows/verify-lockfile.yml` — runs `gh actions-lock --verify` on PRs and weekly. Every `uses:` is a version tag; the commit it resolves to is pinned in `.github/workflows/actions.lock`, which is machine-generated (never edit by hand). After adding a workflow or changing any `uses:` (including `.github/actions/*/action.yml`), run `gh actions-lock` and commit the lockfile with the change. Same-repo actions are referenced as `$/.github/actions/...`, which runs at the workflow's own commit. Renovate regenerates the lockfile when it bumps an action.
-- Nothing deploys from CI: me, lgtm, trends, and design are built and deployed locally (`pnpm deploy:me` / `pnpm deploy:lgtm` / `pnpm deploy:trends` / `pnpm deploy:design`). The memos are part of me, so a new memo goes live with `pnpm deploy:me`; studio's Deploy checkbox runs it after a sync. trends is normally published end-to-end by the `creating-trend-digest` skill in `.claude/skills/` (data commit → deploy → push).
+- Nothing deploys from CI: me, lgtm, trends, and design are built and deployed locally (`pnpm deploy:me` / `pnpm deploy:lgtm` / `pnpm deploy:trends` / `pnpm deploy:design`). The notes are part of me, so a new note goes live with `pnpm deploy:me`; studio's Deploy checkbox runs it after a sync. trends is normally published end-to-end by the `creating-trend-digest` skill in `.claude/skills/` (data commit → deploy → push).
 - PRs land through GitHub auto-merge: the `main` ruleset requires the CI check, `Verify actions.lock`, CodeQL results, and an up-to-date branch (a merge queue is unavailable on user-owned repositories), and two skills in `.claude/skills/` follow `creating-pr`: `labeling-pr` gives the PR its `type: *` label as soon as it opens, then `enabling-auto-merge` marks it ready and enables auto-merge with a merge commit as the last step.
 - The daily trends digest is the one direct push to main (the `creating-trend-digest` skill); the ruleset's admin bypass exists for that, so keep `bypass_mode` at `always`.
 
@@ -50,5 +50,5 @@ Run from the repo root:
 - `exactOptionalPropertyTypes: true` — optional props need `| undefined`, not just `?:`
 - `.astro` files can't be imported from `.ts` (tsc doesn't resolve them)
 - Coverage thresholds in every `vitest.config.ts` ratchet: `autoUpdate` rewrites them when coverage improves, so commit the bumped values with the change; a drop fails `pnpm coverage` and therefore CI. Lower a threshold by hand only when the drop is deliberate.
-- Per-app specifics (content schemas, blog/memo conventions) live in each app's `CLAUDE.md` — read those first when working inside an app.
+- Per-app specifics (content schemas, blog/notes conventions) live in each app's `CLAUDE.md` — read those first when working inside an app.
 - UI changes (`.astro` / `.css` / `.tsx` under `apps/*/src`, `packages/ui`, `packages/styles`) follow the design system in `apps/design` (design.kkhys.me). `.claude/rules/design-system.md` loads for those files and names the sources to read — consult it first when a task is UI work, even before opening a file.
