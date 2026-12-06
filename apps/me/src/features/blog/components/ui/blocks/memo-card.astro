@@ -3,7 +3,7 @@ import { getImage, Image } from "astro:assets";
 import type { HTMLAttributes } from "astro/types";
 import Budoux from "@kkhys/ui/budoux.astro";
 import MemoIcon from "#/components/icons/memo.svg";
-import { extractMemoId, getMemoPost } from "#/lib/api/memo";
+import { extractMemoId, getMemoImagePlaceholder, getMemoPost } from "#/lib/api/memo";
 import { blurLoadHandlers } from "@kkhys/ui/blur-load";
 import { convertDateToString } from "#/utils/date";
 
@@ -30,13 +30,17 @@ const paragraphs = memo
 
 const blurryImages = hasImages
   ? await Promise.all(
-      memo.images.map((img) =>
-        getImage({
-          src: img.src,
-          width: 20,
-          height: Math.round((20 * img.height) / img.width),
-          format: "webp",
-        }),
+      memo.images.map(
+        async (img) =>
+          (await getMemoImagePlaceholder(img.src)) ??
+          (
+            await getImage({
+              src: img.src,
+              width: 20,
+              height: Math.round((20 * img.height) / img.width),
+              format: "webp",
+            })
+          ).src,
       ),
     )
   : [];
@@ -99,7 +103,7 @@ const blurryImages = hasImages
                 {memo.images.map((img, i) => (
                   <div
                     class="memo-blur-load"
-                    style={`background-image: url(${blurryImages[i]?.src})`}
+                    style={`background-image: url(${blurryImages[i]})`}
                     data-blur-load
                   >
                     <Image

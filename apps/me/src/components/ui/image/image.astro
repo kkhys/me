@@ -3,6 +3,7 @@ import { Picture as AstroPicture, getImage, type Picture } from "astro:assets";
 import type { ImageMetadata, UnresolvedImageTransform } from "astro";
 
 import { blurLoadHandlers } from "@kkhys/ui/blur-load";
+import { blurDataUri, sourcePath } from "@kkhys/ui/blur-placeholder";
 import { figureAlt } from "#/utils/image-alt";
 import ImageZoom from "./image-zoom.astro";
 import type { CustomImageProps } from "./types";
@@ -10,11 +11,6 @@ import type { CustomImageProps } from "./types";
 type Props = CustomImageProps;
 
 const { class: className, title, allowWide = false, zoom = true, ...rest } = Astro.props;
-
-const blurryImage = await getImage({
-  ...(rest as UnresolvedImageTransform),
-  width: 20,
-});
 
 // Wide breakout: render images beyond body width when the source has
 // enough pixels to avoid quality loss at 2x density.
@@ -41,6 +37,14 @@ const sizes = isWide
 
 // SVG can't be transcoded to raster formats; an avif <source> would 500.
 const isSvg = metadata?.format === "svg";
+
+// Inlined so the placeholder is there on the first paint. A remote image has
+// no file to read and an SVG is left to Astro, so those keep a URL.
+const path = isSvg ? undefined : sourcePath(metadata);
+const placeholder =
+  path === undefined
+    ? (await getImage({ ...(rest as UnresolvedImageTransform), width: 20 })).src
+    : await blurDataUri(path);
 
 const pictureProps = {
   class: `image-rounded ${className ?? ""}`.trim(),
@@ -109,7 +113,7 @@ const aspectRatio =
 
 {zoomable && <ImageZoom />}
 
-<style define:vars={{ 'bg-image': `url(${blurryImage.src})`, 'aspect-ratio': aspectRatio }}>
+<style define:vars={{ 'bg-image': `url(${placeholder})`, 'aspect-ratio': aspectRatio }}>
   .image-rounded {
     border-radius: var(--radius-lg);
     user-select: none;

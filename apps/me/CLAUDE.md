@@ -21,7 +21,7 @@ Consumed as source (no build step); this app supplies its own config via thin wr
 - `@kkhys/styles` — uchu.css OKLCH palette + shared semantic tokens / base styles; me keeps only prose- and code-specific tokens local
 - `@kkhys/seo` — BaseSEO / OpenGraph / TwitterCard primitives, wrapped in `src/components/seo/` (`photo-seo.astro` for the pages whose OG image is one of their own photos: /art and /diary)
 - `@kkhys/og` — Satori OG image + favicon generators, wired in `src/pages/api/`
-- `@kkhys/ui` — shared Astro components and the helpers behind them; me uses head-meta, skip-link, blur-load / blur-load-noscript, link-card + link-metadata, favicon, toc-observer (`src/features/blog/components/ui/toc.astro`), the SVG icons under `@kkhys/ui/icons/` (10 in use), and the cached BudouX parser (`src/lib/rehype-budoux.ts`, OG image titles)
+- `@kkhys/ui` — shared Astro components and the helpers behind them; me uses head-meta, skip-link, blur-load / blur-load-noscript, blur-placeholder (the inlined 20px placeholder of content images and memo cards), link-card + link-metadata, favicon, toc-observer (`src/features/blog/components/ui/toc.astro`), the SVG icons under `@kkhys/ui/icons/` (10 in use), and the cached BudouX parser (`src/lib/rehype-budoux.ts`, OG image titles)
 - `@kkhys/search` — Pagefind dialog shell, runner, and query helpers, wrapped in `src/features/search/` (see Search below)
 - `@kkhys/analytics` — Umami tracker, mounted in `src/layouts/base-layout.astro`
 

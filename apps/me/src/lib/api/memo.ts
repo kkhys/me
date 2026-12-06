@@ -1,4 +1,5 @@
 import { NODE_ENV } from "astro:env/client";
+import { blurDataUri } from "@kkhys/ui/blur-placeholder";
 import { createResolvedCache } from "#/lib/api/cache";
 
 export interface MemoImage {
@@ -54,6 +55,21 @@ export const getMemoPost = (id: string) =>
       return null;
     }
   });
+
+/**
+ * A memo image's blur-up placeholder as a data URI, so it is there on the
+ * first paint. Undefined when the image cannot be fetched or decoded while
+ * building; the card then falls back to a URL placeholder.
+ */
+export const getMemoImagePlaceholder = async (src: string): Promise<string | undefined> => {
+  try {
+    const res = await fetch(src, { signal: AbortSignal.timeout(10_000) });
+    if (!res.ok) return undefined;
+    return await blurDataUri(new Uint8Array(await res.arrayBuffer()));
+  } catch {
+    return undefined;
+  }
+};
 
 /** Extract ID from memo.kkhys.me/post/[id] URL */
 export const extractMemoId = (url: string): string | null => {
