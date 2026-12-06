@@ -22,7 +22,7 @@ by every app.
 
 Apps import css files into their cascade layers
 (`@import "@kkhys/styles/tokens.css" layer(tokens);` etc.). Each app declares
-its own `color-scheme` (diary pins light) and may override any token in its
+its own `color-scheme` and may override any token in its
 local tokens layer; app-specific tokens (me's prose/code colors, trends'
 `--c-star`) stay app-local.
 

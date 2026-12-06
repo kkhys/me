@@ -102,7 +102,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
       {
         rule: "スキップリンクを body の先頭に置き、main#main へ飛ばす",
         detail:
-          "共有 SkipLink。フォーカスされるまで sr-only で、Tab の 1 回目に左上へ現れる。ラベルはページの言語で渡す。ヘッダーが本文の中にある diary には置かない。",
+          "共有 SkipLink。フォーカスされるまで sr-only で、Tab の 1 回目に左上へ現れる。ラベルはページの言語で渡す。",
         values: ['<SkipLink label="本文へ移動" />', '<main id="main">'],
         evidence: [
           at("packages/ui/src/skip-link.astro", 15),
@@ -135,7 +135,6 @@ export const A11Y_GROUPS: ConventionGroup[] = [
         evidence: [
           at("apps/me/src/layouts/base-layout.astro", 44),
           at("apps/memo/src/layouts/layout.astro", 25),
-          at("apps/diary/src/layouts/base-layout.astro", 57),
           at("apps/trends/src/components/digest-view.astro", 35),
           at("apps/trends/src/pages/archive.astro", 14),
         ],
@@ -186,10 +185,11 @@ export const A11Y_GROUPS: ConventionGroup[] = [
       {
         rule: 'list-style を消したリストには role="list"',
         detail:
-          'Safari は list-style: none のリストをリストとして読まない。kiso.css は list-style-type: "" で全体を守っているので、明示は me の /art のグリッドだけ。',
+          'Safari は list-style: none のリストをリストとして読まない。kiso.css は list-style-type: "" で全体を守っているので、明示は me の /art のグリッドと /diary の月別アーカイブだけ。',
         evidence: [
-          at("apps/me/src/pages/art/index.astro", 65),
-          at("apps/me/src/pages/art/index.astro", 93),
+          at("apps/me/src/pages/art/index.astro", 64),
+          at("apps/me/src/pages/art/index.astro", 92),
+          at("apps/me/src/features/diary/components/diary-archive.astro", 18),
         ],
       },
       {
@@ -208,17 +208,17 @@ export const A11Y_GROUPS: ConventionGroup[] = [
       {
         rule: "alt は 3 通り: 内容を表す文、空、キャプションに任せて空",
         detail:
-          'me の /art の一覧は作品名、diary は日付と番号、アバターは人名。figcaption が本文を持つ図版と装飾は alt="" で二重読みを避ける。me の図版はキャプションが alt と同文のときだけ空にし、別文なら alt を残す。memo の添付は frontmatter の images[].alt、lgtm はエントリの description.txt を "LGTM over …" にして alt にする。',
+          'me の /art の一覧は作品名、/diary は日付と番号、アバターは人名。figcaption が本文を持つ図版と装飾は alt="" で二重読みを避ける。me の図版はキャプションが alt と同文のときだけ空にし、別文なら alt を残す。memo の添付は frontmatter の images[].alt、lgtm はエントリの description.txt を "LGTM over …" にして alt にする。',
         values: [
           "images:\n  - file: 01.jpg\n    alt: 干し芋の袋",
           "description.txt",
           "LGTM over <description>",
         ],
         evidence: [
-          at("apps/me/src/pages/art/index.astro", 71),
-          at("apps/diary/src/pages/index.astro", 39),
+          at("apps/me/src/pages/art/index.astro", 70),
+          at("apps/me/src/pages/diary/[...month].astro", 62),
           at("apps/memo/src/components/thread-post.astro", 80),
-          at("apps/me/src/features/art/components/art-figure.astro", 55),
+          at("apps/me/src/features/art/components/art-figure.astro", 57),
           at("apps/memo/src/components/profile-header.astro", 25),
           at("apps/me/src/utils/image-alt.ts", 6),
           at("apps/memo/src/content.config.ts", 20),

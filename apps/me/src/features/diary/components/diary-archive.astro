@@ -1,0 +1,98 @@
+---
+interface Props {
+  /** Every month of the diary, newest first. */
+  months: { key: string; href: string }[];
+  /** `YYYY-MM` of the month this page shows. */
+  current: string | undefined;
+}
+
+const { months, current } = Astro.props;
+
+const years = [...Map.groupBy(months, ({ key }) => key.slice(0, 4))];
+---
+
+{/* Only the months that have photos: every link lands on something, which a
+    day calendar of a sparse diary would not. */}
+{years.length > 0 && (
+  <nav class="archive" aria-label="月別アーカイブ">
+    <ul role="list" class="years">
+      {years.map(([year, yearMonths]) => (
+        <li class="year">
+          <span>{year}</span>
+          <ul role="list" class="months">
+            {yearMonths.toReversed().map(({ key, href }) => (
+              <li>
+                <a href={href} aria-current={key === current ? "page" : undefined}>
+                  <span class="sr-only">{year}-</span>{key.slice(5)}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </li>
+      ))}
+    </ul>
+  </nav>
+)}
+
+<style>
+  .archive {
+    margin-top: var(--space-6);
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    font-variant-numeric: tabular-nums;
+    color: var(--c-sub);
+    letter-spacing: 0.02em;
+  }
+
+  .years,
+  .months {
+    display: flex;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    & > li {
+      margin: 0;
+      padding: 0;
+    }
+  }
+
+  .years {
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .year {
+    display: flex;
+    gap: var(--space-4);
+  }
+
+  .months {
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+
+  a {
+    position: relative;
+    color: var(--c-sub);
+    text-decoration: none;
+    transition: color 0.2s;
+
+    &:hover {
+      color: var(--c-text);
+    }
+
+    &[aria-current="page"] {
+      color: var(--c-text);
+      font-weight: var(--fw-medium);
+    }
+
+    /* Two digits are far below the 24px target; the gaps above leave room
+       for the hit area to grow without overlapping a neighbour. */
+    &::before {
+      content: "";
+      position: absolute;
+      inset: -0.375rem;
+    }
+  }
+</style>

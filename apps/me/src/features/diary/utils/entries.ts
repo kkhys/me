@@ -5,6 +5,12 @@ export interface DiaryEntry<TImage> {
   number: number;
 }
 
+export interface DiaryMonth<TImage> {
+  /** `YYYY-MM`: the month's URL segment under /diary. */
+  key: string;
+  entries: DiaryEntry<TImage>[];
+}
+
 const ENTRY_PATH_PATTERN = /\/(\d{4}-\d{2}-\d{2})\/(\d+)\.jpg$/u;
 
 /**
@@ -31,3 +37,10 @@ export const buildEntries = <TImage>(
       number: i + 1,
     }))
     .toReversed();
+
+/** Split entries into months, keeping their order (newest first). */
+export const groupByMonth = <TImage>(entries: DiaryEntry<TImage>[]): DiaryMonth<TImage>[] =>
+  [...Map.groupBy(entries, ({ date }) => date.slice(0, 7))].map(([key, monthEntries]) => ({
+    key,
+    entries: monthEntries,
+  }));

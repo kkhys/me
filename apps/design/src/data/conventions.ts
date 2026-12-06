@@ -142,8 +142,8 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         values: ["transition-duration: 0.01ms !important", "scroll-behavior: auto !important"],
         evidence: [
           at("packages/styles/base.css", 86),
-          at("apps/me/src/layouts/art-layout.astro", 28),
-          at("apps/me/src/layouts/art-layout.astro", 28),
+          at("apps/me/src/layouts/art-layout.astro", 22),
+          at("apps/me/src/layouts/art-layout.astro", 22),
         ],
       },
     ],
@@ -237,8 +237,8 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
           at("apps/me/src/features/blog/components/ui/entry-list.astro", 129),
           at("apps/memo/src/components/post-header.astro", 74),
           at("apps/trends/src/components/item-row.astro", 100),
-          at("apps/me/src/features/art/components/art-figure.astro", 86),
-          at("apps/diary/src/components/diary-image.astro", 64),
+          at("apps/me/src/features/art/components/art-figure.astro", 88),
+          at("apps/me/src/features/diary/components/diary-image.astro", 86),
           at("apps/lgtm/src/components/legal-layout.astro", 104),
         ],
       },
@@ -247,7 +247,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         values: ["font-family: var(--font-mono)"],
         evidence: [
           at("packages/styles/tokens.css", 36),
-          at("apps/diary/src/components/diary-image.astro", 62),
+          at("apps/me/src/features/diary/components/diary-image.astro", 84),
           at("apps/me/src/features/blog/components/ui/pagination.astro", 154),
         ],
       },
@@ -273,7 +273,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
       {
         rule: "letter-spacing は原則 0。例外は mono キャプションの 0.02em",
         values: ["letter-spacing: 0.02em"],
-        evidence: [at("apps/diary/src/components/diary-image.astro", 68)],
+        evidence: [at("apps/me/src/features/diary/components/diary-image.astro", 89)],
       },
       {
         rule: "行送りは UI が --lh-sm、読み物が --lh-base、prose 本文だけ 2",
@@ -316,8 +316,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         values: ["(width >= 640px)", "(width >= 768px)", "(width >= 1280px)"],
         evidence: [
           at("apps/me/src/layouts/base-layout.astro", 86),
-          at("apps/me/src/pages/art/index.astro", 190),
-          at("apps/diary/src/layouts/base-layout.astro", 85),
+          at("apps/me/src/pages/art/index.astro", 183),
         ],
       },
       {
@@ -340,11 +339,11 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         ],
       },
       {
-        rule: "幅の上限は用途別に 3 種: 読み物 42rem、画像 1440px、ドキュメント 84rem",
-        values: ["--content-width: 42rem", "min(100% - 5rem, 1440px)", "--site-width: 84rem"],
+        rule: "幅の上限は用途別に 2 種: 読み物 42rem、ドキュメント 84rem",
+        values: ["--content-width: 42rem", "--site-width: 84rem"],
         evidence: [
           at("packages/styles/tokens.css", 41),
-          at("apps/diary/src/layouts/base-layout.astro", 80),
+          at("apps/design/src/styles/global.css", 28),
         ],
       },
       {
@@ -394,8 +393,8 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         values: ['format="avif"', "quality={80}", "widths={[...]}", 'sizes="..."'],
         evidence: [
           at("apps/me/src/components/ui/image/image.astro", 34),
-          at("apps/diary/src/components/diary-image.astro", 25),
-          at("apps/me/src/features/art/components/art-figure.astro", 56),
+          at("apps/me/src/features/diary/components/diary-image.astro", 37),
+          at("apps/me/src/features/art/components/art-figure.astro", 58),
           at("packages/ui/src/link-card.astro", 109),
         ],
       },
@@ -422,7 +421,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
           "二重読み上げを避ける。me の図版はキャプションと alt が同文のときだけ空にする(figureAlt)。",
         values: ['alt=""'],
         evidence: [
-          at("apps/me/src/features/art/components/art-figure.astro", 52),
+          at("apps/me/src/features/art/components/art-figure.astro", 54),
           at("apps/memo/src/components/profile-header.astro", 25),
           at("packages/ui/src/link-card.astro", 74),
           at("apps/me/src/utils/image-alt.ts", 6),
@@ -772,7 +771,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         evidence: [
           at("apps/me/src/features/blog/components/ui/blocks/heading.astro", 25),
           at("apps/trends/src/components/source-card.astro", 49),
-          at("apps/me/src/pages/art/index.astro", 178),
+          at("apps/me/src/pages/art/index.astro", 171),
         ],
       },
       {

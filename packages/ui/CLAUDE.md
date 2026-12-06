@@ -37,7 +37,7 @@ step).
 - `skip-link.astro` — the "skip to content" link placed first in `<body>`;
   hidden until keyboard focus, targets `#main` (every layout gives its
   `<main>` that id). `label` is required, in the page's language. Rendered
-  by me / memo / lgtm / trends / design; diary does not render it.
+  by me / memo / lgtm / trends / design.
 - `blur-load-noscript.astro` — the no-JS fallback for blur-up images;
   `selector` prop defaults to `.blur-load` (memo passes
   `[data-blur-load], .blur-load`).
@@ -63,8 +63,8 @@ step).
 - `blur-load` (`src/blur-load.ts`) — inline load/error handlers that
   clear a blur-up placeholder; used by me's content images (`image.astro`,
   `memo-card.astro`) and lgtm's feed (`pages/[...page].astro`).
-- `blur-image.astro` — the blur-up `<Picture>` itself (me's things page and /art
-  gallery / memo / diary / design demo): 20px placeholder behind a `blur(36px)`, aspect ratio
+- `blur-image.astro` — the blur-up `<Picture>` itself (me's things page, /art
+  gallery and /diary / memo / design demo): 20px placeholder behind a `blur(36px)`, aspect ratio
   reserved. Required: `src` (ImageMetadata) / `alt` / `widths` / `sizes`;
   optional: `width` / `formats` / `quality` / `priority` /
   `transitionName` / `framed` / `radius` / `aspectRatio` (crops to that
@@ -73,8 +73,8 @@ step).
   keeps its own wrapper (figure, wide breakout).
 - `head-meta.astro` — charset, viewport, the color-scheme meta (must come
   before any stylesheet), the @kkhys/og favicon set, and the sitemap link;
-  rendered first in `<head>` by all six apps. `colorScheme="light"` for
-  diary, `icons={false}` for design, `sitemap={false}` for an app
+  rendered first in `<head>` by all five apps. `colorScheme="light"` for
+  a light-only app (none passes it today), `icons={false}` for design, `sitemap={false}` for an app
   without `@astrojs/sitemap` (none passes it today).
 - `infinite-scroll.astro` / `paginated-guard.astro` — append-next-page
   scrolling for memo / lgtm feeds (container carries `data-current-page`
