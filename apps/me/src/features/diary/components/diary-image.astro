@@ -1,0 +1,105 @@
+---
+import type { ImageMetadata } from "astro";
+import { getImage } from "astro:assets";
+import BlurImage from "@kkhys/ui/blur-image.astro";
+import ImageZoom from "#/components/ui/image/image-zoom.astro";
+
+interface Props {
+  src: ImageMetadata;
+  alt: string;
+  date: string;
+  number: number;
+  /** The photo's own address: its month's page, at this photo. */
+  href: string;
+  priority?: boolean | undefined;
+}
+
+const { src, alt, date, number, href, priority = false } = Astro.props;
+
+const WIDTHS = [640, 900, 1344, 2016];
+
+// The zoomed view picks from the inline files plus the source's own width,
+// so it can grow until the source runs out of pixels (Astro drops the widths
+// beyond it). Same format and quality as the inline avif candidates, so the
+// shared widths resolve to the same files.
+const zoomSrcset = (
+  await getImage({ src, format: "avif", quality: 80, widths: [...WIDTHS, src.width] })
+).srcSet.attribute;
+---
+
+{/* The number never changes (see buildEntries), so it is the photo's anchor. */}
+<article class="entry" id={String(number)}>
+  <div class="frame" data-zoom data-zoom-srcset={zoomSrcset}>
+    <BlurImage
+      src={src}
+      alt={alt}
+      width={672}
+      widths={WIDTHS}
+      sizes="(min-width: 672px) 42rem, 100vw"
+      radius="var(--radius-lg)"
+      framed
+      priority={priority}
+    />
+    {/* A real button over the image, so the zoom is reachable by keyboard
+        without nesting the picture's block markup inside a button. */}
+    <button type="button" class="zoom-button" aria-label={`拡大表示: ${alt}`}></button>
+  </div>
+  <a class="meta" href={href}><time datetime={date}>{date}</time> / {number}</a>
+</article>
+
+<ImageZoom />
+
+<style>
+  .entry {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    /* Clear the fixed chrome when the page opens at this photo. */
+    scroll-margin-top: 7rem;
+  }
+
+  .frame {
+    position: relative;
+  }
+
+  .zoom-button {
+    position: absolute;
+    inset: 0;
+    appearance: none;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-lg);
+    background: transparent;
+    cursor: zoom-in;
+
+    /* The frame clips its overflow, so draw the ring inset. */
+    &:focus-visible {
+      outline-offset: calc(-1 * var(--ring-width));
+    }
+  }
+
+  .meta {
+    position: relative;
+    align-self: flex-end;
+    font-family: var(--font-mono);
+    font-size: var(--fs-2xs);
+    font-variant-numeric: tabular-nums;
+    color: var(--c-sub);
+    text-wrap: nowrap;
+    letter-spacing: 0.02em;
+    text-decoration: none;
+    transition: color 0.2s;
+
+    &:hover {
+      color: var(--c-text);
+    }
+
+    /* The caption is far below the 24px target; grow the hit area into the
+       gap above and the space below. */
+    &::before {
+      content: "";
+      position: absolute;
+      inset: -0.375rem 0;
+    }
+  }
+</style>

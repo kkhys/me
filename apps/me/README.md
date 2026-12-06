@@ -1,6 +1,6 @@
 # kkhys.me
 
-Source code for [kkhys.me](https://kkhys.me) — a personal website, blog, and artwork gallery (`/art`) built with Astro. The `@kkhys/me` app of the [kkhys monorepo](../../README.md).
+Source code for [kkhys.me](https://kkhys.me) — a personal website, blog, artwork gallery (`/art`), and photo diary (`/diary`) built with Astro. The `@kkhys/me` app of the [kkhys monorepo](../../README.md).
 
 ## Tech Stack
 
@@ -30,10 +30,12 @@ Open [http://localhost:4321](http://localhost:4321) to view the site.
 Blog content lives in the `me-content` Git submodule. Without it, set `USE_FIXTURE_DATA=true` to read the fixtures in `src/__fixtures__/content` (CI does this automatically); plain `pnpm dev` without the submodule sees an empty `me-content`. A production build needs the submodule:
 
 ```bash
-git submodule update --init apps/me/me-content apps/me/art-content
+git submodule update --init apps/me/me-content apps/me/art-content apps/me/diary-content
 ```
 
 The `/art` gallery reads its captions and images from the private `art-content` submodule. Unlike the blog, a build without it (and without `USE_FIXTURE_DATA=true`) fails at content-config load instead of rendering an empty gallery.
+
+The `/diary` photos come from the private `diary-content` submodule (`diary/<YYYY-MM-DD>/<n>.jpg`). It has no fixtures: without the submodule the page builds with no photos.
 
 ## Scripts
 
@@ -62,7 +64,7 @@ apps/me/
 │   ├── components/       # Shared UI components + SEO wrappers
 │   ├── config/           # Site configuration
 │   ├── content/          # Repo-side content: pages/*.mdx, external-posts/data.yaml
-│   ├── features/         # Feature modules (art, blog, pages, search, things)
+│   ├── features/         # Feature modules (art, blog, diary, pages, search, things)
 │   ├── layouts/          # Page layouts
 │   ├── lib/              # remark/rehype plugins, API wrappers, loaders/zenn.ts, json-ld.ts, expressive-code.ts
 │   ├── pages/            # File-based routing
@@ -71,6 +73,7 @@ apps/me/
 │   └── content.config.ts # Content schema definitions
 ├── me-content/           # Blog MDX + bucket-list / things YAML (Git submodule)
 ├── art-content/          # /art captions (YAML) + images (private Git submodule)
+├── diary-content/        # /diary photos (private Git submodule)
 └── scripts/              # create-entry, render-mermaid
 ```
 

@@ -29,7 +29,6 @@ const getHumansTxt = () => `# TXT for Human Beings
   GitHub:    ${me.github.url}
   YouTube:   ${me.youtube}
   Memo:      ${me.memo}
-  Diary:     ${me.diary}
 
 ## SITE
 

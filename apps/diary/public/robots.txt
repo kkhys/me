@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://diary.kkhys.me/sitemap-index.xml

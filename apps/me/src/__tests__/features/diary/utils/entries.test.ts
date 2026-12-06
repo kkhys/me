@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildEntries } from "#/utils/entries";
+import { buildEntries, groupByMonth } from "#/features/diary/utils/entries";
 
 const modules = (paths: string[]) =>
   Object.fromEntries(paths.map((path) => [path, { default: path }]));
@@ -65,5 +65,42 @@ describe("buildEntries", () => {
     expect(input["../../diary-content/diary/2026-01-01/1.jpg"]).toEqual({
       default: "../../diary-content/diary/2026-01-01/1.jpg",
     });
+  });
+});
+
+describe("groupByMonth", () => {
+  it("splits entries into months, newest month and newest photo first", () => {
+    const months = groupByMonth(
+      buildEntries(
+        modules([
+          "../../diary-content/diary/2025-12-31/1.jpg",
+          "../../diary-content/diary/2026-01-01/1.jpg",
+          "../../diary-content/diary/2026-01-02/1.jpg",
+        ]),
+      ),
+    );
+
+    expect(months.map(({ key }) => key)).toEqual(["2026-01", "2025-12"]);
+    expect(months.map(({ entries }) => entries.map(({ date }) => date))).toEqual([
+      ["2026-01-02", "2026-01-01"],
+      ["2025-12-31"],
+    ]);
+  });
+
+  it("keeps the numbers assigned across the whole diary", () => {
+    const months = groupByMonth(
+      buildEntries(
+        modules([
+          "../../diary-content/diary/2025-12-31/1.jpg",
+          "../../diary-content/diary/2026-01-01/1.jpg",
+        ]),
+      ),
+    );
+
+    expect(months.map(({ entries }) => entries.map(({ number }) => number))).toEqual([[2], [1]]);
+  });
+
+  it("returns no months when there are no entries", () => {
+    expect(groupByMonth([])).toEqual([]);
   });
 });
