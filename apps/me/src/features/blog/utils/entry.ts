@@ -69,8 +69,8 @@ const toExternalEntry = (data: {
 
 export const getPublicListEntries = async (sort: "asc" | "desc" = "desc"): Promise<ListEntry[]> => {
   const blogEntries = await getPublicBlogEntries(sort);
-  const externalEntries = await getCollection("externalPost");
-  const zennEntries = await getCollection("zennPost");
+  const externalEntries = await getCollection("externalPosts");
+  const zennEntries = await getCollection("zennPosts");
 
   const internal = toListEntries(blogEntries);
   const external = externalEntries.map((entry) => toExternalEntry(entry.data));

@@ -82,7 +82,7 @@ const things = defineCollection({
       }),
 });
 
-const externalPost = defineCollection({
+const externalPosts = defineCollection({
   loader: file("src/content/external-posts/data.yaml"),
   schema: z.object({
     title: z.string(),
@@ -94,12 +94,12 @@ const externalPost = defineCollection({
   }),
 });
 
-const zennPost = defineCollection({
+const zennPosts = defineCollection({
   loader: zennLoader({ feedUrl: me.zenn.feed }),
   // Zenn posts are auto-fetched from the RSS feed, which carries no category or
   // tags, so siteName is fixed to "Zenn" and category to "Tech". To override a
   // specific article's category/tags, add a manual entry with the same URL to
-  // the externalPost collection (it takes precedence in getPublicListEntries).
+  // the externalPosts collection (it takes precedence in getPublicListEntries).
   schema: z.object({
     title: z.string(),
     url: z.url(),
@@ -170,8 +170,8 @@ export const collections = {
   pages,
   bucketList,
   things,
-  externalPost,
-  zennPost,
+  externalPosts,
+  zennPosts,
   artWorks,
   artFashion,
   notes,
