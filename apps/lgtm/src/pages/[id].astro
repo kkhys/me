@@ -1,9 +1,9 @@
 ---
-import { getImage } from "astro:assets";
 import { type CollectionEntry, getCollection } from "astro:content";
 import ArrowLeftIcon from "@kkhys/ui/icons/arrow-left.svg";
+import { blurDataUri } from "@kkhys/ui/blur-placeholder";
 import CheckIcon from "@kkhys/ui/icons/check.svg";
-import { formatForEntry } from "#/components/lgtm-image";
+import { formatForEntry, sourcePathForEntry } from "#/components/lgtm-image";
 import BaseSeo from "#/components/seo/base-seo.astro";
 import JsonLd from "@kkhys/seo/json-ld.astro";
 import OpenGraph from "#/components/seo/open-graph.astro";
@@ -29,12 +29,7 @@ const id = entry.id;
 
 const format = formatForEntry(entry);
 
-const blurryImage = await getImage({
-  src: `/${id}-400.${format}`,
-  width: 20,
-  height: 13,
-  format: "webp",
-});
+const blurSrc = await blurDataUri(sourcePathForEntry(entry));
 
 const title = `LGTM Image - ${TITLE}`;
 const description = "Perfect LGTM image for your GitHub Pull Request reviews.";
@@ -73,7 +68,7 @@ const ogImageUrl = new URL(`/api/og/${id}.png`, Astro.site).href;
       <div class="image-container">
         <div
           class="blur-load"
-          style={`background: url(${blurryImage.src}) center / cover no-repeat;`}
+          style={`background: url(${blurSrc}) center / cover no-repeat;`}
         >
           <img
             src={`/${id}-1200.${format}`}

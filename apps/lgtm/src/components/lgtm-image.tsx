@@ -141,11 +141,11 @@ const generateAnimatedWebp = async (baseImage: Buffer, width: number): Promise<B
     .toBuffer();
 };
 
-export const LgtmImage = async (entry: CollectionEntry<"lgtm">, width = 400): Promise<Buffer> => {
-  const lgtmBasePath = resolveLgtmBasePath(process.env.USE_FIXTURE_DATA === "true");
+export const sourcePathForEntry = (entry: CollectionEntry<"lgtm">): string =>
+  join(resolveLgtmBasePath(process.env.USE_FIXTURE_DATA === "true"), entry.id, entry.data.image);
 
-  const imagePath = join(lgtmBasePath, entry.id, entry.data.image);
-  const baseImage = await readFile(imagePath);
+export const LgtmImage = async (entry: CollectionEntry<"lgtm">, width = 400): Promise<Buffer> => {
+  const baseImage = await readFile(sourcePathForEntry(entry));
 
   return entry.data.animated
     ? generateAnimatedWebp(baseImage, width)

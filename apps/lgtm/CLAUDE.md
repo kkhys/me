@@ -6,7 +6,7 @@ LGTM image generator (lgtm.kkhys.me), the `@kkhys/lgtm` app of the kkhys monorep
 
 ```
 src/
-  components/lgtm-image.tsx       # Core image pipeline (Satori + Sharp). Exports formatForEntry + LgtmImage
+  components/lgtm-image.tsx       # Core image pipeline (Satori + Sharp). Exports formatForEntry + sourcePathForEntry + LgtmImage
   content.config.ts               # Collections: lgtm, privacy, copyright. lgtm schema = { image, animated, description }
   content/{privacy,copyright}/    # Legal pages as markdown, {en,ja}.md each (title, description, lang, lastUpdated)
   loaders/lgtm-dir-loader.ts      # Custom loader: one entry per ULID dir, image = first media file + description.txt. Probes animation via sharp
@@ -43,7 +43,7 @@ Consumed as source (no build step); this app supplies its own config via thin wr
 
 - `@kkhys/styles` — uchu.css palette + shared `tokens.css` / `base.css`, imported in `src/styles/global.css`. Dark mode via `light-dark()`. Only lgtm-specific tokens (`--c-bg-gray`, `--c-text-emphasis`) stay app-local.
 - `@kkhys/seo` — BaseSEO / OpenGraph / TwitterCard primitives, wrapped by thin adapters in `src/components/seo/`; `JsonLd` comes from `@kkhys/seo/json-ld.astro`.
-- `@kkhys/ui` — in `layouts/layout.astro`: `HeadMeta` (charset / viewport / color-scheme / favicon set / sitemap), `SkipLink`, `SiteHeader` / `SiteFooter`, `BlurLoadNoscript`. In `pages/[...page].astro`: `InfiniteScroll` (which brings its own spinner) + `PaginatedGuard`, and `blurLoadHandlers` from `@kkhys/ui/blur-load` on the gallery images (the detail page inlines its own `onload`). Icons (`arrow-left`, `check`, `copy`) come from `@kkhys/ui/icons/*.svg`.
+- `@kkhys/ui` — in `layouts/layout.astro`: `HeadMeta` (charset / viewport / color-scheme / favicon set / sitemap), `SkipLink`, `SiteHeader` / `SiteFooter`, `BlurLoadNoscript`. In `pages/[...page].astro`: `InfiniteScroll` (which brings its own spinner) + `PaginatedGuard`, and `blurLoadHandlers` from `@kkhys/ui/blur-load` on the gallery images (the detail page inlines its own `onload`). Both pages inline their blur-up placeholder with `blurDataUri` from `@kkhys/ui/blur-placeholder`, rendered from the entry's source picture (`sourcePathForEntry`), not from the LGTM image. Icons (`arrow-left`, `check`, `copy`) come from `@kkhys/ui/icons/*.svg`.
 - `@kkhys/og` — favicon routes (`src/pages/api/favicon/[file].ts`, bound to the green gradient) + OG route handlers. The default OG card (`opengraph-image.tsx`) and the per-id OG (`pages/api/og/[id].png.ts`) stay app-local (bespoke layouts).
 - `@kkhys/analytics` — the Umami tracker in `layouts/layout.astro`.
 
