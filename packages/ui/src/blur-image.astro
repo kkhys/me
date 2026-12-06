@@ -2,9 +2,11 @@
 import { getImage, Picture } from "astro:assets";
 import type { ImageMetadata } from "astro";
 import { blurLoadHandlers } from "./blur-load";
+import { blurDataUri, sourcePath } from "./blur-placeholder";
 
-/* Blur-up picture: a 20px placeholder sits behind the real image, blurred,
-   until the image loads (or fails — see blur-load.ts). The wrapper reserves
+/* Blur-up picture: a 20px placeholder, inlined as a data URI so it is there
+   on the first paint, sits behind the real image, blurred, until the image
+   loads (or fails — see blur-load.ts). The wrapper reserves
    the aspect ratio so nothing shifts. Consumers style the frame through
    `radius` / `framed` rather than reaching into the markup. */
 interface Props {
@@ -45,10 +47,12 @@ const {
   class: className,
 } = Astro.props;
 
-const blurryImage = await getImage({ src, width: 20 });
+const path = sourcePath(src);
+const placeholder =
+  path === undefined ? (await getImage({ src, width: 20 })).src : await blurDataUri(path);
 
 const style = [
-  `--bg-image: url(${blurryImage.src})`,
+  `--bg-image: url(${placeholder})`,
   `--aspect-ratio: ${aspectRatio ?? `${src.width} / ${src.height}`}`,
   radius === undefined ? undefined : `--blur-radius: ${radius}`,
   transitionName === undefined ? undefined : `view-transition-name: ${transitionName}`,
