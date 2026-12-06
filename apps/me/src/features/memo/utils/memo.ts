@@ -112,18 +112,3 @@ export const countTotalComments = (comments: MemoWithComments[]): number => {
     0,
   );
 };
-
-export const getMemosByAuthor = async (authorSlug: string) => {
-  const allMemos = await getPublishedMemos();
-  const mainMemos = allMemos.filter(({ data }) => !data.comment);
-  const authorMainMemos = mainMemos.filter(({ data }) => data.author === authorSlug);
-  const commentMap = buildCommentMap(allMemos);
-
-  const pinnedMemos = authorMainMemos.filter(({ data }) => data.isPinned);
-  const unpinnedMemos = authorMainMemos.filter(({ data }) => !data.isPinned);
-
-  return {
-    pinned: attachComments(pinnedMemos, commentMap),
-    memos: attachComments(unpinnedMemos, commentMap),
-  };
-};

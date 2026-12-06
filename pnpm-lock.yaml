@@ -526,6 +526,9 @@ importers:
       mdast-util-to-hast:
         specifier: 13.2.2
         version: 13.2.2
+      mdast-util-to-string:
+        specifier: 'catalog:'
+        version: 4.0.0
       mermaid-isomorphic:
         specifier: 3.1.0
         version: 3.1.0(playwright@1.65.2)(supports-color@10.2.2)
@@ -547,112 +550,18 @@ importers:
       react-dom:
         specifier: 'catalog:'
         version: 19.3.1(react@19.3.1)
-      satori:
-        specifier: 'catalog:'
-        version: 0.64.3
-      schema-dts:
-        specifier: 2.1.0
-        version: 2.1.0
-      typescript:
-        specifier: 'catalog:'
-        version: 6.0.3
-      unist-util-visit:
-        specifier: 'catalog:'
-        version: 5.2.0
-      vitest:
-        specifier: 'catalog:'
-        version: 5.1.2(@types/node@26.1.2)(@vitest/coverage-v8@5.1.2)(vite@8.4.1(@types/node@26.1.2)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1))
-      wrangler:
-        specifier: 'catalog:'
-        version: 4.171.0(@types/node@26.1.2)(vitest@5.1.2)
-      yaml:
-        specifier: 'catalog:'
-        version: 2.9.1
-
-  apps/memo:
-    dependencies:
-      '@astrojs/react':
-        specifier: 'catalog:'
-        version: 7.1.9(@types/react-dom@19.1.6(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.1(@types/node@26.1.2)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1))
-      '@kkhys/analytics':
-        specifier: workspace:*
-        version: link:../../packages/analytics
-      '@kkhys/og':
-        specifier: workspace:*
-        version: link:../../packages/og
-      '@kkhys/search':
-        specifier: workspace:*
-        version: link:../../packages/search
-      '@kkhys/seo':
-        specifier: workspace:*
-        version: link:../../packages/seo
-      '@kkhys/styles':
-        specifier: workspace:*
-        version: link:../../packages/styles
-      '@kkhys/ui':
-        specifier: workspace:*
-        version: link:../../packages/ui
-      astro:
-        specifier: 'catalog:'
-        version: 7.4.14(@astrojs/markdown-remark@7.3.10(supports-color@10.2.2))(@types/node@26.1.2)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1)
-      astro-pagefind:
-        specifier: 'catalog:'
-        version: 2.0.1(astro@7.4.14(@astrojs/markdown-remark@7.3.10(supports-color@10.2.2))(@types/node@26.1.2)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1))
-      kiso.css:
-        specifier: 'catalog:'
-        version: 1.2.5
-      satori:
-        specifier: 'catalog:'
-        version: 0.64.3
-      sharp:
-        specifier: 'catalog:'
-        version: 0.35.6(@types/node@26.1.2)
-    devDependencies:
-      '@astrojs/check':
-        specifier: 'catalog:'
-        version: 0.9.12(prettier@3.9.10)(typescript@6.0.3)
-      '@astrojs/markdown-remark':
-        specifier: 'catalog:'
-        version: 7.3.10(supports-color@10.2.2)
-      '@astrojs/sitemap':
-        specifier: 'catalog:'
-        version: 3.7.7
-      '@playform/compress':
-        specifier: 'catalog:'
-        version: 0.2.6(@astrojs/markdown-remark@7.3.10(supports-color@10.2.2))(@types/node@26.1.2)(esbuild@0.28.2)(yaml@2.9.1)
-      '@types/mdast':
-        specifier: 'catalog:'
-        version: 4.0.4
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.3
-      '@vitest/coverage-v8':
-        specifier: 'catalog:'
-        version: 5.1.2(vitest@5.1.2)
-      fetch-site-metadata:
-        specifier: 'catalog:'
-        version: 0.2.0(supports-color@10.2.2)
-      mdast-util-to-string:
-        specifier: 'catalog:'
-        version: 4.0.0
-      oxfmt:
-        specifier: 'catalog:'
-        version: 0.81.0(@astrojs/compiler-rs@0.5.3)
-      oxlint:
-        specifier: 'catalog:'
-        version: 1.96.0
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
       rehype-external-links:
         specifier: 3.0.0
         version: 3.0.0
       remark:
         specifier: 'catalog:'
         version: 15.0.1(supports-color@10.2.2)
+      satori:
+        specifier: 'catalog:'
+        version: 0.64.3
+      schema-dts:
+        specifier: 2.1.0
+        version: 2.1.0
       typescript:
         specifier: 'catalog:'
         version: 6.0.3
@@ -668,6 +577,9 @@ importers:
       wrangler:
         specifier: 'catalog:'
         version: 4.171.0(@types/node@26.1.2)(vitest@5.1.2)
+      yaml:
+        specifier: 'catalog:'
+        version: 2.9.1
 
   apps/studio:
     dependencies:

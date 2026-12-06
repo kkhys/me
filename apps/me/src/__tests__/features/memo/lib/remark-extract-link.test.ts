@@ -1,7 +1,7 @@
 import { remark } from "remark";
 import { describe, expect, test } from "vitest";
-import { createVFile } from "#/__fixtures__/vfile-helpers";
-import remarkExtractLink from "#/lib/remark-extract-link";
+import { createVFile } from "#/__fixtures__/memo/vfile-helpers";
+import remarkExtractLink from "#/features/memo/lib/remark-extract-link";
 
 const processContent = async (content: string) => {
   const result = await remark().use(remarkExtractLink).process(content);

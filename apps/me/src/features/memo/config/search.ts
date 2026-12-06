@@ -5,6 +5,11 @@ interface SearchConfig {
    * serves `/pagefind/` from there in dev. `pagefind.js` is appended verbatim.
    */
   bundlePath: "/pagefind/";
+  /**
+   * Pagefind filter every memo page carries. The index is the site's, shared
+   * with the blog posts, and this is what keeps the memo dialog to memos.
+   */
+  filter: Record<"key" | "value", string>;
   /** Pagefind metadata keys the dialog reads off each result fragment. */
   metaKeys: Record<"author" | "date" | "datetime" | "avatar", string>;
   pageSize: number;
@@ -15,6 +20,7 @@ interface SearchConfig {
 export const searchConfig = {
   dialogId: "search-dialog",
   bundlePath: "/pagefind/",
+  filter: { key: "kind", value: "memo" },
   metaKeys: {
     author: "author",
     date: "date",

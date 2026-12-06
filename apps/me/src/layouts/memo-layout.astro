@@ -1,0 +1,42 @@
+---
+import Seo from "#/components/seo/seo.astro";
+import SiteBrand from "#/components/ui/site-brand.astro";
+import { defaultOgImage } from "#/config/constant";
+import SearchDialog from "#/features/memo/components/search-dialog.astro";
+import BaseLayout from "#/layouts/base-layout.astro";
+
+interface Props {
+  title: string;
+  description: string;
+  noindex?: boolean | undefined;
+  type?: "website" | "article" | undefined;
+  article?:
+    | {
+        publishedTime?: string;
+        modifiedTime?: string;
+        authors?: string[];
+        tags?: string[];
+      }
+    | undefined;
+}
+
+const { title, description, noindex, type, article } = Astro.props;
+---
+
+{/* The memo pages search memos: the site chrome's search button opens the
+    memo dialog here instead of the blog's. */}
+<BaseLayout searchLabel="メモを検索">
+  <slot name="head" slot="head" />
+  <Seo
+    title={title}
+    description={description}
+    image={defaultOgImage}
+    type={type}
+    article={article}
+    noindex={noindex}
+    slot="seo"
+  />
+  <SearchDialog slot="search-dialog" />
+  <SiteBrand />
+  <slot />
+</BaseLayout>

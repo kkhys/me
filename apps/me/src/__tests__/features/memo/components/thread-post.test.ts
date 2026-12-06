@@ -3,7 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 const threadPost = readFileSync(
-  path.resolve(__dirname, "../../components/thread-post.astro"),
+  path.resolve(__dirname, "../../../../features/memo/components/thread-post.astro"),
   "utf8",
 );
 

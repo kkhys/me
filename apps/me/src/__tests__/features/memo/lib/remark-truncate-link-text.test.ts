@@ -1,6 +1,8 @@
 import { remark } from "remark";
 import { describe, expect, test } from "vitest";
-import remarkTruncateLinkText, { truncateLinkText } from "#/lib/remark-truncate-link-text";
+import remarkTruncateLinkText, {
+  truncateLinkText,
+} from "#/features/memo/lib/remark-truncate-link-text";
 
 const processContent = async (content: string): Promise<string> => {
   const result = await remark().use(remarkTruncateLinkText).process(content);

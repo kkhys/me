@@ -3,11 +3,15 @@ import { countFiles, verifyPagefindIndex as verifyIndex } from "@kkhys/search/ve
 
 const isPostPage = (name: string): boolean => name.endsWith(".html");
 
-/* Every `/posts/<id>.html` carries `data-pagefind-body` and nothing else does,
-   so the index must cover exactly the post pages; more means the attribute
-   vanished and the feed and tag pages leaked in. */
+/* Every blog post page and every memo page carries `data-pagefind-body` and
+   nothing else does, so the index must cover exactly those; more means the
+   attribute vanished and Pagefind fell back to indexing every document. */
+export const countIndexablePages = async (dir: URL): Promise<number> => {
+  const counts = await Promise.all(
+    ["./blog/posts/", "./memo/posts/"].map((path) => countFiles(new URL(path, dir), isPostPage)),
+  );
+  return counts.reduce((sum, count) => sum + count, 0);
+};
+
 export const verifyPagefindIndex = (): AstroIntegration =>
-  verifyIndex({
-    noun: "post pages",
-    countPages: (dir) => countFiles(new URL("./posts/", dir), isPostPage),
-  });
+  verifyIndex({ noun: "post and memo pages", countPages: countIndexablePages });

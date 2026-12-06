@@ -7,11 +7,11 @@ import { describe, expect, it } from "vitest";
 // class (it once shipped .blur-load-wrapper), so pin every reached class to
 // one BlurImage actually emits.
 const memoImages = readFileSync(
-  path.resolve(__dirname, "../../components/memo-images.astro"),
+  path.resolve(__dirname, "../../../../features/memo/components/memo-images.astro"),
   "utf8",
 );
 const blurImage = readFileSync(
-  path.resolve(__dirname, "../../../node_modules/@kkhys/ui/src/blur-image.astro"),
+  path.resolve(__dirname, "../../../../../node_modules/@kkhys/ui/src/blur-image.astro"),
   "utf8",
 );
 

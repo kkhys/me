@@ -6,8 +6,8 @@ import {
   emptyContent,
   overLimitContent,
   shortContent,
-} from "#/__fixtures__/markdown-content";
-import remarkWordLimit from "#/lib/remark-word-limit";
+} from "#/__fixtures__/memo/markdown-content";
+import remarkWordLimit from "#/features/memo/lib/remark-word-limit";
 
 const processContent = (content: string) => remark().use(remarkWordLimit).process(content);
 

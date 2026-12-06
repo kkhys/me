@@ -2,7 +2,11 @@ import { readFileSync } from "node:fs";
 import type { Loader, LoaderContext } from "astro/loaders";
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
-import { BLOG_RSS_FEED_URL, ZENN_RSS_FEED_URL } from "../config/constants";
+import type { MarkdownRenderer } from "@astrojs/markdown-remark";
+import { me } from "#/config/site";
+import { BLOG_RSS_FEED_URL } from "../config/constants";
+import { resolveMemoContentBase } from "../config/content-path";
+import { memoMarkdownProcessor } from "../lib/markdown";
 import { readFeedCache, writeFeedCache } from "./feed-cache";
 import { generateRssEntryId, parseRssItems } from "./rss-parser";
 
@@ -20,6 +24,18 @@ const BLOG_BOT_AUTHOR = "blog-feed";
 const ZENN_BOT_AUTHOR = "zenn-feed";
 const OSS_BOT_AUTHOR = "oss-project";
 const OSS_PROJECTS_PATH = "memo-content/data/oss-projects.json";
+
+// The glob loader renders an entry with whatever `config.markdown` its context
+// carries, so handing it the memo processor in place of the site's is what
+// keeps the blog's plugins away from memos. `renderMemo` fails the build if a
+// memo ever arrives rendered by another pipeline.
+const withMemoMarkdown = (context: LoaderContext): LoaderContext => ({
+  ...context,
+  config: {
+    ...context.config,
+    markdown: { ...context.config.markdown, processor: memoMarkdownProcessor },
+  },
+});
 
 const ossProjectsSchema = z.array(
   z.object({
@@ -41,7 +57,7 @@ export const generateOssEntryId = (slug: string): string => `oss-${slug}`;
 
 const RSS_FEED_SOURCES: RssFeedSource[] = [
   { feedUrl: BLOG_RSS_FEED_URL, author: BLOG_BOT_AUTHOR, idPrefix: "rss" },
-  { feedUrl: ZENN_RSS_FEED_URL, author: ZENN_BOT_AUTHOR, idPrefix: "zenn" },
+  { feedUrl: me.zenn.feed, author: ZENN_BOT_AUTHOR, idPrefix: "zenn" },
 ];
 
 type FeedLogger = LoaderContext["logger"];
@@ -126,6 +142,7 @@ interface BotEntry {
 // skipping unchanged ones so cached renders survive rebuilds.
 async function upsertBotEntries(
   context: LoaderContext,
+  renderer: MarkdownRenderer,
   {
     idPrefix,
     author,
@@ -138,7 +155,7 @@ async function upsertBotEntries(
     entries: BotEntry[];
   },
 ): Promise<void> {
-  const { store, parseData, generateDigest, renderMarkdown, logger } = context;
+  const { store, parseData, generateDigest, logger } = context;
 
   const prefix = `${idPrefix}-`;
   const freshIds = new Set(entries.map((entry) => entry.id));
@@ -171,8 +188,14 @@ async function upsertBotEntries(
         continue;
       }
 
-      const rendered = await renderMarkdown(entry.body);
-      store.set({ id: entry.id, data, body: entry.body, rendered, digest });
+      const { code, metadata } = await renderer.render(entry.body);
+      store.set({
+        id: entry.id,
+        data,
+        body: entry.body,
+        rendered: { html: code, metadata },
+        digest,
+      });
       loaded++;
     } catch (error) {
       logger.warn(
@@ -186,6 +209,7 @@ async function upsertBotEntries(
 
 async function loadRssFeed(
   context: LoaderContext,
+  renderer: MarkdownRenderer,
   { feedUrl, author, idPrefix }: RssFeedSource,
 ): Promise<void> {
   const { logger } = context;
@@ -196,7 +220,7 @@ async function loadRssFeed(
 
     const items = parseRssItems(xml);
 
-    await upsertBotEntries(context, {
+    await upsertBotEntries(context, renderer, {
       idPrefix,
       author,
       label: `RSS (${feedUrl})`,
@@ -214,27 +238,29 @@ async function loadRssFeed(
 }
 
 export function memoLoader(): Loader {
-  const basePath =
-    process.env.USE_FIXTURE_DATA === "true"
-      ? "./src/__fixtures__/memo-sample"
-      : "./memo-content/memo";
-
-  const globLoader = glob({ pattern: "**/index.md", base: basePath });
+  const useFixtures = process.env.USE_FIXTURE_DATA === "true";
+  const globLoader = glob({
+    pattern: "**/index.md",
+    base: `${resolveMemoContentBase(useFixtures)}/memo`,
+  });
 
   return {
     name: "memo-loader",
     load: async (context) => {
       // Delegate to glob loader for markdown memos
-      await globLoader.load(context);
+      await globLoader.load(withMemoMarkdown(context));
 
       // Skip RSS fetch in fixture mode
-      if (process.env.USE_FIXTURE_DATA === "true") return;
+      if (useFixtures) return;
 
       const { logger } = context;
+      // A bot entry is a title and a URL: no images to resolve, no code to
+      // highlight.
+      const renderer = await memoMarkdownProcessor.createRenderer({ syntaxHighlight: false });
 
       // Load RSS-based bot feeds (blog, Zenn)
       for (const source of RSS_FEED_SOURCES) {
-        await loadRssFeed(context, source);
+        await loadRssFeed(context, renderer, source);
       }
 
       // Load OSS project entries
@@ -243,7 +269,7 @@ export function memoLoader(): Loader {
           JSON.parse(readFileSync(OSS_PROJECTS_PATH, "utf-8")),
         );
 
-        await upsertBotEntries(context, {
+        await upsertBotEntries(context, renderer, {
           idPrefix: "oss",
           author: OSS_BOT_AUTHOR,
           label: "OSS project",

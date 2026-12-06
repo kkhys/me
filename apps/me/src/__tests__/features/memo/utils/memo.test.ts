@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import { mockMemos } from "#/__fixtures__/memo-collection";
-import type { MemoWithComments } from "#/utils/memo";
+import { mockMemos } from "#/__fixtures__/memo/memo-collection";
+import type { MemoWithComments } from "#/features/memo/utils/memo";
 
 vi.mock("astro:content", () => ({
   getCollection: vi.fn<typeof import("astro:content").getCollection>(),
@@ -27,7 +27,7 @@ describe("getPublishedMemos", () => {
       const { getCollection } = await import("astro:content");
       vi.mocked(getCollection).mockResolvedValue(mockMemos);
 
-      const { getPublishedMemos } = await import("#/utils/memo");
+      const { getPublishedMemos } = await import("#/features/memo/utils/memo");
       const result = await getPublishedMemos();
 
       // 6 main memos + 2 quote memos + 3 published comments = 11
@@ -39,7 +39,7 @@ describe("getPublishedMemos", () => {
       const { getCollection } = await import("astro:content");
       vi.mocked(getCollection).mockResolvedValue(mockMemos);
 
-      const { getPublishedMemos } = await import("#/utils/memo");
+      const { getPublishedMemos } = await import("#/features/memo/utils/memo");
       const result = await getPublishedMemos();
 
       expect(result.length).toBeGreaterThan(1);
@@ -52,7 +52,7 @@ describe("getPublishedMemos", () => {
       const { getCollection } = await import("astro:content");
       vi.mocked(getCollection).mockResolvedValue(mockMemos);
 
-      const { getPublishedMemos } = await import("#/utils/memo");
+      const { getPublishedMemos } = await import("#/features/memo/utils/memo");
       const result = await getPublishedMemos();
 
       expect(result.length).toBeGreaterThan(0);
@@ -64,7 +64,7 @@ describe("getPublishedMemos", () => {
       const { getCollection } = await import("astro:content");
       vi.mocked(getCollection).mockResolvedValue([]);
 
-      const { getPublishedMemos } = await import("#/utils/memo");
+      const { getPublishedMemos } = await import("#/features/memo/utils/memo");
       const result = await getPublishedMemos();
 
       expect(result).toHaveLength(0);
@@ -76,7 +76,7 @@ describe("getPublishedMemos", () => {
       const draftOnlyMemos = mockMemos.filter((memo) => memo.data.isDraft);
       vi.mocked(getCollection).mockResolvedValue(draftOnlyMemos);
 
-      const { getPublishedMemos } = await import("#/utils/memo");
+      const { getPublishedMemos } = await import("#/features/memo/utils/memo");
       const result = await getPublishedMemos();
 
       expect(result).toHaveLength(0);
@@ -86,7 +86,7 @@ describe("getPublishedMemos", () => {
       const { getCollection } = await import("astro:content");
       vi.mocked(getCollection).mockResolvedValue(mockMemos);
 
-      const { getPublishedMemos } = await import("#/utils/memo");
+      const { getPublishedMemos } = await import("#/features/memo/utils/memo");
       const result = await getPublishedMemos();
 
       expect(result.every((memo) => memo.body)).toBe(true);
@@ -99,7 +99,7 @@ describe("getPublishedMemos", () => {
     beforeEach(() => {
       vi.clearAllMocks();
       vi.resetModules();
-      vi.doUnmock("#/utils/memo");
+      vi.doUnmock("#/features/memo/utils/memo");
       vi.doUnmock("astro:env/client");
     });
 
@@ -111,7 +111,7 @@ describe("getPublishedMemos", () => {
       const { getCollection } = await import("astro:content");
       vi.mocked(getCollection).mockResolvedValue(mockMemos);
 
-      const { getPublishedMemos } = await import("#/utils/memo");
+      const { getPublishedMemos } = await import("#/features/memo/utils/memo");
       const result = await getPublishedMemos();
 
       // 7 main memos (including 1 draft) + 2 quote memos + 4 comments (including 1 draft) = 13
@@ -127,7 +127,7 @@ describe("getPublishedMemos", () => {
       const { getCollection } = await import("astro:content");
       vi.mocked(getCollection).mockResolvedValue(mockMemos);
 
-      const { getPublishedMemos } = await import("#/utils/memo");
+      const { getPublishedMemos } = await import("#/features/memo/utils/memo");
       const result = await getPublishedMemos();
 
       const draftMemo = result.find((memo) => memo.data.id === "memo-3");
@@ -143,7 +143,7 @@ describe("getPublishedMemos", () => {
       const { getCollection } = await import("astro:content");
       vi.mocked(getCollection).mockResolvedValue(mockMemos);
 
-      const { getPublishedMemos } = await import("#/utils/memo");
+      const { getPublishedMemos } = await import("#/features/memo/utils/memo");
       const result = await getPublishedMemos();
 
       expect(result.every((memo) => memo.body)).toBe(true);
@@ -157,7 +157,7 @@ describe("getMemosByTag", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.resetModules();
-    vi.doUnmock("#/utils/memo");
+    vi.doUnmock("#/features/memo/utils/memo");
     vi.doUnmock("astro:env/client");
     vi.doMock("astro:env/client", () => ({
       NODE_ENV: "production",
@@ -168,7 +168,7 @@ describe("getMemosByTag", () => {
     const { getCollection } = await import("astro:content");
     vi.mocked(getCollection).mockResolvedValue(mockMemos);
 
-    const { getMemosByTag } = await import("#/utils/memo");
+    const { getMemosByTag } = await import("#/features/memo/utils/memo");
     const result = await getMemosByTag("tech");
 
     expect(result).toHaveLength(2);
@@ -179,7 +179,7 @@ describe("getMemosByTag", () => {
     const { getCollection } = await import("astro:content");
     vi.mocked(getCollection).mockResolvedValue(mockMemos);
 
-    const { getMemosByTag } = await import("#/utils/memo");
+    const { getMemosByTag } = await import("#/features/memo/utils/memo");
     const result = await getMemosByTag("nonexistent");
 
     expect(result).toHaveLength(0);
@@ -189,7 +189,7 @@ describe("getMemosByTag", () => {
     const { getCollection } = await import("astro:content");
     vi.mocked(getCollection).mockResolvedValue(mockMemos);
 
-    const { getMemosByTag } = await import("#/utils/memo");
+    const { getMemosByTag } = await import("#/features/memo/utils/memo");
     const result = await getMemosByTag("tech");
 
     expect(result).toHaveLength(2);
@@ -201,7 +201,7 @@ describe("getMemosByTag", () => {
     const { getCollection } = await import("astro:content");
     vi.mocked(getCollection).mockResolvedValue([]);
 
-    const { getMemosByTag } = await import("#/utils/memo");
+    const { getMemosByTag } = await import("#/features/memo/utils/memo");
     const result = await getMemosByTag("tech");
 
     expect(result).toHaveLength(0);
@@ -212,7 +212,7 @@ describe("getAllTags", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.resetModules();
-    vi.doUnmock("#/utils/memo");
+    vi.doUnmock("#/features/memo/utils/memo");
     vi.doUnmock("astro:env/client");
     vi.doMock("astro:env/client", () => ({
       NODE_ENV: "production",
@@ -223,7 +223,7 @@ describe("getAllTags", () => {
     const { getCollection } = await import("astro:content");
     vi.mocked(getCollection).mockResolvedValue(mockMemos);
 
-    const { getAllTags } = await import("#/utils/memo");
+    const { getAllTags } = await import("#/features/memo/utils/memo");
     const result = await getAllTags();
 
     expect(result).toHaveLength(3);
@@ -236,7 +236,7 @@ describe("getAllTags", () => {
     const { getCollection } = await import("astro:content");
     vi.mocked(getCollection).mockResolvedValue(mockMemos);
 
-    const { getAllTags } = await import("#/utils/memo");
+    const { getAllTags } = await import("#/features/memo/utils/memo");
     const result = await getAllTags();
 
     expect(result).toEqual(["life", "tech", "work"]);
@@ -246,7 +246,7 @@ describe("getAllTags", () => {
     const { getCollection } = await import("astro:content");
     vi.mocked(getCollection).mockResolvedValue(mockMemos);
 
-    const { getAllTags } = await import("#/utils/memo");
+    const { getAllTags } = await import("#/features/memo/utils/memo");
     const result = await getAllTags();
 
     const uniqueTags = Array.from(new Set(result));
@@ -257,7 +257,7 @@ describe("getAllTags", () => {
     const { getCollection } = await import("astro:content");
     vi.mocked(getCollection).mockResolvedValue([]);
 
-    const { getAllTags } = await import("#/utils/memo");
+    const { getAllTags } = await import("#/features/memo/utils/memo");
     const result = await getAllTags();
 
     expect(result).toHaveLength(0);
@@ -268,7 +268,7 @@ describe("getAllTags", () => {
     const { getCollection } = await import("astro:content");
     vi.mocked(getCollection).mockResolvedValue(mockMemos);
 
-    const { getAllTags } = await import("#/utils/memo");
+    const { getAllTags } = await import("#/features/memo/utils/memo");
     const result = await getAllTags();
 
     // memo-3 is a draft with "tech" tag, but it's excluded in production
@@ -280,7 +280,7 @@ describe("getAllTags", () => {
     const { getCollection } = await import("astro:content");
     vi.mocked(getCollection).mockResolvedValue(mockMemos);
 
-    const { getAllTags } = await import("#/utils/memo");
+    const { getAllTags } = await import("#/features/memo/utils/memo");
     const result = await getAllTags();
 
     // memo-5 has no tag but is handled without error
@@ -292,7 +292,7 @@ describe("getMainMemos", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.resetModules();
-    vi.doUnmock("#/utils/memo");
+    vi.doUnmock("#/features/memo/utils/memo");
     vi.doUnmock("astro:env/client");
     vi.doMock("astro:env/client", () => ({
       NODE_ENV: "production",
@@ -303,7 +303,7 @@ describe("getMainMemos", () => {
     const { getCollection } = await import("astro:content");
     vi.mocked(getCollection).mockResolvedValue(mockMemos);
 
-    const { getMainMemos } = await import("#/utils/memo");
+    const { getMainMemos } = await import("#/features/memo/utils/memo");
     const result = await getMainMemos();
 
     expect(result).toHaveLength(8);
@@ -314,7 +314,7 @@ describe("getMainMemos", () => {
     const { getCollection } = await import("astro:content");
     vi.mocked(getCollection).mockResolvedValue(mockMemos);
 
-    const { getMainMemos } = await import("#/utils/memo");
+    const { getMainMemos } = await import("#/features/memo/utils/memo");
     const result = await getMainMemos();
 
     expect(result[0]?.data.id).toBe("rss-b1akmxp");
@@ -331,7 +331,7 @@ describe("getMainMemos", () => {
     const { getCollection } = await import("astro:content");
     vi.mocked(getCollection).mockResolvedValue(mockMemos);
 
-    const { getMainMemos } = await import("#/utils/memo");
+    const { getMainMemos } = await import("#/features/memo/utils/memo");
     const result = await getMainMemos();
 
     expect(result.every((memo) => !memo.data.isDraft)).toBe(true);
@@ -342,7 +342,7 @@ describe("getCommentsByMemoId", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.resetModules();
-    vi.doUnmock("#/utils/memo");
+    vi.doUnmock("#/features/memo/utils/memo");
     vi.doUnmock("astro:env/client");
     vi.doMock("astro:env/client", () => ({
       NODE_ENV: "production",
@@ -353,7 +353,7 @@ describe("getCommentsByMemoId", () => {
     const { getCollection } = await import("astro:content");
     vi.mocked(getCollection).mockResolvedValue(mockMemos);
 
-    const { getCommentsByMemoId } = await import("#/utils/memo");
+    const { getCommentsByMemoId } = await import("#/features/memo/utils/memo");
     const result = await getCommentsByMemoId("memo-1");
 
     expect(result).toHaveLength(2);
@@ -364,7 +364,7 @@ describe("getCommentsByMemoId", () => {
     const { getCollection } = await import("astro:content");
     vi.mocked(getCollection).mockResolvedValue(mockMemos);
 
-    const { getCommentsByMemoId } = await import("#/utils/memo");
+    const { getCommentsByMemoId } = await import("#/features/memo/utils/memo");
     const result = await getCommentsByMemoId("memo-1");
 
     expect(result[0]?.memo.data.id).toBe("comment-1");
@@ -375,7 +375,7 @@ describe("getCommentsByMemoId", () => {
     const { getCollection } = await import("astro:content");
     vi.mocked(getCollection).mockResolvedValue(mockMemos);
 
-    const { getCommentsByMemoId } = await import("#/utils/memo");
+    const { getCommentsByMemoId } = await import("#/features/memo/utils/memo");
     const result = await getCommentsByMemoId("memo-4");
 
     expect(result).toHaveLength(0);
@@ -385,95 +385,10 @@ describe("getCommentsByMemoId", () => {
     const { getCollection } = await import("astro:content");
     vi.mocked(getCollection).mockResolvedValue(mockMemos);
 
-    const { getCommentsByMemoId } = await import("#/utils/memo");
+    const { getCommentsByMemoId } = await import("#/features/memo/utils/memo");
     const result = await getCommentsByMemoId("memo-1");
 
     expect(result.every((comment) => !comment.memo.data.isDraft)).toBe(true);
-  });
-});
-
-describe("getMemosByAuthor", () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-    vi.resetModules();
-    vi.doUnmock("#/utils/memo");
-    vi.doUnmock("astro:env/client");
-    vi.doMock("astro:env/client", () => ({
-      NODE_ENV: "production",
-    }));
-  });
-
-  test("should return memos by the specified author", async () => {
-    const { getCollection } = await import("astro:content");
-    vi.mocked(getCollection).mockResolvedValue(mockMemos);
-
-    const { getMemosByAuthor } = await import("#/utils/memo");
-    const { pinned, memos } = await getMemosByAuthor("kkhys");
-
-    expect(pinned).toHaveLength(1);
-    expect(memos).toHaveLength(4);
-    expect(pinned.every(({ main }) => main.data.author === "kkhys")).toBe(true);
-    expect(memos.every(({ main }) => main.data.author === "kkhys")).toBe(true);
-  });
-
-  test("should return memos with comments attached", async () => {
-    const { getCollection } = await import("astro:content");
-    vi.mocked(getCollection).mockResolvedValue(mockMemos);
-
-    const { getMemosByAuthor } = await import("#/utils/memo");
-    const { memos } = await getMemosByAuthor("kkhys");
-
-    const memo1 = memos.find(({ main }) => main.data.id === "memo-1");
-    expect(memo1?.comments).toHaveLength(2);
-  });
-
-  test("should return memos for another author", async () => {
-    const { getCollection } = await import("astro:content");
-    vi.mocked(getCollection).mockResolvedValue(mockMemos);
-
-    const { getMemosByAuthor } = await import("#/utils/memo");
-    const { pinned, memos } = await getMemosByAuthor("testuser");
-
-    expect(pinned).toHaveLength(0);
-    expect(memos).toHaveLength(1);
-    expect(memos[0]?.main.data.id).toBe("memo-6");
-  });
-
-  test("should return empty result for unknown author", async () => {
-    const { getCollection } = await import("astro:content");
-    vi.mocked(getCollection).mockResolvedValue(mockMemos);
-
-    const { getMemosByAuthor } = await import("#/utils/memo");
-    const { pinned, memos } = await getMemosByAuthor("unknown");
-
-    expect(pinned).toHaveLength(0);
-    expect(memos).toHaveLength(0);
-  });
-
-  test("should return bot memos for bot author", async () => {
-    const { getCollection } = await import("astro:content");
-    vi.mocked(getCollection).mockResolvedValue(mockMemos);
-
-    const { getMemosByAuthor } = await import("#/utils/memo");
-    const { pinned, memos } = await getMemosByAuthor("blog-feed");
-
-    expect(pinned).toHaveLength(0);
-    expect(memos).toHaveLength(1);
-    expect(memos[0]?.main.data.id).toBe("rss-b1akmxp");
-    expect(memos[0]?.main.data.isBot).toBe(true);
-  });
-
-  test("should return oss-project bot memos", async () => {
-    const { getCollection } = await import("astro:content");
-    vi.mocked(getCollection).mockResolvedValue(mockMemos);
-
-    const { getMemosByAuthor } = await import("#/utils/memo");
-    const { pinned, memos } = await getMemosByAuthor("oss-project");
-
-    expect(pinned).toHaveLength(0);
-    expect(memos).toHaveLength(1);
-    expect(memos[0]?.main.data.id).toBe("oss-gh-labeler");
-    expect(memos[0]?.main.data.isBot).toBe(true);
   });
 });
 
@@ -481,7 +396,7 @@ describe("getQuotedMemo", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.resetModules();
-    vi.doUnmock("#/utils/memo");
+    vi.doUnmock("#/features/memo/utils/memo");
     vi.doUnmock("astro:env/client");
     vi.doMock("astro:env/client", () => ({
       NODE_ENV: "production",
@@ -492,7 +407,7 @@ describe("getQuotedMemo", () => {
     const { getCollection } = await import("astro:content");
     vi.mocked(getCollection).mockResolvedValue(mockMemos);
 
-    const { getQuotedMemo } = await import("#/utils/memo");
+    const { getQuotedMemo } = await import("#/features/memo/utils/memo");
     const result = await getQuotedMemo("memo-1");
 
     expect(result).toBeDefined();
@@ -503,7 +418,7 @@ describe("getQuotedMemo", () => {
     const { getCollection } = await import("astro:content");
     vi.mocked(getCollection).mockResolvedValue(mockMemos);
 
-    const { getQuotedMemo } = await import("#/utils/memo");
+    const { getQuotedMemo } = await import("#/features/memo/utils/memo");
     const result = await getQuotedMemo("non-existent");
 
     expect(result).toBeUndefined();
@@ -513,7 +428,7 @@ describe("getQuotedMemo", () => {
     const { getCollection } = await import("astro:content");
     vi.mocked(getCollection).mockResolvedValue(mockMemos);
 
-    const { getQuotedMemo } = await import("#/utils/memo");
+    const { getQuotedMemo } = await import("#/features/memo/utils/memo");
     const result = await getQuotedMemo("memo-3");
 
     expect(result).toBeUndefined();
@@ -524,7 +439,7 @@ describe("getMemosWithCommentsAndPinned", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.resetModules();
-    vi.doUnmock("#/utils/memo");
+    vi.doUnmock("#/features/memo/utils/memo");
     vi.doUnmock("astro:env/client");
     vi.doMock("astro:env/client", () => ({
       NODE_ENV: "production",
@@ -535,7 +450,7 @@ describe("getMemosWithCommentsAndPinned", () => {
     const { getCollection } = await import("astro:content");
     vi.mocked(getCollection).mockResolvedValue(mockMemos);
 
-    const { getMemosWithCommentsAndPinned } = await import("#/utils/memo");
+    const { getMemosWithCommentsAndPinned } = await import("#/features/memo/utils/memo");
     const { pinned, memos } = await getMemosWithCommentsAndPinned();
 
     expect(pinned).toHaveLength(1);
@@ -547,7 +462,7 @@ describe("getMemosWithCommentsAndPinned", () => {
     const { getCollection } = await import("astro:content");
     vi.mocked(getCollection).mockResolvedValue(mockMemos);
 
-    const { getMemosWithCommentsAndPinned } = await import("#/utils/memo");
+    const { getMemosWithCommentsAndPinned } = await import("#/features/memo/utils/memo");
     const { memos } = await getMemosWithCommentsAndPinned();
 
     const pinnedInUnpinned = memos.find(({ main }) => main.data.id === "memo-4");
@@ -559,7 +474,7 @@ describe("getMemosWithCommentsAndPinned", () => {
     const memosWithMultiplePinned = setMemoPinned(mockMemos, "memo-1");
     vi.mocked(getCollection).mockResolvedValue(memosWithMultiplePinned);
 
-    const { getMemosWithCommentsAndPinned } = await import("#/utils/memo");
+    const { getMemosWithCommentsAndPinned } = await import("#/features/memo/utils/memo");
     const { pinned } = await getMemosWithCommentsAndPinned();
 
     expect(pinned).toHaveLength(2);
@@ -577,7 +492,7 @@ describe("getMemosWithCommentsAndPinned", () => {
     );
     vi.mocked(getCollection).mockResolvedValue(memosWithNoPinned);
 
-    const { getMemosWithCommentsAndPinned } = await import("#/utils/memo");
+    const { getMemosWithCommentsAndPinned } = await import("#/features/memo/utils/memo");
     const { pinned, memos } = await getMemosWithCommentsAndPinned();
 
     expect(pinned).toHaveLength(0);
@@ -587,12 +502,12 @@ describe("getMemosWithCommentsAndPinned", () => {
 
 describe("countTotalComments", () => {
   test("should return 0 for empty array", async () => {
-    const { countTotalComments } = await import("#/utils/memo");
+    const { countTotalComments } = await import("#/features/memo/utils/memo");
     expect(countTotalComments([])).toBe(0);
   });
 
   test("should count flat comments", async () => {
-    const { countTotalComments } = await import("#/utils/memo");
+    const { countTotalComments } = await import("#/features/memo/utils/memo");
     const comments: MemoWithComments[] = [
       { memo: makeMemo("c1"), comments: [] },
       { memo: makeMemo("c2"), comments: [] },
@@ -602,7 +517,7 @@ describe("countTotalComments", () => {
   });
 
   test("should count nested comments recursively", async () => {
-    const { countTotalComments } = await import("#/utils/memo");
+    const { countTotalComments } = await import("#/features/memo/utils/memo");
     const comments: MemoWithComments[] = [
       {
         memo: makeMemo("c1"),

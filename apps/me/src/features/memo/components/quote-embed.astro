@@ -1,13 +1,15 @@
 ---
-import { type CollectionEntry, render } from "astro:content";
-import Avatar from "#/components/avatar.astro";
-import BotBadge from "#/components/bot-badge.astro";
-import LinkCard from "#/components/link-card.astro";
-import MemoImages from "#/components/memo-images.astro";
-import TagLink from "#/components/tag-link.astro";
-import { formatDate, formatDateTime } from "#/utils/date";
-import { getImagesForMemo } from "#/utils/image";
-import { getAuthorInfo } from "#/utils/user";
+import type { CollectionEntry } from "astro:content";
+import Avatar from "#/features/memo/components/avatar.astro";
+import BotBadge from "#/features/memo/components/bot-badge.astro";
+import LinkCard from "#/features/memo/components/link-card.astro";
+import MemoImages from "#/features/memo/components/memo-images.astro";
+import TagLink from "#/features/memo/components/tag-link.astro";
+import { formatDate, formatDateTime } from "#/features/memo/utils/date";
+import { getImagesForMemo } from "#/features/memo/utils/image";
+import { renderMemo } from "#/features/memo/utils/render";
+import { postPath } from "#/features/memo/utils/routes";
+import { getAuthorInfo } from "#/features/memo/utils/user";
 
 interface Props {
   memo: CollectionEntry<"memo">;
@@ -15,17 +17,11 @@ interface Props {
 
 const { memo } = Astro.props;
 const { id, author, createdAt, tag, hideLinkCard, isBot } = memo.data;
-const { Content, remarkPluginFrontmatter } = await render(memo);
-
-const firstExternalLink = remarkPluginFrontmatter?.firstExternalLink ?? null;
+const { Content, firstExternalLink } = await renderMemo(memo);
 
 const images = getImagesForMemo(memo.id);
 
-const {
-  name: authorName,
-  avatar: avatarImage,
-  profileLink: authorLink,
-} = await getAuthorInfo(author);
+const { name: authorName, avatar: avatarImage } = await getAuthorInfo(author);
 
 const createdAtString = formatDate(createdAt);
 const fullDateTimeString = formatDateTime(createdAt);
@@ -33,10 +29,10 @@ const fullDateTimeString = formatDateTime(createdAt);
 
 <div class="quote-card">
     <div class="quote-header">
-        <Avatar src={avatarImage} alt={authorName} size={20} link={authorLink} />
-        <a href={authorLink} class="quote-author">{authorName}</a>
+        <Avatar src={avatarImage} alt={authorName} size={20} />
+        <span class="quote-author">{authorName}</span>
         {isBot && <BotBadge />}
-        <a href={`/posts/${id}`} class="quote-time-link">
+        <a href={postPath(id)} class="quote-time-link">
             <time class="quote-time" datetime={createdAt.toISOString()} title={fullDateTimeString}>{createdAtString}</time>
         </a>
     </div>
@@ -68,7 +64,6 @@ const fullDateTimeString = formatDateTime(createdAt);
         line-height: 1;
     }
 
-    .quote-header :global(.avatar-link),
     .quote-header :global(.avatar) {
         display: block;
     }
@@ -77,11 +72,6 @@ const fullDateTimeString = formatDateTime(createdAt);
         font-size: var(--fs-xs);
         font-weight: var(--fw-semibold);
         color: var(--c-text);
-        text-decoration: none;
-    }
-
-    .quote-author:hover {
-        text-decoration: underline;
     }
 
     .quote-time {

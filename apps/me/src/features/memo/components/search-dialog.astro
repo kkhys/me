@@ -1,6 +1,6 @@
 ---
 import SearchDialog from "@kkhys/search/dialog.astro";
-import { searchConfig } from "#/features/search/config";
+import { searchConfig } from "#/features/memo/config/search";
 ---
 
 <SearchDialog id={searchConfig.dialogId} label="メモを検索" placeholder="メモを検索">
@@ -127,9 +127,9 @@ import { searchConfig } from "#/features/search/config";
   } from "@kkhys/search/dialog-setup";
   import { toResultHref } from "@kkhys/search/query";
   import type { PagefindSearchFragment } from "@kkhys/search/types";
-  import { searchConfig } from "#/features/search/config";
+  import { searchConfig } from "#/features/memo/config/search";
 
-  const { metaKeys } = searchConfig;
+  const { metaKeys, filter } = searchConfig;
 
   const renderResult = (fragment: PagefindSearchFragment, template: HTMLTemplateElement) => {
     const node = template.content.cloneNode(true) as DocumentFragment;
@@ -183,5 +183,6 @@ import { searchConfig } from "#/features/search/config";
     debounceMs: searchConfig.debounceMs,
     noun: "メモ",
     renderResult,
+    searchOptions: () => ({ filters: { [filter.key]: filter.value } }),
   });
 </script>

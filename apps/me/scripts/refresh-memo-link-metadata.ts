@@ -2,13 +2,13 @@
  * Resolves the link-card metadata for every memo and writes it to
  * `memo-content/data/link-metadata.json`.
  *
- * Run from a developer's machine: the deploy runs unattended from CI, where a
- * host that blocks its IPs or answers slowly leaves a card with nothing but the
- * hostname, so the build reads this file instead of refetching. Already-cached
+ * A host that blocks the build's requests or answers slowly leaves a card with
+ * nothing but the hostname, so the build reads this file before fetching
+ * anything itself, and a card that resolved once stays resolved. Already-cached
  * URLs are left alone unless `--force` is passed, and URLs no longer referenced
  * by any memo drop out.
  *
- * Usage: `pnpm --filter @kkhys/memo link-metadata [--force]`
+ * Usage: `pnpm --filter @kkhys/me memo:link-metadata [--force]`
  */
 
 import { readdirSync, readFileSync } from "node:fs";
@@ -20,9 +20,9 @@ import {
   LINK_METADATA_PATH,
   readLinkMetadata,
   writeLinkMetadata,
-} from "../src/lib/link-metadata-cache";
-import remarkEscapeSyntax from "../src/lib/remark-escape-syntax";
-import remarkExtractLink from "../src/lib/remark-extract-link";
+} from "../src/features/memo/lib/link-metadata-cache";
+import remarkEscapeSyntax from "../src/features/memo/lib/remark-escape-syntax";
+import remarkExtractLink from "../src/features/memo/lib/remark-extract-link";
 
 const MEMO_DIR = fileURLToPath(new URL("../memo-content/memo", import.meta.url));
 

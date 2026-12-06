@@ -1,11 +1,10 @@
 ---
 import type { InferEntrySchema } from "astro:content";
-import BotBadge from "#/components/bot-badge.astro";
-import { buildAuthorMeta, buildDateMeta } from "#/features/search/utils/meta";
-import { formatDate, formatDateTime } from "#/utils/date";
+import BotBadge from "#/features/memo/components/bot-badge.astro";
+import { buildAuthorMeta, buildDateMeta } from "#/features/memo/utils/search-meta";
+import { formatDate, formatDateTime } from "#/features/memo/utils/date";
 
 interface Props extends Pick<InferEntrySchema<"memo">, "author" | "createdAt"> {
-  authorLink?: string | undefined;
   /** Makes the date a link to the post, so a feed card is reachable by keyboard. */
   postLink?: string | undefined;
   isBot?: boolean | undefined;
@@ -13,7 +12,7 @@ interface Props extends Pick<InferEntrySchema<"memo">, "author" | "createdAt"> {
   indexable?: boolean | undefined;
 }
 
-const { author, createdAt, authorLink, postLink, isBot = false, indexable = false } = Astro.props;
+const { author, createdAt, postLink, isBot = false, indexable = false } = Astro.props;
 const createdAtString = formatDate(createdAt);
 const fullDateTimeString = formatDateTime(createdAt);
 const authorMeta = indexable ? buildAuthorMeta() : undefined;
@@ -21,13 +20,7 @@ const dateMeta = indexable ? buildDateMeta() : undefined;
 ---
 
 <div class="post-header">
-    {authorLink ? (
-        <a href={authorLink} class="post-username-link" data-pagefind-meta={authorMeta}>
-            {author}
-        </a>
-    ) : (
-        <span class="post-username" data-pagefind-meta={authorMeta}>{author}</span>
-    )}
+    <span class="post-username" data-pagefind-meta={authorMeta}>{author}</span>
     {isBot && <BotBadge />}
     {postLink ? (
         <a href={postLink} class="post-time-link">
@@ -58,11 +51,7 @@ const dateMeta = indexable ? buildDateMeta() : undefined;
         margin-bottom: 0.15rem;
     }
 
-    .post-username-link:hover {
-        text-decoration: underline;
-    }
-
-    .post-username, .post-username-link {
+    .post-username {
         font-size: var(--fs-xs);
         font-weight: var(--fw-semibold);
         color: var(--c-text);

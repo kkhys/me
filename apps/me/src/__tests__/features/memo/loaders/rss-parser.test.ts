@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { generateRssEntryId, parseRssItems } from "#/loaders/rss-parser";
+import { generateRssEntryId, parseRssItems } from "#/features/memo/loaders/rss-parser";
 
 const validRss = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0">

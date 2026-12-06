@@ -1,6 +1,6 @@
-import { searchConfig } from "#/features/search/config";
+import { searchConfig } from "#/features/memo/config/search";
 
-const { metaKeys } = searchConfig;
+const { metaKeys, filter } = searchConfig;
 
 // `data-pagefind-meta` attribute values for the thread post. Pagefind parses
 // an inline `key:value` capture up to the end of the attribute, so it must
@@ -16,3 +16,6 @@ export const buildDateMeta = (): string => `${metaKeys.date}, ${metaKeys.datetim
 // with `[src]`: the shared Avatar component's `src` is the 1x rendition, and
 // the 2x the dialog wants exists only in its `srcset`.
 export const buildAvatarMeta = (src: string): string => `${metaKeys.avatar}:${src}`;
+
+/** `data-pagefind-filter` value of a memo page's body element. */
+export const buildKindFilter = (): string => `${filter.key}:${filter.value}`;

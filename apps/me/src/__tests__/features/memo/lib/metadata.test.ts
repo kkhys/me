@@ -5,14 +5,16 @@ import {
   fallbackMetadata,
   mockMetadata,
   mockMetadataMinimal,
-} from "#/__fixtures__/metadata";
+} from "#/__fixtures__/memo/metadata";
 
 vi.mock("fetch-site-metadata", () => ({
   default: vi.fn<typeof import("fetch-site-metadata").default>(),
 }));
 
-vi.mock("#/lib/link-metadata-cache", () => ({
-  readLinkMetadata: vi.fn<typeof import("#/lib/link-metadata-cache").readLinkMetadata>(() => ({})),
+vi.mock("#/features/memo/lib/link-metadata-cache", () => ({
+  readLinkMetadata: vi.fn<
+    typeof import("#/features/memo/lib/link-metadata-cache").readLinkMetadata
+  >(() => ({})),
 }));
 
 const PNG_BYTES = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
@@ -25,24 +27,27 @@ describe("getMetadata", () => {
     vi.resetModules();
   });
 
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
   describe("non-production environment", () => {
     beforeEach(() => {
       vi.doUnmock("astro:env/client");
       vi.doMock("astro:env/client", () => ({
         NODE_ENV: "development",
-        PUBLIC_DEPLOY_ENV: undefined,
       }));
     });
 
     test("should return fallback metadata in development", async () => {
-      const { getMetadata } = await import("#/lib/metadata");
+      const { getMetadata } = await import("#/features/memo/lib/metadata");
       const result = await getMetadata("https://example.com");
 
       expect(result).toEqual(fallbackMetadata);
     });
 
     test("should cache fallback metadata for same URL", async () => {
-      const { getMetadata } = await import("#/lib/metadata");
+      const { getMetadata } = await import("#/features/memo/lib/metadata");
 
       const firstCall = await getMetadata("https://example.com");
       const secondCall = await getMetadata("https://example.com");
@@ -51,7 +56,7 @@ describe("getMetadata", () => {
     });
 
     test("should return different fallback metadata for different URLs", async () => {
-      const { getMetadata } = await import("#/lib/metadata");
+      const { getMetadata } = await import("#/features/memo/lib/metadata");
 
       const firstResult = await getMetadata("https://example.com");
       const secondResult = await getMetadata("https://different.com");
@@ -66,8 +71,9 @@ describe("getMetadata", () => {
       vi.doUnmock("astro:env/client");
       vi.doMock("astro:env/client", () => ({
         NODE_ENV: "production",
-        PUBLIC_DEPLOY_ENV: "production",
       }));
+      // The suite itself may run in CI, where the fetcher is switched off.
+      vi.stubEnv("CI", "");
       // The shared fetcher reads the page itself to check the HTTP status, then
       // sniffs og:image bytes before keeping the image. Answer each request in
       // kind, and build a fresh Response every time: a body reads only once.
@@ -96,7 +102,7 @@ describe("getMetadata", () => {
       const fetchSiteMetadata = (await import("fetch-site-metadata")).default;
       vi.mocked(fetchSiteMetadata).mockResolvedValue(mockMetadata);
 
-      const { getMetadata } = await import("#/lib/metadata");
+      const { getMetadata } = await import("#/features/memo/lib/metadata");
       const result = await getMetadata("https://example.com");
 
       expect(result).toEqual(mockMetadata);
@@ -113,7 +119,7 @@ describe("getMetadata", () => {
       const fetchSiteMetadata = (await import("fetch-site-metadata")).default;
       vi.mocked(fetchSiteMetadata).mockResolvedValue(mockMetadata);
 
-      const { getMetadata } = await import("#/lib/metadata");
+      const { getMetadata } = await import("#/features/memo/lib/metadata");
 
       const firstCall = await getMetadata("https://example.com");
       const secondCall = await getMetadata("https://example.com");
@@ -126,7 +132,7 @@ describe("getMetadata", () => {
       const fetchSiteMetadata = (await import("fetch-site-metadata")).default;
       vi.mocked(fetchSiteMetadata).mockRejectedValue(new Error("Network error"));
 
-      const { getMetadata } = await import("#/lib/metadata");
+      const { getMetadata } = await import("#/features/memo/lib/metadata");
       const result = await getMetadata("https://example.com");
 
       expect(result).toEqual(errorFallbackMetadata);
@@ -136,7 +142,7 @@ describe("getMetadata", () => {
       const fetchSiteMetadata = (await import("fetch-site-metadata")).default;
       vi.mocked(fetchSiteMetadata).mockRejectedValue(new Error("Network error"));
 
-      const { getMetadata } = await import("#/lib/metadata");
+      const { getMetadata } = await import("#/features/memo/lib/metadata");
 
       await getMetadata("https://example.com");
       await getMetadata("https://example.com");
@@ -164,7 +170,7 @@ describe("getMetadata", () => {
         .mockResolvedValueOnce(mockMetadata1)
         .mockResolvedValueOnce(mockMetadata2);
 
-      const { getMetadata } = await import("#/lib/metadata");
+      const { getMetadata } = await import("#/features/memo/lib/metadata");
 
       const result1 = await getMetadata("https://example1.com");
       const result2 = await getMetadata("https://example2.com");
@@ -175,11 +181,11 @@ describe("getMetadata", () => {
     });
 
     test("should answer from the committed cache without fetching", async () => {
-      const { readLinkMetadata } = await import("#/lib/link-metadata-cache");
+      const { readLinkMetadata } = await import("#/features/memo/lib/link-metadata-cache");
       vi.mocked(readLinkMetadata).mockReturnValueOnce({ "https://cached.com": mockMetadata });
       const fetchSiteMetadata = (await import("fetch-site-metadata")).default;
 
-      const { getMetadata } = await import("#/lib/metadata");
+      const { getMetadata } = await import("#/features/memo/lib/metadata");
       const result = await getMetadata("https://cached.com");
 
       expect(result).toEqual(mockMetadata);
@@ -187,12 +193,12 @@ describe("getMetadata", () => {
     });
 
     test("should fetch a URL the cache does not cover", async () => {
-      const { readLinkMetadata } = await import("#/lib/link-metadata-cache");
+      const { readLinkMetadata } = await import("#/features/memo/lib/link-metadata-cache");
       vi.mocked(readLinkMetadata).mockReturnValueOnce({ "https://cached.com": mockMetadata });
       const fetchSiteMetadata = (await import("fetch-site-metadata")).default;
       vi.mocked(fetchSiteMetadata).mockResolvedValue(mockMetadataMinimal);
 
-      const { getMetadata } = await import("#/lib/metadata");
+      const { getMetadata } = await import("#/features/memo/lib/metadata");
       const result = await getMetadata("https://example.com");
 
       expect(result).toEqual(mockMetadataMinimal);
@@ -205,7 +211,7 @@ describe("getMetadata", () => {
         .mockRejectedValueOnce(new Error("Network error"))
         .mockResolvedValueOnce(mockMetadataMinimal);
 
-      const { getMetadata } = await import("#/lib/metadata");
+      const { getMetadata } = await import("#/features/memo/lib/metadata");
 
       const failResult = await getMetadata("https://fail.com");
       const successResult = await getMetadata("https://success.com");
@@ -216,27 +222,14 @@ describe("getMetadata", () => {
   });
 
   describe("edge cases", () => {
-    test("should handle NODE_ENV=production with non-production PUBLIC_DEPLOY_ENV", async () => {
+    test("should return fallback metadata for a production build in CI", async () => {
       vi.doUnmock("astro:env/client");
       vi.doMock("astro:env/client", () => ({
         NODE_ENV: "production",
-        PUBLIC_DEPLOY_ENV: "preview",
       }));
+      vi.stubEnv("CI", "true");
 
-      const { getMetadata } = await import("#/lib/metadata");
-      const result = await getMetadata("https://example.com");
-
-      expect(result).toEqual(fallbackMetadata);
-    });
-
-    test("should handle NODE_ENV=development with production PUBLIC_DEPLOY_ENV", async () => {
-      vi.doUnmock("astro:env/client");
-      vi.doMock("astro:env/client", () => ({
-        NODE_ENV: "development",
-        PUBLIC_DEPLOY_ENV: "production",
-      }));
-
-      const { getMetadata } = await import("#/lib/metadata");
+      const { getMetadata } = await import("#/features/memo/lib/metadata");
       const result = await getMetadata("https://example.com");
 
       expect(result).toEqual(fallbackMetadata);

@@ -3,7 +3,7 @@ import type { HTMLAttributes } from "astro/types";
 import MoveUpRightIcon from "@kkhys/ui/icons/move-up-right.svg";
 import LinkCard from "#/features/blog/components/ui/blocks/link-card.astro";
 import MemoCard from "#/features/blog/components/ui/blocks/memo-card.astro";
-import { extractMemoId } from "#/lib/api/memo";
+import { extractMemoId } from "#/features/memo/utils/routes";
 
 interface Props extends HTMLAttributes<"a"> {
   href: string;

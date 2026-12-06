@@ -1,20 +1,22 @@
 ---
 import { getImage } from "astro:assets";
-import { type CollectionEntry, render } from "astro:content";
-import Avatar from "#/components/avatar.astro";
-import LinkCard from "#/components/link-card.astro";
-import MemoImages from "#/components/memo-images.astro";
-import PostHeader from "#/components/post-header.astro";
-import QuoteEmbed from "#/components/quote-embed.astro";
-import TagLink from "#/components/tag-link.astro";
-import { buildAvatarMeta } from "#/features/search/utils/meta";
-import { getImagesForMemo } from "#/utils/image";
+import type { CollectionEntry } from "astro:content";
+import Avatar from "#/features/memo/components/avatar.astro";
+import LinkCard from "#/features/memo/components/link-card.astro";
+import MemoImages from "#/features/memo/components/memo-images.astro";
+import PostHeader from "#/features/memo/components/post-header.astro";
+import QuoteEmbed from "#/features/memo/components/quote-embed.astro";
+import TagLink from "#/features/memo/components/tag-link.astro";
+import { buildAvatarMeta, buildKindFilter } from "#/features/memo/utils/search-meta";
+import { getImagesForMemo } from "#/features/memo/utils/image";
 import {
   countTotalComments,
   getQuotedMemo,
   type MemoWithComments,
-} from "#/utils/memo";
-import { getAuthorInfo } from "#/utils/user";
+} from "#/features/memo/utils/memo";
+import { renderMemo } from "#/features/memo/utils/render";
+import { postPath } from "#/features/memo/utils/routes";
+import { getAuthorInfo } from "#/features/memo/utils/user";
 
 interface Props {
   memo: CollectionEntry<"memo">;
@@ -45,17 +47,11 @@ const displayComments = hideCommentsInFeed ? [] : comments;
 const commentCount = hideCommentsInFeed ? countTotalComments(comments) : 0;
 const { id, author, createdAt, tag, quote, hideLinkCard, isBot } = memo.data;
 const quotedMemo = quote ? await getQuotedMemo(quote) : undefined;
-const { Content, remarkPluginFrontmatter } = await render(memo);
+const { Content, firstExternalLink } = await renderMemo(memo);
 
 const images = getImagesForMemo(memo.id);
 
-const firstExternalLink = remarkPluginFrontmatter?.firstExternalLink ?? null;
-
-const {
-  name: authorName,
-  avatar: avatarImage,
-  profileLink: authorLink,
-} = await getAuthorInfo(author);
+const { name: authorName, avatar: avatarImage } = await getAuthorInfo(author);
 
 // The search dialog shows the avatar at the feed's 27px, so request the 2x
 // rendition the Avatar component would pick on a high-density screen.
@@ -77,7 +73,7 @@ const avatarMeta = indexable
         )}
         <div class="thread-avatar-column">
             <div class="post-avatar" data-pagefind-meta={avatarMeta}>
-                <Avatar src={avatarImage} alt={authorName} size={27} link={authorLink} />
+                <Avatar src={avatarImage} alt={authorName} size={27} />
             </div>
         </div>
 
@@ -87,12 +83,15 @@ const avatarMeta = indexable
                     <PostHeader
                         author={authorName}
                         createdAt={createdAt}
-                        authorLink={authorLink}
-                        postLink={asLink ? `/posts/${id}` : undefined}
+                        postLink={asLink ? postPath(id) : undefined}
                         isBot={isBot}
                         indexable={indexable}
                     />
-                    <div class="post-text" data-pagefind-body={indexable ? "" : undefined}>
+                    <div
+                        class="post-text"
+                        data-pagefind-body={indexable ? "" : undefined}
+                        data-pagefind-filter={indexable ? buildKindFilter() : undefined}
+                    >
                         <Content />
                     </div>
                     {!hideTag && tag && <TagLink tag={tag} />}
@@ -108,7 +107,7 @@ const avatarMeta = indexable
                         </div>
                     )}
                     {hideCommentsInFeed && commentCount > 0 && (
-                        <a href={`/posts/${id}`} class="comment-count-indicator">
+                        <a href={postPath(id)} class="comment-count-indicator">
                             <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"/></svg>
                             <span>{commentCount}</span>
                         </a>

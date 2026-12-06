@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { buildAuthorMeta, buildAvatarMeta, buildDateMeta } from "#/features/search/utils/meta";
+import {
+  buildAuthorMeta,
+  buildAvatarMeta,
+  buildDateMeta,
+  buildKindFilter,
+} from "#/features/memo/utils/search-meta";
 
 describe("buildAuthorMeta", () => {
   it("captures the author name element's text", () => {
@@ -21,5 +26,11 @@ describe("buildAvatarMeta", () => {
     expect(buildAvatarMeta("/_image?href=%2Fsrc%2Fassets%2Fprofile.jpg&w=54&h=54&f=webp")).toMatch(
       /^avatar:\/_image\?href=/u,
     );
+  });
+});
+
+describe("buildKindFilter", () => {
+  it("tags the page as a memo, the filter the memo dialog searches under", () => {
+    expect(buildKindFilter()).toBe("kind:memo");
   });
 });

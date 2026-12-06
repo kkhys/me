@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { memoImageAlt } from "#/utils/image-alt";
+import { memoImageAlt } from "#/features/memo/utils/image-alt";
 
 describe("memoImageAlt", () => {
   const alts = [

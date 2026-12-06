@@ -10,11 +10,6 @@ export type SatelliteSite = {
 // tooling last.
 export const sites = [
   {
-    label: "Memo",
-    href: me.memo,
-    description: "日々のつぶやきを残す短文のメモ",
-  },
-  {
     label: "Trends",
     href: me.trends,
     description: "国内外で話題になった技術記事を1日1回まとめるダイジェスト",

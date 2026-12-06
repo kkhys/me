@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { generateOssEntryId } from "#/loaders/memo-loader";
+import { generateOssEntryId } from "#/features/memo/loaders/memo-loader";
 
 describe("generateOssEntryId", () => {
   test("should generate oss-prefixed id from slug", () => {

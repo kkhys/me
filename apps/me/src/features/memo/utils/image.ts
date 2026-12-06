@@ -7,7 +7,7 @@ export interface MemoImage {
 }
 
 const imageModules = import.meta.glob<{ default: ImageMetadata }>(
-  "../../memo-content/memo/**/*.{jpg,png}",
+  "../../../../memo-content/memo/**/*.{jpg,png}",
   { eager: true },
 );
 

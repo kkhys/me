@@ -3,18 +3,18 @@ import { resolve } from "node:path";
 import type { Metadata } from "@kkhys/ui/link-metadata";
 
 /**
- * Link-card metadata resolved on a developer's machine and committed next to
- * the memos.
+ * Link-card metadata resolved ahead of the build and committed next to the
+ * memos.
  *
- * The deploy runs unattended from CI, where a host that blocks its IPs or
- * answers slowly leaves a card carrying nothing but the hostname — and that
- * result is then baked into a static page. The build reads whatever was
- * resolved here before falling back to its own fetch.
+ * A host that blocks the build's requests or answers slowly leaves a card
+ * carrying nothing but the hostname, and that result is then baked into a
+ * static page. The build reads whatever was resolved here before falling back
+ * to its own fetch, so a card that resolved once stays resolved.
  */
 // Relative to the app root (the cwd of astro build, vitest, the refresh script
 // and studio's sync), like memo-loader's OSS_PROJECTS_PATH. Not import.meta.url:
 // astro build bundles this module into dist/, where the relative path missed the
-// file and the build silently fell back to fetching from CI.
+// file and the build silently fell back to fetching.
 export const LINK_METADATA_PATH = resolve("memo-content/data/link-metadata.json");
 
 /** JSON shape: absent keys instead of nulls, so the file stays small. */
@@ -68,7 +68,7 @@ const toStored = (metadata: Metadata): StoredEntry | undefined => {
 /**
  * Missing file, unreadable JSON and malformed entries all degrade to "nothing
  * cached": fixture builds skip the submodule entirely, and a half-written file
- * must not take the deploy down.
+ * must not take the build down.
  */
 export const readLinkMetadata = (path: string = LINK_METADATA_PATH): Record<string, Metadata> => {
   let parsed: unknown;

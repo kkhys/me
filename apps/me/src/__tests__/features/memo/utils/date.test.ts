@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { formatDate, formatDateTime } from "#/utils/date";
+import { formatDate, formatDateTime } from "#/features/memo/utils/date";
 
 describe("formatDate", () => {
   test("should format date as yyyy.MM.dd", () => {
