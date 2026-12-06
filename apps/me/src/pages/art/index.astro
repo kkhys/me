@@ -22,7 +22,6 @@ const description = "描いた絵とファッションデザインの作品集�
 
 <ArtLayout title="Art" description={description} image={ogImage}>
   <h1 class="page-title">Art</h1>
-  <p class="page-description">{description}</p>
 
   {/* Arriving from a piece, its thumbnail takes over the image (see
       art-layout). Only that thumbnail takes part, and only while it is in
@@ -112,12 +111,6 @@ const description = "描いた絵とファッションデザインの作品集�
 </ArtLayout>
 
 <style>
-  .page-description {
-    margin-top: var(--space-2);
-    font-size: var(--fs-sm);
-    color: var(--c-sub);
-  }
-
   /* Mirrors the prose headings (prose.css): the same size, weight, rhythm,
      and leading bar, without the rest of the prose styles. */
   .section-title,
