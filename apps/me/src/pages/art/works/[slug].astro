@@ -3,7 +3,7 @@ import type { GetStaticPaths, InferGetStaticPropsType } from "astro";
 import ArtFigure from "#/features/art/components/art-figure.astro";
 import Pager from "#/features/art/components/pager.astro";
 import { loadWorks } from "#/features/art/lib/gallery";
-import { buildOgImage } from "#/features/art/lib/og-image";
+import { buildOgImage } from "#/lib/photo-og-image";
 import { thumbnailPath, workPath, workTransitionName } from "#/features/art/utils/routes";
 import { tallestAspectRatio } from "#/features/art/utils/works";
 import ArtLayout from "#/layouts/art-layout.astro";

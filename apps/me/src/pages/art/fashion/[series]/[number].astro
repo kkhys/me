@@ -3,7 +3,7 @@ import type { GetStaticPaths, InferGetStaticPropsType } from "astro";
 import ArtFigure from "#/features/art/components/art-figure.astro";
 import Pager from "#/features/art/components/pager.astro";
 import { loadFashionSeries } from "#/features/art/lib/gallery";
-import { buildOgImage } from "#/features/art/lib/og-image";
+import { buildOgImage } from "#/lib/photo-og-image";
 import { type FashionSheet, flattenFashionSheets } from "#/features/art/utils/fashion";
 import {
   fashionPath,

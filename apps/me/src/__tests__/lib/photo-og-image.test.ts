@@ -1,6 +1,6 @@
 import type { ImageMetadata } from "astro";
 import { describe, expect, it, vi } from "vitest";
-import { buildOgImage } from "#/features/art/lib/og-image";
+import { buildOgImage } from "#/lib/photo-og-image";
 
 const getImage = vi.hoisted(() =>
   vi.fn<(options: Record<string, unknown>) => Promise<{ src: string }>>(() =>

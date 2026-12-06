@@ -1,0 +1,42 @@
+---
+import OpenGraph from "@kkhys/seo/open-graph.astro";
+import TwitterCard from "@kkhys/seo/twitter-card.astro";
+import BaseSEO from "#/components/seo/base-seo.astro";
+import { me, resolveTitle, siteConfig } from "#/config/site";
+import type { OgImage } from "#/lib/photo-og-image";
+
+interface Props {
+  title: string;
+  description: string;
+  image?: OgImage | undefined;
+}
+
+const { title, description, image } = Astro.props;
+
+const ogTitle = resolveTitle(title);
+const ogImageUrl = image ? new URL(image.src, Astro.site).href : undefined;
+---
+
+<BaseSEO title={title} description={description} />
+
+{/* The OG image is one of the page's own images: a variable-height JPEG, not
+    the 1200x630 PNG card the rest of the site uses, so this calls the
+    @kkhys/seo primitives instead of the app's wrappers. */}
+<OpenGraph
+  title={ogTitle}
+  description={description}
+  image={ogImageUrl}
+  imageAlt={ogTitle}
+  imageType="image/jpeg"
+  imageWidth={image?.width}
+  imageHeight={image?.height}
+  siteName={siteConfig.title}
+/>
+<TwitterCard
+  title={ogTitle}
+  description={description}
+  image={ogImageUrl}
+  imageAlt={ogTitle}
+  site={me.twitter}
+  card={ogImageUrl ? "summary_large_image" : "summary"}
+/>

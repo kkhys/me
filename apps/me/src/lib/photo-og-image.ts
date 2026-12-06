@@ -9,7 +9,7 @@ export interface OgImage {
 
 const OG_WIDTH = 1200;
 
-/** The page's own work as a variable-height JPEG, not a fixed 1200x630 card. */
+/** One of the page's own images as a variable-height JPEG, not a fixed 1200x630 card. */
 export const buildOgImage = async (image: ImageMetadata): Promise<OgImage> => {
   const { src } = await getImage({ src: image, width: OG_WIDTH, format: "jpg", quality: 80 });
   return {
