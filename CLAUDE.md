@@ -50,5 +50,6 @@ Run from the repo root:
 - `exactOptionalPropertyTypes: true` — optional props need `| undefined`, not just `?:`
 - `.astro` files can't be imported from `.ts` (tsc doesn't resolve them)
 - Coverage thresholds in every `vitest.config.ts` ratchet: `autoUpdate` rewrites them when coverage improves, so commit the bumped values with the change; a drop fails `pnpm coverage` and therefore CI. Lower a threshold by hand only when the drop is deliberate.
+- A worktree needs `scripts/setup-worktree.sh` before a dev server shows anything: it installs dependencies and fills the content submodule directories. Orca runs it on creation through `orca.yaml`; in any other worktree run it by hand. The content it puts there is a copy of the primary checkout's files, not a submodule checkout — author and commit content in the primary checkout.
 - Per-app specifics (content schemas, blog/notes conventions) live in each app's `CLAUDE.md` — read those first when working inside an app.
 - UI changes (`.astro` / `.css` / `.tsx` under `apps/*/src`, `packages/ui`, `packages/styles`) follow the design system in `apps/design` (design.kkhys.me). `.claude/rules/design-system.md` loads for those files and names the sources to read — consult it first when a task is UI work, even before opening a file.
