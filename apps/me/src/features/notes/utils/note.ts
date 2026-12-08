@@ -106,6 +106,16 @@ export const getQuotedNote = async (quoteId: string): Promise<Note | undefined> 
   return allNotes.find(({ data }) => data.id === quoteId);
 };
 
+/**
+ * Whether another post of the thread is rendered after this reply and its own
+ * replies: a later sibling, or anything that follows the parent.
+ */
+export const isFollowedInThread = (
+  index: number,
+  siblingCount: number,
+  parentIsFollowed: boolean,
+): boolean => parentIsFollowed || index < siblingCount - 1;
+
 export const countTotalComments = (comments: NoteWithComments[]): number => {
   return comments.reduce(
     (total, { comments: children }) => total + 1 + countTotalComments(children),

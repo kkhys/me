@@ -534,3 +534,23 @@ describe("countTotalComments", () => {
     expect(countTotalComments(comments)).toBe(4);
   });
 });
+
+describe("isFollowedInThread", () => {
+  test("should be true for a reply with a later sibling", async () => {
+    const { isFollowedInThread } = await import("#/features/notes/utils/note");
+    expect(isFollowedInThread(0, 2, false)).toBe(true);
+  });
+
+  test("should be false for the last reply of the last branch", async () => {
+    const { isFollowedInThread } = await import("#/features/notes/utils/note");
+    expect(isFollowedInThread(1, 2, false)).toBe(false);
+    expect(isFollowedInThread(0, 1, false)).toBe(false);
+  });
+
+  // The end of an earlier branch: no replies and no later sibling, yet the
+  // parent's next sibling is rendered right below it.
+  test("should be true for the last reply when the parent is followed", async () => {
+    const { isFollowedInThread } = await import("#/features/notes/utils/note");
+    expect(isFollowedInThread(0, 1, true)).toBe(true);
+  });
+});
