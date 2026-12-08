@@ -3,6 +3,7 @@ import { type Favicon, getFavicon } from "@kkhys/ui/favicon";
 import LinkCard from "@kkhys/ui/link-card.astro";
 import type { HTMLAttributes } from "astro/types";
 import { getMetadata } from "#/features/notes/lib/metadata";
+import { isOwnSiteUrl } from "#/features/notes/utils/routes";
 
 interface Props extends HTMLAttributes<"a"> {
   href: string;
@@ -20,6 +21,6 @@ const favicon: Favicon = icon ? await getFavicon(icon) : { kind: "none" };
   title={title}
   imageSrc={image?.src}
   favicon={favicon}
-  external
+  external={!isOwnSiteUrl(props.href)}
   hotlinkImage
 />
