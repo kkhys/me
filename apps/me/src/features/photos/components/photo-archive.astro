@@ -64,7 +64,14 @@ const years = [...Map.groupBy(months, ({ key }) => key.slice(0, 4))];
 
   .year {
     display: flex;
-    gap: var(--space-4);
+    gap: var(--space-3);
+
+    /* The year shares the months' grey, so only the rule tells the row label
+       from the links beside it. */
+    & > span {
+      padding-right: var(--space-3);
+      border-right: 1px solid var(--c-border);
+    }
   }
 
   .months {
