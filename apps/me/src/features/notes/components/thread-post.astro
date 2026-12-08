@@ -12,6 +12,7 @@ import { getImagesForNote } from "#/features/notes/utils/image";
 import {
   countTotalComments,
   getQuotedNote,
+  isFollowedInThread,
   type NoteWithComments,
 } from "#/features/notes/utils/note";
 import { renderNote } from "#/features/notes/utils/render";
@@ -30,6 +31,12 @@ interface Props {
    * so indexing replies here would list them twice.
    */
   indexable?: boolean | undefined;
+  /**
+   * Another post of the thread is rendered after this one and its replies.
+   * The thread is drawn flat, so a reply without replies of its own still
+   * needs the line when a later branch follows it.
+   */
+  isFollowed?: boolean;
 }
 
 const {
@@ -39,12 +46,14 @@ const {
   hideTag = false,
   isPinned = false,
   indexable = false,
+  isFollowed = false,
 } = Astro.props;
 
 const isComment = !!note.data.comment;
 const hideCommentsInFeed = note.data.hideComments && asLink;
 const displayComments = hideCommentsInFeed ? [] : comments;
 const commentCount = hideCommentsInFeed ? countTotalComments(comments) : 0;
+const hasLine = displayComments.length > 0 || isFollowed;
 const { id, author, createdAt, tag, quote, hideLinkCard, isBot } = note.data;
 const quotedNote = quote ? await getQuotedNote(quote) : undefined;
 const { Content, firstExternalLink } = await renderNote(note);
@@ -67,8 +76,8 @@ const avatarMeta = indexable
             <span>ピン留め済み</span>
         </div>
     )}
-    <div class:list={["thread-wrapper", { "has-comments": displayComments.length > 0, "has-pinned": isPinned }]}>
-        {displayComments.length > 0 && (
+    <div class:list={["thread-wrapper", { "has-line": hasLine, "has-pinned": isPinned }]}>
+        {hasLine && (
             <span aria-hidden="true" class="avatar-line"></span>
         )}
         <div class="thread-avatar-column">
@@ -119,11 +128,12 @@ const avatarMeta = indexable
 
     {displayComments.length > 0 && (
         <div class="comments-container">
-            {displayComments.map((commentWithChildren) => (
+            {displayComments.map((commentWithChildren, index) => (
                 <Astro.self
                     note={commentWithChildren.note}
                     comments={commentWithChildren.comments}
                     hideTag={hideTag}
+                    isFollowed={isFollowedInThread(index, displayComments.length, isFollowed)}
                 />
             ))}
         </div>
@@ -164,23 +174,20 @@ const avatarMeta = indexable
         padding: var(--space-4) 0;
     }
 
-    .thread-wrapper.has-comments {
-        padding-bottom: var(--space-8);
+    .thread-wrapper.has-line {
+        padding-bottom: 0;
     }
 
     .avatar-line {
         position: absolute;
         top: calc(1rem + 27px + 0.7rem);
-        bottom: 1.5rem;
+        /* Ends halfway into the next post's top padding. */
+        bottom: calc(var(--space-2) * -1);
         left: 13.5px;
         margin-left: -1px;
         width: 2px;
         background-color: var(--c-border);
         border-radius: 1px;
-    }
-
-    .comments-container {
-        margin-top: -2rem;
     }
 
     .thread-avatar-column {
