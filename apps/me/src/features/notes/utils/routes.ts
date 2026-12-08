@@ -14,3 +14,12 @@ export const extractNoteId = (url: string): string | null => {
   );
   return match?.[1]?.toLowerCase() ?? null;
 };
+
+/** Whether a link stays on this site, so it opens in the same tab. */
+export const isOwnSiteUrl = (url: string): boolean => {
+  try {
+    return new URL(url).hostname === "kkhys.me";
+  } catch {
+    return false;
+  }
+};

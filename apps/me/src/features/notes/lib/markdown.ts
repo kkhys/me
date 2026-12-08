@@ -3,6 +3,7 @@ import rehypeExternalLinks from "rehype-external-links";
 import remarkEscapeSyntax from "./remark-escape-syntax";
 import remarkExtractLink from "./remark-extract-link";
 import remarkTruncateLinkText from "./remark-truncate-link-text";
+import { isOwnSiteUrl } from "#/features/notes/utils/routes";
 
 /**
  * The Markdown pipeline of a note. Its own processor rather than the site's
@@ -16,6 +17,10 @@ export const noteMarkdownProcessor = unified({
     [
       rehypeExternalLinks,
       {
+        // rehype-external-links treats every absolute URL as external, this
+        // site's own included; those open in the same tab.
+        test: (element: { properties: { href?: unknown } }) =>
+          !isOwnSiteUrl(String(element.properties.href ?? "")),
         target: "_blank",
         rel: ["noopener", "noreferrer"],
         properties: { className: "external-link" },

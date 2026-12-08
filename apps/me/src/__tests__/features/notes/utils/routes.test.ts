@@ -1,5 +1,11 @@
 import { describe, expect, test } from "vitest";
-import { extractNoteId, NOTES_PATH, postPath, tagPath } from "#/features/notes/utils/routes";
+import {
+  extractNoteId,
+  isOwnSiteUrl,
+  NOTES_PATH,
+  postPath,
+  tagPath,
+} from "#/features/notes/utils/routes";
 
 describe("note routes", () => {
   test("live under /notes", () => {
@@ -37,5 +43,22 @@ describe("extractNoteId", () => {
     expect(extractNoteId("https://kkhys.me/notes/tags/tech")).toBeNull();
     expect(extractNoteId("https://kkhys.me/notes/posts/abc123/")).toBeNull();
     expect(extractNoteId("")).toBeNull();
+  });
+});
+
+describe("isOwnSiteUrl", () => {
+  test("accepts a link to this site", () => {
+    expect(isOwnSiteUrl("https://kkhys.me/blog/posts/abc123")).toBe(true);
+    expect(isOwnSiteUrl("https://kkhys.me")).toBe(true);
+  });
+
+  test("rejects other hosts, subdomains included", () => {
+    expect(isOwnSiteUrl("https://example.com/kkhys.me")).toBe(false);
+    expect(isOwnSiteUrl("https://lgtm.kkhys.me")).toBe(false);
+    expect(isOwnSiteUrl("https://kkhys.me.example.com")).toBe(false);
+  });
+
+  test("rejects a string that is not a URL", () => {
+    expect(isOwnSiteUrl("not a url")).toBe(false);
   });
 });
