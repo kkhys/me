@@ -4,13 +4,7 @@
  */
 
 import { filterNotes } from "./note-filter";
-import {
-  countNoteChars,
-  MAX_BODY_LENGTH,
-  MAX_IMAGES,
-  type NoteSummary,
-  toCreatedAt,
-} from "./note-format";
+import { countNoteChars, type NoteSummary, toCreatedAt } from "./note-format";
 
 const FEED_PAGE_SIZE = 20;
 const SITE_URL = "https://kkhys.me/notes";
@@ -56,11 +50,7 @@ const showMessage = (text: string, isError = false): void => {
 };
 
 const updateCounter = (): void => {
-  // Count rendered text, not raw markdown, so the counter agrees with the
-  // server-side limit (remark-word-limit semantics).
-  const count = countNoteChars(bodyInput.value);
-  counter.textContent = `${count} / ${MAX_BODY_LENGTH}`;
-  counter.classList.toggle("compose__counter--over", count > MAX_BODY_LENGTH);
+  counter.textContent = String(countNoteChars(bodyInput.value));
 };
 
 const renderPreviews = (): void => {
@@ -102,10 +92,6 @@ const renderPreviews = (): void => {
 const addImages = (files: Iterable<File>): void => {
   for (const file of files) {
     if (file.type !== "image/jpeg" && file.type !== "image/png") continue;
-    if (attachedImages.length >= MAX_IMAGES) {
-      showMessage(`Up to ${MAX_IMAGES} images per note`, true);
-      break;
-    }
     attachedImages.push({ file, alt: "" });
   }
   renderPreviews();

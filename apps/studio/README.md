@@ -16,8 +16,7 @@ alt text input per image), a searchable feed of existing notes, and a
 sync button that commits and pushes notes-content (optionally building
 and deploying kkhys.me from this machine afterwards).
 
-Body length is validated like the note pages do (rendered text ≤ 500 chars),
-and all API routes are guarded against DNS rebinding / cross-origin
+All API routes are guarded against DNS rebinding / cross-origin
 requests.
 
 See [CLAUDE.md](./CLAUDE.md) for the codebase map and API details.

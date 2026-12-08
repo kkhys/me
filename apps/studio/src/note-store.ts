@@ -9,7 +9,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { ulid } from "ulid";
-import { countNoteChars, MAX_BODY_LENGTH, MAX_IMAGES, type NoteSummary } from "./note-format";
+import type { NoteSummary } from "./note-format";
 
 /** Invalid input from the client, as opposed to an unexpected server failure. */
 export class NoteValidationError extends Error {}
@@ -140,13 +140,6 @@ const validateInput = (input: CreateNoteInput): void => {
     throw new NoteValidationError("Body is required");
   }
 
-  const charCount = countNoteChars(input.body);
-  if (charCount > MAX_BODY_LENGTH) {
-    throw new NoteValidationError(
-      `Character count exceeds the limit: ${charCount} characters (limit: ${MAX_BODY_LENGTH} characters)`,
-    );
-  }
-
   if (input.tag !== undefined && !TAG_PATTERN.test(input.tag)) {
     throw new NoteValidationError(`Invalid tag (allowed: a-z, 0-9, _): ${input.tag}`);
   }
@@ -160,10 +153,6 @@ const validateInput = (input: CreateNoteInput): void => {
         `Invalid ${field} target (expected a lowercase ULID): ${value}`,
       );
     }
-  }
-
-  if (input.images !== undefined && input.images.length > MAX_IMAGES) {
-    throw new NoteValidationError(`Too many images: ${input.images.length} (limit: ${MAX_IMAGES})`);
   }
 };
 
@@ -187,6 +176,8 @@ export const createNote = (baseDir: string, input: CreateNoteInput): NoteSummary
 
   const body = input.body.trim();
   const images = input.images ?? [];
+  // shortcut: two-digit names sort and pass the note schema up to 99 images,
+  // widen the padding and the schema's file pattern if a note ever needs more
   const imageNames = images.map(
     (image, index) => `${String(index + 1).padStart(2, "0")}.${image.ext}`,
   );

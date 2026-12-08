@@ -203,11 +203,6 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-.compose__counter--over {
-  color: var(--c-danger);
-  font-weight: 600;
-}
-
 .message {
   font-size: 0.875rem;
   color: var(--c-link);
