@@ -143,15 +143,9 @@ describe("createNote", () => {
     expect(() => createNote(baseDir, { body: "   " })).toThrow("Body is required");
   });
 
-  it("rejects a body over 500 rendered characters", () => {
-    expect(() => createNote(baseDir, { body: "a".repeat(501) })).toThrow(
-      "Character count exceeds the limit: 501",
-    );
-  });
-
-  it("allows markdown syntax overhead beyond 500 raw characters", () => {
-    const body = `[${"a".repeat(500)}](https://example.com)`;
-    expect(() => createNote(baseDir, { body, createdAt: "2026-07-04 12:00:00" })).not.toThrow();
+  it("accepts a body of any length", () => {
+    const note = createNote(baseDir, { body: "a".repeat(5000), createdAt: "2026-07-04 12:00:00" });
+    expect(note.body).toHaveLength(5000);
   });
 
   it("rejects an invalid tag", () => {
@@ -167,13 +161,14 @@ describe("createNote", () => {
     );
   });
 
-  it("rejects more than 4 images", () => {
+  it("accepts more than 4 images", () => {
     const images = Array.from({ length: 5 }, () => ({
       data: new Uint8Array([1]),
       ext: "jpg" as const,
       alt: "x",
     }));
-    expect(() => createNote(baseDir, { body: "x", images })).toThrow("Too many images");
+    const note = createNote(baseDir, { body: "x", createdAt: "2026-07-04 12:00:01", images });
+    expect(note.images).toEqual(["01.jpg", "02.jpg", "03.jpg", "04.jpg", "05.jpg"]);
   });
 
   it("rejects an invalid datetime", () => {

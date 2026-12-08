@@ -3,17 +3,15 @@ import rehypeExternalLinks from "rehype-external-links";
 import remarkEscapeSyntax from "./remark-escape-syntax";
 import remarkExtractLink from "./remark-extract-link";
 import remarkTruncateLinkText from "./remark-truncate-link-text";
-import remarkWordLimit from "./remark-word-limit";
 
 /**
  * The Markdown pipeline of a note. Its own processor rather than the site's
- * `markdown.processor`: a note is plain text with links, capped at 500
- * characters, and none of the blog's plugins (link cards, footnotes, mermaid,
- * code blocks) apply to it. The note loader is what puts it to work.
+ * `markdown.processor`: a note is plain text with links, and none of the
+ * blog's plugins (link cards, footnotes, mermaid, code blocks) apply to it. The note loader is what puts it to work.
  */
 export const noteMarkdownProcessor = unified({
   smartypants: false,
-  remarkPlugins: [remarkEscapeSyntax, remarkWordLimit, remarkExtractLink, remarkTruncateLinkText],
+  remarkPlugins: [remarkEscapeSyntax, remarkExtractLink, remarkTruncateLinkText],
   rehypePlugins: [
     [
       rehypeExternalLinks,

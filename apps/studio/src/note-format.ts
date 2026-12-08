@@ -7,9 +7,6 @@
 import { toString as mdastToString } from "mdast-util-to-string";
 import { remark } from "remark";
 
-export const MAX_BODY_LENGTH = 500;
-export const MAX_IMAGES = 4;
-
 export interface NoteSummary {
   dirName: string;
   id: string;
@@ -24,10 +21,7 @@ export interface NoteSummary {
 
 const processor = remark();
 
-/**
- * Count body characters the same way the note app's remark-word-limit plugin
- * does: markdown syntax is excluded, only rendered text is counted.
- */
+/** Count the rendered text of a body: markdown syntax is excluded. */
 export const countNoteChars = (body: string): number => mdastToString(processor.parse(body)).length;
 
 /** Normalize a datetime-local input value to `YYYY-MM-DD HH:mm:ss`. */

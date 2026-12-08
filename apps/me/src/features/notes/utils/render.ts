@@ -7,8 +7,7 @@ import { type CollectionEntry, render } from "astro:content";
  * remark-extract-link sets `firstExternalLink` on every note it sees (a URL or
  * null), so a missing key means the note was rendered by another pipeline —
  * the site's own, if the loader stopped handing notes to theirs. That would
- * drop every link card and the 500-character check without a word, hence the
- * throw.
+ * drop every link card without a word, hence the throw.
  */
 export const renderNote = async (note: CollectionEntry<"notes">) => {
   const { Content, remarkPluginFrontmatter } = await render(note);

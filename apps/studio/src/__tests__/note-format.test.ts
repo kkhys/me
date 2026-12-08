@@ -6,7 +6,7 @@ describe("countNoteChars", () => {
     expect(countNoteChars("こんにちは")).toBe(5);
   });
 
-  it("excludes markdown syntax, matching remark-word-limit", () => {
+  it("excludes markdown syntax", () => {
     expect(countNoteChars("[abc](https://example.com)")).toBe(3);
     expect(countNoteChars("**bold** and _em_")).toBe(11);
   });
