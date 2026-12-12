@@ -78,6 +78,7 @@ Link cards (a URL alone in its paragraph, `src/lib/remark-link-card.ts`) scrape 
 - Feed cards are not clickable as a whole: a feed already shows a note in full, and a stray tap would cost the reader their place in the infinite scroll. The ways into `/notes/posts/<id>` are the date link (`post-header.astro`), the reply count of a `hideComments` note, the date link of a quote card, and search. The back button of a note or tag page (`note-header.astro`) steps back through history for a visitor who came from this site, so the feed returns from the bfcache where they left it.
 - Images open in the shared image zoom (`note-images.astro`): each sits in a frame that carries its aspect ratio, under a transparent button, like the photos on /photos.
 - A blog post that links a note on its own line (`https://kkhys.me/notes/posts/<id>`, or the memo.kkhys.me address older posts carry) renders `note-card.astro` from the collection (`extractNoteId`); an unknown id falls back to a plain link.
+- The pages after the first, of the feed and of a tag (`/notes/<n>`, `/notes/tags/<tag>/<n>`), are noindex, and the `sitemap()` filter in `astro.config.ts` leaves them out (`isLaterFeedPage`): a noindex page in the sitemap is reported by Search Console as an indexing problem.
 - Search: the note pages are in the site's Pagefind index, tagged `kind:note`. On /notes the chrome's search button opens the note dialog (`features/notes/components/search-dialog.astro`, swapped in through `base-layout.astro`'s `search-dialog` slot), which filters to that kind; the blog's dialog filters to its categories, so neither shows the other's pages. Only the root post of `/notes/posts/<id>` is indexed (`indexable` on `ThreadPost`): replies have pages of their own.
 
 ## Feature Flags
@@ -100,6 +101,7 @@ Link cards (a URL alone in its paragraph, `src/lib/remark-link-card.ts`) scrape 
 Read these when your task involves their domain:
 
 - `astro.config.ts` — Markdown plugins, integrations (incl. Pagefind and flagged routes), env schema, experimental features
+- `public/_redirects` — Cloudflare Pages 301s for addresses this site once served (`/diary`, `/memo`, older post and legal paths). Add a rule whenever a route is renamed or removed. It cannot match on a host: the retired hosts (memo / diary / art .kkhys.me) are redirected by redirect rules on the Cloudflare zone
 - `src/config/feature.ts` — Feature flags
 - `src/content.config.ts` — Collection schemas and validation rules
 - `src/features/art/utils/` — Gallery caption pairing, sheet numbering, routes

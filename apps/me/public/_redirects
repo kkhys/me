@@ -1,0 +1,22 @@
+# Addresses this site once served. Rules without a splat or a placeholder come
+# first, as Cloudflare Pages asks; among the rest the first match wins, so a
+# specific rule sits above the splat that would otherwise take its path.
+# The retired hosts (memo / diary / art .kkhys.me) are redirected by Cloudflare
+# redirect rules on the zone, not here: this file cannot match on a host.
+
+/diary /photos 301
+/memo /notes 301
+/legal/privacy-policy /privacy 301
+
+# Posts were /posts/p<hash> before they were /blog/posts/b<hash>. A placeholder
+# cannot stand for part of a segment, so only the two addresses Google still
+# requests are listed.
+/posts/p1rklfz /blog/posts/b1rklfz 301
+/posts/p128uug /blog/posts/b128uug 301
+
+# /diary became /photos
+/diary/* /photos/:splat 301
+
+# /memo became /notes, and its tag pages moved from /tag to /tags
+/memo/tag/* /notes/tags/:splat 301
+/memo/* /notes/:splat 301

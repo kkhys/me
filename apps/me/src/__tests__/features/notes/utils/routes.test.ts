@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 import {
   extractNoteId,
+  isLaterFeedPage,
   isOwnSiteUrl,
   NOTES_PATH,
   postPath,
@@ -12,6 +13,31 @@ describe("note routes", () => {
     expect(NOTES_PATH).toBe("/notes");
     expect(postPath("01kamfkgq06rsnxh0aqart3bp1")).toBe("/notes/posts/01kamfkgq06rsnxh0aqart3bp1");
     expect(tagPath("tech")).toBe("/notes/tags/tech");
+  });
+});
+
+describe("isLaterFeedPage", () => {
+  test("matches the pages after the first, of the feed and of a tag", () => {
+    expect(isLaterFeedPage("/notes/2")).toBe(true);
+    expect(isLaterFeedPage("/notes/44")).toBe(true);
+    expect(isLaterFeedPage("/notes/tags/running/3")).toBe(true);
+  });
+
+  test("leaves the first pages and the notes themselves", () => {
+    expect(isLaterFeedPage("/notes")).toBe(false);
+    expect(isLaterFeedPage("/notes/tags/running")).toBe(false);
+    expect(isLaterFeedPage("/notes/posts/01kte3fpyrvvp63r8yqg7sxjdj")).toBe(false);
+  });
+
+  // A tag may be all digits; its first page is still indexable.
+  test("does not mistake a numeric tag for a page number", () => {
+    expect(isLaterFeedPage("/notes/tags/2026")).toBe(false);
+    expect(isLaterFeedPage("/notes/tags/2026/2")).toBe(true);
+  });
+
+  test("ignores the other sections' pagination, which stays indexable", () => {
+    expect(isLaterFeedPage("/blog/2")).toBe(false);
+    expect(isLaterFeedPage("/blog/tags/sewing/2")).toBe(false);
   });
 });
 
