@@ -101,6 +101,7 @@ Link cards (a URL alone in its paragraph, `src/lib/remark-link-card.ts`) scrape 
 Read these when your task involves their domain:
 
 - `astro.config.ts` — Markdown plugins, integrations (incl. Pagefind and flagged routes), env schema, experimental features
+- `public/_redirects` — Cloudflare Pages 301s for addresses this site once served (`/diary`, `/memo`, older post and legal paths). Add a rule whenever a route is renamed or removed. It cannot match on a host: the retired hosts (memo / diary / art .kkhys.me) are redirected by redirect rules on the Cloudflare zone
 - `src/config/feature.ts` — Feature flags
 - `src/content.config.ts` — Collection schemas and validation rules
 - `src/features/art/utils/` — Gallery caption pairing, sheet numbering, routes
