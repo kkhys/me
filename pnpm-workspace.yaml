@@ -12,8 +12,8 @@ packages:
 
 catalog:
   "@astrojs/check": 0.9.12
-  "@astrojs/markdown-remark": 7.3.10
-  "@astrojs/react": 7.1.9
+  "@astrojs/markdown-remark": 7.4.0
+  "@astrojs/react": 7.1.10
   "@astrojs/sitemap": 3.7.7
   "@playform/compress": 0.2.6
   "@playwright/test": 1.65.2
@@ -21,7 +21,7 @@ catalog:
   "@types/mdast": 4.0.4
   "@types/react": 19.3.3
   "@vitest/coverage-v8": 5.1.2
-  astro: 7.4.14
+  astro: 7.5.0
   astro-pagefind: 2.0.1
   budoux: 0.10.5
   fetch-site-metadata: 0.2.0
