@@ -9,6 +9,7 @@ import expressiveCode from "astro-expressive-code";
 import pagefind from "astro-pagefind";
 import { getFeatures } from "./src/config/feature";
 import { useFixtureData } from "./src/features/art/config/content-path";
+import { isLaterFeedPage } from "./src/features/notes/utils/routes";
 import { verifyPagefindIndex } from "./src/features/search/verify-index";
 import { expressiveCodeOptions } from "./src/lib/expressive-code";
 import rehypeBudoux from "./src/lib/rehype-budoux";
@@ -40,7 +41,7 @@ export default defineConfig({
     expressiveCode(expressiveCodeOptions),
     react(),
     mdx(),
-    sitemap(),
+    sitemap({ filter: (page) => !isLaterFeedPage(new URL(page).pathname) }),
     pagefind(),
     verifyPagefindIndex(),
     featureRoutes,
