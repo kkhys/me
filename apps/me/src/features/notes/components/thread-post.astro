@@ -37,6 +37,8 @@ interface Props {
    * needs the line when a later branch follows it.
    */
   isFollowed?: boolean;
+  /** Prints the time of day next to the linked date (the blog's note card). */
+  showTime?: boolean;
 }
 
 const {
@@ -47,6 +49,7 @@ const {
   isPinned = false,
   indexable = false,
   isFollowed = false,
+  showTime = false,
 } = Astro.props;
 
 const isComment = !!note.data.comment;
@@ -93,6 +96,7 @@ const avatarMeta = indexable
                         author={authorName}
                         createdAt={createdAt}
                         postLink={asLink ? postPath(id) : undefined}
+                        showTime={showTime}
                         isBot={isBot}
                         indexable={indexable}
                     />

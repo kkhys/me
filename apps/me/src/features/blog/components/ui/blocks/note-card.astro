@@ -4,9 +4,11 @@ import ThreadPost from "#/features/notes/components/thread-post.astro";
 import { getQuotedNote } from "#/features/notes/utils/note";
 import { extractNoteId } from "#/features/notes/utils/routes";
 
-/* A note linked from a blog post, shown as the feed shows it: the same
-   ThreadPost, in a hairline frame the width of the column. Like a feed card it
-   is not a link as a whole; the date is the way to the note's own page. */
+/* A note linked from a blog post, shown as an embed of it: the feed's own
+   ThreadPost in a hairline frame the width of the column, laid out with the
+   avatar, name and timestamp as a header row over the text and media. Like a
+   feed card it is not a link as a whole; the date is the way to the note's own
+   page. */
 interface Props extends HTMLAttributes<"a"> {
   href: string;
 }
@@ -20,7 +22,7 @@ const note = noteId ? await getQuotedNote(noteId) : undefined;
 {
   note ? (
     <div class="note-card">
-      <ThreadPost note={note} />
+      <ThreadPost note={note} showTime />
     </div>
   ) : (
     <a href={href} target="_blank" rel="noreferrer">
@@ -40,6 +42,35 @@ const note = noteId ? await getQuotedNote(noteId) : undefined;
   /* The feed separates its posts with this rule; here the frame does. */
   .note-card :global(.post-container) {
     border-bottom: none;
+  }
+
+  /* The feed hangs the post beside its avatar. An embed gives the avatar a
+     header row and the card's full width to what follows, so the wrappers
+     between the two dissolve and their children share one grid. */
+  .note-card :global(.thread-wrapper) {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0 var(--space-2);
+    align-items: center;
+  }
+
+  .note-card :global(:is(.thread-content-column, .thread-post, .post-content)) {
+    display: contents;
+  }
+
+  /* min-width: a gallery's scrolling track would otherwise widen the grid. */
+  .note-card :global(.post-content > *) {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+
+  .note-card :global(.post-content > .post-header) {
+    grid-column: 2;
+  }
+
+  /* The same margin on both, so the name stays centred on the avatar. */
+  .note-card :global(:is(.thread-avatar-column, .post-header)) {
+    margin-bottom: var(--space-2);
   }
 
   /* prose.css styles every p, a and img of the article, the note's included.
