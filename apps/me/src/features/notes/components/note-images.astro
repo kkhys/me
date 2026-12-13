@@ -145,8 +145,9 @@ const frames = await Promise.all(
         }
     }
 
-    /* A mouse drag moves the track freely; the script glides it to the
-       nearest image on release and takes this attribute away once it rests. */
+    /* A mouse drag moves the track freely; the script glides it to an image
+       on release, scrolling it frame by frame, and takes this attribute away
+       once it rests. */
     .track[data-dragging] {
         scroll-snap-type: none;
     }
@@ -237,10 +238,11 @@ const frames = await Promise.all(
 <script>
   import {
     DRAG_SLOP,
-    nearestOffset,
+    dragOffset,
     scrollable,
     stepOffset,
   } from "#/features/notes/utils/gallery";
+  import { type DragSample, glide, releaseVelocity } from "#/utils/glide";
 
   const isForward = (step: HTMLElement) => step.dataset.galleryStep === "1";
 
@@ -271,8 +273,19 @@ const frames = await Promise.all(
       };
 
       // A mouse dragging the track, the way a finger swipes it natively.
-      let drag: { x: number; left: number; moved: boolean } | undefined;
+      let drag: { x: number; left: number; moved: boolean; samples: DragSample[] } | undefined;
       let suppressClick = false;
+      // Stops the glide that follows a drag; set while one runs.
+      let stopGlide: (() => void) | undefined;
+
+      /** Stops a glide where it is; true when there was one. */
+      const halt = () => {
+        if (!stopGlide) return false;
+        stopGlide();
+        stopGlide = undefined;
+        return true;
+      };
+      signal.addEventListener("abort", halt);
 
       const sync = () => {
         const { back, forward } = scrollable(pending ?? track.scrollLeft, max());
@@ -282,8 +295,9 @@ const frames = await Promise.all(
       };
 
       const settle = () => {
-        // Every move of a drag is a finished scroll of its own.
-        if (drag?.moved) return;
+        // Every move of a drag is a finished scroll of its own, and so is
+        // every frame of the glide after it.
+        if (drag?.moved || stopGlide) return;
         pending = undefined;
         delete track.dataset.dragging;
         sync();
@@ -295,6 +309,7 @@ const frames = await Promise.all(
           if (!(event.target instanceof Element)) return;
           const step = event.target.closest<HTMLElement>("[data-gallery-step]");
           if (!step) return;
+          halt();
           const target = stepOffset(
             starts(),
             pending ?? track.scrollLeft,
@@ -316,14 +331,49 @@ const frames = await Promise.all(
           // Only an image can be grabbed, not the gaps or the scrollbar's strip.
           const onImage = event.target instanceof Element && event.target.closest("[data-zoom]");
           if (!onImage) return;
-          drag = { x: event.clientX, left: track.scrollLeft, moved: false };
+          // A press on a track still gliding catches it: a drag from the
+          // start, so that letting go without a move sends it on again.
+          const caught = halt();
+          drag = { x: event.clientX, left: track.scrollLeft, moved: caught, samples: [] };
+          if (caught) track.setPointerCapture(event.pointerId);
         },
         { signal },
       );
+      const release = (event: PointerEvent) => {
+        const held = drag;
+        drag = undefined;
+        if (!held?.moved) return;
+        // The click that ends a drag must not open the zoom. It comes right
+        // after this event if it comes at all, hence the timer.
+        suppressClick = true;
+        window.setTimeout(() => {
+          suppressClick = false;
+        });
+        const target = dragOffset({
+          starts: starts(),
+          from: held.left,
+          position: track.scrollLeft,
+          travel: event.clientX - held.x,
+          max: max(),
+        });
+        pending = target;
+        sync();
+        // The track scrolls against the pointer.
+        stopGlide = glide(track, target, -releaseVelocity(held.samples, event.timeStamp), () => {
+          stopGlide = undefined;
+          settle();
+        });
+      };
       track.addEventListener(
         "pointermove",
         (event) => {
           if (!drag) return;
+          // A move without the button is a release whose pointerup never
+          // came, or has yet to: the drag ends here either way.
+          if ((event.buttons & 1) === 0) {
+            release(event);
+            return;
+          }
           const travel = event.clientX - drag.x;
           if (!drag.moved) {
             if (Math.abs(travel) < DRAG_SLOP) return;
@@ -334,29 +384,12 @@ const frames = await Promise.all(
             track.toggleAttribute("data-dragging", true);
             track.setPointerCapture(event.pointerId);
           }
+          // The last few moves are what the release reads its speed from.
+          drag.samples = [...drag.samples.slice(-7), { x: event.clientX, time: event.timeStamp }];
           track.scrollTo({ left: drag.left - travel, behavior: "instant" });
         },
         { signal },
       );
-      const release = () => {
-        const moved = drag?.moved;
-        drag = undefined;
-        if (!moved) return;
-        // The click that ends a drag must not open the zoom. It comes right
-        // after this event if it comes at all, hence the timer.
-        suppressClick = true;
-        window.setTimeout(() => {
-          suppressClick = false;
-        });
-        const target = nearestOffset(starts(), track.scrollLeft, max());
-        if (Math.abs(target - track.scrollLeft) < 1) {
-          settle();
-          return;
-        }
-        pending = target;
-        sync();
-        track.scrollTo({ left: target });
-      };
       track.addEventListener("pointerup", release, { signal });
       track.addEventListener("pointercancel", release, { signal });
       this.addEventListener(

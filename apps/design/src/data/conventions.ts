@@ -142,6 +142,8 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
           at("apps/me/src/layouts/art-layout.astro", 22),
           at("apps/me/src/layouts/art-layout.astro", 22),
         ],
+        deviation:
+          "me のギャラリーとズームは、ドラッグを離した後の移動を CSS の transition でも scroll-behavior でもなく、手の速度から始まるバネでフレームごとにスクロールする。base.css の一括指定が届かないので、自分で prefers-reduced-motion を見て即座に移動する(apps/me/src/utils/glide.ts:68)。",
       },
     ],
   },

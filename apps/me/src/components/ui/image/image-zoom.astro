@@ -6,8 +6,11 @@
    a strip: the pressed one in the centre, its neighbours peeking in at the
    edges, and a bar underneath that steps through them and counts. The strip
    is a native snapping scroller, so a swipe moves it too; the script adds
-   the bar's buttons and the arrow keys. A press anywhere else closes the
-   dialog, and the zoom-out cursor says so everywhere. Rendered by
+   the bar's buttons, the arrow keys, and a mouse drag on the images of a
+   strip, which show the grab cursor for it and stay open when pressed; let
+   go, the strip glides on to an image at the speed of the hand (utils/glide.ts). A
+   press anywhere else but the bar closes the dialog, as does one on a lone
+   image, and the zoom-out cursor says so there. Rendered by
    each component that has such a trigger; Astro emits the styles and the
    script once per page. */
 ---
@@ -120,6 +123,13 @@
     }
   }
 
+  /* A mouse drag moves the strip freely; the script glides it to an image
+     on release, scrolling it frame by frame, and takes this attribute away
+     once it rests. */
+  .image-zoom-track[data-dragging] {
+    scroll-snap-type: none;
+  }
+
   /* Sized in px by the script. The slide is what snaps, and the image inside
      it is what flies: a transform on the snapping box itself would move its
      snap position, and the track would scroll after it. */
@@ -128,6 +138,19 @@
     flex: none;
     scroll-snap-align: center;
     scroll-snap-stop: always;
+  }
+
+  /* Only a strip can be dragged; a lone image keeps the zoom-out cursor. */
+  .image-zoom-slide:not(:only-child) {
+    cursor: grab;
+  }
+
+  /* The track too: it holds the pointer capture, so the cursor is its own
+     while the pointer is off the image. */
+  .image-zoom-slide:not(:only-child):active,
+  .image-zoom-track[data-dragging],
+  .image-zoom-track[data-dragging] .image-zoom-slide {
+    cursor: grabbing;
   }
 
   /* While a slide's file is on its way, the frame shows what the inline
@@ -258,8 +281,11 @@
 </style>
 
 <script>
+  import { DRAG_SLOP } from "#/features/notes/utils/gallery";
   import { nearestIndex } from "#/features/things/utils/gallery";
+  import { type DragSample, glide, releaseVelocity } from "#/utils/glide";
   import {
+    dragTarget,
     flipTransform,
     parseSrcset,
     pickCandidate,
@@ -299,6 +325,18 @@
   let settled = 0;
   // Invalidates a decode still in flight when the dialog closes or reopens.
   let generation = 0;
+  // A mouse dragging the strip, the way a finger swipes it natively.
+  let drag: { x: number; left: number; moved: boolean; samples: DragSample[] } | undefined;
+  // Stops the glide that follows a drag; set while one runs.
+  let stopGlide: (() => void) | undefined;
+
+  /** Stops a glide where it is; true when there was one. */
+  const halt = () => {
+    if (!stopGlide) return false;
+    stopGlide();
+    stopGlide = undefined;
+    return true;
+  };
 
   const absolute = (url: string) => new URL(url, document.baseURI).href;
 
@@ -360,6 +398,12 @@
 
   const centreOf = ({ frame }: Slide) => frame.offsetLeft + frame.offsetWidth / 2;
 
+  const nearestSlide = (track: HTMLElement) =>
+    nearestIndex(
+      slides.map((slide) => centreOf(slide)),
+      track.scrollLeft + track.clientWidth / 2,
+    );
+
   // Scrolls a slide to the centre; false when it is already there, so no
   // scroll, and no settling after one, will follow.
   const centre = ({ track }: Viewer, index: number, behavior: ScrollBehavior = "auto") => {
@@ -409,6 +453,8 @@
       return size.width;
     });
     track.style.gap = `${slideGap(stage.width, Math.max(...widths))}px`;
+    // A glide would carry on to where its image was before the resize.
+    if (halt()) delete track.dataset.dragging;
     centre(viewer, position, "instant");
     aim(viewer, stage);
     loadAround(position, stage);
@@ -427,12 +473,12 @@
   // Called when the track comes to rest, wherever the scroll came from: a
   // press, a swipe, the first layout.
   const settle = () => {
-    if (!viewer?.dialog.open) return;
+    // Every move of a drag is a finished scroll of its own, and so is every
+    // frame of the glide after it.
+    if (!viewer?.dialog.open || drag?.moved || stopGlide) return;
     const { dialog, track } = viewer;
-    const index = nearestIndex(
-      slides.map((slide) => centreOf(slide)),
-      track.scrollLeft + track.clientWidth / 2,
-    );
+    delete track.dataset.dragging;
+    const index = nearestSlide(track);
     const current = slides[index];
     if (!current) return;
     position = index;
@@ -449,12 +495,24 @@
     sharpen(current, stage);
   };
 
-  const goTo = (index: number) => {
-    if (!viewer || !slides[index]) return;
+  // With a `velocity` (px/ms of scroll, from a drag) the strip glides there
+  // from that speed; without one the track scrolls by itself.
+  const goTo = (index: number, velocity?: number) => {
+    const slide = slides[index];
+    if (!viewer || !slide) return;
+    halt();
     position = index;
     render(viewer);
     loadAround(index, viewer.dialog.getBoundingClientRect());
-    if (!centre(viewer, index)) settle();
+    if (velocity === undefined) {
+      if (!centre(viewer, index)) settle();
+      return;
+    }
+    const { track } = viewer;
+    stopGlide = glide(track, centreOf(slide) - track.clientWidth / 2, velocity, () => {
+      stopGlide = undefined;
+      settle();
+    });
   };
 
   const onResize = () => layout(false);
@@ -506,13 +564,79 @@
       );
     }
 
+    let suppressClick = false;
+    track.addEventListener("pointerdown", (event) => {
+      if (event.pointerType !== "mouse" || event.button !== 0 || slides.length < 2) return;
+      // Only an image can be grabbed; the space around it closes the dialog.
+      const onImage = event.target instanceof Element && event.target.closest(".image-zoom-slide");
+      if (!onImage) return;
+      // A press on a strip still gliding catches it: a drag from the start,
+      // so that letting go without a move sends it on again.
+      const caught = halt();
+      drag = { x: event.clientX, left: track.scrollLeft, moved: caught, samples: [] };
+      if (caught) track.setPointerCapture(event.pointerId);
+    });
+    const release = (event: PointerEvent) => {
+      const held = drag;
+      drag = undefined;
+      if (!held?.moved) return;
+      // The click that ends a drag must not close the dialog. It comes right
+      // after this event if it comes at all, hence the timer.
+      suppressClick = true;
+      window.setTimeout(() => {
+        suppressClick = false;
+      });
+      goTo(
+        dragTarget({
+          from: position,
+          nearest: nearestSlide(track),
+          travel: event.clientX - held.x,
+          count: slides.length,
+        }),
+        // The strip scrolls against the pointer.
+        -releaseVelocity(held.samples, event.timeStamp),
+      );
+    };
+    track.addEventListener("pointermove", (event) => {
+      if (!drag) return;
+      // A move without the button is a release whose pointerup never came,
+      // or has yet to: the drag ends here either way.
+      if ((event.buttons & 1) === 0) {
+        release(event);
+        return;
+      }
+      const travel = event.clientX - drag.x;
+      if (!drag.moved) {
+        if (Math.abs(travel) < DRAG_SLOP) return;
+        drag.moved = true;
+        // Snapping is off while the attribute is there (see the styles), or
+        // every move would jump to an image.
+        track.toggleAttribute("data-dragging", true);
+        track.setPointerCapture(event.pointerId);
+      }
+      // The last few moves are what the release reads its speed from.
+      drag.samples = [...drag.samples.slice(-7), { x: event.clientX, time: event.timeStamp }];
+      track.scrollTo({ left: drag.left - travel, behavior: "instant" });
+    });
+    track.addEventListener("pointerup", release);
+    track.addEventListener("pointercancel", release);
+
     // The dialog covers the viewport, so any click in it dismisses, except
-    // one on the bar.
+    // one on the bar, and one on an image of a strip: under the grab cursor
+    // a press that never became a drag would close it by surprise.
     dialog.addEventListener("click", (event) => {
+      if (suppressClick) {
+        suppressClick = false;
+        return;
+      }
       const target = event.target instanceof Element ? event.target : null;
       const step = target?.closest<HTMLElement>("[data-zoom-step]");
       if (step) goTo(position + Number(step.dataset.zoomStep));
-      else if (!target?.closest(".image-zoom-bar")) dialog.close();
+      else if (
+        !target?.closest(slides.length > 1 ? ".image-zoom-bar, .image-zoom-slide" : ".image-zoom-bar")
+      ) {
+        dialog.close();
+      }
     });
     dialog.addEventListener("keydown", (event) => {
       if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
@@ -522,6 +646,9 @@
     });
     dialog.addEventListener("close", () => {
       generation++;
+      drag = undefined;
+      halt();
+      delete track.dataset.dragging;
       window.removeEventListener("resize", onResize);
     });
 

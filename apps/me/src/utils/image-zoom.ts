@@ -2,6 +2,9 @@
    in components/ui/image/image.astro). The one invariant: a source pixel never
    covers more than one device pixel, unless the inline image already does. */
 
+import { DRAG_COMMIT } from "#/features/notes/utils/gallery";
+import { clampIndex } from "#/features/things/utils/gallery";
+
 export interface ZoomCandidate {
   url: string;
   /** Intrinsic width of the file in px. */
@@ -89,6 +92,28 @@ const PEEK_RATIO = 0.05;
  */
 export const slideGap = (stageWidth: number, span: number): number =>
   Math.max(ZOOM_MARGIN, (stageWidth - span) / 2 - stageWidth * PEEK_RATIO);
+
+/**
+ * The slide a mouse drag of a group comes to rest on. `nearest` is the slide
+ * closest to the centre at the release; the neighbours only peek in, so that
+ * is still the slide the drag started `from` until the strip has travelled
+ * half a stage. A drag past DRAG_COMMIT therefore steps to the neighbour it
+ * pulled in: `travel` is the pointer's, so a negative one goes forward.
+ */
+export const dragTarget = ({
+  from,
+  nearest,
+  travel,
+  count,
+}: {
+  from: number;
+  nearest: number;
+  travel: number;
+  count: number;
+}): number =>
+  nearest !== from || Math.abs(travel) < DRAG_COMMIT
+    ? nearest
+    : clampIndex(from - Math.sign(travel), count);
 
 /** Transform that lays a `size` box centred in `stage` over `thumb` (FLIP). */
 export const flipTransform = (thumb: Box, size: Size, stage: Box) => ({

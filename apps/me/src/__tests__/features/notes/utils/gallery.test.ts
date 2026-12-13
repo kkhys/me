@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { nearestOffset, scrollable, stepOffset } from "#/features/notes/utils/gallery";
+import {
+  DRAG_COMMIT,
+  dragOffset,
+  nearestOffset,
+  scrollable,
+  stepOffset,
+} from "#/features/notes/utils/gallery";
 
 // Four 400px images in a 600px track: the track ends at 1000, short of the
 // last image's own start.
@@ -77,5 +83,34 @@ describe("nearestOffset", () => {
   it("stays at the start of a track that does not overflow", () => {
     expect(nearestOffset([0, 200], 0, 0)).toBe(0);
     expect(nearestOffset([], 0, 0)).toBe(0);
+  });
+});
+
+// Let go `travel` px from where the track was grabbed.
+const dragged = (from: number, travel: number) =>
+  dragOffset({ starts, from, position: from - travel, travel, max });
+
+describe("dragOffset", () => {
+  it("returns to the image it started from after a short drag", () => {
+    expect(dragged(400, DRAG_COMMIT - 1)).toBe(400);
+    expect(dragged(400, -(DRAG_COMMIT - 1))).toBe(400);
+  });
+
+  it("steps to the neighbour the drag pulled in", () => {
+    expect(dragged(400, -DRAG_COMMIT)).toBe(800);
+    expect(dragged(400, DRAG_COMMIT)).toBe(0);
+  });
+
+  it("stops at the end of the track when the next start is out of reach", () => {
+    expect(dragged(800, -DRAG_COMMIT)).toBe(1000);
+  });
+
+  it("stays at either end of the track", () => {
+    expect(dragged(0, DRAG_COMMIT)).toBe(0);
+    expect(dragged(1000, -DRAG_COMMIT)).toBe(1000);
+  });
+
+  it("rests on whichever image a long drag brought nearest", () => {
+    expect(dragged(0, -750)).toBe(800);
   });
 });

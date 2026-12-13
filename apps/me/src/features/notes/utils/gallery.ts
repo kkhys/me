@@ -38,6 +38,35 @@ export const nearestOffset = (starts: readonly number[], position: number, max: 
 /** Sideways travel, in CSS px, past which a press on the track is a drag and not a click. */
 export const DRAG_SLOP = 5;
 
+/** Sideways travel, in CSS px, past which a released drag goes on to the neighbouring image. */
+export const DRAG_COMMIT = 16;
+
+/**
+ * Where a track dragged from `from` and let go at `position` comes to rest:
+ * the nearest image start, or, when that is still the one the drag began at,
+ * the next start the way it was dragged once it went past DRAG_COMMIT.
+ * `travel` is the pointer's, so a negative one goes forward.
+ */
+export const dragOffset = ({
+  starts,
+  from,
+  position,
+  travel,
+  max,
+}: {
+  starts: readonly number[];
+  from: number;
+  position: number;
+  travel: number;
+  max: number;
+}): number => {
+  const nearest = nearestOffset(starts, position, max);
+  if (nearest !== nearestOffset(starts, from, max) || Math.abs(travel) < DRAG_COMMIT) {
+    return nearest;
+  }
+  return stepOffset(starts, nearest, travel < 0 ? 1 : -1, max) ?? nearest;
+};
+
 /** Which ways a track at `position` can still scroll. */
 export const scrollable = (position: number, max: number) => ({
   back: position > TOLERANCE,
