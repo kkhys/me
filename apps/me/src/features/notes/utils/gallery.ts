@@ -35,6 +35,21 @@ export const nearestOffset = (starts: readonly number[], position: number, max: 
       0,
     );
 
+/**
+ * The image a track at `position` counts as showing, from 0: the one whose
+ * start is nearest. The end of the track is the last image, which cannot
+ * scroll to its own start. A track that does not overflow shows them all and
+ * stays on the first.
+ */
+export const currentIndex = (starts: readonly number[], position: number, max: number): number => {
+  if (max <= TOLERANCE) return 0;
+  const rest = nearestOffset(starts, position, max);
+  return Math.max(
+    0,
+    starts.findLastIndex((start) => Math.min(start, max) === rest),
+  );
+};
+
 /** Sideways travel, in CSS px, past which a press on the track is a drag and not a click. */
 export const DRAG_SLOP = 5;
 
