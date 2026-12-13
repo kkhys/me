@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { DRAG_COMMIT } from "#/features/notes/utils/gallery";
 import {
+  dragTarget,
   flipTransform,
   parseSrcset,
   pickCandidate,
@@ -160,5 +162,28 @@ describe("slideGap", () => {
   it("falls back to the viewport margin when the image fills the stage", () => {
     expect(slideGap(390, 358)).toBe(ZOOM_MARGIN);
     expect(slideGap(1600, 1568)).toBe(ZOOM_MARGIN);
+  });
+});
+
+describe("dragTarget", () => {
+  const drag = { from: 1, nearest: 1, count: 3 };
+
+  it("returns to the image it started from after a short drag", () => {
+    expect(dragTarget({ ...drag, travel: DRAG_COMMIT - 1 })).toBe(1);
+    expect(dragTarget({ ...drag, travel: -(DRAG_COMMIT - 1) })).toBe(1);
+  });
+
+  it("steps to the neighbour the drag pulled in", () => {
+    expect(dragTarget({ ...drag, travel: -DRAG_COMMIT })).toBe(2);
+    expect(dragTarget({ ...drag, travel: DRAG_COMMIT })).toBe(0);
+  });
+
+  it("stays on the first and the last image at the ends of the strip", () => {
+    expect(dragTarget({ from: 0, nearest: 0, count: 3, travel: DRAG_COMMIT })).toBe(0);
+    expect(dragTarget({ from: 2, nearest: 2, count: 3, travel: -DRAG_COMMIT })).toBe(2);
+  });
+
+  it("rests on whichever image a long drag brought to the centre", () => {
+    expect(dragTarget({ from: 0, nearest: 2, count: 3, travel: -900 })).toBe(2);
   });
 });
