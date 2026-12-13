@@ -2,6 +2,7 @@
 import { Picture as AstroPicture, getImage, type Picture } from "astro:assets";
 import type { ImageMetadata, UnresolvedImageTransform } from "astro";
 
+import AvifPicture from "@kkhys/ui/avif-picture.astro";
 import { blurLoadHandlers } from "@kkhys/ui/blur-load";
 import { blurDataUri, sourcePath } from "@kkhys/ui/blur-placeholder";
 import { figureAlt } from "#/utils/image-alt";
@@ -46,15 +47,22 @@ const placeholder =
     ? (await getImage({ ...(rest as UnresolvedImageTransform), width: 20 })).src
     : await blurDataUri(path);
 
-const pictureProps = {
+const imageProps = {
   class: `image-rounded ${className ?? ""}`.trim(),
-  formats: isSvg ? ["svg"] : ["avif"],
   quality: 80,
-  widths,
-  sizes,
   ...blurLoadHandlers(".blur-load"),
   ...rest,
+  widths: rest.widths ?? widths,
+  sizes: rest.sizes ?? sizes,
   alt: figureAlt(rest.alt ?? "", title),
+};
+
+// AvifPicture writes one fallback file where Astro's <Picture> writes one per
+// width, but it only takes a local raster image.
+const rasterProps = metadata !== null && !isSvg ? { ...imageProps, src: metadata } : undefined;
+const pictureProps = {
+  formats: isSvg ? ["svg"] : ["avif"],
+  ...imageProps,
 } as Parameters<typeof Picture>[0];
 
 // Zoomed view: every inline width plus larger steps, ending at the source's
@@ -98,7 +106,7 @@ const aspectRatio =
   <figure class:list={[isWide && "image-wide"]}>
     <div class:list={["blur-load-wrapper", "image-rounded", "image-border", className]}>
       <Frame class="blur-load" {...frameProps}>
-        <AstroPicture {...pictureProps} />
+        {rasterProps ? <AvifPicture {...rasterProps} /> : <AstroPicture {...pictureProps} />}
       </Frame>
     </div>
     <figcaption class="image-caption">{title}</figcaption>
@@ -106,7 +114,7 @@ const aspectRatio =
 ) : (
   <div class:list={["blur-load-wrapper", "image-rounded", "image-border", isWide && "image-wide", className]}>
     <Frame class="blur-load" {...frameProps}>
-      <AstroPicture {...pictureProps} />
+      {rasterProps ? <AvifPicture {...rasterProps} /> : <AstroPicture {...pictureProps} />}
     </Frame>
   </div>
 )}

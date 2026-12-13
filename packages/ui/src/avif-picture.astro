@@ -1,0 +1,15 @@
+---
+import { type PictureOptions, pictureSources } from "./picture-sources";
+
+/* The <picture> that pictureSources describes. A component of its own, so a
+   consumer's scoped styles and `define:vars` stop at its boundary as they do
+   with Astro's <Picture>: reach the elements through `:global()`. */
+type Props = PictureOptions;
+
+const { source, img } = await pictureSources(Astro.props);
+---
+
+<picture>
+  <source {...source} />
+  <img {...img} />
+</picture>
