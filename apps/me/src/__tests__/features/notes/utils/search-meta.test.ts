@@ -3,6 +3,8 @@ import {
   buildAuthorMeta,
   buildAvatarMeta,
   buildDateMeta,
+  buildDateTextMeta,
+  buildDatetimeMeta,
   buildKindFilter,
 } from "#/features/notes/utils/search-meta";
 
@@ -15,6 +17,15 @@ describe("buildAuthorMeta", () => {
 describe("buildDateMeta", () => {
   it("captures the visible date and the machine-readable datetime attribute", () => {
     expect(buildDateMeta()).toBe("date, datetime[datetime]");
+  });
+});
+
+describe("buildDateTextMeta / buildDatetimeMeta", () => {
+  // The note's own page prints the time of day inside the <time>, so the two
+  // captures sit on different elements there.
+  it("split the date capture into the element text and the datetime attribute", () => {
+    expect(buildDateTextMeta()).toBe("date");
+    expect(buildDatetimeMeta()).toBe("datetime[datetime]");
   });
 });
 

@@ -5,6 +5,7 @@ import {
   pickCandidate,
   ZOOM_MARGIN,
   zoomedSize,
+  slideGap,
 } from "#/utils/image-zoom";
 
 const candidates = [
@@ -147,5 +148,17 @@ describe("flipTransform", () => {
       flipTransform({ left: 0, top: 0, width: 100, height: 50 }, { width: 0, height: 0 }, stage)
         .scale,
     ).toBe(1);
+  });
+});
+
+describe("slideGap", () => {
+  it("lets a neighbour peek in by a twentieth of the stage", () => {
+    // 1600 wide stage, 800 wide image: 400 free on each side, 80 of it shows the neighbour.
+    expect(slideGap(1600, 800)).toBe(320);
+  });
+
+  it("falls back to the viewport margin when the image fills the stage", () => {
+    expect(slideGap(390, 358)).toBe(ZOOM_MARGIN);
+    expect(slideGap(1600, 1568)).toBe(ZOOM_MARGIN);
   });
 });

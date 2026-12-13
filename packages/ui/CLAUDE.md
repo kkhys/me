@@ -67,8 +67,7 @@ step).
   behind that validation; me's metadata layer uses it for og:image too,
   because content-type headers lie.
 - `blur-load` (`src/blur-load.ts`) — inline load/error handlers that
-  clear a blur-up placeholder; used by me's content images (`image.astro`,
-  `note-card.astro`) and lgtm's feed (`pages/[...page].astro`).
+  clear a blur-up placeholder; used by me's content images (`image.astro`) and lgtm's feed (`pages/[...page].astro`).
 - `blur-placeholder` (`src/blur-placeholder.ts`) — `blurDataUri(source)`:
   the 20px placeholder as a WebP data URI, rendered with sharp from a file
   path (cached per path) or from bytes. Inlined so the blur is there on the

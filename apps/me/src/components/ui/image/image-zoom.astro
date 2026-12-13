@@ -2,8 +2,14 @@
 /* The zoomed view behind every `[data-zoom]` element on the page: one
    `<dialog>`, built on first use, that grows the element's `<img>` from where
    it sits. The trigger carries `data-zoom-srcset`, the files to pick from
-   (see utils/image-zoom.ts). Rendered by each component that has such a
-   trigger; Astro emits the styles and the script once per page. */
+   (see utils/image-zoom.ts). Triggers inside one `[data-zoom-group]` open as
+   a strip: the pressed one in the centre, its neighbours peeking in at the
+   edges, and a bar underneath that steps through them and counts. The strip
+   is a native snapping scroller, so a swipe moves it too; the script adds
+   the bar's buttons and the arrow keys. A press anywhere else closes the
+   dialog, and the zoom-out cursor says so everywhere. Rendered by
+   each component that has such a trigger; Astro emits the styles and the
+   script once per page. */
 ---
 
 <style is:global>
@@ -31,6 +37,8 @@
     border: none;
     background: transparent;
     cursor: zoom-out;
+    /* A press that wanders before it lets go must not select the count. */
+    user-select: none;
     /* Not under [open]: the exit transition keeps the dialog rendered after
        the attribute is gone, and the image must stay centred until then. */
     place-items: center;
@@ -74,28 +82,93 @@
     opacity: 1;
   }
 
-  @starting-style {
-    .image-zoom[open] .image-zoom-close {
-      opacity: 0;
+  .image-zoom-track {
+    /* Makes the track the slides' offsetParent, which the script measures
+       against. */
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    height: 100%;
+    overflow: auto hidden;
+    overscroll-behavior: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .image-zoom-track::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* A lone image has nowhere to go: without this a sideways scroll would
+     pull it off centre until the snap brings it back. */
+  .image-zoom-track:not(:has(.image-zoom-slide + .image-zoom-slide)) {
+    overflow: hidden;
+  }
+
+  /* Room for the first and the last slide to reach the centre. */
+  .image-zoom-track::before,
+  .image-zoom-track::after {
+    content: "";
+    flex: none;
+    width: 50%;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .image-zoom-track {
+      scroll-behavior: smooth;
     }
   }
 
-  .image-zoom:not([open]) .image-zoom-close {
-    opacity: 0;
+  /* Sized in px by the script. The slide is what snaps, and the image inside
+     it is what flies: a transform on the snapping box itself would move its
+     snap position, and the track would scroll after it. */
+  .image-zoom-slide {
+    position: relative;
+    flex: none;
+    scroll-snap-align: center;
+    scroll-snap-stop: always;
   }
 
-  /* Sized in px by the script. The entry and the exit both run from the
-     inline image's box: `data-flip` places the zoomed image there without a
-     transition, and the closed state sends it back. Only transform moves. */
+  /* While a slide's file is on its way, the frame shows what the inline
+     image shows while it loads: its 20px placeholder (`--zoom-placeholder`,
+     copied from the thumbnail by the script), stretched soft. */
+  .image-zoom-slide[data-loading]::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius-lg);
+    background: var(--zoom-placeholder, none) center / cover no-repeat;
+    opacity: 1;
+    transition: opacity 0.2s;
+  }
+
+  /* The entry and the exit both run from the inline image's box: `data-flip`
+     places the zoomed image there without a transition, and the closed state
+     sends it back. Only the image the viewer rests on flies; its neighbours
+     fade. */
   .image-zoom-image {
+    /* Positioned, so it paints over the frame's placeholder. */
+    position: relative;
     display: block;
+    width: 100%;
+    height: 100%;
     max-width: none;
     border-radius: var(--radius-lg);
     user-select: none;
-    transition: transform 0.2s;
+    opacity: 1;
+    transition:
+      transform 0.2s,
+      opacity 0.2s;
   }
 
-  .image-zoom:not([open]) .image-zoom-image,
+  /* A slide gets its file when the viewer comes near it; until then the
+     empty <img> would print its alt text. */
+  .image-zoom-image:not([src]) {
+    visibility: hidden;
+  }
+
+  .image-zoom:not([open]) .image-zoom-image[data-current],
   .image-zoom-image[data-flip] {
     transform: translate(var(--zoom-x, 0), var(--zoom-y, 0)) scale(var(--zoom-scale, 1));
   }
@@ -103,36 +176,135 @@
   .image-zoom-image[data-flip] {
     transition: none;
   }
+
+  /* Under the image, in the strip the script keeps clear (ZOOM_BAR_SPACE). */
+  .image-zoom-bar {
+    position: absolute;
+    bottom: var(--space-4);
+    left: 50%;
+    translate: -50% 0;
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-1);
+    border: 1px solid var(--c-border);
+    border-radius: var(--radius-full);
+    background: var(--c-bg);
+    color: var(--c-sub);
+    font-size: var(--fs-xs);
+    font-variant-numeric: tabular-nums;
+    cursor: default;
+    opacity: 1;
+  }
+
+  .image-zoom-bar[hidden] {
+    display: none;
+  }
+
+  /* The size of the chrome's search and menu buttons: a 24px circle whose
+     hit area the pseudo-element extends to 32px. */
+  .image-zoom-step {
+    position: relative;
+    width: 1.5rem;
+    height: 1.5rem;
+    padding: 0;
+    border-radius: var(--radius-full);
+    touch-action: manipulation;
+
+    & svg {
+      width: 0.875rem;
+      height: 0.875rem;
+    }
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset: -0.25rem;
+    }
+  }
+
+  .image-zoom-step[data-zoom-step="1"] svg {
+    rotate: 180deg;
+  }
+
+  /* aria-disabled rather than disabled: a button that disables itself while
+     focused drops keyboard focus out of the dialog. */
+  .image-zoom-step[aria-disabled="true"] {
+    pointer-events: none;
+    opacity: 0.5;
+  }
+
+  @starting-style {
+    .image-zoom[open]
+      :is(
+        .image-zoom-close,
+        .image-zoom-bar,
+        .image-zoom-image:not([data-current]),
+        .image-zoom-slide::before
+      ) {
+      opacity: 0;
+    }
+  }
+
+  .image-zoom:not([open])
+    :is(
+      .image-zoom-close,
+      .image-zoom-bar,
+      .image-zoom-image:not([data-current]),
+      .image-zoom-slide::before
+    ) {
+    opacity: 0;
+  }
 </style>
 
 <script>
+  import { nearestIndex } from "#/features/things/utils/gallery";
   import {
     flipTransform,
     parseSrcset,
     pickCandidate,
+    slideGap,
+    ZOOM_BAR_SPACE,
     type ZoomCandidate,
     zoomedSize,
   } from "#/utils/image-zoom";
+  import arrowIcon from "@kkhys/ui/icons/arrow-left.svg?raw";
   import closeIcon from "@kkhys/ui/icons/x.svg?raw";
+
+  interface Slide {
+    trigger: HTMLElement;
+    thumb: HTMLImageElement;
+    frame: HTMLElement;
+    image: HTMLImageElement;
+    /** Width of the file the slide shows; 0 while it has none. */
+    shownWidth: number;
+  }
 
   interface Viewer {
     dialog: HTMLDialogElement;
-    image: HTMLImageElement;
+    track: HTMLElement;
+    bar: HTMLElement;
+    status: HTMLElement;
+    steps: HTMLButtonElement[];
   }
 
   let viewer: Viewer | undefined;
-  let trigger: HTMLElement | undefined;
-  let thumb: HTMLImageElement | undefined;
-  // Width of the file on screen, and a counter that invalidates a decode
-  // still in flight when the dialog closes or another upgrade starts.
-  let shownWidth = 0;
+  // One slide per trigger of the opened one's `[data-zoom-group]`; a trigger
+  // outside any group is a group of one.
+  let slides: Slide[] = [];
+  // The slide in the centre, or the one a press is scrolling to: it moves on
+  // the press, ahead of the track, so a second press builds on the first.
+  let position = 0;
+  // The slide the track last came to rest on.
+  let settled = 0;
+  // Invalidates a decode still in flight when the dialog closes or reopens.
   let generation = 0;
 
   const absolute = (url: string) => new URL(url, document.baseURI).href;
 
   // Decodes off screen first, so the swap never shows a half-loaded image.
-  const upgrade = async (image: HTMLImageElement, candidate: ZoomCandidate) => {
-    const token = ++generation;
+  const upgrade = async (slide: Slide, candidate: ZoomCandidate) => {
+    const token = generation;
     const loader = new Image();
     loader.src = candidate.url;
     try {
@@ -141,44 +313,161 @@
       // The file already on screen stays; it is what the page shows inline.
       return;
     }
-    if (token !== generation) return;
-    image.src = candidate.url;
-    shownWidth = candidate.width;
+    if (token !== generation || candidate.width <= slide.shownWidth) return;
+    slide.image.src = candidate.url;
+    slide.shownWidth = candidate.width;
   };
 
-  const layout = (animate: boolean) => {
-    if (!viewer || !trigger || !thumb) return;
-    const { dialog, image } = viewer;
+  // Where a slide's thumbnail sits, how large it zooms inside `stage`, and
+  // the file that size calls for.
+  const measure = ({ trigger, thumb }: Slide, stage: DOMRect) => {
     const candidates = parseSrcset(trigger.dataset.zoomSrcset ?? "");
     const from = thumb.getBoundingClientRect();
-    const stage = dialog.getBoundingClientRect();
     const size = zoomedSize({
       thumb: from,
       // No candidates means a vector, which has no pixels to run out of.
       natural: candidates.at(-1)?.width ?? Number.POSITIVE_INFINITY,
-      viewport: stage,
+      viewport:
+        slides.length > 1
+          ? { width: stage.width, height: stage.height - ZOOM_BAR_SPACE * 2 }
+          : stage,
       dpr: window.devicePixelRatio,
     });
-    const flip = flipTransform(from, size, stage);
+    return { from, size, best: pickCandidate(candidates, size.width * window.devicePixelRatio) };
+  };
 
-    image.style.width = `${size.width}px`;
-    image.style.height = `${size.height}px`;
+  // Gives a slide its first file: the one its thumbnail already shows, which
+  // is decoded, so it appears at once. A thumbnail still waiting for its lazy
+  // load has none, and goes straight to the file the zoomed size calls for.
+  const load = (slide: Slide | undefined, stage: DOMRect) => {
+    if (!slide || slide.image.hasAttribute("src")) return;
+    const url = slide.thumb.currentSrc || measure(slide, stage).best?.url || slide.thumb.src;
+    slide.image.src = url;
+    // The thumbnail's own file is decoded and paints at once, so its frame
+    // needs no placeholder, which would flash under the opening transition.
+    if (slide.thumb.complete && url === slide.thumb.currentSrc) {
+      delete slide.frame.dataset.loading;
+    }
+    slide.shownWidth =
+      parseSrcset(slide.trigger.dataset.zoomSrcset ?? "").find(
+        (candidate) => absolute(candidate.url) === absolute(url),
+      )?.width ?? 0;
+  };
+
+  const loadAround = (index: number, stage: DOMRect) => {
+    for (const near of [index - 1, index, index + 1]) load(slides[near], stage);
+  };
+
+  const centreOf = ({ frame }: Slide) => frame.offsetLeft + frame.offsetWidth / 2;
+
+  // Scrolls a slide to the centre; false when it is already there, so no
+  // scroll, and no settling after one, will follow.
+  const centre = ({ track }: Viewer, index: number, behavior: ScrollBehavior = "auto") => {
+    const slide = slides[index];
+    if (!slide) return false;
+    const left = centreOf(slide) - track.clientWidth / 2;
+    const moves = Math.abs(left - track.scrollLeft) >= 1;
+    track.scrollTo({ left, behavior });
+    return moves;
+  };
+
+  const render = ({ bar, status, steps }: Viewer) => {
+    bar.hidden = slides.length < 2;
+    status.textContent = `${position + 1} / ${slides.length}`;
+    for (const step of steps) {
+      const target = slides[position + Number(step.dataset.zoomStep)];
+      step.setAttribute("aria-disabled", String(target === undefined));
+    }
+  };
+
+  // Points the opening and the closing transition at the thumbnail of the
+  // slide in the centre.
+  const aim = ({ dialog }: Viewer, stage: DOMRect) => {
+    const current = slides[position];
+    if (!current) return;
+    const { from, size } = measure(current, stage);
+    const flip = flipTransform(from, size, stage);
     dialog.style.setProperty("--zoom-x", `${flip.x}px`);
     dialog.style.setProperty("--zoom-y", `${flip.y}px`);
     dialog.style.setProperty("--zoom-scale", String(flip.scale));
+    for (const slide of slides) slide.image.toggleAttribute("data-current", slide === current);
+  };
 
+  const sharpen = (slide: Slide, stage: DOMRect) => {
+    const { best } = measure(slide, stage);
+    if (best && best.width > slide.shownWidth) void upgrade(slide, best);
+  };
+
+  const layout = (animate: boolean) => {
+    if (!viewer) return;
+    const { dialog, track } = viewer;
+    const stage = dialog.getBoundingClientRect();
+    const widths = slides.map((slide) => {
+      const { size } = measure(slide, stage);
+      slide.frame.style.width = `${size.width}px`;
+      slide.frame.style.height = `${size.height}px`;
+      return size.width;
+    });
+    track.style.gap = `${slideGap(stage.width, Math.max(...widths))}px`;
+    centre(viewer, position, "instant");
+    aim(viewer, stage);
+    loadAround(position, stage);
+
+    const current = slides[position];
+    if (!current) return;
     if (animate) {
-      image.toggleAttribute("data-flip", true);
+      current.image.toggleAttribute("data-flip", true);
       // Flush the flipped state so removing it transitions.
-      image.getBoundingClientRect();
-      image.toggleAttribute("data-flip", false);
+      current.image.getBoundingClientRect();
+      current.image.toggleAttribute("data-flip", false);
     }
+    sharpen(current, stage);
+  };
 
-    const best = pickCandidate(candidates, size.width * window.devicePixelRatio);
-    if (best && best.width > shownWidth) void upgrade(image, best);
+  // Called when the track comes to rest, wherever the scroll came from: a
+  // press, a swipe, the first layout.
+  const settle = () => {
+    if (!viewer?.dialog.open) return;
+    const { dialog, track } = viewer;
+    const index = nearestIndex(
+      slides.map((slide) => centreOf(slide)),
+      track.scrollLeft + track.clientWidth / 2,
+    );
+    const current = slides[index];
+    if (!current) return;
+    position = index;
+    render(viewer);
+    if (index !== settled) {
+      settled = index;
+      // The page's gallery follows the viewer, so the closing transition has
+      // a visible thumbnail to return to.
+      current.trigger.scrollIntoView({ block: "nearest", inline: "start", behavior: "instant" });
+    }
+    const stage = dialog.getBoundingClientRect();
+    aim(viewer, stage);
+    loadAround(index, stage);
+    sharpen(current, stage);
+  };
+
+  const goTo = (index: number) => {
+    if (!viewer || !slides[index]) return;
+    position = index;
+    render(viewer);
+    loadAround(index, viewer.dialog.getBoundingClientRect());
+    if (!centre(viewer, index)) settle();
   };
 
   const onResize = () => layout(false);
+
+  const createStep = (direction: -1 | 1) => {
+    const step = document.createElement("button");
+    step.type = "button";
+    step.className = "btn btn--ghost image-zoom-step";
+    step.dataset.zoomStep = String(direction);
+    step.setAttribute("aria-label", direction === 1 ? "次の画像" : "前の画像");
+    step.innerHTML = arrowIcon;
+    return step;
+  };
 
   const createViewer = (): Viewer => {
     const dialog = document.createElement("dialog");
@@ -191,39 +480,94 @@
     close.setAttribute("aria-label", "閉じる");
     close.innerHTML = closeIcon;
 
-    const image = document.createElement("img");
-    image.className = "image-zoom-image";
+    const track = document.createElement("div");
+    track.className = "image-zoom-track";
 
-    // The dialog covers the viewport, so any click in it dismisses.
-    dialog.addEventListener("click", () => dialog.close());
+    const previous = createStep(-1);
+    const next = createStep(1);
+    const status = document.createElement("span");
+    status.setAttribute("role", "status");
+    const bar = document.createElement("div");
+    bar.className = "image-zoom-bar";
+    bar.append(previous, status, next);
+
+    const hasScrollEnd = "onscrollend" in window;
+    let settleTimer = 0;
+    if (hasScrollEnd) {
+      track.addEventListener("scrollend", settle);
+    } else {
+      track.addEventListener(
+        "scroll",
+        () => {
+          window.clearTimeout(settleTimer);
+          settleTimer = window.setTimeout(settle, 120);
+        },
+        { passive: true },
+      );
+    }
+
+    // The dialog covers the viewport, so any click in it dismisses, except
+    // one on the bar.
+    dialog.addEventListener("click", (event) => {
+      const target = event.target instanceof Element ? event.target : null;
+      const step = target?.closest<HTMLElement>("[data-zoom-step]");
+      if (step) goTo(position + Number(step.dataset.zoomStep));
+      else if (!target?.closest(".image-zoom-bar")) dialog.close();
+    });
+    dialog.addEventListener("keydown", (event) => {
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+      // The track would scroll by itself as well.
+      event.preventDefault();
+      goTo(position + (event.key === "ArrowRight" ? 1 : -1));
+    });
     dialog.addEventListener("close", () => {
       generation++;
       window.removeEventListener("resize", onResize);
     });
 
-    dialog.append(close, image);
+    dialog.append(close, track, bar);
     document.body.append(dialog);
-    return { dialog, image };
+    return { dialog, track, bar, status, steps: [previous, next] };
   };
 
   document.addEventListener("click", (event) => {
     if (!(event.target instanceof Element)) return;
     const button = event.target.closest<HTMLElement>("[data-zoom]");
-    const source = button?.querySelector("img");
-    if (!button || !source) return;
+    if (!button?.querySelector("img")) return;
 
     viewer ??= createViewer();
-    trigger = button;
-    thumb = source;
-
-    // Start from the file already on screen: it is decoded, so the dialog
-    // opens at once and the sharper file replaces it when ready.
-    const current = source.currentSrc || source.src;
-    viewer.image.src = current;
-    viewer.image.alt = source.alt;
-    shownWidth =
-      parseSrcset(button.dataset.zoomSrcset ?? "").find(({ url }) => absolute(url) === current)
-        ?.width ?? 0;
+    generation++;
+    const group = button.closest("[data-zoom-group]");
+    slides = [...(group?.querySelectorAll<HTMLElement>("[data-zoom]") ?? [button])].flatMap(
+      (trigger) => {
+        const thumb = trigger.querySelector("img");
+        if (!thumb) return [];
+        const frame = document.createElement("div");
+        frame.className = "image-zoom-slide";
+        // The blur-up placeholder of the inline image, an inherited custom
+        // property of BlurImage and of content images alike.
+        frame.style.setProperty(
+          "--zoom-placeholder",
+          getComputedStyle(thumb).getPropertyValue("--bg-image").trim() || "none",
+        );
+        frame.dataset.loading = "";
+        const image = document.createElement("img");
+        image.className = "image-zoom-image";
+        image.alt = thumb.alt;
+        // Otherwise a press that moves picks the image up for a drag-and-drop,
+        // and the click that would close the dialog never comes.
+        image.draggable = false;
+        image.addEventListener("load", () => {
+          delete frame.dataset.loading;
+        });
+        frame.append(image);
+        return [{ trigger, thumb, frame, image, shownWidth: 0 }];
+      },
+    );
+    position = slides.findIndex(({ trigger }) => trigger === button);
+    settled = position;
+    viewer.track.replaceChildren(...slides.map(({ frame }) => frame));
+    render(viewer);
 
     viewer.dialog.showModal();
     layout(true);
