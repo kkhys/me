@@ -52,6 +52,8 @@ const frames = await Promise.all(
         >
           <ArrowLeftIcon class="step-next" />
         </button>
+        {/* How many images the track holds, and which one it is on. */}
+        <span class="count" role="status" data-gallery-count>1 / {frames.length}</span>
       </Fragment>
     )}
     <div class="track" data-gallery-track>
@@ -134,9 +136,19 @@ const frames = await Promise.all(
         /* A swipe past either end stays here instead of going back a page. */
         overscroll-behavior-x: contain;
         scroll-snap-type: x mandatory;
-        scrollbar-width: thin;
-        scrollbar-color: var(--c-scrollbar) transparent;
-        padding-bottom: var(--space-2);
+        /* The count, the buttons and the next image peeking in say what a
+           scrollbar would, the same on every platform. */
+        scrollbar-width: none;
+    }
+
+    /* Without the script there is no count and no button. Not tied to
+       :defined, which would shift the layout when the script arrives. */
+    @media (scripting: none) {
+        .track:not(:has(> :only-child)) {
+            scrollbar-width: thin;
+            scrollbar-color: var(--c-scrollbar) transparent;
+            padding-bottom: var(--space-2);
+        }
     }
 
     @media (prefers-reduced-motion: no-preference) {
@@ -223,8 +235,27 @@ const frames = await Promise.all(
         opacity: 0;
     }
 
-    /* The buttons need the script, and a touch screen swipes the track. */
-    .note-images:not(:defined) .step {
+    /* The zoom bar's count, as a pill of its own over the gallery's corner. A
+       press goes through it to the image underneath. */
+    .count {
+        position: absolute;
+        z-index: 1;
+        top: var(--space-2);
+        right: var(--space-2);
+        padding: var(--space-1) var(--space-2);
+        border: 1px solid var(--c-border);
+        border-radius: var(--radius-full);
+        background: var(--c-bg);
+        color: var(--c-sub);
+        font-size: var(--fs-xs);
+        font-variant-numeric: tabular-nums;
+        line-height: 1;
+        pointer-events: none;
+    }
+
+    /* The buttons and the count need the script: only it knows whether the
+       track overflows. A touch screen swipes the track. */
+    .note-images:not(:defined) :is(.step, .count) {
         display: none;
     }
 
@@ -237,6 +268,7 @@ const frames = await Promise.all(
 
 <script>
   import {
+    currentIndex,
     DRAG_SLOP,
     dragOffset,
     scrollable,
@@ -253,6 +285,7 @@ const frames = await Promise.all(
     connectedCallback() {
       const track = this.querySelector<HTMLElement>("[data-gallery-track]");
       const steps = [...this.querySelectorAll<HTMLElement>("[data-gallery-step]")];
+      const count = this.querySelector<HTMLElement>("[data-gallery-count]");
       if (!track || steps.length === 0) return;
 
       const teardown = new AbortController();
@@ -288,10 +321,19 @@ const frames = await Promise.all(
       signal.addEventListener("abort", halt);
 
       const sync = () => {
-        const { back, forward } = scrollable(pending ?? track.scrollLeft, max());
+        const position = pending ?? track.scrollLeft;
+        const end = max();
+        const { back, forward } = scrollable(position, end);
         for (const step of steps) {
           step.setAttribute("aria-disabled", String(!(isForward(step) ? forward : back)));
         }
+        if (!count) return;
+        // Images that all fit are counted at a glance.
+        count.hidden = !back && !forward;
+        const offsets = starts();
+        const label = `${currentIndex(offsets, position, end) + 1} / ${offsets.length}`;
+        // Only a change, so the status is not announced again for nothing.
+        if (count.textContent !== label) count.textContent = label;
       };
 
       const settle = () => {

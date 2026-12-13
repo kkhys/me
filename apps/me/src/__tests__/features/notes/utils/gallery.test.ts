@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  currentIndex,
   DRAG_COMMIT,
   dragOffset,
   nearestOffset,
@@ -112,5 +113,37 @@ describe("dragOffset", () => {
 
   it("rests on whichever image a long drag brought nearest", () => {
     expect(dragged(0, -750)).toBe(800);
+  });
+});
+
+describe("currentIndex", () => {
+  it("counts the image the track rests on", () => {
+    expect(currentIndex(starts, 0, max)).toBe(0);
+    expect(currentIndex(starts, 400, max)).toBe(1);
+    expect(currentIndex(starts, 800, max)).toBe(2);
+  });
+
+  it("changes halfway between two images", () => {
+    expect(currentIndex(starts, 190, max)).toBe(0);
+    expect(currentIndex(starts, 210, max)).toBe(1);
+  });
+
+  it("counts the end of the track as the last image", () => {
+    expect(currentIndex(starts, 1000, max)).toBe(3);
+    expect(currentIndex(starts, 999.5, max)).toBe(3);
+  });
+
+  it("skips to the last image when several cannot reach their own start", () => {
+    expect(currentIndex([0, 400, 800, 900, 1200], 850, 850)).toBe(4);
+  });
+
+  it("reaches the last image when it is wider than the track", () => {
+    expect(currentIndex([0, 300], 300, 500)).toBe(1);
+    expect(currentIndex([0, 300], 500, 500)).toBe(1);
+  });
+
+  it("stays on the first image of a track that does not overflow", () => {
+    expect(currentIndex([0, 200], 0, 0)).toBe(0);
+    expect(currentIndex([], 0, 0)).toBe(0);
   });
 });
