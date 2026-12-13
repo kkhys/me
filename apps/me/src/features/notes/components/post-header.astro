@@ -12,17 +12,29 @@ import { formatDate, formatDateTime, formatTime } from "#/features/notes/utils/d
 interface Props extends Pick<InferEntrySchema<"notes">, "author" | "createdAt"> {
   /**
    * Makes the date a link to the post, so a feed card is reachable by keyboard.
-   * Without it this is the post's own page, the one place a note prints its
-   * time of day next to the date, the way a feed's detail view does.
+   * Without it this is the post's own page, which prints the time of day next
+   * to the date, the way a feed's detail view does.
    */
   postLink?: string | undefined;
+  /** Prints the time of day in the linked date too, as an embed does. */
+  showTime?: boolean | undefined;
   isBot?: boolean | undefined;
   /** Exposes the author name and date to Pagefind as result metadata. */
   indexable?: boolean | undefined;
 }
 
-const { author, createdAt, postLink, isBot = false, indexable = false } = Astro.props;
+const {
+  author,
+  createdAt,
+  postLink,
+  showTime = false,
+  isBot = false,
+  indexable = false,
+} = Astro.props;
 const createdAtString = formatDate(createdAt);
+const linkedDateString = showTime
+  ? `${createdAtString} ${formatTime(createdAt)}`
+  : createdAtString;
 const fullDateTimeString = formatDateTime(createdAt);
 const authorMeta = indexable ? buildAuthorMeta() : undefined;
 const dateMeta = indexable ? buildDateMeta() : undefined;
@@ -42,7 +54,7 @@ const datetimeMeta = indexable ? buildDatetimeMeta() : undefined;
                 datetime={createdAt.toISOString()}
                 title={fullDateTimeString}
                 data-pagefind-meta={dateMeta}
-                >{createdAtString}</time
+                >{linkedDateString}</time
             >
         </a>
     ) : (

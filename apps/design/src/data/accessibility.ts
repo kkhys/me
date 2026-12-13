@@ -173,7 +173,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
         detail: "意味を持つ HTML 要素があるものは role で作り直さない。",
         evidence: [
           at("apps/me/src/features/blog/components/ui/entry-list.astro", 46),
-          at("apps/me/src/features/notes/components/post-header.astro", 40),
+          at("apps/me/src/features/notes/components/post-header.astro", 52),
           at("apps/trends/src/components/item-row.astro", 49),
           at("packages/search/src/dialog.astro", 21),
         ],
@@ -213,7 +213,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
         evidence: [
           at("apps/me/src/pages/art/index.astro", 70),
           at("apps/me/src/pages/photos/[...month].astro", 62),
-          at("apps/me/src/features/notes/components/thread-post.astro", 76),
+          at("apps/me/src/features/notes/components/thread-post.astro", 88),
           at("apps/me/src/features/art/components/art-figure.astro", 57),
           at("apps/me/src/utils/image-alt.ts", 6),
           at("apps/me/src/content.config.ts", 142),
@@ -303,7 +303,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
           "link-card はカード全体が a。me の /notes のフィードはカード全体クリックを持たない。本文は一覧で読み切れるうえ、誤タップで無限スクロールの位置を失うので、投稿への入口は日時のリンクに絞る。",
         evidence: [
           at("packages/ui/src/link-card.astro", 69),
-          at("apps/me/src/features/notes/components/post-header.astro", 39),
+          at("apps/me/src/features/notes/components/post-header.astro", 51),
           at("apps/me/src/features/notes/components/quote-embed.astro", 35),
         ],
       },
@@ -414,7 +414,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
         detail:
           "title はポインタの hover でしか出ず、タッチとキーボードには届かない。日時の完全表記のように、見える文字の補足に限る。意味を持つ記号には sr-only の名前を添える。",
         evidence: [
-          at("apps/me/src/features/notes/components/post-header.astro", 43),
+          at("apps/me/src/features/notes/components/post-header.astro", 55),
           at("apps/trends/src/components/item-row.astro", 61),
           at("apps/trends/src/components/item-row.astro", 64),
         ],
