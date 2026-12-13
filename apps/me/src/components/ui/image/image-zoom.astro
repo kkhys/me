@@ -178,6 +178,9 @@
     height: 100%;
     max-width: none;
     border-radius: var(--radius-lg);
+    /* The hairline of the inline frames: without it a dark photo has no
+       edge against the scrim. */
+    box-shadow: 0 0 0 1px var(--c-border);
     user-select: none;
     opacity: 1;
     transition:
