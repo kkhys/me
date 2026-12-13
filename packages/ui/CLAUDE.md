@@ -79,10 +79,20 @@ step).
   keeps a `getImage` URL. Used by `blur-image.astro`, me's `image.astro`
   (SVGs excepted), and lgtm's two pages. `link-card.astro` still points at a URL: its og:image
   is remote and is not fetched while rendering.
-- `blur-image.astro` — the blur-up `<Picture>` itself (me's things page, /art
+- `avif-picture.astro` — a `<picture>` for a local raster image: an avif
+  `<source>` with every width, and one fallback `<img>` in the source's own
+  format, without a `srcset`. Use it instead of Astro's `<Picture>`, which
+  writes every width in the fallback format too: files only a browser
+  without AVIF requests, and a third of me's build output when it passed
+  the 20,000 files Cloudflare Pages accepts. Props: `src` (ImageMetadata) /
+  `widths` / `sizes`, plus anything `getImage` takes (`width`, `quality`)
+  and `<img>` attributes. The attributes come from `pictureSources`
+  (`src/picture-sources.ts`). Rendered by `blur-image.astro` and me's
+  `image.astro`; it has no demo of its own, the BlurImage one shows it.
+- `blur-image.astro` — the blur-up `<picture>` itself (me's things page, /art
   gallery, /photos and /notes, design demo): 20px inlined placeholder behind a `blur(36px)`, aspect ratio
   reserved. Required: `src` (ImageMetadata) / `alt` / `widths` / `sizes`;
-  optional: `width` / `formats` / `quality` / `priority` /
+  optional: `width` / `quality` / `priority` /
   `transitionName` / `framed` / `radius` / `aspectRatio` (crops to that
   ratio with a centered cover instead of reserving the source's own — me's
   things grid) / `class`. me's `image.astro`
@@ -140,7 +150,9 @@ resolve them); `./budoux` is the plain-TS entry for `.ts` / `.tsx`
 consumers. `vitest run` covers `src/__tests__/`: `blur-load` (selector
 targeting, reveal on error), `blur-placeholder` (20px WebP data URI, EXIF
 orientation applied, per-path cache, undecodable source rejected, `fsPath`
-lookup), `budoux` (cached parser, `<wbr>` insertion,
+lookup), `picture-sources` (avif widths on the source, a single fallback
+file in the source's format, img attributes passed through),
+`budoux` (cached parser, `<wbr>` insertion,
 tags preserved, autospace markers), `favicon` (data-URI inlining, rejections, per-URL cache),
 `history-back` (same-origin referrer check, label swap, modified clicks
 left to the browser),

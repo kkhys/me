@@ -14,6 +14,7 @@
     "./link-card.astro": "./src/link-card.astro",
     "./blur-load": "./src/blur-load.ts",
     "./blur-placeholder": "./src/blur-placeholder.ts",
+    "./avif-picture.astro": "./src/avif-picture.astro",
     "./favicon": "./src/favicon.ts",
     "./image-signature": "./src/image-signature.ts",
     "./head-meta.astro": "./src/head-meta.astro",
