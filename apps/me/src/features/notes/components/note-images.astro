@@ -88,7 +88,9 @@ const frames = await Promise.all(
         /* The gallery's row height; the step buttons centre on it. */
         --gallery-height: min(260px, 50vw);
 
-        display: block;
+        /* flow-root: the track's negative margin must not collapse through
+           and move this box, which the buttons and the count sit against. */
+        display: flow-root;
         position: relative;
         margin-top: var(--space-3);
     }
@@ -132,6 +134,12 @@ const frames = await Promise.all(
     .track:not(:has(> :only-child)) {
         display: flex;
         gap: var(--space-2);
+        /* The frames' hairline is drawn outside them, where a scroller
+           clips: a pixel of padding holds it, the margin puts the images
+           back, and the scroll padding keeps a snapped image off the edge. */
+        margin: -1px;
+        padding: 1px;
+        scroll-padding-inline: 1px;
         overflow-x: auto;
         /* A swipe past either end stays here instead of going back a page. */
         overscroll-behavior-x: contain;

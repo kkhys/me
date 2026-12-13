@@ -479,7 +479,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
           at("apps/me/src/features/blog/components/ui/pagination.astro", 46),
         ],
         deviation:
-          "me の画像ズームはスクリプトで開く。拡大サイズと読み込むファイルを画面の devicePixelRatio から決める必要があり、dialog 自体も初回クリックで生成する(apps/me/src/components/ui/image/image-zoom.astro:215)。",
+          "me の画像ズームはスクリプトで開く。拡大サイズと読み込むファイルを画面の devicePixelRatio から決める必要があり、dialog 自体も初回クリックで生成する(apps/me/src/components/ui/image/image-zoom.astro:534)。",
       },
       {
         rule: "モーダル dialog の ::backdrop は 30% の yin スクリムに blur(8px) を重ねる",
@@ -489,7 +489,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         evidence: [
           at("packages/search/src/dialog.astro", 107),
           at("apps/trends/src/features/ask/components/ask-dialog.astro", 157),
-          at("apps/me/src/components/ui/image/image-zoom.astro", 47),
+          at("apps/me/src/components/ui/image/image-zoom.astro", 58),
         ],
         deviation:
           "me の things ビューアは全画面の dialog 自体を 85% の --c-bg と blur(40px) にし、::backdrop は透明のまま(apps/me/src/features/things/components/thing-viewer.astro:143)。",
