@@ -71,7 +71,6 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         evidence: [
           at("packages/styles/components.css", 33),
           at("packages/ui/src/link-card.astro", 160),
-          at("apps/me/src/features/blog/components/ui/blocks/note-card.astro", 134),
           at("apps/me/src/features/blog/components/ui/tag-cloud.astro", 59),
           at("apps/lgtm/src/pages/[...page].astro", 152),
           at("apps/lgtm/src/pages/[id].astro", 234),
@@ -99,7 +98,6 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         evidence: [
           at("packages/ui/src/link-card.astro", 179),
           at("apps/me/src/features/blog/components/ui/entry-list.astro", 109),
-          at("apps/me/src/features/blog/components/ui/blocks/note-card.astro", 148),
           at("apps/me/src/features/notes/components/search-dialog.astro", 46),
           at("apps/trends/src/pages/archive.astro", 74),
         ],
@@ -233,7 +231,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         values: ["font-variant-numeric: tabular-nums", "YYYY.MM.DD"],
         evidence: [
           at("apps/me/src/features/blog/components/ui/entry-list.astro", 129),
-          at("apps/me/src/features/notes/components/post-header.astro", 63),
+          at("apps/me/src/features/notes/components/post-header.astro", 76),
           at("apps/trends/src/components/item-row.astro", 100),
           at("apps/me/src/features/art/components/art-figure.astro", 88),
           at("apps/me/src/features/photos/components/photo-image.astro", 86),

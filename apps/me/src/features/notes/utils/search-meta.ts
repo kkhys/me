@@ -9,8 +9,14 @@ const { metaKeys, filter } = searchConfig;
 
 export const buildAuthorMeta = (): string => metaKeys.author;
 
+/** The text of the element, as the date a search result shows. */
+export const buildDateTextMeta = (): string => metaKeys.date;
+
+/** The machine-readable attribute of a `<time>`. */
+export const buildDatetimeMeta = (): string => `${metaKeys.datetime}[datetime]`;
+
 /** The visible date and the machine-readable attribute of the same `<time>`. */
-export const buildDateMeta = (): string => `${metaKeys.date}, ${metaKeys.datetime}[datetime]`;
+export const buildDateMeta = (): string => `${buildDateTextMeta()}, ${buildDatetimeMeta()}`;
 
 // The avatar is inlined as a resolved URL rather than captured off the <img>
 // with `[src]`: the shared Avatar component's `src` is the 1x rendition, and

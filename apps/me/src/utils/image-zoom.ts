@@ -72,6 +72,24 @@ export const pickCandidate = (
   // Half a pixel of slack absorbs the float error of `natural / dpr * dpr`.
   candidates.find(({ width }) => width >= devicePixels - 0.5) ?? candidates.at(-1);
 
+/**
+ * Height kept clear under a grouped image for the bar that steps through the
+ * group, in CSS px. The same is kept above, so the image stays centred.
+ */
+export const ZOOM_BAR_SPACE = 56;
+
+/** Share of the stage's width a neighbouring image shows at each edge. */
+const PEEK_RATIO = 0.05;
+
+/**
+ * Gap between two zoomed images of a group, in CSS px: wide enough that a
+ * neighbour of the widest image (`span`) only peeks in at the stage's edge.
+ * A stage the image fills has no room for that, and the neighbour stays out
+ * of sight behind the minimum gap.
+ */
+export const slideGap = (stageWidth: number, span: number): number =>
+  Math.max(ZOOM_MARGIN, (stageWidth - span) / 2 - stageWidth * PEEK_RATIO);
+
 /** Transform that lays a `size` box centred in `stage` over `thumb` (FLIP). */
 export const flipTransform = (thumb: Box, size: Size, stage: Box) => ({
   x: thumb.left + thumb.width / 2 - (stage.left + stage.width / 2),

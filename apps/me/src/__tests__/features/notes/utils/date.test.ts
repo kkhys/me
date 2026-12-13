@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { formatDate, formatDateTime } from "#/features/notes/utils/date";
+import { formatDate, formatDateTime, formatTime } from "#/features/notes/utils/date";
 
 describe("formatDate", () => {
   test("should format date as yyyy.MM.dd", () => {
@@ -47,5 +47,20 @@ describe("formatDateTime", () => {
   test("should handle noon time", () => {
     const date = new Date("2025-11-22T12:00:00Z");
     expect(formatDateTime(date)).toBe("2025.11.22 12:00:00");
+  });
+});
+
+describe("formatTime", () => {
+  test("should format the time of day as HH:mm, without seconds", () => {
+    expect(formatTime(new Date("2025-11-22T09:32:12Z"))).toBe("09:32");
+  });
+
+  test("should pad single digit hours and minutes with zero", () => {
+    expect(formatTime(new Date("2025-01-05T01:02:03Z"))).toBe("01:02");
+  });
+
+  test("should print the time as written, midnight and end of day included", () => {
+    expect(formatTime(new Date("2025-11-22T00:00:00Z"))).toBe("00:00");
+    expect(formatTime(new Date("2025-11-22T23:59:59Z"))).toBe("23:59");
   });
 });

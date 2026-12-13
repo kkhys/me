@@ -6,6 +6,14 @@ export const formatDate = (date: Date) => {
   return `${year}.${month}.${day}`;
 };
 
+/** Time of day to the minute, as the note's own page prints it after the date. */
+export const formatTime = (date: Date) => {
+  const hours = String(date.getUTCHours()).padStart(2, "0");
+  const minutes = String(date.getUTCMinutes()).padStart(2, "0");
+
+  return `${hours}:${minutes}`;
+};
+
 export const formatDateTime = (date: Date) => {
   const year = date.getUTCFullYear();
   const month = String(date.getUTCMonth() + 1).padStart(2, "0");

@@ -1,6 +1,7 @@
 ---
 import { getImage } from "astro:assets";
 import BlurImage from "@kkhys/ui/blur-image.astro";
+import ArrowLeftIcon from "@kkhys/ui/icons/arrow-left.svg";
 import ImageZoom from "#/components/ui/image/image-zoom.astro";
 import type { NoteImage } from "#/features/notes/utils/image";
 import { type NoteImageAlt, noteImageAlt } from "#/features/notes/utils/image-alt";
@@ -29,34 +30,64 @@ const frames = await Promise.all(
 ---
 
 {frames.length > 0 && (
-  <div class="note-images">
-    {frames.map(({ src, alt, zoomSrcset }) => (
-      <div
-        class="frame"
-        style={`aspect-ratio: ${src.width} / ${src.height}`}
-        data-zoom
-        data-zoom-srcset={zoomSrcset}
-      >
-        <BlurImage
-          src={src}
-          alt={alt}
-          widths={WIDTHS}
-          sizes="(min-width: 640px) 640px, 100vw"
-          radius="8px"
-          framed
-        />
-        {/* A real button over the image, so the zoom is reachable by keyboard
-            without nesting the picture's block markup inside a button. */}
-        <button type="button" class="zoom-button" aria-label={`拡大表示: ${alt}`}></button>
-      </div>
-    ))}
-  </div>
+  <note-gallery class="note-images" data-zoom-group>
+    {/* Several images scroll sideways; these step through them one image at a
+        time. Before the track, so they come first in the focus order. */}
+    {frames.length > 1 && (
+      <Fragment>
+        <button
+          type="button"
+          class="btn btn--outline btn--size-icon step"
+          data-gallery-step="-1"
+          aria-label="前の画像"
+          aria-disabled="true"
+        >
+          <ArrowLeftIcon />
+        </button>
+        <button
+          type="button"
+          class="btn btn--outline btn--size-icon step"
+          data-gallery-step="1"
+          aria-label="次の画像"
+        >
+          <ArrowLeftIcon class="step-next" />
+        </button>
+      </Fragment>
+    )}
+    <div class="track" data-gallery-track>
+      {frames.map(({ src, alt, zoomSrcset }) => (
+        <div
+          class="frame"
+          style={`aspect-ratio: ${src.width} / ${src.height}`}
+          data-zoom
+          data-zoom-srcset={zoomSrcset}
+        >
+          <BlurImage
+            src={src}
+            alt={alt}
+            widths={WIDTHS}
+            sizes="(min-width: 640px) 640px, 100vw"
+            radius="8px"
+            framed
+          />
+          {/* A real button over the image, so the zoom is reachable by keyboard
+              without nesting the picture's block markup inside a button. */}
+          <button type="button" class="zoom-button" aria-label={`拡大表示: ${alt}`}></button>
+        </div>
+      ))}
+    </div>
+  </note-gallery>
 )}
 
 <ImageZoom />
 
 <style>
     .note-images {
+        /* The gallery's row height; the step buttons centre on it. */
+        --gallery-height: min(260px, 50vw);
+
+        display: block;
+        position: relative;
         margin-top: var(--space-3);
     }
 
@@ -87,41 +118,287 @@ const frames = await Promise.all(
     }
 
     /* Single image */
-    .note-images:has(> :only-child) {
+    .track:has(> :only-child) {
         display: grid;
     }
 
-    .note-images:has(> :only-child) .frame {
+    .track:has(> :only-child) .frame {
         max-height: 430px;
     }
 
     /* Multiple images: horizontal scroll gallery */
-    .note-images:not(:has(> :only-child)) {
+    .track:not(:has(> :only-child)) {
         display: flex;
         gap: var(--space-2);
         overflow-x: auto;
+        /* A swipe past either end stays here instead of going back a page. */
+        overscroll-behavior-x: contain;
         scroll-snap-type: x mandatory;
         scrollbar-width: thin;
         scrollbar-color: var(--c-scrollbar) transparent;
         padding-bottom: var(--space-2);
     }
 
-    .note-images:not(:has(> :only-child)) .frame {
+    @media (prefers-reduced-motion: no-preference) {
+        .track {
+            scroll-behavior: smooth;
+        }
+    }
+
+    /* A mouse drag moves the track freely; the script glides it to the
+       nearest image on release and takes this attribute away once it rests. */
+    .track[data-dragging] {
+        scroll-snap-type: none;
+    }
+
+    .track[data-dragging] .zoom-button {
+        cursor: grabbing;
+    }
+
+    .track:not(:has(> :only-child)) .frame {
         flex: 0 0 auto;
-        height: min(260px, 50vw);
+        height: var(--gallery-height);
         scroll-snap-align: start;
     }
 
-    .note-images:not(:has(> :only-child)) :global(.blur-load) {
+    .track:not(:has(> :only-child)) :global(.blur-load) {
         height: 100%;
     }
 
-    .note-images:not(:has(> :only-child)) :global(.blur-load picture) {
+    .track:not(:has(> :only-child)) :global(.blur-load picture) {
         height: 100%;
     }
 
-    .note-images:not(:has(> :only-child)) :global(.blur-load img) {
+    .track:not(:has(> :only-child)) :global(.blur-load img) {
         width: 100%;
         height: 100%;
     }
+
+    /* The size of the chrome's search and menu buttons: a 24px circle whose
+       hit area the pseudo-element extends to 32px. */
+    .step {
+        position: absolute;
+        z-index: 1;
+        top: calc(var(--gallery-height) / 2);
+        translate: 0 -50%;
+        width: 1.5rem;
+        height: 1.5rem;
+        border-radius: var(--radius-full);
+        touch-action: manipulation;
+    }
+
+    .step::before {
+        content: "";
+        position: absolute;
+        inset: -0.25rem;
+    }
+
+    .step :global(svg) {
+        width: 0.875rem;
+        height: 0.875rem;
+    }
+
+    .step[data-gallery-step="-1"] {
+        left: var(--space-2);
+    }
+
+    .step[data-gallery-step="1"] {
+        right: var(--space-2);
+    }
+
+    .step-next {
+        rotate: 180deg;
+    }
+
+    /* aria-disabled rather than disabled, so the button a keyboard user just
+       pressed keeps the focus when the track reaches its end. It stays
+       visible for them; for a pointer it leaves the image clear. */
+    .step[aria-disabled="true"] {
+        pointer-events: none;
+        opacity: 0.5;
+    }
+
+    .step[aria-disabled="true"]:not(:focus-visible) {
+        opacity: 0;
+    }
+
+    /* The buttons need the script, and a touch screen swipes the track. */
+    .note-images:not(:defined) .step {
+        display: none;
+    }
+
+    @media (hover: none) {
+        .step {
+            display: none;
+        }
+    }
 </style>
+
+<script>
+  import {
+    DRAG_SLOP,
+    nearestOffset,
+    scrollable,
+    stepOffset,
+  } from "#/features/notes/utils/gallery";
+
+  const isForward = (step: HTMLElement) => step.dataset.galleryStep === "1";
+
+  /* A custom element, so a gallery the infinite scroll appends wires itself. */
+  class NoteGallery extends HTMLElement {
+    #teardown: AbortController | undefined;
+
+    connectedCallback() {
+      const track = this.querySelector<HTMLElement>("[data-gallery-track]");
+      const steps = [...this.querySelectorAll<HTMLElement>("[data-gallery-step]")];
+      if (!track || steps.length === 0) return;
+
+      const teardown = new AbortController();
+      this.#teardown = teardown;
+      const { signal } = teardown;
+
+      // Where a scripted scroll is heading: a second press builds on it, not
+      // on wherever the track is mid-flight.
+      let pending: number | undefined;
+      let frame = 0;
+      let settleTimer = 0;
+
+      const max = () => track.scrollWidth - track.clientWidth;
+      const starts = () => {
+        const images = [...track.querySelectorAll<HTMLElement>(":scope > *")];
+        const origin = images[0]?.offsetLeft ?? 0;
+        return images.map((image) => image.offsetLeft - origin);
+      };
+
+      // A mouse dragging the track, the way a finger swipes it natively.
+      let drag: { x: number; left: number; moved: boolean } | undefined;
+      let suppressClick = false;
+
+      const sync = () => {
+        const { back, forward } = scrollable(pending ?? track.scrollLeft, max());
+        for (const step of steps) {
+          step.setAttribute("aria-disabled", String(!(isForward(step) ? forward : back)));
+        }
+      };
+
+      const settle = () => {
+        // Every move of a drag is a finished scroll of its own.
+        if (drag?.moved) return;
+        pending = undefined;
+        delete track.dataset.dragging;
+        sync();
+      };
+
+      this.addEventListener(
+        "click",
+        (event) => {
+          if (!(event.target instanceof Element)) return;
+          const step = event.target.closest<HTMLElement>("[data-gallery-step]");
+          if (!step) return;
+          const target = stepOffset(
+            starts(),
+            pending ?? track.scrollLeft,
+            isForward(step) ? 1 : -1,
+            max(),
+          );
+          if (target === undefined) return;
+          pending = target;
+          sync();
+          track.scrollTo({ left: target });
+        },
+        { signal },
+      );
+
+      track.addEventListener(
+        "pointerdown",
+        (event) => {
+          if (event.pointerType !== "mouse" || event.button !== 0) return;
+          // Only an image can be grabbed, not the gaps or the scrollbar's strip.
+          const onImage = event.target instanceof Element && event.target.closest("[data-zoom]");
+          if (!onImage) return;
+          drag = { x: event.clientX, left: track.scrollLeft, moved: false };
+        },
+        { signal },
+      );
+      track.addEventListener(
+        "pointermove",
+        (event) => {
+          if (!drag) return;
+          const travel = event.clientX - drag.x;
+          if (!drag.moved) {
+            if (Math.abs(travel) < DRAG_SLOP) return;
+            drag.moved = true;
+            pending = undefined;
+            // Snapping is off while the attribute is there (see the styles),
+            // or every move would jump to an image.
+            track.toggleAttribute("data-dragging", true);
+            track.setPointerCapture(event.pointerId);
+          }
+          track.scrollTo({ left: drag.left - travel, behavior: "instant" });
+        },
+        { signal },
+      );
+      const release = () => {
+        const moved = drag?.moved;
+        drag = undefined;
+        if (!moved) return;
+        // The click that ends a drag must not open the zoom. It comes right
+        // after this event if it comes at all, hence the timer.
+        suppressClick = true;
+        window.setTimeout(() => {
+          suppressClick = false;
+        });
+        const target = nearestOffset(starts(), track.scrollLeft, max());
+        if (Math.abs(target - track.scrollLeft) < 1) {
+          settle();
+          return;
+        }
+        pending = target;
+        sync();
+        track.scrollTo({ left: target });
+      };
+      track.addEventListener("pointerup", release, { signal });
+      track.addEventListener("pointercancel", release, { signal });
+      this.addEventListener(
+        "click",
+        (event) => {
+          if (!suppressClick) return;
+          suppressClick = false;
+          event.stopPropagation();
+          event.preventDefault();
+        },
+        { capture: true, signal },
+      );
+
+      const hasScrollEnd = "onscrollend" in window;
+      track.addEventListener(
+        "scroll",
+        () => {
+          if (!hasScrollEnd) {
+            window.clearTimeout(settleTimer);
+            settleTimer = window.setTimeout(settle, 120);
+          }
+          // A scripted scroll already shows where it ends.
+          if (pending !== undefined || frame !== 0) return;
+          frame = requestAnimationFrame(() => {
+            frame = 0;
+            sync();
+          });
+        },
+        { passive: true, signal },
+      );
+      if (hasScrollEnd) track.addEventListener("scrollend", settle, { signal });
+
+      // Also the first sync: an observer reports once when it starts.
+      const observer = new ResizeObserver(sync);
+      observer.observe(track);
+      signal.addEventListener("abort", () => observer.disconnect());
+    }
+
+    disconnectedCallback() {
+      this.#teardown?.abort();
+    }
+  }
+
+  customElements.define("note-gallery", NoteGallery);
+</script>

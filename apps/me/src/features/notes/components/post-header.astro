@@ -1,11 +1,20 @@
 ---
 import type { InferEntrySchema } from "astro:content";
 import BotBadge from "#/features/notes/components/bot-badge.astro";
-import { buildAuthorMeta, buildDateMeta } from "#/features/notes/utils/search-meta";
-import { formatDate, formatDateTime } from "#/features/notes/utils/date";
+import {
+  buildAuthorMeta,
+  buildDateMeta,
+  buildDateTextMeta,
+  buildDatetimeMeta,
+} from "#/features/notes/utils/search-meta";
+import { formatDate, formatDateTime, formatTime } from "#/features/notes/utils/date";
 
 interface Props extends Pick<InferEntrySchema<"notes">, "author" | "createdAt"> {
-  /** Makes the date a link to the post, so a feed card is reachable by keyboard. */
+  /**
+   * Makes the date a link to the post, so a feed card is reachable by keyboard.
+   * Without it this is the post's own page, the one place a note prints its
+   * time of day next to the date, the way a feed's detail view does.
+   */
   postLink?: string | undefined;
   isBot?: boolean | undefined;
   /** Exposes the author name and date to Pagefind as result metadata. */
@@ -17,6 +26,10 @@ const createdAtString = formatDate(createdAt);
 const fullDateTimeString = formatDateTime(createdAt);
 const authorMeta = indexable ? buildAuthorMeta() : undefined;
 const dateMeta = indexable ? buildDateMeta() : undefined;
+// On the post's own page the <time> also holds the time of day, so the date a
+// search result shows is captured off the date alone.
+const dateTextMeta = indexable ? buildDateTextMeta() : undefined;
+const datetimeMeta = indexable ? buildDatetimeMeta() : undefined;
 ---
 
 <div class="post-header">
@@ -37,8 +50,8 @@ const dateMeta = indexable ? buildDateMeta() : undefined;
             class="post-time"
             datetime={createdAt.toISOString()}
             title={fullDateTimeString}
-            data-pagefind-meta={dateMeta}
-            >{createdAtString}</time
+            data-pagefind-meta={datetimeMeta}
+            ><span data-pagefind-meta={dateTextMeta}>{createdAtString}</span>{` ${formatTime(createdAt)}`}</time
         >
     )}
 </div>
