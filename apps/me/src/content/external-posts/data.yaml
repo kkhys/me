@@ -19,3 +19,10 @@
   category: "Tech"
   tags: ["Claude Code"]
   publishedAt: 2026-08-04
+- id: "ai-code-review-2026-12"
+  title: "コードレビューの回し方（2026年12月）"
+  url: "https://tech.revcomm.co.jp/ai-code-review-2026-12"
+  siteName: "Hatena"
+  category: "Tech"
+  tags: ["AI", "Claude Code"]
+  publishedAt: 2026-12-16
