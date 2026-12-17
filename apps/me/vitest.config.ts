@@ -1,3 +1,4 @@
+import { tmpdir } from "node:os";
 import path from "node:path";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vitest/config";
@@ -17,6 +18,8 @@ export default defineConfig({
     "import.meta.env.SITE": JSON.stringify("https://example.com"),
   },
   test: {
+    // Link-card tests download stubbed images; keep them out of the build's store.
+    env: { REMOTE_IMAGE_STORE_DIR: path.join(tmpdir(), "kkhys-me-remote-images-test") },
     exclude: ["node_modules", ".direnv"],
     coverage: {
       include: ["src/utils/*.ts", "src/lib/**/*.ts", "src/features/**/*.ts"],

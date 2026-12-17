@@ -63,6 +63,19 @@ step).
   card's `favicon` prop at build time (raster → Astro image pipeline,
   ICO/SVG → data URI, anything dubious → the globe fallback), cached per
   URL.
+- `remote-image-store` (`src/remote-image-store.ts`) — what keeps one slow
+  host from failing a build. Astro fetches a remote image a second time
+  when it generates the optimised files, and a failure there has no
+  fallback. So `downloadImage` (15s timeout) is the only network attempt:
+  `favicon` and `link-metadata` validate with it, a failure renders the
+  card without that image, and a success is kept on disk
+  (`node_modules/.cache/remote-images` of the app, or
+  `REMOTE_IMAGE_STORE_DIR`). `installRemoteImageFetch` wraps
+  `globalThis.fetch` so a GET for a stored URL is answered from the store
+  (ETag / 304, so Astro's own cache keeps working); `keepForImageStep`
+  stores and installs in one call. When a host cannot be reached, the copy
+  an earlier build stored is used. Vitest configs point the store at a
+  temp directory.
 - `image-signature` (`src/image-signature.ts`) — byte-signature sniffing
   behind that validation; me's metadata layer uses it for og:image too,
   because content-type headers lie.
@@ -153,6 +166,9 @@ lookup), `picture-sources` (avif widths on the source, a single fallback
 file in the source's format, img attributes passed through),
 `budoux` (cached parser, `<wbr>` insertion,
 tags preserved, autospace markers), `favicon` (data-URI inlining, rejections, per-URL cache),
+`remote-image-store` (store round trip, timeout and error-status handling,
+stale copy on an unreachable host, 200 / 304 answers from the store,
+pass-through of everything else),
 `history-back` (same-origin referrer check, label swap, modified clicks
 left to the browser),
 `infinite-scroll` (trigger margin, page append, spinner minimum, end /
