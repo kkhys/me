@@ -17,7 +17,7 @@
     "render:mermaid": "bun run scripts/render-mermaid.ts",
     "create:entry": "bun run scripts/create-entry.ts",
     "notes:link-metadata": "bun run scripts/refresh-notes-link-metadata.ts",
-    "deploy": "pnpm build && wrangler pages deploy dist --project-name=me"
+    "deploy": "bun run scripts/deploy.ts"
   },
   "dependencies": {
     "@astrojs/check": "catalog:",
@@ -48,6 +48,7 @@
     "@types/unist": "3.0.3",
     "@vitejs/plugin-react": "6.3.1",
     "@vitest/coverage-v8": "catalog:",
+    "aws4fetch": "1.0.20",
     "bech32": "2.0.0",
     "fetch-site-metadata": "catalog:",
     "hast-util-from-html": "2.1.0",
