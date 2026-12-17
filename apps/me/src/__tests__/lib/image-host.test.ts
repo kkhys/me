@@ -79,6 +79,12 @@ describe("findImageReferences", () => {
     });
   });
 
+  it("counts only the image host's own origin as the host", () => {
+    const html =
+      '<img src="https://assets.kkhys.me.example.com/_astro/a.png"><img src="http://assets.kkhys.me/_astro/b.png">';
+    expect(findImageReferences(html)).toEqual({ host: [], local: ["a.png", "b.png"] });
+  });
+
   it("reports a file referenced both ways in both lists", () => {
     const html = `<img src="/_astro/a.png"><img src="${IMAGE_HOST}/_astro/a.png">`;
     expect(findImageReferences(html)).toEqual({ host: ["a.png"], local: ["a.png"] });

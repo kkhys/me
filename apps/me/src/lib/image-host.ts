@@ -80,15 +80,16 @@ export interface ImageReferences {
  * extension alone; it goes by what the pages actually reference.
  */
 export const findImageReferences = (text: string, assetsDir = "_astro"): ImageReferences => {
+  // The origin in front of the path, when the URL has one, is captured and
+  // compared whole: only a URL on the image host itself counts as one.
   const pattern = new RegExp(
-    `/${escapeRegExp(assetsDir)}/([^"'\\s()<>,/]+\\.(?:${RASTER_EXTENSIONS.join("|")}))(?![\\w.-])`,
+    `(https?://[^/"'\\s()<>,]+)?/${escapeRegExp(assetsDir)}/([^"'\\s()<>,/]+\\.(?:${RASTER_EXTENSIONS.join("|")}))(?![\\w.-])`,
     "giu",
   );
   const host = new Set<string>();
   const local = new Set<string>();
   for (const match of text.matchAll(pattern)) {
-    const name = decodeName(String(match[1]));
-    (text.slice(0, match.index).endsWith(IMAGE_HOST) ? host : local).add(name);
+    (match[1] === IMAGE_HOST ? host : local).add(decodeName(String(match[2])));
   }
   return { host: [...host], local: [...local] };
 };
