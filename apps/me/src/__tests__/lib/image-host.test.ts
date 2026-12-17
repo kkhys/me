@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
-  findLocalImageReferences,
+  findImageReferences,
   IMAGE_HOST,
   imageAssetsPrefix,
   imagesOnR2,
   isRasterAsset,
   missingFromBucket,
   parseObjectList,
+  planImages,
   rasterContentType,
 } from "#/lib/image-host";
 
@@ -62,51 +63,100 @@ describe("imageAssetsPrefix", () => {
   });
 });
 
-describe("findLocalImageReferences", () => {
-  it("finds root-relative raster files of the assets directory", () => {
-    const html =
-      '<img src="/_astro/01.abc_Z1.jpg"><source srcset="/_astro/01.abc_a.avif 320w, /_astro/01.abc_b.avif 640w">';
-    expect(findLocalImageReferences(html)).toEqual([
-      "/_astro/01.abc_Z1.jpg",
-      "/_astro/01.abc_a.avif",
-      "/_astro/01.abc_b.avif",
-    ]);
+describe("findImageReferences", () => {
+  it("splits references by where the URL points", () => {
+    const html = `<img src="/_astro/card.abc_Z1.png"><source srcset="${IMAGE_HOST}/_astro/01.abc_a.avif 320w, ${IMAGE_HOST}/_astro/01.abc_b.avif 640w">`;
+    expect(findImageReferences(html)).toEqual({
+      host: ["01.abc_a.avif", "01.abc_b.avif"],
+      local: ["card.abc_Z1.png"],
+    });
   });
 
-  it("ignores references through the image host", () => {
-    const html = `<img src="${IMAGE_HOST}/_astro/01.abc_Z1.jpg" srcset="${IMAGE_HOST}/_astro/01.abc_a.avif 320w">`;
-    expect(findLocalImageReferences(html)).toEqual([]);
+  it("counts a reference made absolute against the site as local", () => {
+    expect(findImageReferences('<meta content="https://kkhys.me/_astro/01.abc_Z1.jpg">')).toEqual({
+      host: [],
+      local: ["01.abc_Z1.jpg"],
+    });
   });
 
-  it("finds a reference made absolute against the site", () => {
-    expect(
-      findLocalImageReferences('<meta content="https://kkhys.me/_astro/01.abc_Z1.jpg">'),
-    ).toEqual(["/_astro/01.abc_Z1.jpg"]);
+  it("reports a file referenced both ways in both lists", () => {
+    const html = `<img src="/_astro/a.png"><img src="${IMAGE_HOST}/_astro/a.png">`;
+    expect(findImageReferences(html)).toEqual({ host: ["a.png"], local: ["a.png"] });
   });
 
   it("ignores scripts, styles and SVGs", () => {
     const html =
       '<script src="/_astro/page.B9z3XYQ5.js"></script><link href="/_astro/base.css"><img src="/_astro/arrow.svg">';
-    expect(findLocalImageReferences(html)).toEqual([]);
+    expect(findImageReferences(html)).toEqual({ host: [], local: [] });
   });
 
   it("ignores images outside the assets directory", () => {
-    expect(
-      findLocalImageReferences('<img src="/api/og/default.png"><img src="/icon-192.png">'),
-    ).toEqual([]);
+    expect(findImageReferences('<img src="/api/og/default.png"><img src="/icon-192.png">')).toEqual(
+      { host: [], local: [] },
+    );
+  });
+
+  it("does not take a longer extension for a raster one", () => {
+    expect(findImageReferences('"/_astro/a.png.map" "/_astro/b.jpg-large"')).toEqual({
+      host: [],
+      local: [],
+    });
   });
 
   it("reports a repeated reference once", () => {
     expect(
-      findLocalImageReferences('url(/_astro/a.png) url(/_astro/a.png) "/_astro/a.png"'),
-    ).toEqual(["/_astro/a.png"]);
+      findImageReferences('url(/_astro/a.png) url(/_astro/a.png) "/_astro/a.png"').local,
+    ).toEqual(["a.png"]);
+  });
+
+  it("decodes percent-encoded names, and keeps a malformed one as written", () => {
+    const html = `<img src="${IMAGE_HOST}/_astro/%E5%86%99%E7%9C%9F.abc_Z1.avif"><img src="/_astro/%E0%A4%A.png">`;
+    expect(findImageReferences(html)).toEqual({
+      host: ["写真.abc_Z1.avif"],
+      local: ["%E0%A4%A.png"],
+    });
   });
 
   it("honours another assets directory", () => {
-    expect(findLocalImageReferences('<img src="/assets.v2/a.webp">', "assets.v2")).toEqual([
-      "/assets.v2/a.webp",
+    expect(findImageReferences('<img src="/assets.v2/a.webp">', "assets.v2").local).toEqual([
+      "a.webp",
     ]);
-    expect(findLocalImageReferences('<img src="/assetsXv2/a.webp">', "assets.v2")).toEqual([]);
+    expect(findImageReferences('<img src="/assetsXv2/a.webp">', "assets.v2").local).toEqual([]);
+  });
+});
+
+describe("planImages", () => {
+  it("sends host-referenced files to the bucket and takes them off Pages", () => {
+    expect(
+      planImages(["a.avif", "b.avif", "card.png"], {
+        host: ["a.avif", "b.avif"],
+        local: ["card.png"],
+      }),
+    ).toEqual({ bucket: ["a.avif", "b.avif"], offPages: ["a.avif", "b.avif"], missing: [] });
+  });
+
+  it("keeps a file referenced both ways on Pages and in the bucket", () => {
+    expect(planImages(["a.png"], { host: ["a.png"], local: ["a.png"] })).toEqual({
+      bucket: ["a.png"],
+      offPages: [],
+      missing: [],
+    });
+  });
+
+  it("leaves a file no page references on Pages", () => {
+    expect(planImages(["orphan.jpg"], { host: [], local: [] })).toEqual({
+      bucket: [],
+      offPages: [],
+      missing: [],
+    });
+  });
+
+  it("reports a host reference the build did not write", () => {
+    expect(planImages(["a.avif"], { host: ["a.avif", "gone.avif"], local: [] })).toEqual({
+      bucket: ["a.avif"],
+      offPages: ["a.avif"],
+      missing: ["gone.avif"],
+    });
   });
 });
 

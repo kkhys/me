@@ -7,12 +7,16 @@
  * `src/lib/image-host.ts`) and Pages gets the build without them.
  *
  * 1. `astro build` with `IMAGES_ON_R2=true`
- * 2. refuse to go on if a built page still points at an image on Pages
+ * 2. read which images the built pages reference, and where: Astro picks an
+ *    image's prefix by the extension of its source, so one fetched from a URL
+ *    without an extension or converted from an SVG stays root-relative. An
+ *    image referenced through the image host goes to the bucket; one
+ *    referenced on the site's own origin, or nowhere, stays on Pages
  * 3. upload the images the bucket lacks; file names carry a content hash, so
  *    a key that exists is never stale, and nothing is ever deleted: a page
  *    from an earlier deploy (or a rollback) keeps its images
- * 4. `wrangler pages deploy` a hard-linked copy of `dist` without the images,
- *    so `dist` itself stays whole for the next incremental build
+ * 4. `wrangler pages deploy` a hard-linked copy of `dist` without the images
+ *    that moved, so `dist` itself stays whole for the next incremental build
  *
  * The bucket is written before Pages, so no page is live ahead of its images.
  *
@@ -30,14 +34,17 @@
 
 import { spawnSync } from "node:child_process";
 import { linkSync, mkdirSync, readdirSync, readFileSync, rmSync } from "node:fs";
-import { dirname, join, relative } from "node:path";
+import { basename, dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { AwsClient } from "aws4fetch";
 import {
-  findLocalImageReferences,
+  findImageReferences,
+  IMAGE_HOST,
+  type ImageReferences,
   isRasterAsset,
   missingFromBucket,
   parseObjectList,
+  planImages,
   rasterContentType,
 } from "../src/lib/image-host";
 
@@ -47,6 +54,7 @@ const ASSETS_DIR = "_astro";
 const STAGING = join(APP_DIR, "node_modules", ".cache", "pages-deploy");
 const PAGES_PROJECT = "me";
 const DEFAULT_BUCKET = "kkhys-me-assets";
+const PAGES_FILE_LIMIT = 20_000;
 const UPLOAD_CONCURRENCY = 16;
 const CACHE_CONTROL = "public, max-age=31536000, immutable";
 const TEXT_FILE = /\.(?:html|css|js|mjs|json|xml|txt|webmanifest)$/u;
@@ -78,23 +86,17 @@ const walk = (directory: string): string[] =>
     return entry.isDirectory() ? walk(path) : [path];
   });
 
-/** Every page must reach its images through the image host before they leave the Pages upload. */
-const assertNoLocalImageReferences = (files: string[]): void => {
-  const offenders: string[] = [];
+/** Every raster file the built pages reference, by where the URL points. */
+const collectImageReferences = (files: string[]): ImageReferences => {
+  const host = new Set<string>();
+  const local = new Set<string>();
   for (const file of files) {
     if (!TEXT_FILE.test(file)) continue;
-    const references = findLocalImageReferences(readFileSync(file, "utf8"), ASSETS_DIR);
-    if (references.length > 0) {
-      offenders.push(`${relative(DIST, file)}: ${references.slice(0, 3).join(", ")}`);
-    }
+    const references = findImageReferences(readFileSync(file, "utf8"), ASSETS_DIR);
+    for (const name of references.host) host.add(name);
+    for (const name of references.local) local.add(name);
   }
-  if (offenders.length > 0) {
-    throw new Error(
-      `${offenders.length} built file(s) still point at images on Pages, which this deploy would not upload there. ` +
-        `A page cached by an earlier build is the usual cause: run \`astro build --force\` with IMAGES_ON_R2=true.\n` +
-        offenders.slice(0, 10).join("\n"),
-    );
-  }
+  return { host: [...host], local: [...local] };
 };
 
 const listBucket = async (prefix: string): Promise<string[]> => {
@@ -140,13 +142,13 @@ const upload = async (names: string[]): Promise<void> => {
   await Promise.all(Array.from({ length: UPLOAD_CONCURRENCY }, worker));
 };
 
-/** `dist` without the images, as hard links: nothing is copied, and `dist` is left alone. */
-const stage = (files: string[]): number => {
+/** `dist` without the images that moved to the bucket, as hard links: nothing is copied, and `dist` is left alone. */
+const stage = (files: string[], offPages: Set<string>): number => {
   rmSync(STAGING, { recursive: true, force: true });
   let count = 0;
   for (const file of files) {
     const path = relative(DIST, file);
-    if (dirname(path) === ASSETS_DIR && isRasterAsset(path)) continue;
+    if (dirname(path) === ASSETS_DIR && offPages.has(basename(path))) continue;
     const target = join(STAGING, path);
     mkdirSync(dirname(target), { recursive: true });
     linkSync(file, target);
@@ -169,22 +171,36 @@ const s3 = new AwsClient({
 run("pnpm", ["exec", "astro", "build"], { IMAGES_ON_R2: "true" });
 
 const files = walk(DIST);
-assertNoLocalImageReferences(files);
-
 const images = readdirSync(join(DIST, ASSETS_DIR)).filter((name) => isRasterAsset(name));
+const plan = planImages(images, collectImageReferences(files));
+if (plan.missing.length > 0) {
+  throw new Error(
+    `${plan.missing.length} image(s) are referenced on ${IMAGE_HOST} but are not in the build: ${plan.missing.slice(0, 5).join(", ")}`,
+  );
+}
+if (plan.bucket.length === 0 && images.length > 0) {
+  throw new Error(
+    `No built page references ${IMAGE_HOST}: the build did not run with IMAGES_ON_R2=true, and deploying it would put every image on Pages.`,
+  );
+}
+
 const remote = (await listBucket(`${ASSETS_DIR}/`)).map((key) => key.slice(ASSETS_DIR.length + 1));
-const missing = missingFromBucket(images, remote);
+const missing = missingFromBucket(plan.bucket, remote);
+const pagesCount = files.length - plan.offPages.length;
 console.log(
-  `[deploy] ${images.length} images in the build, ${remote.length} in ${bucketName}, ${missing.length} to upload`,
+  `[deploy] ${images.length} images in the build: ${plan.offPages.length} leave Pages for ${bucketName}, ${images.length - plan.offPages.length} stay on Pages`,
 );
+console.log(
+  `[deploy] ${remote.length} objects in ${bucketName}, ${missing.length} to upload; ${pagesCount} files to Pages`,
+);
+if (pagesCount > PAGES_FILE_LIMIT) {
+  throw new Error(`${pagesCount} files would go to Pages, over its limit of ${PAGES_FILE_LIMIT}.`);
+}
 
 if (dryRun) {
-  console.log(
-    `[deploy] dry run: nothing uploaded, nothing deployed (${files.length - images.length} files would go to Pages)`,
-  );
+  console.log("[deploy] dry run: nothing uploaded, nothing deployed");
 } else {
   await upload(missing);
-  const staged = stage(files);
-  console.log(`[deploy] ${staged} files to Pages`);
+  stage(files, new Set(plan.offPages));
   run("pnpm", ["exec", "wrangler", "pages", "deploy", STAGING, `--project-name=${PAGES_PROJECT}`]);
 }

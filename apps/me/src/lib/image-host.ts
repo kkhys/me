@@ -53,24 +53,69 @@ export const imageAssetsPrefix = (): Record<string, string> & { fallback: string
 
 const escapeRegExp = (value: string): string => value.replaceAll(/[.*+?^${}()|[\]\\]/gu, "\\$&");
 
+const decodeName = (name: string): string => {
+  try {
+    return decodeURI(name);
+  } catch {
+    return name;
+  }
+};
+
+export interface ImageReferences {
+  /** File names referenced through `IMAGE_HOST`. */
+  host: string[];
+  /** File names referenced on the site's own origin (root-relative, or absolute against the site). */
+  local: string[];
+}
+
 /**
- * References to raster files of the assets directory on the site's own origin
- * (root-relative, or made absolute against the site) in a built text file:
- * each is a URL that would 404 once those files are left out of the Pages
- * upload. References through `IMAGE_HOST` are what a deploy build writes and
- * do not count.
+ * The raster files of the assets directory a built text file references, by
+ * file name (Astro writes the URLs percent-encoded; the names come back
+ * decoded), split by where the URL points.
+ *
+ * Astro picks the prefix of a generated image by the extension of its
+ * *source*, not of the file it writes: an image fetched from a URL without an
+ * extension (a link card's og:image, a favicon) or converted from an SVG keeps
+ * a root-relative URL even in a deploy build. So the deploy cannot go by
+ * extension alone; it goes by what the pages actually reference.
  */
-export const findLocalImageReferences = (text: string, assetsDir = "_astro"): string[] => {
+export const findImageReferences = (text: string, assetsDir = "_astro"): ImageReferences => {
   const pattern = new RegExp(
-    `/${escapeRegExp(assetsDir)}/[^"'\\s()<>,]+\\.(?:${RASTER_EXTENSIONS.join("|")})\\b`,
+    `/${escapeRegExp(assetsDir)}/([^"'\\s()<>,/]+\\.(?:${RASTER_EXTENSIONS.join("|")}))(?![\\w.-])`,
     "giu",
   );
-  const host = new URL(IMAGE_HOST).host;
-  const found = new Set<string>();
+  const host = new Set<string>();
+  const local = new Set<string>();
   for (const match of text.matchAll(pattern)) {
-    if (!text.slice(0, match.index).endsWith(host)) found.add(match[0]);
+    const name = decodeName(String(match[1]));
+    (text.slice(0, match.index).endsWith(IMAGE_HOST) ? host : local).add(name);
   }
-  return [...found];
+  return { host: [...host], local: [...local] };
+};
+
+export interface ImagePlan {
+  /** Files the bucket must hold: every image some page reaches through `IMAGE_HOST`. */
+  bucket: string[];
+  /** Files left out of the Pages upload: in the bucket, and referenced nowhere on the site's own origin. */
+  offPages: string[];
+  /** Names a page references through `IMAGE_HOST` that the build did not write. */
+  missing: string[];
+}
+
+/**
+ * Where each raster file of the build goes. A file referenced on the site's
+ * own origin, or by no page at all, stays on Pages, so a URL the prefix did
+ * not reach keeps working.
+ */
+export const planImages = (files: Iterable<string>, references: ImageReferences): ImagePlan => {
+  const built = new Set(files);
+  const local = new Set(references.local);
+  const bucket = references.host.filter((name) => built.has(name));
+  return {
+    bucket,
+    offPages: bucket.filter((name) => !local.has(name)),
+    missing: references.host.filter((name) => !built.has(name)),
+  };
 };
 
 /** The files the bucket does not hold yet. File names carry a content hash, so a present key is never stale. */
