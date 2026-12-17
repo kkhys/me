@@ -155,3 +155,34 @@ export const parseObjectList = (
   }
   return { keys, nextContinuationToken };
 };
+
+/** The address a deployed page uses for one raster file of the assets directory. */
+export const imageHostUrl = (name: string, assetsDir = "_astro"): string =>
+  `${IMAGE_HOST}/${assetsDir}/${encodeURIComponent(name)}`;
+
+export interface WarmTally {
+  /** Already in the edge cache (`HIT`, or a stale copy being refreshed). */
+  cached: number;
+  /** Fetched from the bucket by this request, which is what puts it in the cache. */
+  filled: number;
+  /** Answered, but not from or into the cache (`BYPASS`, `DYNAMIC`, no header): the host is not caching. */
+  uncached: number;
+  /** No answer, or an error status. */
+  failed: number;
+}
+
+/**
+ * What warming did, from the `cf-cache-status` of each answer (`undefined`
+ * for a request that failed, `""` for an answer without the header).
+ */
+export const tallyWarm = (statuses: Iterable<string | undefined>): WarmTally => {
+  const tally: WarmTally = { cached: 0, filled: 0, uncached: 0, failed: 0 };
+  for (const status of statuses) {
+    if (status === undefined) tally.failed += 1;
+    else if (["HIT", "STALE", "UPDATING", "REVALIDATED"].includes(status.toUpperCase())) {
+      tally.cached += 1;
+    } else if (["MISS", "EXPIRED"].includes(status.toUpperCase())) tally.filled += 1;
+    else tally.uncached += 1;
+  }
+  return tally;
+};

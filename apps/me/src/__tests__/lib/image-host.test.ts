@@ -3,12 +3,14 @@ import {
   findImageReferences,
   IMAGE_HOST,
   imageAssetsPrefix,
+  imageHostUrl,
   imagesOnR2,
   isRasterAsset,
   missingFromBucket,
   parseObjectList,
   planImages,
   rasterContentType,
+  tallyWarm,
 } from "#/lib/image-host";
 
 describe("isRasterAsset", () => {
@@ -208,5 +210,27 @@ describe("parseObjectList", () => {
     expect(() =>
       parseObjectList("<ListBucketResult><IsTruncated>true</IsTruncated></ListBucketResult>"),
     ).toThrow("continuation token");
+  });
+});
+
+describe("imageHostUrl", () => {
+  it("is the address a deployed page uses", () => {
+    expect(imageHostUrl("01.abc_Z1.avif")).toBe(`${IMAGE_HOST}/_astro/01.abc_Z1.avif`);
+  });
+
+  it("encodes the name and takes another assets directory", () => {
+    expect(imageHostUrl("a b&c.jpg", "assets")).toBe(`${IMAGE_HOST}/assets/a%20b%26c.jpg`);
+  });
+});
+
+describe("tallyWarm", () => {
+  it("sorts the answers by what the cache did", () => {
+    expect(
+      tallyWarm(["MISS", "HIT", "hit", "EXPIRED", "REVALIDATED", "DYNAMIC", "", undefined]),
+    ).toEqual({ cached: 3, filled: 2, uncached: 2, failed: 1 });
+  });
+
+  it("counts nothing for no answers", () => {
+    expect(tallyWarm([])).toEqual({ cached: 0, filled: 0, uncached: 0, failed: 0 });
   });
 });

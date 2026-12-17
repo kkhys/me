@@ -9,9 +9,11 @@ import { type NoteImageAlt, noteImageAlt } from "#/features/notes/utils/image-al
 interface Props {
   images: NoteImage[];
   alts?: NoteImageAlt[] | undefined;
+  /** The first image is fetched at once and ahead of the rest: for a note at the top of its page. */
+  priority?: boolean | undefined;
 }
 
-const { images, alts } = Astro.props;
+const { images, alts, priority = false } = Astro.props;
 
 const WIDTHS = [320, 640, 1280];
 
@@ -57,7 +59,7 @@ const frames = await Promise.all(
       </Fragment>
     )}
     <div class="track" data-gallery-track>
-      {frames.map(({ src, alt, zoomSrcset }) => (
+      {frames.map(({ src, alt, zoomSrcset }, index) => (
         <div
           class="frame"
           style={`aspect-ratio: ${src.width} / ${src.height}`}
@@ -70,6 +72,7 @@ const frames = await Promise.all(
             widths={WIDTHS}
             sizes="(min-width: 640px) 640px, 100vw"
             radius="8px"
+            priority={priority && index === 0}
             framed
           />
           {/* A real button over the image, so the zoom is reachable by keyboard

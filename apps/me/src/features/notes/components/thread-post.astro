@@ -39,6 +39,12 @@ interface Props {
   isFollowed?: boolean;
   /** Prints the time of day next to the linked date (the blog's note card). */
   showTime?: boolean;
+  /**
+   * This post is at the top of its page, so its first image is likely the
+   * largest thing in the first viewport: fetch it eagerly and first. Not
+   * handed on to the replies.
+   */
+  priority?: boolean | undefined;
 }
 
 const {
@@ -50,6 +56,7 @@ const {
   indexable = false,
   isFollowed = false,
   showTime = false,
+  priority = false,
 } = Astro.props;
 
 const isComment = !!note.data.comment;
@@ -108,7 +115,7 @@ const avatarMeta = indexable
                         <Content />
                     </div>
                     {!hideTag && tag && <TagLink tag={tag} />}
-                    <NoteImages images={images} alts={note.data.images} />
+                    <NoteImages images={images} alts={note.data.images} priority={priority} />
                     {!hideLinkCard && firstExternalLink && (
                         <div class="post-link-card">
                             <LinkCard href={firstExternalLink} />
