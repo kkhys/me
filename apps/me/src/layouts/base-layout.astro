@@ -9,6 +9,7 @@ import SiteFooter from "#/components/ui/site-footer.astro";
 import SiteNav from "#/components/ui/site-nav.astro";
 import SearchButton from "#/features/search/components/search-button.astro";
 import SearchDialog from "#/features/search/components/search-dialog.astro";
+import { IMAGE_HOST, imagesOnR2 } from "#/lib/image-host";
 
 interface Props {
   class?: string;
@@ -18,11 +19,16 @@ interface Props {
 }
 
 const { class: className, showFooter = true, searchLabel } = Astro.props;
+
+// A deploy build's images come from another host: opening that connection
+// early hides its handshake from the first image.
+const preconnectImageHost = imagesOnR2(process.env);
 ---
 
 <html lang="ja">
 <head>
   <HeadMeta />
+  {preconnectImageHost && <link rel="preconnect" href={IMAGE_HOST} />}
 
   <Umami websiteId='80a06017-d3fc-4362-ae8a-d5de251c3ef5' domains='kkhys.me' />
 

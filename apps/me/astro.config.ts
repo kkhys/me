@@ -11,6 +11,7 @@ import { getFeatures } from "./src/config/feature";
 import { useFixtureData } from "./src/features/art/config/content-path";
 import { isLaterFeedPage } from "./src/features/notes/utils/routes";
 import { verifyPagefindIndex } from "./src/features/search/verify-index";
+import { imageAssetsPrefix, imagesOnR2 } from "./src/lib/image-host";
 import { expressiveCodeOptions } from "./src/lib/expressive-code";
 import rehypeBudoux from "./src/lib/rehype-budoux";
 import rehypeMermaidCached from "./src/lib/rehype-mermaid-cached";
@@ -53,6 +54,9 @@ export default defineConfig({
     // CPU-bound: 8 pages at a time took a cold build from 1m36s to 21s with
     // identical output.
     concurrency: 8,
+    // A deploy build points raster images at the R2 bucket; see
+    // src/lib/image-host.ts.
+    ...(imagesOnR2(process.env) && { assetsPrefix: imageAssetsPrefix() }),
   },
   prefetch: {
     defaultStrategy: "viewport",

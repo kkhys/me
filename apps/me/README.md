@@ -43,21 +43,21 @@ The `/photos` photos come from the private `photos-content` submodule (`photos/<
 
 Run from this directory, or prefix with `pnpm --filter @kkhys/me`:
 
-| Command                       | Description                                |
-| ----------------------------- | ------------------------------------------ |
-| `pnpm dev`                    | Start development server                   |
-| `pnpm build`                  | Production build (static)                  |
-| `pnpm preview`                | Preview production build locally           |
-| `pnpm check`                  | Astro check + `tsc --noEmit`               |
-| `pnpm lint` / `pnpm lint:fix` | Check / auto-fix with oxlint + oxfmt       |
-| `pnpm test` / `pnpm coverage` | Run unit tests / with coverage             |
-| `pnpm all`                    | build + check + lint:fix + test + coverage |
-| `pnpm astro`                  | Run the Astro CLI directly                 |
-| `pnpm playwright-install`     | Install Chromium for Mermaid rendering     |
-| `pnpm render:mermaid`         | Pre-render Mermaid diagrams to SVG cache   |
-| `pnpm create:entry`           | Scaffold a new blog post                   |
-| `pnpm notes:link-metadata`    | Resolve note link-card metadata into cache |
-| `pnpm deploy`                 | Build and deploy to Cloudflare Pages       |
+| Command                       | Description                                 |
+| ----------------------------- | ------------------------------------------- |
+| `pnpm dev`                    | Start development server                    |
+| `pnpm build`                  | Production build (static)                   |
+| `pnpm preview`                | Preview production build locally            |
+| `pnpm check`                  | Astro check + `tsc --noEmit`                |
+| `pnpm lint` / `pnpm lint:fix` | Check / auto-fix with oxlint + oxfmt        |
+| `pnpm test` / `pnpm coverage` | Run unit tests / with coverage              |
+| `pnpm all`                    | build + check + lint:fix + test + coverage  |
+| `pnpm astro`                  | Run the Astro CLI directly                  |
+| `pnpm playwright-install`     | Install Chromium for Mermaid rendering      |
+| `pnpm render:mermaid`         | Pre-render Mermaid diagrams to SVG cache    |
+| `pnpm create:entry`           | Scaffold a new blog post                    |
+| `pnpm notes:link-metadata`    | Resolve note link-card metadata into cache  |
+| `pnpm deploy`                 | Build, upload images to R2, deploy to Pages |
 
 ## Project Structure
 
@@ -94,7 +94,7 @@ Blog posts are organized by date (`me-content/blog/YYYY-MM-DD/index.mdx`) and ca
 
 ## Deployment
 
-Built and deployed locally to [Cloudflare Pages](https://pages.cloudflare.com/) via `pnpm deploy`; me is not deployed from CI. A note composed in studio goes live with the same deploy, which studio runs when its Deploy checkbox is on.
+Built and deployed locally to [Cloudflare Pages](https://pages.cloudflare.com/) via `pnpm deploy`; me is not deployed from CI. Raster images go to an R2 bucket served at assets.kkhys.me (a Pages site holds 20,000 files), which needs `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID` and `R2_SECRET_ACCESS_KEY` in `apps/me/.env`. A note composed in studio goes live with the same deploy, which studio runs when its Deploy checkbox is on.
 
 ## License
 
