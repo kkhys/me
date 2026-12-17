@@ -1,6 +1,7 @@
 import fetchSiteMetadata, { type Metadata } from "fetch-site-metadata";
 import { parseHTML } from "linkedom";
 import { isRasterImage } from "./image-signature";
+import { downloadImage, keepForImageStep } from "./remote-image-store";
 
 export type { Metadata };
 
@@ -52,26 +53,15 @@ const isSvgSrc = (src: string): boolean => {
 // HTML (e.g. a bot-protection challenge page) to non-browser clients. sharp then
 // fails with "Could not process image metadata" and crashes the whole build, so
 // we sniff the leading bytes and only keep images sharp can actually decode.
+// The whole image is downloaded, not just its signature: Astro's image step
+// reads these bytes instead of asking the host a second time, where a timeout
+// would fail the build.
 const isProcessableImage = async (src: string): Promise<boolean> => {
-  try {
-    const response = await fetch(src, { headers: { accept: "image/*" } });
-    if (!response.ok || !response.body) return false;
+  const bytes = await downloadImage(src);
+  if (!bytes || !isRasterImage(bytes)) return false;
 
-    const reader = response.body.getReader();
-    const bytes: number[] = [];
-    while (bytes.length < 16) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      // Only the signature bytes are needed; spreading a whole multi-KB chunk
-      // into push() can blow the argument-count limit.
-      if (value) bytes.push(...value.subarray(0, 16 - bytes.length));
-    }
-    await reader.cancel();
-
-    return isRasterImage(new Uint8Array(bytes));
-  } catch {
-    return false;
-  }
+  keepForImageStep(src, bytes);
+  return true;
 };
 
 // Astro only optimizes remote images matching `image.remotePatterns` (https

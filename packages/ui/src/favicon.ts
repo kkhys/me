@@ -1,5 +1,6 @@
 import { Buffer } from "node:buffer";
 import { isIcoImage, isRasterImage, isSvgDocument } from "./image-signature";
+import { downloadImage, keepForImageStep } from "./remote-image-store";
 
 /**
  * Favicon resolved at build time for a link card.
@@ -36,23 +37,20 @@ const inline = (mime: string, bytes: Uint8Array): Favicon => ({
 // (suppressAdditionalRequest), and declared icons can 404 or serve HTML, so
 // verify the bytes here; anything dubious degrades to the globe fallback.
 const resolve = async (url: string): Promise<Favicon> => {
-  try {
-    const src = toHttps(url);
-    const response = await fetch(src, { headers: { accept: "image/*" } });
-    if (!response.ok) return NONE;
+  const src = toHttps(url);
+  const bytes = await downloadImage(src);
+  if (!bytes || bytes.length === 0) return NONE;
 
-    const bytes = new Uint8Array(await response.arrayBuffer());
-    if (bytes.length === 0) return NONE;
-
-    if (isRasterImage(bytes)) return { kind: "remote", src };
-
-    if (bytes.length > MAX_INLINE_BYTES) return NONE;
-    if (isIcoImage(bytes)) return inline("image/x-icon", bytes);
-    if (isSvgDocument(bytes)) return inline("image/svg+xml", bytes);
-    return NONE;
-  } catch {
-    return NONE;
+  if (isRasterImage(bytes)) {
+    // Astro's image step reads these bytes instead of asking the host again.
+    keepForImageStep(src, bytes);
+    return { kind: "remote", src };
   }
+
+  if (bytes.length > MAX_INLINE_BYTES) return NONE;
+  if (isIcoImage(bytes)) return inline("image/x-icon", bytes);
+  if (isSvgDocument(bytes)) return inline("image/svg+xml", bytes);
+  return NONE;
 };
 
 export const getFavicon = async (url: string): Promise<Favicon> => {

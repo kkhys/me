@@ -4,6 +4,7 @@ import mdx from "@astrojs/mdx";
 import react from "@astrojs/react";
 import sitemap from "@astrojs/sitemap";
 import type { AstroIntegration } from "astro";
+import { installRemoteImageFetch } from "@kkhys/ui/remote-image-store";
 import { defineConfig, envField } from "astro/config";
 import expressiveCode from "astro-expressive-code";
 import pagefind from "astro-pagefind";
@@ -37,6 +38,19 @@ const featureRoutes: AstroIntegration = {
   },
 };
 
+// Link cards store the remote images they validated while rendering; Astro's
+// image step then reads them from that store instead of asking each host
+// again, where one timeout would fail the build. Installed up front because
+// a build that renders nothing new still revalidates the stored images.
+const remoteImageStore: AstroIntegration = {
+  name: "remote-image-store",
+  hooks: {
+    "astro:build:start": () => {
+      installRemoteImageFetch();
+    },
+  },
+};
+
 export default defineConfig({
   site: "https://kkhys.me",
   integrations: [
@@ -47,6 +61,7 @@ export default defineConfig({
     pagefind(),
     verifyPagefindIndex(),
     featureRoutes,
+    remoteImageStore,
   ],
   build: {
     format: "file",

@@ -27,7 +27,8 @@
     "./toc-observer": "./src/toc-observer.ts",
     "./icons/*": "./src/icons/*",
     "./paginated-guard.astro": "./src/paginated-guard.astro",
-    "./link-metadata": "./src/link-metadata.ts"
+    "./link-metadata": "./src/link-metadata.ts",
+    "./remote-image-store": "./src/remote-image-store.ts"
   },
   "scripts": {
     "check": "tsc --noEmit",

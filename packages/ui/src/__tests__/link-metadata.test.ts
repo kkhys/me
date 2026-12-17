@@ -316,6 +316,7 @@ describe("createMetadataFetcher", () => {
     });
 
     it("scrapes a URL the preload does not cover", async () => {
+      stubNetwork();
       vi.mocked(await fetched()).mockResolvedValue(SITE);
       const getMetadata = createMetadataFetcher({
         enabled: true,
