@@ -17,8 +17,16 @@
  *    from an earlier deploy (or a rollback) keeps its images
  * 4. `wrangler pages deploy` a hard-linked copy of `dist` without the images
  *    that moved, so `dist` itself stays whole for the next incremental build
+ * 5. warm the edge cache: request every image this deploy uploaded once
+ *    through the image host, so the first reader of a new page does not wait
+ *    for the edge to fetch it from the bucket
  *
  * The bucket is written before Pages, so no page is live ahead of its images.
+ *
+ * Warming fills the cache of the Cloudflare location nearest this machine
+ * (and its upper tier, when tiered caching is on for the zone), not of every
+ * location, and an image nobody asks for leaves the cache again in time.
+ * It never fails a deploy: the site is already live when it runs.
  *
  * The bucket is reached through its S3 API, signed by aws4fetch: wrangler
  * uploads one object per process and cannot list a bucket. That needs an R2
@@ -30,6 +38,8 @@
  *
  * Usage: `pnpm --filter @kkhys/me run deploy [--dry-run]` (`pnpm deploy:me` from the repo root)
  * `--dry-run` builds and reports what it would upload, and changes nothing.
+ * `--warm-all` warms every image the build keeps in the bucket, not only the
+ * ones this deploy uploaded (after the cache was purged, or to refill it).
  */
 
 import { spawnSync } from "node:child_process";
@@ -41,11 +51,13 @@ import {
   findImageReferences,
   IMAGE_HOST,
   type ImageReferences,
+  imageHostUrl,
   isRasterAsset,
   missingFromBucket,
   parseObjectList,
   planImages,
   rasterContentType,
+  tallyWarm,
 } from "../src/lib/image-host";
 
 const APP_DIR = fileURLToPath(new URL("..", import.meta.url));
@@ -56,10 +68,13 @@ const PAGES_PROJECT = "me";
 const DEFAULT_BUCKET = "kkhys-me-assets";
 const PAGES_FILE_LIMIT = 20_000;
 const UPLOAD_CONCURRENCY = 16;
+const WARM_CONCURRENCY = 16;
+const WARM_TIMEOUT_MS = 30_000;
 const CACHE_CONTROL = "public, max-age=31536000, immutable";
 const TEXT_FILE = /\.(?:html|css|js|mjs|json|xml|txt|webmanifest)$/u;
 
 const dryRun = process.argv.includes("--dry-run");
+const warmAll = process.argv.includes("--warm-all");
 
 const requireEnv = (name: string): string => {
   const value = process.env[name];
@@ -142,6 +157,46 @@ const upload = async (names: string[]): Promise<void> => {
   await Promise.all(Array.from({ length: UPLOAD_CONCURRENCY }, worker));
 };
 
+/**
+ * Requests each image once through the image host, which makes the edge fetch
+ * it from the bucket and keep it. The body is read to the end: an answer cut
+ * short may not be stored. Nothing here throws, since the deploy is done.
+ */
+const warm = async (names: string[]): Promise<void> => {
+  if (names.length === 0) return;
+  console.log(`[deploy] warming ${names.length} image(s) on ${IMAGE_HOST}`);
+  const statuses: (string | undefined)[] = [];
+  let next = 0;
+  const worker = async (): Promise<void> => {
+    while (next < names.length) {
+      const name = names[next++];
+      if (name === undefined) return;
+      try {
+        const response = await fetch(imageHostUrl(name, ASSETS_DIR), {
+          signal: AbortSignal.timeout(WARM_TIMEOUT_MS),
+        });
+        await response.arrayBuffer();
+        statuses.push(response.ok ? (response.headers.get("cf-cache-status") ?? "") : undefined);
+      } catch {
+        statuses.push(undefined);
+      }
+      if (statuses.length % 500 === 0) {
+        console.log(`[deploy] warmed ${statuses.length} / ${names.length}`);
+      }
+    }
+  };
+  await Promise.all(Array.from({ length: WARM_CONCURRENCY }, worker));
+  const { cached, filled, uncached, failed } = tallyWarm(statuses);
+  console.log(
+    `[deploy] warmed: ${filled} put in the edge cache, ${cached} already there, ${uncached} not cached, ${failed} failed`,
+  );
+  if (uncached > 0) {
+    console.warn(
+      `[deploy] ${IMAGE_HOST} answered ${uncached} image(s) without caching them: check the cache settings of the zone`,
+    );
+  }
+};
+
 /** `dist` without the images that moved to the bucket, as hard links: nothing is copied, and `dist` is left alone. */
 const stage = (files: string[], offPages: Set<string>): number => {
   rmSync(STAGING, { recursive: true, force: true });
@@ -198,9 +253,10 @@ if (pagesCount > PAGES_FILE_LIMIT) {
 }
 
 if (dryRun) {
-  console.log("[deploy] dry run: nothing uploaded, nothing deployed");
+  console.log("[deploy] dry run: nothing uploaded, nothing deployed, nothing warmed");
 } else {
   await upload(missing);
   stage(files, new Set(plan.offPages));
   run("pnpm", ["exec", "wrangler", "pages", "deploy", STAGING, `--project-name=${PAGES_PROJECT}`]);
+  await warm(warmAll ? plan.bucket : missing);
 }
