@@ -4,7 +4,7 @@ import JsonLd from "@kkhys/seo/json-ld.astro";
 import NoteHeader from "#/features/notes/components/note-header.astro";
 import PaginatedFeed from "#/features/notes/components/paginated-feed.astro";
 import ThreadPost from "#/features/notes/components/thread-post.astro";
-import { PAGE_SIZE, SITE_OWNER_SLUG, TITLE } from "#/features/notes/config/constants";
+import { PAGE_SIZE, PRIORITY_POSTS, SITE_OWNER_SLUG, TITLE } from "#/features/notes/config/constants";
 import { getAllTags, getNotesByTag } from "#/features/notes/utils/note";
 import { tagPath } from "#/features/notes/utils/routes";
 import { getAuthorInfo } from "#/features/notes/utils/user";
@@ -63,11 +63,12 @@ const description = `「${tag}」タグが付けられた${totalPosts}件のノ�
       </div>
     )}
     {
-      page.data.map(({ main, comments }) => (
+      page.data.map(({ main, comments }, index) => (
         <ThreadPost
           note={main}
           comments={comments}
           hideTag={true}
+          priority={isFirstPage && index < PRIORITY_POSTS}
         />
       ))
     }

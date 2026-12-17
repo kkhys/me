@@ -15,6 +15,7 @@ import { imageAssetsPrefix, imagesOnR2 } from "./src/lib/image-host";
 import { expressiveCodeOptions } from "./src/lib/expressive-code";
 import rehypeBudoux from "./src/lib/rehype-budoux";
 import rehypeMermaidCached from "./src/lib/rehype-mermaid-cached";
+import rehypePriorityImage from "./src/lib/rehype-priority-image";
 import rehypeSlugWithCustomId from "./src/lib/rehype-slug-with-custom-id";
 import remarkBlockQuoteAlert from "./src/lib/remark-blockquote-alert";
 import remarkFootnoteTitle from "./src/lib/remark-footnote-title";
@@ -78,7 +79,13 @@ export default defineConfig({
         footnoteBackLabel: "戻る",
         footnoteLabelTagName: "hr",
       },
-      rehypePlugins: [rehypeSlugWithCustomId, rehypeMermaidCached, rehypeBudoux],
+      rehypePlugins: [
+        rehypeSlugWithCustomId,
+        rehypeMermaidCached,
+        // Before BudouX, which adds characters to the text it counts.
+        rehypePriorityImage,
+        rehypeBudoux,
+      ],
     }),
   },
   image: {
