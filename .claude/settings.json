@@ -1,6 +1,11 @@
 {
   "enabledMcpjsonServers": ["astro-docs"],
   "permissions": {
-    "allow": ["mcp__astro-docs__*"]
+    "allow": [
+      "mcp__astro-docs__*",
+      "Bash(git -C /Users/kkhys/projects/github.com/kkhys/me pull --ff-only)",
+      "Bash(pnpm -C /Users/kkhys/projects/github.com/kkhys/me deploy:trends)",
+      "Bash(git -C /Users/kkhys/projects/github.com/kkhys/me push origin main)"
+    ]
   }
 }

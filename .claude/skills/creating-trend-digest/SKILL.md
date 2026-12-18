@@ -264,6 +264,18 @@ recovery step. Never checkout, stash, or force anything:
    empty (dirt elsewhere in the repo is fine — only this file gets committed)
 4. `git -C $REPO pull --ff-only` succeeds
 
+Run each of these four as its own Bash call, with the resolved path written
+out literally (`git -C /Users/.../me pull --ff-only`) — no shell variable, no
+`&&` chain, no other step in the same call. The same holds for the commit,
+deploy and push commands below. The scheduled run is unattended: a call
+that bundles a pull on main with other work, or that writes a script with a
+heredoc and runs it, stops at a permission prompt nobody is there to answer
+(the 2026-12-18 run waited 26 minutes on one). The allow rules in
+`.claude/settings.json` match only the plain single-command form.
+
+Write the digest file with the Write tool. Do not generate it through a
+script written by Bash (`cat > build.py <<'EOF' ...` then `python3 build.py`).
+
 Write `$REPO/apps/trends/src/content/runs/<date>.json` in this shape:
 
 ```json
