@@ -303,7 +303,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         detail: "42rem をフルに使う。",
         values: ["padding-inline: 1rem", "@media (width >= 640px) { padding-inline: 0 }"],
         evidence: [
-          at("apps/me/src/layouts/base-layout.astro", 84),
+          at("apps/me/src/layouts/base-layout.astro", 92),
           at("apps/me/src/components/ui/site-footer.astro", 24),
           at("apps/trends/src/components/digest-view.astro", 94),
         ],
@@ -312,7 +312,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         rule: "ブレークポイントは 640 / 768 / 1280px の 3 段。range syntax で書く",
         values: ["(width >= 640px)", "(width >= 768px)", "(width >= 1280px)"],
         evidence: [
-          at("apps/me/src/layouts/base-layout.astro", 90),
+          at("apps/me/src/layouts/base-layout.astro", 98),
           at("apps/me/src/pages/art/index.astro", 183),
         ],
       },
@@ -386,7 +386,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         rule: "JS 無効時は noscript でブラーを解く。全レイアウトが BlurLoadNoscript を置く",
         evidence: [
           at("packages/ui/src/blur-load-noscript.astro", 8),
-          at("apps/me/src/layouts/base-layout.astro", 34),
+          at("apps/me/src/layouts/base-layout.astro", 42),
         ],
       },
       {
@@ -655,7 +655,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
           "ダーク環境での白フラッシュ防止。同じコメントが 4 アプリにある。lang は文書の言語に合わせる(lgtm は en)。",
         values: ['<meta name="color-scheme" content="light dark">'],
         evidence: [
-          at("apps/me/src/layouts/base-layout.astro", 25),
+          at("apps/me/src/layouts/base-layout.astro", 31),
           at("apps/lgtm/src/layouts/layout.astro", 28),
           at("apps/trends/src/layouts/base-layout.astro", 24),
         ],
@@ -669,7 +669,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
           "manifest.webmanifest",
         ],
         evidence: [
-          at("apps/me/src/layouts/base-layout.astro", 30),
+          at("apps/me/src/layouts/base-layout.astro", 38),
           at("apps/trends/src/layouts/base-layout.astro", 28),
         ],
       },
@@ -694,7 +694,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         rule: "Umami は websiteId と domains を対で渡す。イベント名は kebab-case、計測対象はナビと検索だけ",
         values: ["data-umami-event", "data-umami-event-label"],
         evidence: [
-          at("apps/me/src/layouts/base-layout.astro", 27),
+          at("apps/me/src/layouts/base-layout.astro", 35),
           at("apps/me/src/components/ui/site-nav.astro", 19),
         ],
       },

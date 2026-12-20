@@ -106,7 +106,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
         values: ['<SkipLink label="本文へ移動" />', '<main id="main">'],
         evidence: [
           at("packages/ui/src/skip-link.astro", 15),
-          at("apps/me/src/layouts/base-layout.astro", 43),
+          at("apps/me/src/layouts/base-layout.astro", 51),
           at("apps/lgtm/src/layouts/layout.astro", 35),
           at("apps/trends/src/layouts/base-layout.astro", 33),
         ],
@@ -121,7 +121,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
         rule: "html lang は文書の言語。日本語サイトは ja、英語だけの lgtm は en",
         detail: "lgtm の法務ページは日本語版があるので、レイアウトが lang を prop で受ける。",
         evidence: [
-          at("apps/me/src/layouts/base-layout.astro", 23),
+          at("apps/me/src/layouts/base-layout.astro", 29),
           at("apps/lgtm/src/layouts/layout.astro", 25),
           at("apps/lgtm/src/components/legal-page.astro", 27),
         ],
@@ -131,7 +131,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
         detail:
           "レイアウトが main を持つのが基本形。trends はページ側(digest-view、About、Archive)が持つ。",
         evidence: [
-          at("apps/me/src/layouts/base-layout.astro", 46),
+          at("apps/me/src/layouts/base-layout.astro", 54),
           at("apps/trends/src/components/digest-view.astro", 35),
           at("apps/trends/src/pages/archive.astro", 14),
         ],
@@ -233,7 +233,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
         rule: "JS 無効でも画像が見えるよう、全レイアウトが BlurLoadNoscript でぼかしを解く",
         evidence: [
           at("packages/ui/src/blur-load-noscript.astro", 11),
-          at("apps/me/src/layouts/base-layout.astro", 34),
+          at("apps/me/src/layouts/base-layout.astro", 42),
         ],
       },
       {
