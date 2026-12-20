@@ -128,7 +128,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         rule: "スクロール駆動アニメーションは端フェードのマスクにだけ使う",
         detail: "時間ベースの演出には使わない。横スクロールするテーブルとカテゴリナビの 2 箇所。",
         evidence: [
-          at("apps/me/src/styles/prose.css", 200),
+          at("apps/me/src/styles/prose.css", 199),
           at("apps/me/src/features/blog/components/ui/category-navigation.astro", 42),
         ],
       },
@@ -212,7 +212,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         evidence: [
           at("packages/styles/base.css", 47),
           at("packages/styles/base.css", 62),
-          at("apps/me/src/layouts/blog-layout.astro", 114),
+          at("apps/me/src/layouts/blog-layout.astro", 115),
           at("apps/trends/src/components/item-row.astro", 33),
         ],
       },
@@ -320,7 +320,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         rule: "右サイドバー(目次)は 1280px 以上でのみ fixed で出す",
         values: ["position: fixed", "top: 13rem", "right: 2rem"],
         evidence: [
-          at("apps/me/src/layouts/blog-layout.astro", 168),
+          at("apps/me/src/layouts/blog-layout.astro", 169),
           at("apps/trends/src/components/digest-view.astro", 76),
           at("apps/me/src/features/blog/components/ui/toc.astro", 40),
         ],
@@ -331,7 +331,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
           "margin / padding / gap でトークンと一致する値は var(--space-*) で書く。0.125rem や 2.5rem のようにトークンのない値だけ生 rem。",
         values: ["--space-1: 0.25rem", "--space-3: 0.75rem", "--space-8: 2rem", "--space-12: 3rem"],
         evidence: [
-          at("apps/me/src/layouts/blog-layout.astro", 288),
+          at("apps/me/src/layouts/blog-layout.astro", 289),
           at("apps/me/src/features/notes/components/thread-post.astro", 233),
         ],
       },
@@ -500,7 +500,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         evidence: [
           at("apps/me/src/components/ui/site-nav.astro", 127),
           at("apps/me/src/features/blog/components/ui/pagination.astro", 159),
-          at("apps/me/src/layouts/blog-layout.astro", 216),
+          at("apps/me/src/layouts/blog-layout.astro", 217),
         ],
       },
       {
@@ -717,7 +717,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         evidence: [
           at("packages/styles/tokens.css", 46),
           at("apps/me/src/styles/global.css", 34),
-          at("apps/me/src/styles/prose.css", 236),
+          at("apps/me/src/styles/prose.css", 235),
         ],
       },
       {
