@@ -7,6 +7,7 @@ import SkipLink from "@kkhys/ui/skip-link.astro";
 import BaseSEO from "#/components/seo/base-seo.astro";
 import SiteFooter from "#/components/ui/site-footer.astro";
 import SiteNav from "#/components/ui/site-nav.astro";
+import { siteConfig } from "#/config/site";
 import SearchButton from "#/features/search/components/search-button.astro";
 import SearchDialog from "#/features/search/components/search-dialog.astro";
 import { IMAGE_HOST, imagesOnR2 } from "#/lib/image-host";
@@ -28,6 +29,7 @@ const preconnectImageHost = imagesOnR2(process.env);
 <html lang="ja">
 <head>
   <HeadMeta />
+  <link rel="alternate" type="application/rss+xml" title={siteConfig.title} href="/rss.xml" />
   {preconnectImageHost && <link rel="preconnect" href={IMAGE_HOST} />}
 
   <Umami websiteId='80a06017-d3fc-4362-ae8a-d5de251c3ef5' domains='kkhys.me' />
