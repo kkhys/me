@@ -1,6 +1,7 @@
 ---
 import type { InferEntrySchema } from "astro:content";
 import type { MarkdownHeading } from "astro";
+import Budoux from "@kkhys/ui/budoux.astro";
 import { emojiSvg } from "#/components/emoji-svg";
 import SEO from "#/components/seo/seo.astro";
 import EmojiEyeCatch from "#/components/ui/emoji-eye-catch.astro";
@@ -105,7 +106,7 @@ const pagefindCategoryFilter = buildCategoryFilter(category);
           <span class="draft-badge">Draft</span>
       )}
     </div>
-    <h1 class="post-title" data-pagefind-body data-pagefind-meta={pagefindTitleMeta}>{title}</h1>
+    <Budoux><h1 class="post-title" data-pagefind-body data-pagefind-meta={pagefindTitleMeta}>{title}</h1></Budoux>
     <div class="post-meta">
       {updatedInfo ? (
         <button

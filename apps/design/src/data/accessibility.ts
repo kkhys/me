@@ -161,7 +161,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
         detail:
           "lgtm の一覧・詳細は SiteHeader の heading がその形。lgtm の法務ページはタイトルを h1 として描く。me の /notes はスレッドとタグの戻るボタン横のタイトルを h1 にする。",
         evidence: [
-          at("apps/me/src/layouts/blog-layout.astro", 108),
+          at("apps/me/src/layouts/blog-layout.astro", 109),
           at("apps/me/src/features/notes/components/note-header.astro", 25),
           at("apps/trends/src/components/digest-hero.astro", 15),
           at("packages/ui/src/site-header.astro", 47),
