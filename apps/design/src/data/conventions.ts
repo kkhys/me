@@ -128,7 +128,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         rule: "スクロール駆動アニメーションは端フェードのマスクにだけ使う",
         detail: "時間ベースの演出には使わない。横スクロールするテーブルとカテゴリナビの 2 箇所。",
         evidence: [
-          at("apps/me/src/styles/prose.css", 200),
+          at("apps/me/src/styles/prose.css", 199),
           at("apps/me/src/features/blog/components/ui/category-navigation.astro", 42),
         ],
       },
@@ -717,7 +717,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         evidence: [
           at("packages/styles/tokens.css", 46),
           at("apps/me/src/styles/global.css", 34),
-          at("apps/me/src/styles/prose.css", 236),
+          at("apps/me/src/styles/prose.css", 235),
         ],
       },
       {

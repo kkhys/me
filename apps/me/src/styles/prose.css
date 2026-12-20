@@ -141,7 +141,6 @@
 .prose blockquote {
   border-left: 2px solid light-dark(var(--uchu-gray-2), var(--uchu-gray-9));
   padding-left: var(--space-6);
-  font-style: italic;
 }
 
 .prose ul {
