@@ -507,17 +507,6 @@ const description = "仕事と暮らしで使っているモノの一覧です�
     transform: scale(0.98);
   }
 
-  /* The frame clips the photo, so the zoom stays inside the square. */
-  .thing-link :global(img) {
-    transition: transform 0.2s;
-  }
-
-  @media (hover: hover) {
-    .thing-link:hover :global(img) {
-      transform: scale(1.05);
-    }
-  }
-
   .thing-caption {
     display: grid;
     min-width: 0;
