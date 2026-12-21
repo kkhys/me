@@ -10,13 +10,43 @@ export const countByCategory = <T extends { category: string }>(items: readonly 
   return counts;
 };
 
-export const assertSquarePhotos = (
-  items: readonly { id: string; image: { width: number; height: number } }[],
+/**
+ * Pairs each thing with the photo named after its id (`<id>.jpg`), from an
+ * eager `import.meta.glob` of the photo directory. Throws for a thing without
+ * a photo and for a photo that is not 1:1, the shape the grid tile and the
+ * viewer are laid out for.
+ */
+export const pairWithPhotos = <
+  T extends { id: string },
+  P extends { width: number; height: number },
+>(
+  things: readonly T[],
+  modules: Readonly<Record<string, { default: P }>>,
 ) => {
-  const ids = items.filter(({ image }) => image.width !== image.height).map(({ id }) => id);
-  if (ids.length > 0) {
-    throw new Error(`Thing images must be square (1:1): ${ids.join(", ")}`);
+  const photos = new Map(
+    Object.entries(modules).map(([path, module]) => [
+      path.slice(path.lastIndexOf("/") + 1, -".jpg".length),
+      module.default,
+    ]),
+  );
+
+  const pairs = things.flatMap((thing) => {
+    const photo = photos.get(thing.id);
+    return photo === undefined ? [] : [{ thing, photo }];
+  });
+  if (pairs.length < things.length) {
+    const missing = things.filter(({ id }) => !photos.has(id)).map(({ id }) => id);
+    throw new Error(`Things without a photo (<id>.jpg): ${missing.join(", ")}`);
   }
+
+  const lopsided = pairs
+    .filter(({ photo }) => photo.width !== photo.height)
+    .map(({ thing }) => thing.id);
+  if (lopsided.length > 0) {
+    throw new Error(`Thing photos must be square (1:1): ${lopsided.join(", ")}`);
+  }
+
+  return pairs;
 };
 
 /** Position as the viewer counter prints it: 1 → "01". */
