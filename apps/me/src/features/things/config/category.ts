@@ -6,6 +6,8 @@ export const thingCategories = [
   { slug: "desk", label: "デスク" },
   { slug: "camera", label: "カメラ" },
   { slug: "living", label: "暮らし" },
+  { slug: "kitchen", label: "キッチン" },
+  { slug: "training", label: "トレーニング" },
   { slug: "wear", label: "身につけるもの" },
 ] as const satisfies ThingCategory[];
 
