@@ -8,7 +8,7 @@ import { defaultOgImage } from "#/config/constant";
 import { getPublicBlogEntries } from "#/features/blog/utils/entry";
 import ThingViewer from "#/features/things/components/thing-viewer.astro";
 import { thingCategories } from "#/features/things/config/category";
-import { countByCategory, nonSquareIds } from "#/features/things/utils/gallery";
+import { assertSquarePhotos, countByCategory } from "#/features/things/utils/gallery";
 import BaseLayout from "#/layouts/base-layout.astro";
 
 const entry = await getEntry("things", "data");
@@ -17,12 +17,7 @@ if (!entry) {
   throw new Error("Things not found");
 }
 
-// The grid tile and the viewer both show the photo whole, which only lines up
-// when every photo is 1:1.
-const lopsided = nonSquareIds(entry.data);
-if (lopsided.length > 0) {
-  throw new Error(`Thing images must be square (1:1): ${lopsided.join(", ")}`);
-}
+assertSquarePhotos(entry.data);
 
 const postTitles = new Map(
   (await getPublicBlogEntries()).map(({ id, data }) => [id, data.title]),

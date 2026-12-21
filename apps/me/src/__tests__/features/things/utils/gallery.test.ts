@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
+  assertSquarePhotos,
   clampIndex,
   countByCategory,
   formatIndex,
   nearestIndex,
-  nonSquareIds,
   thingIdFromHash,
 } from "#/features/things/utils/gallery";
 
@@ -26,20 +26,22 @@ describe("countByCategory", () => {
   });
 });
 
-describe("nonSquareIds", () => {
-  it("is empty when every photo is 1:1", () => {
-    expect(nonSquareIds([{ id: "a", image: { width: 2000, height: 2000 } }])).toEqual([]);
-    expect(nonSquareIds([])).toEqual([]);
+describe("assertSquarePhotos", () => {
+  it("passes when every photo is 1:1", () => {
+    expect(() =>
+      assertSquarePhotos([{ id: "a", image: { width: 2000, height: 2000 } }]),
+    ).not.toThrow();
+    expect(() => assertSquarePhotos([])).not.toThrow();
   });
 
-  it("names the things with a landscape or portrait photo, in list order", () => {
-    expect(
-      nonSquareIds([
+  it("throws and names the things with a landscape or portrait photo, in list order", () => {
+    expect(() =>
+      assertSquarePhotos([
         { id: "landscape", image: { width: 2000, height: 1333 } },
         { id: "square", image: { width: 1333, height: 1333 } },
         { id: "portrait", image: { width: 1333, height: 2000 } },
       ]),
-    ).toEqual(["landscape", "portrait"]);
+    ).toThrow("Thing images must be square (1:1): landscape, portrait");
   });
 });
 

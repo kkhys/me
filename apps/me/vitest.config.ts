@@ -31,10 +31,10 @@ export default defineConfig({
         "src/features/notes/utils/image.ts",
       ],
       thresholds: {
-        lines: 98.11,
+        lines: 98.12,
         functions: 96.52,
-        branches: 94.98,
-        statements: 97.46,
+        branches: 95.01,
+        statements: 97.47,
         autoUpdate: true,
       },
     },
