@@ -10,8 +10,10 @@ export const countByCategory = <T extends { category: string }>(items: readonly 
   return counts;
 };
 
-/** Whether a photo is 1:1, the only shape the things page accepts. */
-export const isSquare = ({ width, height }: { width: number; height: number }) => width === height;
+/** Ids of the things whose photo is not 1:1, the only shape the things page accepts. */
+export const nonSquareIds = (
+  items: readonly { id: string; image: { width: number; height: number } }[],
+) => items.filter(({ image }) => image.width !== image.height).map(({ id }) => id);
 
 /** Position as the viewer counter prints it: 1 → "01". */
 export const formatIndex = (position: number) => String(position).padStart(2, "0");

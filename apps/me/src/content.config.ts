@@ -58,10 +58,7 @@ const bucketList = defineCollection({
 });
 
 // Things live in their own `things-content` submodule, next to their photos.
-const thingsDir =
-  process.env.USE_FIXTURE_DATA === "true"
-    ? "src/__fixtures__/content/things"
-    : "things-content/things";
+const thingsDir = useFixtureData() ? "src/__fixtures__/content/things" : "things-content/things";
 
 const things = defineCollection({
   loader: file(`${thingsDir}/data.yaml`),

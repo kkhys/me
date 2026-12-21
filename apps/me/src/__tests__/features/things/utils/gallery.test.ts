@@ -3,8 +3,8 @@ import {
   clampIndex,
   countByCategory,
   formatIndex,
-  isSquare,
   nearestIndex,
+  nonSquareIds,
   thingIdFromHash,
 } from "#/features/things/utils/gallery";
 
@@ -26,14 +26,20 @@ describe("countByCategory", () => {
   });
 });
 
-describe("isSquare", () => {
-  it("accepts a photo whose sides are equal", () => {
-    expect(isSquare({ width: 2000, height: 2000 })).toBe(true);
+describe("nonSquareIds", () => {
+  it("is empty when every photo is 1:1", () => {
+    expect(nonSquareIds([{ id: "a", image: { width: 2000, height: 2000 } }])).toEqual([]);
+    expect(nonSquareIds([])).toEqual([]);
   });
 
-  it("rejects a landscape or portrait photo", () => {
-    expect(isSquare({ width: 2000, height: 1333 })).toBe(false);
-    expect(isSquare({ width: 1333, height: 2000 })).toBe(false);
+  it("names the things with a landscape or portrait photo, in list order", () => {
+    expect(
+      nonSquareIds([
+        { id: "landscape", image: { width: 2000, height: 1333 } },
+        { id: "square", image: { width: 1333, height: 1333 } },
+        { id: "portrait", image: { width: 1333, height: 2000 } },
+      ]),
+    ).toEqual(["landscape", "portrait"]);
   });
 });
 

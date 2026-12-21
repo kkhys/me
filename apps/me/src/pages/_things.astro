@@ -8,7 +8,7 @@ import { defaultOgImage } from "#/config/constant";
 import { getPublicBlogEntries } from "#/features/blog/utils/entry";
 import ThingViewer from "#/features/things/components/thing-viewer.astro";
 import { thingCategories } from "#/features/things/config/category";
-import { countByCategory, isSquare } from "#/features/things/utils/gallery";
+import { countByCategory, nonSquareIds } from "#/features/things/utils/gallery";
 import BaseLayout from "#/layouts/base-layout.astro";
 
 const entry = await getEntry("things", "data");
@@ -19,7 +19,7 @@ if (!entry) {
 
 // The grid tile and the viewer both show the photo whole, which only lines up
 // when every photo is 1:1.
-const lopsided = entry.data.filter(({ image }) => !isSquare(image)).map(({ id }) => id);
+const lopsided = nonSquareIds(entry.data);
 if (lopsided.length > 0) {
   throw new Error(`Thing images must be square (1:1): ${lopsided.join(", ")}`);
 }
@@ -99,7 +99,7 @@ const description = "仕事と暮らしで使っているモノの一覧です�
               alt=""
               aspectRatio="1"
               widths={[320, 480, 640, 960]}
-              sizes="(min-width: 768px) 14rem, (min-width: 640px) 33vw, 50vw"
+              sizes="(min-width: 768px) 13.25rem, (min-width: 640px) min(33vw, 14rem), calc(50vw - 1.5rem)"
               radius="var(--radius-md)"
               framed
               priority={index < 4}
