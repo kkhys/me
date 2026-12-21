@@ -57,29 +57,29 @@ const bucketList = defineCollection({
   ),
 });
 
+const thingsDir = useFixtureData() ? "src/__fixtures__/content/things" : "things-content/things";
+
 const things = defineCollection({
-  loader: file(`${contentDir}/things/data.yaml`),
-  schema: ({ image }) =>
-    z
-      .array(
-        z.object({
-          // Doubles as the URL fragment and as part of a view-transition-name,
-          // so it has to be a CSS identifier.
-          id: z.string().regex(/^[a-z][a-z0-9-]*$/u),
-          name: z.string(),
-          brand: z.string().optional(),
-          category: z.enum(thingCategorySlugs),
-          // Relative to the data file, so a thing can reuse a blog post's photo.
-          image: image(),
-          note: z.string(),
-          // Slug of the blog post the thing appears in.
-          post: z.string().optional(),
-          url: z.url().optional(),
-        }),
-      )
-      .refine((items) => new Set(items.map(({ id }) => id)).size === items.length, {
-        message: "Thing ids must be unique",
+  loader: file(`${thingsDir}/data.yaml`),
+  schema: z
+    .array(
+      z.object({
+        // Doubles as the URL fragment, as part of a view-transition-name (so
+        // it has to be a CSS identifier), and as the name of the photo next
+        // to the data file, `<id>.jpg`.
+        id: z.string().regex(/^[a-z][a-z0-9-]*$/u),
+        name: z.string(),
+        brand: z.string().optional(),
+        category: z.enum(thingCategorySlugs),
+        note: z.string(),
+        // Slug of the blog post the thing appears in.
+        post: z.string().optional(),
+        url: z.url().optional(),
       }),
+    )
+    .refine((items) => new Set(items.map(({ id }) => id)).size === items.length, {
+      message: "Thing ids must be unique",
+    }),
 });
 
 const externalPosts = defineCollection({

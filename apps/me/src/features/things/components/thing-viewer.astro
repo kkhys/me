@@ -65,12 +65,12 @@ const { things } = Astro.props;
           data-category={category}
           data-name={name}
         >
-          <div class="viewer-figure" style={`--ratio: ${image.width / image.height}`}>
+          <div class="viewer-figure">
             <BlurImage
               src={image}
               alt={name}
               widths={[640, 960, 1280, 1792]}
-              sizes="(min-width: 60rem) 56rem, 100vw"
+              sizes="min(56vh, 56rem, calc(100vw - 2rem))"
               radius="var(--radius-lg)"
               framed
             />
@@ -268,7 +268,7 @@ const { things } = Astro.props;
   /* As large as the viewport allows while the text below stays in view:
      capped by the wide-image width (56rem) and by 56% of the viewport height. */
   .viewer-figure {
-    width: min(100%, 56rem, calc(56dvh * var(--ratio)));
+    width: min(100%, 56rem, 56dvh);
   }
 
   .viewer-body {

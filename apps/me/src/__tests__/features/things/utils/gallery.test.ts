@@ -4,6 +4,7 @@ import {
   countByCategory,
   formatIndex,
   nearestIndex,
+  pairWithPhotos,
   thingIdFromHash,
 } from "#/features/things/utils/gallery";
 
@@ -22,6 +23,44 @@ describe("countByCategory", () => {
   it("has no entry for a category without items", () => {
     expect(countByCategory([{ category: "device" }]).has("wear")).toBe(false);
     expect(countByCategory([]).size).toBe(0);
+  });
+});
+
+describe("pairWithPhotos", () => {
+  const square = { default: { width: 2000, height: 2000 } };
+  const landscape = { default: { width: 2000, height: 1333 } };
+  const portrait = { default: { width: 1333, height: 2000 } };
+
+  it("pairs each thing with the photo named after its id, in list order", () => {
+    const pairs = pairWithPhotos([{ id: "mac-mini" }, { id: "hhkb" }], {
+      "../../things-content/things/hhkb.jpg": { default: { width: 1333, height: 1333 } },
+      "../../things-content/things/mac-mini.jpg": square,
+    });
+
+    expect(pairs).toEqual([
+      { thing: { id: "mac-mini" }, photo: { width: 2000, height: 2000 } },
+      { thing: { id: "hhkb" }, photo: { width: 1333, height: 1333 } },
+    ]);
+  });
+
+  it("ignores a photo no thing is named after", () => {
+    expect(pairWithPhotos([], { "./spare.jpg": square })).toEqual([]);
+  });
+
+  it("throws and names the things without a photo", () => {
+    expect(() =>
+      pairWithPhotos([{ id: "a" }, { id: "b" }, { id: "c" }], { "./b.jpg": square }),
+    ).toThrow("Things without a photo (<id>.jpg): a, c");
+  });
+
+  it("throws and names the things with a landscape or portrait photo", () => {
+    expect(() =>
+      pairWithPhotos([{ id: "wide" }, { id: "ok" }, { id: "tall" }], {
+        "./wide.jpg": landscape,
+        "./ok.jpg": square,
+        "./tall.jpg": portrait,
+      }),
+    ).toThrow("Thing photos must be square (1:1): wide, tall");
   });
 });
 

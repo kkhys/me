@@ -1,14 +1,16 @@
 ---
+import type { ImageMetadata } from "astro";
 import { getEntry } from "astro:content";
 import BlurImage from "@kkhys/ui/blur-image.astro";
 import Budoux from "@kkhys/ui/budoux.astro";
 import SEO from "#/components/seo/seo.astro";
 import SiteBrand from "#/components/ui/site-brand.astro";
 import { defaultOgImage } from "#/config/constant";
+import { useFixtureData } from "#/features/art/config/content-path";
 import { getPublicBlogEntries } from "#/features/blog/utils/entry";
 import ThingViewer from "#/features/things/components/thing-viewer.astro";
 import { thingCategories } from "#/features/things/config/category";
-import { countByCategory } from "#/features/things/utils/gallery";
+import { countByCategory, pairWithPhotos } from "#/features/things/utils/gallery";
 import BaseLayout from "#/layouts/base-layout.astro";
 
 const entry = await getEntry("things", "data");
@@ -17,6 +19,17 @@ if (!entry) {
   throw new Error("Things not found");
 }
 
+// The photos are not `image()` fields of the collection: a collection imports
+// its images in every build, and a build emits an imported original into dist
+// unless a page renders it. Here they are bundled with this page alone.
+const photos = useFixtureData()
+  ? import.meta.glob<{ default: ImageMetadata }>("../__fixtures__/content/things/*.jpg", {
+      eager: true,
+    })
+  : import.meta.glob<{ default: ImageMetadata }>("../../things-content/things/*.jpg", {
+      eager: true,
+    });
+
 const postTitles = new Map(
   (await getPublicBlogEntries()).map(({ id, data }) => [id, data.title]),
 );
@@ -24,7 +37,8 @@ const categoryLabels = new Map<string, string>(
   thingCategories.map(({ slug, label }) => [slug, label]),
 );
 
-const things = entry.data.map(({ id, name, brand, category, image, note, post, url }) => {
+const things = pairWithPhotos(entry.data, photos).map(({ thing, photo }) => {
+  const { id, name, brand, category, note, post, url } = thing;
   const postTitle = post === undefined ? undefined : postTitles.get(post);
 
   return {
@@ -32,7 +46,7 @@ const things = entry.data.map(({ id, name, brand, category, image, note, post, u
     name,
     brand,
     category,
-    image,
+    image: photo,
     note,
     url,
     categoryLabel: categoryLabels.get(category) ?? category,
@@ -86,14 +100,13 @@ const description = "仕事と暮らしで使っているモノの一覧です�
       {things.map(({ id, name, brand, category, image }, index) => (
         <li class="thing" data-thing={id} data-category={category} style={`--vt-name: thing-${id}`}>
           <a href={`#${id}`} class="thing-link" data-umami-event="thing-open" data-umami-event-id={id}>
-            {/* The photo is decorative here: the link is named by the caption. `sizes` is 1.5x the
-                tile width because a 3:2 photo is cover-cropped into the square. */}
+            {/* The photo is decorative here: the link is named by the caption. */}
             <BlurImage
               src={image}
               alt=""
               aspectRatio="1"
               widths={[320, 480, 640, 960]}
-              sizes="(min-width: 768px) 20rem, (min-width: 640px) 50vw, 75vw"
+              sizes="(min-width: 768px) 13.25rem, (min-width: 640px) min(33vw, 14rem), calc(50vw - 1.5rem)"
               radius="var(--radius-md)"
               framed
               priority={index < 4}
@@ -391,15 +404,6 @@ const description = "仕事と暮らしで使っているモノの一覧です�
      transition ends; let a quick second click reach the page underneath. */
   ::view-transition {
     pointer-events: none;
-  }
-
-  /* The tile is a square crop and the viewer shows the whole photo, so the
-     two snapshots differ in aspect ratio: fill the morphing box instead of
-     letting them stretch. */
-  ::view-transition-old(thing-hero),
-  ::view-transition-new(thing-hero) {
-    height: 100%;
-    object-fit: cover;
   }
 </style>
 
