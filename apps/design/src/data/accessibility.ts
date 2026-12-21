@@ -216,7 +216,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
           at("apps/me/src/features/notes/components/thread-post.astro", 88),
           at("apps/me/src/features/art/components/art-figure.astro", 57),
           at("apps/me/src/utils/image-alt.ts", 6),
-          at("apps/me/src/content.config.ts", 145),
+          at("apps/me/src/content.config.ts", 149),
           at("apps/me/src/features/notes/components/note-images.astro", 24),
           at("apps/lgtm/src/loaders/lgtm-dir-loader.ts", 32),
           at("apps/lgtm/src/utils/alt.ts", 5),

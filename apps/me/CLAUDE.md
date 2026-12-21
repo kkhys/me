@@ -97,7 +97,7 @@ A deployed build serves its raster images (avif / jpg / png / webp under `_astro
 
 ## Feature Flags
 
-`getFeatures(isDev)` in `src/config/feature.ts` is the one place flags are defined; a flag set to `isDev` is on under `astro dev` and off in every build. Runtime code calls it with `import.meta.env.DEV`, `astro.config.ts` with `command === "dev"`. A flagged page is `_`-prefixed in `src/pages/` so file-based routing skips it, and the `featureRoutes` integration in `astro.config.ts` injects its route only while the flag is on — a build then has no page, sitemap entry, or assets for it. things is behind `things`: to release it, rename `_things.astro` back to `things.astro`, drop its `injectRoute`, and delete the flag with its checks (`src/pages/llms.txt.ts`).
+`getFeatures(isDev)` in `src/config/feature.ts` is the one place flags are defined; a flag set to `isDev` is on under `astro dev` and off in every build. Runtime code calls it with `import.meta.env.DEV`, `astro.config.ts` with `command === "dev"`. A flagged page is `_`-prefixed in `src/pages/` so file-based routing skips it, and the `featureRoutes` integration in `astro.config.ts` injects its route only while the flag is on — a build then has no page, sitemap entry, or assets for it. things is behind `things`: to release it, rename `_things.astro` back to `things.astro`, drop its `injectRoute`, and delete the flag with its checks (`src/pages/llms.txt.ts`, and `src/content.config.ts`, where a build with the flag off loads no things so that their photos, which no page renders, are not emitted into `dist`).
 
 4 categories (Tech, Life, Object, DIY) in `src/features/blog/config/category.ts`. Tags scoped per category in `src/features/blog/config/tag.ts`, validated via `z.enum`.
 

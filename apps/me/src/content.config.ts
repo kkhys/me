@@ -2,6 +2,7 @@ import { fileURLToPath } from "node:url";
 import { defineCollection } from "astro:content";
 import { file, glob } from "astro/loaders";
 import { z } from "astro/zod";
+import { getFeatures } from "#/config/feature";
 import { me } from "#/config/site";
 import { resolveContentBase, useFixtureData } from "#/features/art/config/content-path";
 import { parseCaptionYaml, readCaptionFile } from "#/features/art/lib/caption-file";
@@ -60,7 +61,10 @@ const bucketList = defineCollection({
 const thingsDir = useFixtureData() ? "src/__fixtures__/content/things" : "things-content/things";
 
 const things = defineCollection({
-  loader: file(`${thingsDir}/data.yaml`),
+  // A build without /things loads no things: the collection imports every
+  // photo, and Astro emits an imported original into dist unless a page
+  // renders it.
+  loader: getFeatures(import.meta.env.DEV).things ? file(`${thingsDir}/data.yaml`) : () => [],
   schema: ({ image }) =>
     z
       .array(

@@ -6,6 +6,7 @@
  * feature, delete the flag together with its checks.
  */
 export const getFeatures = (isDev: boolean) => ({
-  // The /things page (route injected in astro.config.ts) and its llms.txt link.
+  // The /things page (route injected in astro.config.ts), its llms.txt link,
+  // and its collection (content.config.ts).
   things: isDev,
 });
