@@ -3,6 +3,7 @@ import {
   clampIndex,
   countByCategory,
   formatIndex,
+  isSquare,
   nearestIndex,
   thingIdFromHash,
 } from "#/features/things/utils/gallery";
@@ -22,6 +23,17 @@ describe("countByCategory", () => {
   it("has no entry for a category without items", () => {
     expect(countByCategory([{ category: "device" }]).has("wear")).toBe(false);
     expect(countByCategory([]).size).toBe(0);
+  });
+});
+
+describe("isSquare", () => {
+  it("accepts a photo whose sides are equal", () => {
+    expect(isSquare({ width: 2000, height: 2000 })).toBe(true);
+  });
+
+  it("rejects a landscape or portrait photo", () => {
+    expect(isSquare({ width: 2000, height: 1333 })).toBe(false);
+    expect(isSquare({ width: 1333, height: 2000 })).toBe(false);
   });
 });
 

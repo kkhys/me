@@ -70,7 +70,7 @@ const { things } = Astro.props;
               src={image}
               alt={name}
               widths={[640, 960, 1280, 1792]}
-              sizes="(min-width: 60rem) 56rem, 100vw"
+              sizes="min(56vh, 56rem, 100vw)"
               radius="var(--radius-lg)"
               framed
             />

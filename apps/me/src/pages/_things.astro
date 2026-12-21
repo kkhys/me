@@ -8,13 +8,20 @@ import { defaultOgImage } from "#/config/constant";
 import { getPublicBlogEntries } from "#/features/blog/utils/entry";
 import ThingViewer from "#/features/things/components/thing-viewer.astro";
 import { thingCategories } from "#/features/things/config/category";
-import { countByCategory } from "#/features/things/utils/gallery";
+import { countByCategory, isSquare } from "#/features/things/utils/gallery";
 import BaseLayout from "#/layouts/base-layout.astro";
 
 const entry = await getEntry("things", "data");
 
 if (!entry) {
   throw new Error("Things not found");
+}
+
+// The grid tile and the viewer both show the photo whole, which only lines up
+// when every photo is 1:1.
+const lopsided = entry.data.filter(({ image }) => !isSquare(image)).map(({ id }) => id);
+if (lopsided.length > 0) {
+  throw new Error(`Thing images must be square (1:1): ${lopsided.join(", ")}`);
 }
 
 const postTitles = new Map(
@@ -86,14 +93,13 @@ const description = "仕事と暮らしで使っているモノの一覧です�
       {things.map(({ id, name, brand, category, image }, index) => (
         <li class="thing" data-thing={id} data-category={category} style={`--vt-name: thing-${id}`}>
           <a href={`#${id}`} class="thing-link" data-umami-event="thing-open" data-umami-event-id={id}>
-            {/* The photo is decorative here: the link is named by the caption. `sizes` is 1.5x the
-                tile width because a 3:2 photo is cover-cropped into the square. */}
+            {/* The photo is decorative here: the link is named by the caption. */}
             <BlurImage
               src={image}
               alt=""
               aspectRatio="1"
               widths={[320, 480, 640, 960]}
-              sizes="(min-width: 768px) 20rem, (min-width: 640px) 50vw, 75vw"
+              sizes="(min-width: 768px) 14rem, (min-width: 640px) 33vw, 50vw"
               radius="var(--radius-md)"
               framed
               priority={index < 4}
@@ -391,15 +397,6 @@ const description = "仕事と暮らしで使っているモノの一覧です�
      transition ends; let a quick second click reach the page underneath. */
   ::view-transition {
     pointer-events: none;
-  }
-
-  /* The tile is a square crop and the viewer shows the whole photo, so the
-     two snapshots differ in aspect ratio: fill the morphing box instead of
-     letting them stretch. */
-  ::view-transition-old(thing-hero),
-  ::view-transition-new(thing-hero) {
-    height: 100%;
-    object-fit: cover;
   }
 </style>
 

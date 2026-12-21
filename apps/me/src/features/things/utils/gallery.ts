@@ -10,6 +10,9 @@ export const countByCategory = <T extends { category: string }>(items: readonly 
   return counts;
 };
 
+/** Whether a photo is 1:1, the only shape the things page accepts. */
+export const isSquare = ({ width, height }: { width: number; height: number }) => width === height;
+
 /** Position as the viewer counter prints it: 1 → "01". */
 export const formatIndex = (position: number) => String(position).padStart(2, "0");
 
