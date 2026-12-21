@@ -57,8 +57,14 @@ const bucketList = defineCollection({
   ),
 });
 
+// Things live in their own `things-content` submodule, next to their photos.
+const thingsDir =
+  process.env.USE_FIXTURE_DATA === "true"
+    ? "src/__fixtures__/content/things"
+    : "things-content/things";
+
 const things = defineCollection({
-  loader: file(`${contentDir}/things/data.yaml`),
+  loader: file(`${thingsDir}/data.yaml`),
   schema: ({ image }) =>
     z
       .array(
@@ -69,7 +75,8 @@ const things = defineCollection({
           name: z.string(),
           brand: z.string().optional(),
           category: z.enum(thingCategorySlugs),
-          // Relative to the data file, so a thing can reuse a blog post's photo.
+          // Relative to the data file. Its 1:1 shape is checked where the page
+          // renders: here the value is still a path, not image metadata.
           image: image(),
           note: z.string(),
           // Slug of the blog post the thing appears in.

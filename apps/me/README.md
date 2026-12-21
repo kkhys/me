@@ -30,7 +30,7 @@ Open [http://localhost:4321](http://localhost:4321) to view the site.
 Blog content lives in the `me-content` Git submodule. Without it, set `USE_FIXTURE_DATA=true` to read the fixtures in `src/__fixtures__/content` (CI does this automatically); plain `pnpm dev` without the submodule sees an empty `me-content`. A production build needs the submodule:
 
 ```bash
-git submodule update --init apps/me/me-content apps/me/notes-content apps/me/art-content apps/me/photos-content
+git submodule update --init apps/me/me-content apps/me/notes-content apps/me/art-content apps/me/photos-content apps/me/things-content
 ```
 
 The `/art` gallery reads its captions and images from the private `art-content` submodule. Unlike the blog, a build without it (and without `USE_FIXTURE_DATA=true`) fails at content-config load instead of rendering an empty gallery.
@@ -38,6 +38,8 @@ The `/art` gallery reads its captions and images from the private `art-content` 
 The `/notes` pages read notes (`notes/<YYYYMMDD_HHMMSS>/index.md` + numbered images) and their authors from the private `notes-content` submodule, or from `src/__fixtures__/notes/content` with `USE_FIXTURE_DATA=true`. Notes are composed locally with [`@kkhys/studio`](../studio).
 
 The `/photos` photos come from the private `photos-content` submodule (`photos/<YYYY-MM-DD>/<n>.jpg`). It has no fixtures: without the submodule the page builds with no photos.
+
+The `/things` catalogue (behind a dev-only flag) reads one YAML list and a square photo per item from the private `things-content` submodule (`things/data.yaml`, `things/<id>.jpg`), or from `src/__fixtures__/content/things` with `USE_FIXTURE_DATA=true`.
 
 ## Scripts
 
@@ -74,10 +76,11 @@ apps/me/
 │   ├── styles/           # Global styles (global.css, prose.css)
 │   ├── utils/            # Pure helper functions
 │   └── content.config.ts # Content schema definitions
-├── me-content/           # Blog MDX + bucket-list / things YAML (Git submodule)
+├── me-content/           # Blog MDX + bucket-list YAML (Git submodule)
 ├── notes-content/         # /notes notes + author and link-card data (private Git submodule)
 ├── art-content/          # /art captions (YAML) + images (private Git submodule)
 ├── photos-content/        # /photos photos (private Git submodule)
+├── things-content/        # /things list (YAML) + square photos (private Git submodule)
 └── scripts/              # create-entry, render-mermaid, refresh-notes-link-metadata
 ```
 

@@ -13,3 +13,6 @@
 [submodule "art-content"]
 	path = apps/me/art-content
 	url = https://github.com/kkhys/art-content.git
+[submodule "things-content"]
+	path = apps/me/things-content
+	url = https://github.com/kkhys/things-content.git
