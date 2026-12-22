@@ -194,7 +194,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         detail: "0.625〜0.75rem、vertical-align -0.05em。",
         values: ["width: 0.625rem", "vertical-align: -0.05em"],
         evidence: [
-          at("apps/me/src/features/things/components/thing-viewer.astro", 437),
+          at("apps/me/src/features/things/components/thing-viewer.astro", 443),
           at("apps/me/src/features/blog/components/ui/entry-list.astro", 142),
         ],
       },

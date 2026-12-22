@@ -321,6 +321,12 @@ const { things } = Astro.props;
     display: none;
   }
 
+  /* Chromium makes a scroller with nothing focusable inside a tab stop of
+     its own, which a slide whose text is hidden would be on a short screen. */
+  .viewer-slide:not([data-current]) {
+    overflow: hidden;
+  }
+
   .viewer-figure {
     --assumed-text-height: 20rem;
     width: min(100%, var(--viewer-photo));
