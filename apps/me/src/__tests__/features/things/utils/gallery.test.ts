@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import {
   clampIndex,
   countByCategory,
-  formatIndex,
   nearestIndex,
   pairWithPhotos,
   thingIdFromHash,
@@ -61,17 +60,6 @@ describe("pairWithPhotos", () => {
         "./tall.jpg": portrait,
       }),
     ).toThrow("Thing photos must be square (1:1): wide, tall");
-  });
-});
-
-describe("formatIndex", () => {
-  it("pads to two digits", () => {
-    expect(formatIndex(1)).toBe("01");
-    expect(formatIndex(23)).toBe("23");
-  });
-
-  it("leaves three digits alone", () => {
-    expect(formatIndex(120)).toBe("120");
   });
 });
 

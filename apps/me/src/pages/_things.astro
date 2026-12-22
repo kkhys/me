@@ -124,12 +124,10 @@ const description = "仕事と暮らしで使っているモノの一覧です�
 </BaseLayout>
 
 <script>
-  import {
-    clampIndex,
-    formatIndex,
-    nearestIndex,
-    thingIdFromHash,
-  } from "#/features/things/utils/gallery";
+  import { DRAG_SLOP } from "#/features/notes/utils/gallery";
+  import { clampIndex, nearestIndex, thingIdFromHash } from "#/features/things/utils/gallery";
+  import { type DragSample, glide, releaseVelocity } from "#/utils/glide";
+  import { dragTarget } from "#/utils/image-zoom";
 
   const HERO = "thing-hero";
 
@@ -145,28 +143,57 @@ const description = "仕事と暮らしで使っているモノの一覧です�
   const grid = root?.querySelector<HTMLElement>("[data-things-grid]");
   const dialog = document.querySelector<HTMLDialogElement>("[data-viewer]");
   const track = dialog?.querySelector<HTMLElement>("[data-viewer-track]");
+  const count = dialog?.querySelector<HTMLElement>("[data-viewer-count]");
 
-  if (root && grid && dialog && track) {
+  if (root && grid && dialog && track && count) {
     const tiles = [...grid.querySelectorAll<HTMLElement>("[data-thing]")];
     const slides = [...track.querySelectorAll<HTMLElement>("[data-thing]")];
     const filters = [...root.querySelectorAll<HTMLButtonElement>("[data-filter]")];
     const steps = [...dialog.querySelectorAll<HTMLButtonElement>("[data-viewer-step]")];
     const filterStatus = root.querySelector<HTMLElement>("[data-things-status]");
     const viewerStatus = dialog.querySelector<HTMLElement>("[data-viewer-status]");
-    const currentLabel = dialog.querySelector<HTMLElement>("[data-viewer-current]");
-    const totalLabel = dialog.querySelector<HTMLElement>("[data-viewer-total]");
     const ids = new Set(tiles.flatMap(({ dataset }) => dataset.thing ?? []));
 
-    // Position within the visible slides; `pending` is where a button or key
-    // press is still scrolling to, so rapid presses build on it.
+    let visible: HTMLElement[] = [];
+    let lone = false;
+    let offsets: number[] | undefined;
     let current = 0;
     let pending: number | undefined;
+    let shown = -1;
+    let shownSlide: HTMLElement | undefined;
+    let drag:
+      | { x: number; left: number; from: number; moved: boolean; samples: DragSample[] }
+      | undefined;
+    let suppressClick = false;
+    let stopGlide: (() => void) | undefined;
+
+    const halt = () => {
+      if (!stopGlide) return false;
+      stopGlide();
+      stopGlide = undefined;
+      return true;
+    };
 
     // The view transition animates the dialog itself; see .viewer[data-instant].
     dialog.toggleAttribute("data-instant", "startViewTransition" in document);
 
-    const visibleSlides = () => slides.filter((slide) => !slide.hidden);
+    const setVisible = (list: HTMLElement[]) => {
+      visible = list;
+      lone = list.length < 2;
+      dialog.toggleAttribute("data-lone", lone);
+      offsets = undefined;
+      shown = -1;
+    };
+    setVisible(slides);
+
     const tileOf = (id: string | undefined) => tiles.find(({ dataset }) => dataset.thing === id);
+
+    const offsetOf = (slide: HTMLElement) =>
+      slide.offsetLeft - (track.clientWidth - slide.offsetWidth) / 2;
+
+    const measured = () => (offsets ??= visible.map((slide) => offsetOf(slide)));
+
+    const nearest = () => nearestIndex(measured(), track.scrollLeft);
 
     // Morphs one photo frame into the other: both carry the same
     // view-transition-name, one before the DOM update and one after.
@@ -182,10 +209,14 @@ const description = "仕事と暮らしで使っているモノの一覧です�
       });
     };
 
-    const renderPosition = (index: number) => {
-      const { length } = visibleSlides();
-      if (currentLabel) currentLabel.textContent = formatIndex(index + 1);
-      if (totalLabel) totalLabel.textContent = formatIndex(length);
+    const render = (index: number) => {
+      if (index === shown) return;
+      shown = index;
+      shownSlide?.toggleAttribute("data-current", false);
+      shownSlide = visible[index];
+      shownSlide?.toggleAttribute("data-current", true);
+      const { length } = visible;
+      count.textContent = `${index + 1} / ${length}`;
       for (const step of steps) {
         const target = clampIndex(index + Number(step.dataset.viewerStep), length);
         step.setAttribute("aria-disabled", String(target === index));
@@ -196,15 +227,75 @@ const description = "仕事と暮らしで使っているモノの一覧です�
       for (const element of [...tiles, ...slides]) {
         element.hidden = category !== "" && element.dataset.category !== category;
       }
+      setVisible(slides.filter((slide) => !slide.hidden));
       for (const filter of filters) {
         const pressed = filter.dataset.filter === category;
         filter.setAttribute("aria-pressed", String(pressed));
         if (pressed && filterStatus) {
-          const count = tiles.filter((tile) => !tile.hidden).length;
-          filterStatus.textContent = `${filter.dataset.label}：${count}件`;
+          const total = tiles.filter((tile) => !tile.hidden).length;
+          filterStatus.textContent = `${filter.dataset.label}：${total}件`;
         }
       }
     };
+
+    const settle = () => {
+      // Every move of a drag is a finished scroll of its own, and so is every
+      // frame of the glide after it.
+      if (!dialog.open || drag?.moved || stopGlide) return;
+      // Read before the attribute goes, which would cost a layout here.
+      const index = nearest();
+      delete track.dataset.dragging;
+      const slide = visible[index];
+      if (!slide) return;
+      // A scroll the next button press interrupted: that press is still in flight.
+      if (pending !== undefined && pending !== index) return;
+      pending = undefined;
+      render(index);
+      if (index === current) return;
+      current = index;
+      if (viewerStatus) {
+        viewerStatus.textContent = `${slide.dataset.name}、${visible.length}件中${index + 1}件目`;
+      }
+      history.replaceState(history.state, "", `#${slide.dataset.thing}`);
+    };
+
+    const goTo =(index: number, velocity?: number) => {
+      const left = measured()[index];
+      if (left === undefined) return;
+      halt();
+      pending = index;
+      // The scroll starts before the bar is written: a scroll needs the
+      // layout, and after a write it would have to be worked out on the spot.
+      if (velocity !== undefined) {
+        stopGlide = glide(track, left, velocity, () => {
+          stopGlide = undefined;
+          settle();
+        });
+      } else if (Math.abs(left - track.scrollLeft) >= 1) {
+        track.scrollTo({ left });
+      } else {
+        // Already there: no scroll, and no settling after one, will follow.
+        settle();
+        return;
+      }
+      render(index);
+    };
+
+    const step = (direction: number) => {
+      const origin = pending ?? current;
+      const target = clampIndex(origin + direction, visible.length);
+      if (target !== origin) goTo(target);
+    };
+
+    window.addEventListener("resize", () => {
+      offsets = undefined;
+      if (!dialog.open) return;
+      if (halt()) delete track.dataset.dragging;
+      const left = measured()[pending ?? current];
+      if (left === undefined) return;
+      track.scrollTo({ left, behavior: "instant" });
+      settle();
+    });
 
     const show = (id: string, animate: boolean) => {
       const slide = slides.find(({ dataset }) => dataset.thing === id);
@@ -215,10 +306,12 @@ const description = "仕事と暮らしで使っているモノの一覧です�
       const wasOpen = dialog.open;
       const open = () => {
         if (!dialog.open) dialog.showModal();
-        current = visibleSlides().indexOf(slide);
+        halt();
+        delete track.dataset.dragging;
+        current = visible.indexOf(slide);
         pending = undefined;
-        track.scrollTo({ left: slide.offsetLeft, behavior: "instant" });
-        renderPosition(current);
+        track.scrollTo({ left: measured()[current] ?? 0, behavior: "instant" });
+        render(current);
       };
 
       const from = frameOf(tileOf(id));
@@ -233,7 +326,7 @@ const description = "仕事と暮らしで使っているモノの一覧です�
     const hide = (animate: boolean) => {
       if (!dialog.open) return;
       // Closing mid-scroll lands on the thing the visitor was heading to.
-      const slide = visibleSlides()[pending ?? current];
+      const slide = visible[pending ?? current];
       const tile = tileOf(slide?.dataset.thing);
 
       const close = () => {
@@ -253,42 +346,6 @@ const description = "仕事と暮らしで使っているモノの一覧です�
       }
     };
 
-    const step = (direction: number) => {
-      const list = visibleSlides();
-      const origin = pending ?? current;
-      const target = clampIndex(origin + direction, list.length);
-      const slide = list[target];
-      if (!slide || target === origin) return;
-      pending = target;
-      renderPosition(target);
-      track.scrollTo({ left: slide.offsetLeft });
-    };
-
-    const measure = () => {
-      const list = visibleSlides();
-      const index = nearestIndex(
-        list.map((slide) => slide.offsetLeft),
-        track.scrollLeft,
-      );
-      return { index, slide: list[index] };
-    };
-
-    const settle = () => {
-      if (!dialog.open) return;
-      const { index, slide } = measure();
-      if (!slide) return;
-      // A scroll the next button press interrupted: that press is still in flight.
-      if (pending !== undefined && pending !== index) return;
-      pending = undefined;
-      renderPosition(index);
-      if (index === current) return;
-      current = index;
-      if (viewerStatus) {
-        viewerStatus.textContent = `${slide.dataset.name}、${visibleSlides().length}件中${index + 1}件目`;
-      }
-      history.replaceState(history.state, "", `#${slide.dataset.thing}`);
-    };
-
     let frame = 0;
     let settleTimer = 0;
     const hasScrollEnd = "onscrollend" in window;
@@ -300,24 +357,81 @@ const description = "仕事と暮らしで使っているモノの一覧です�
           window.clearTimeout(settleTimer);
           settleTimer = window.setTimeout(settle, 120);
         }
-        // A scripted smooth scroll already shows its target.
         if (pending !== undefined || frame !== 0) return;
         frame = requestAnimationFrame(() => {
           frame = 0;
-          const { index } = measure();
-          if (index >= 0) renderPosition(index);
+          const index = nearest();
+          if (index >= 0) render(index);
         });
       },
       { passive: true },
     );
     if (hasScrollEnd) track.addEventListener("scrollend", settle);
 
-    // The visitor took over mid-scroll, so the scripted target no longer holds.
-    const release = () => {
-      pending = undefined;
+    track.addEventListener(
+      "wheel",
+      () => {
+        pending = undefined;
+      },
+      { passive: true },
+    );
+
+    track.addEventListener("pointerdown", (event) => {
+      const from = pending ?? current;
+      if (!stopGlide) pending = undefined;
+      if (event.pointerType !== "mouse" || event.button !== 0 || lone) return;
+      const onPhoto = event.target instanceof Element && event.target.closest(".viewer-figure");
+      if (!onPhoto) return;
+      const caught = halt();
+      drag = { x: event.clientX, left: track.scrollLeft, from, moved: caught, samples: [] };
+      if (caught) track.setPointerCapture(event.pointerId);
+    });
+    const release = (event: PointerEvent) => {
+      const held = drag;
+      drag = undefined;
+      if (!held?.moved) return;
+      // The click that ends a drag must not close the viewer. It comes right
+      // after this event if it comes at all, hence the timer.
+      suppressClick = true;
+      window.setTimeout(() => {
+        suppressClick = false;
+      });
+      goTo(
+        dragTarget({
+          from: held.from,
+          nearest: nearest(),
+          travel: event.clientX - held.x,
+          count: visible.length,
+        }),
+        -releaseVelocity(held.samples, event.timeStamp),
+      );
     };
-    track.addEventListener("pointerdown", release, { passive: true });
-    track.addEventListener("wheel", release, { passive: true });
+    track.addEventListener("pointermove", (event) => {
+      if (!drag) return;
+      // A move without the button is a release whose pointerup never came,
+      // or has yet to: the drag ends here either way.
+      if ((event.buttons & 1) === 0) {
+        release(event);
+        return;
+      }
+      const travel = event.clientX - drag.x;
+      if (!drag.moved) {
+        if (Math.abs(travel) < DRAG_SLOP) return;
+        drag.moved = true;
+        pending = undefined;
+        // Snapping is off while the attribute is there (see the styles), or
+        // every move would jump to a slide.
+        track.toggleAttribute("data-dragging", true);
+        track.setPointerCapture(event.pointerId);
+      }
+      drag.samples =[...drag.samples.slice(-7), { x: event.clientX, time: event.timeStamp }];
+      track.scrollTo({ left: drag.left - travel, behavior: "instant" });
+    });
+    track.addEventListener("pointerup", release);
+    track.addEventListener("pointercancel", release);
+    // Otherwise a press that moves picks the photo up for a drag-and-drop,
+    // and the pointer events of the drag never come.
+    track.addEventListener("dragstart", (event) => event.preventDefault());
 
     root.addEventListener("click", (event) => {
       if (!(event.target instanceof Element)) return;
@@ -347,6 +461,10 @@ const description = "仕事と暮らしで使っているモノの一覧です�
     });
 
     dialog.addEventListener("click", (event) => {
+      if (suppressClick) {
+        suppressClick = false;
+        return;
+      }
       const { target } = event;
       if (!(target instanceof Element)) return;
       const stepButton = target.closest<HTMLElement>("[data-viewer-step]");
@@ -354,8 +472,12 @@ const description = "仕事と暮らしで使っているモノの一覧です�
         step(Number(stepButton.dataset.viewerStep));
         return;
       }
-      // The close button, or the empty space around a slide's content.
-      if (target.closest("[data-viewer-close]") || target === track || slides.includes(target as HTMLElement)) {
+      if (
+        target.closest("[data-viewer-close]") ||
+        target === track ||
+        slides.includes(target as HTMLElement) ||
+        (lone && target.closest(".viewer-figure"))
+      ) {
         hide(true);
       }
     });
@@ -377,6 +499,9 @@ const description = "仕事と暮らしで使っているモノの一覧です�
     // However the dialog closed, the fragment must stop naming a thing. An
     // entry this page pushed is popped, so Back does not reopen the viewer.
     dialog.addEventListener("close", () => {
+      drag = undefined;
+      halt();
+      delete track.dataset.dragging;
       if (!thingIdFromHash(location.hash, ids)) return;
       if ((history.state as { thing?: boolean } | null)?.thing) {
         history.back();

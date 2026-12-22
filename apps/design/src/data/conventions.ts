@@ -141,7 +141,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
           at("apps/me/src/layouts/art-layout.astro", 22),
         ],
         deviation:
-          "me のギャラリーとズームは、ドラッグを離した後の移動を CSS の transition でも scroll-behavior でもなく、手の速度から始まるバネでフレームごとにスクロールする。base.css の一括指定が届かないので、自分で prefers-reduced-motion を見て即座に移動する(apps/me/src/utils/glide.ts:68)。",
+          "me のギャラリー、ズーム、things ビューアは、ドラッグを離した後の移動を CSS の transition でも scroll-behavior でもなく、手の速度から始まるバネでフレームごとにスクロールする。base.css の一括指定が届かないので、自分で prefers-reduced-motion を見て即座に移動する(apps/me/src/utils/glide.ts:68)。",
       },
     ],
   },
@@ -194,7 +194,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         detail: "0.625〜0.75rem、vertical-align -0.05em。",
         values: ["width: 0.625rem", "vertical-align: -0.05em"],
         evidence: [
-          at("apps/me/src/features/things/components/thing-viewer.astro", 347),
+          at("apps/me/src/features/things/components/thing-viewer.astro", 437),
           at("apps/me/src/features/blog/components/ui/entry-list.astro", 142),
         ],
       },
@@ -490,7 +490,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
           at("apps/me/src/components/ui/image/image-zoom.astro", 58),
         ],
         deviation:
-          "me の things ビューアは全画面の dialog 自体を 85% の --c-bg と blur(40px) にし、::backdrop は透明のまま(apps/me/src/features/things/components/thing-viewer.astro:143)。",
+          "me の things ビューアは全画面の dialog 自体を 85% の --c-bg と blur(40px) にし、::backdrop は透明のまま(apps/me/src/features/things/components/thing-viewer.astro:147)。",
       },
       {
         rule: "アンカーポジショニングには必ず @supports not のフォールバックを添える",

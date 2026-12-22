@@ -82,7 +82,7 @@ export const pickCandidate = (
 export const ZOOM_BAR_SPACE = 56;
 
 /** Share of the stage's width a neighbouring image shows at each edge. */
-const PEEK_RATIO = 0.05;
+export const PEEK_RATIO = 0.05;
 
 /**
  * Gap between two zoomed images of a group, in CSS px: wide enough that a

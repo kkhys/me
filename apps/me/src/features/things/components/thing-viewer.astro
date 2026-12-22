@@ -4,11 +4,9 @@ import BlurImage from "@kkhys/ui/blur-image.astro";
 import Budoux from "@kkhys/ui/budoux.astro";
 import ArrowLeftIcon from "@kkhys/ui/icons/arrow-left.svg";
 import MoveUpRightIcon from "@kkhys/ui/icons/move-up-right.svg";
+import XIcon from "@kkhys/ui/icons/x.svg";
+import { PEEK_RATIO, ZOOM_BAR_SPACE } from "#/utils/image-zoom";
 
-/* Full-screen detail view of the things grid: one slide per thing in a
-   native scroll-snap track, so a swipe moves between things on touch and
-   the buttons / arrow keys do the same elsewhere. Opening, closing and the
-   URL fragment are wired by the script in pages/things.astro. */
 interface Props {
   things: {
     id: string;
@@ -27,33 +25,20 @@ const { things } = Astro.props;
 ---
 
 <dialog class="viewer" aria-label="アイテムの詳細" data-viewer>
-  <section class="viewer-carousel" aria-roledescription="carousel" aria-label="アイテム">
-    <header class="viewer-bar">
-      <button type="button" class="btn btn--ghost btn--size-sm viewer-close" data-viewer-close>
-        閉じる
-      </button>
-      <p class="viewer-count" aria-hidden="true">
-        <span data-viewer-current>01</span> / <span data-viewer-total>{String(things.length).padStart(2, "0")}</span>
-      </p>
-      <div class="viewer-steps">
-        <button
-          type="button"
-          class="btn btn--outline btn--size-icon viewer-step"
-          data-viewer-step="-1"
-          aria-label="前のアイテム"
-        >
-          <ArrowLeftIcon />
-        </button>
-        <button
-          type="button"
-          class="btn btn--outline btn--size-icon viewer-step"
-          data-viewer-step="1"
-          aria-label="次のアイテム"
-        >
-          <ArrowLeftIcon class="viewer-step-next" />
-        </button>
-      </div>
-    </header>
+  <section
+    class="viewer-carousel"
+    aria-roledescription="carousel"
+    aria-label="アイテム"
+    style={`--bar-space: ${ZOOM_BAR_SPACE}px; --peek: ${PEEK_RATIO * 100}cqi`}
+  >
+    <button
+      type="button"
+      class="btn btn--outline btn--size-icon viewer-close"
+      aria-label="閉じる"
+      data-viewer-close
+    >
+      <XIcon />
+    </button>
     <div class="viewer-track" tabindex="0" role="group" aria-label="スライド" data-viewer-track>
       {things.map(({ id, name, brand, category, categoryLabel, image, note, post, url }, index) => (
         <article
@@ -70,7 +55,7 @@ const { things } = Astro.props;
               src={image}
               alt={name}
               widths={[640, 960, 1280, 1792]}
-              sizes="min(56vh, 56rem, calc(100vw - 2rem))"
+              sizes="min(56vh, 56rem, calc(90vw - 2rem))"
               radius="var(--radius-lg)"
               framed
             />
@@ -114,6 +99,25 @@ const { things } = Astro.props;
         </article>
       ))}
     </div>
+    <div class="viewer-bar">
+      <button
+        type="button"
+        class="btn btn--ghost viewer-step"
+        data-viewer-step="-1"
+        aria-label="前のアイテム"
+      >
+        <ArrowLeftIcon />
+      </button>
+      <span aria-hidden="true" data-viewer-count>1 / {things.length}</span>
+      <button
+        type="button"
+        class="btn btn--ghost viewer-step"
+        data-viewer-step="1"
+        aria-label="次のアイテム"
+      >
+        <ArrowLeftIcon class="viewer-step-next" />
+      </button>
+    </div>
     <p class="sr-only" role="status" data-viewer-status></p>
   </section>
 </dialog>
@@ -142,6 +146,7 @@ const { things } = Astro.props;
     background: oklch(from var(--c-bg) l c h / 85%);
     backdrop-filter: blur(40px);
     color: var(--c-text);
+    cursor: zoom-out;
     opacity: 1;
     transition:
       opacity 0.2s,
@@ -172,43 +177,71 @@ const { things } = Astro.props;
     background: transparent;
   }
 
+  /* The stage the lengths below are measured against (cqi): the track's
+     own width, without the scrollbar gutter a vw would count. */
   .viewer-carousel {
-    display: grid;
-    grid-template-rows: auto minmax(0, 1fr);
+    container-type: inline-size;
     height: 100%;
   }
 
-  .viewer-bar {
-    display: grid;
-    grid-template-columns: 1fr auto 1fr;
-    align-items: center;
-    padding: var(--space-2) var(--space-4);
+  /* Registered, so the width is worked out once, at the track: a cqi in an
+     unregistered property resolves where the property is used, and inside a
+     slide, a container of its own, that is the slide's width. */
+  @property --viewer-photo {
+    syntax: "<length>";
+    inherits: true;
+    initial-value: 0px;
   }
 
   .viewer-close {
-    justify-self: start;
-    color: var(--c-sub);
+    position: absolute;
+    z-index: 1;
+    top: var(--space-4);
+    right: var(--space-4);
+    border-radius: var(--radius-full);
   }
 
-  .viewer-count {
-    margin: 0;
-    font-family: var(--font-mono);
+  .viewer-bar {
+    position: absolute;
+    bottom: var(--space-4);
+    left: 50%;
+    translate: -50% 0;
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-1);
+    border: 1px solid var(--c-border);
+    border-radius: var(--radius-full);
+    background: var(--c-bg);
+    color: var(--c-sub);
     font-size: var(--fs-xs);
     font-variant-numeric: tabular-nums;
-    color: var(--c-sub);
+    cursor: default;
+    user-select: none;
   }
 
-  .viewer-steps {
-    display: flex;
-    justify-self: end;
-    gap: var(--space-2);
+  .viewer[data-lone] .viewer-bar {
+    display: none;
   }
 
   .viewer-step {
+    position: relative;
+    width: 1.5rem;
+    height: 1.5rem;
+    padding: 0;
     border-radius: var(--radius-full);
-    background-color: transparent;
-    box-shadow: none;
     touch-action: manipulation;
+  }
+
+  .viewer-step::before {
+    content: "";
+    position: absolute;
+    inset: -0.25rem;
+  }
+
+  .viewer-step :global(svg) {
+    width: 0.875rem;
+    height: 0.875rem;
   }
 
   /* aria-disabled rather than disabled: a button that disables itself
@@ -223,9 +256,14 @@ const { things } = Astro.props;
   }
 
   .viewer-track {
+    --viewer-photo: min(56rem, 56dvh, 100cqi - 2 * (var(--space-4) + var(--peek)));
+    --pitch: calc(50cqi - var(--peek) + var(--viewer-photo) / 2);
+    --slide: max(var(--viewer-photo), min(var(--content-width), var(--pitch) - var(--space-4)));
     /* Makes the track the slides' offsetParent, which the script measures against. */
     position: relative;
     display: flex;
+    gap: calc(var(--pitch) - var(--slide));
+    height: 100%;
     overflow: auto hidden;
     overscroll-behavior-x: contain;
     scroll-snap-type: x mandatory;
@@ -235,6 +273,13 @@ const { things } = Astro.props;
 
   .viewer-track::-webkit-scrollbar {
     display: none;
+  }
+
+  .viewer-track::before,
+  .viewer-track::after {
+    content: "";
+    flex: none;
+    width: calc(50cqi + var(--slide) / 2 - var(--pitch));
   }
 
   /* The dialog clips its overflow, so draw the ring inset. */
@@ -248,36 +293,81 @@ const { things } = Astro.props;
     }
   }
 
+  /* The track holds the pointer capture, so the cursor is its own
+     while the pointer is off the photo. */
+  .viewer-track[data-dragging] {
+    scroll-snap-type: none;
+    cursor: grabbing;
+    user-select: none;
+  }
+
   .viewer-slide {
+    --frame-hairline: 1px;
+    container-type: inline-size;
     display: grid;
-    flex: 0 0 100%;
-    align-content: safe center;
+    flex: 0 0 var(--slide);
+    align-content: start;
     justify-items: center;
     gap: var(--space-8);
-    overflow-y: auto;
+    overflow: hidden auto;
     overscroll-behavior-y: contain;
-    padding: var(--space-4) var(--space-4) var(--space-12);
+    padding: var(--bar-space) var(--frame-hairline);
     scroll-snap-align: center;
     scroll-snap-stop: always;
+    scrollbar-width: none;
   }
 
   .viewer-slide[hidden] {
     display: none;
   }
 
-  /* As large as the viewport allows while the text below stays in view:
-     capped by the wide-image width (56rem) and by 56% of the viewport height. */
   .viewer-figure {
-    width: min(100%, 56rem, 56dvh);
+    --assumed-text-height: 20rem;
+    width: min(100%, var(--viewer-photo));
+    margin-top: max(
+      0px,
+      (100dvh - var(--viewer-photo) - var(--space-8) - var(--assumed-text-height)) / 2 -
+        var(--bar-space)
+    );
+    cursor: grab;
+    user-select: none;
+  }
+
+  .viewer-figure:active,
+  .viewer-track[data-dragging] .viewer-figure {
+    cursor: grabbing;
+  }
+
+  .viewer[data-lone] .viewer-figure {
+    cursor: zoom-out;
   }
 
   .viewer-body {
     display: grid;
     gap: var(--space-6);
     width: min(100%, var(--content-width));
+    cursor: auto;
+    transition: opacity 0.2s;
   }
 
-  @media (width >= 768px) {
+  /* Only the photos of the neighbours peek in: the text of a slide shows
+     while the script has it as the current one, which also keeps the links
+     of every other slide out of the focus order. The visibility waits for
+     the fade and is not part of it: only the opacity animates, which the
+     compositor does alone. */
+  .viewer-slide:not([data-current]) .viewer-body {
+    visibility: hidden;
+    opacity: 0;
+    transition:
+      opacity 0.2s,
+      visibility 0s 0.2s;
+  }
+
+  @container (inline-size >= 36rem) {
+    .viewer-figure {
+      --assumed-text-height: 10rem;
+    }
+
     .viewer-body {
       grid-template-columns: minmax(0, 1fr) 15rem;
       gap: var(--space-12);

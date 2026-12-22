@@ -49,9 +49,6 @@ export const pairWithPhotos = <
   return pairs;
 };
 
-/** Position as the viewer counter prints it: 1 → "01". */
-export const formatIndex = (position: number) => String(position).padStart(2, "0");
-
 export const clampIndex = (index: number, length: number) =>
   Math.max(0, Math.min(index, length - 1));
 
