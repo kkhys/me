@@ -138,12 +138,12 @@ exports[`cited source lines > still say what they said when they were cited 1`] 
     "scroll-timeline: --category-scroll inline;",
   ],
   "apps/me/src/features/blog/components/ui/entry-list.astro": [
-    ") : (",
     ".entry-external-icon {",
     ".entry-item:focus-visible {",
     ".entry-item:hover {",
     "/* Full-bleed rows: an outer ring would overlap the sibling separators, so",
     "<Budoux>",
+    "<p>ブログ記事がありません。</p>",
     "<span class="entry-draft"><span class="sr-only">下書き</span></span>",
     "<span class="sr-only">(新しいタブで開く)</span>",
     "<time",

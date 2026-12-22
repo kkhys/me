@@ -636,7 +636,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
       {
         rule: "空状態は 1 行の日本語テキストだけ。イラストやアイコンは置かない",
         evidence: [
-          at("apps/me/src/features/blog/components/ui/entry-list.astro", 80),
+          at("apps/me/src/features/blog/components/ui/entry-list.astro", 82),
           at("apps/trends/src/components/service-card.astro", 31),
         ],
       },
