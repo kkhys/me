@@ -1,7 +1,6 @@
 /* Conventions recovered from the apps' own CSS and templates — patterns
    that recur across two or more apps (or the shared packages) but were
-   never written down. Rendered by pages/conventions.astro. Line numbers
-   point at main; re-check them when the cited file changes. */
+   never written down. Rendered by pages/conventions.astro. */
 
 export interface Evidence {
   /** Repo-relative path. */
