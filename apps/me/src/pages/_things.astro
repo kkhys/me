@@ -212,6 +212,9 @@ const description = "仕事と暮らしで使っているモノの一覧です�
     const render = (index: number) => {
       if (index === shown) return;
       shown = index;
+      // The text of the slide left behind is hidden, and focus inside it would
+      // fall out of the dialog, taking the arrow keys with it.
+      if (shownSlide?.contains(document.activeElement)) track.focus({ preventScroll: true });
       shownSlide?.toggleAttribute("data-current", false);
       shownSlide = visible[index];
       shownSlide?.toggleAttribute("data-current", true);
