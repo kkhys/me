@@ -217,7 +217,7 @@ const totalRules = A11Y_GROUPS.reduce((sum, group) => sum + group.items.length, 
     <p>
       動きは <code>transition</code> に限り、<code>@keyframes</code> はスピナーの回転とスクロール駆動の端フェードだけ。
       <code>prefers-reduced-motion: reduce</code> では共有 base.css が全 transition を 0.01ms に潰し、
-      smooth scroll を止める(<SourceRefs text="packages/styles/base.css:112" />)。<code>animation-duration</code>
+      smooth scroll を止める(<SourceRefs text="packages/styles/base.css:131" />)。<code>animation-duration</code>
       は触らない。唯一の時間ベースでないアニメーションが端フェードのマスクで、これは利用者のスクロールに従うだけだから。
     </p>
     <p>
