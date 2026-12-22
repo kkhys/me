@@ -262,24 +262,28 @@ const description = "仕事と暮らしで使っているモノの一覧です�
       history.replaceState(history.state, "", `#${slide.dataset.thing}`);
     };
 
-    const goTo =(index: number, velocity?: number) => {
+    const goTo = (index: number, velocity?: number) => {
       const left = measured()[index];
       if (left === undefined) return;
       halt();
       pending = index;
       // The scroll starts before the bar is written: a scroll needs the
       // layout, and after a write it would have to be worked out on the spot.
-      if (velocity !== undefined) {
+      if (velocity === undefined) {
+        const moves = Math.abs(left - track.scrollLeft) >= 1;
+        // Even when the track is already there: a scroll that has only just
+        // set off for another slide is called off by this one.
+        track.scrollTo({ left });
+        if (!moves) {
+          // No scroll, and no settling after one, will follow.
+          settle();
+          return;
+        }
+      } else {
         stopGlide = glide(track, left, velocity, () => {
           stopGlide = undefined;
           settle();
         });
-      } else if (Math.abs(left - track.scrollLeft) >= 1) {
-        track.scrollTo({ left });
-      } else {
-        // Already there: no scroll, and no settling after one, will follow.
-        settle();
-        return;
       }
       render(index);
     };
@@ -374,20 +378,26 @@ const description = "仕事と暮らしで使っているモノの一覧です�
     track.addEventListener(
       "wheel",
       () => {
-        pending = undefined;
+        // A glide scrolls on whatever the wheel does, and keeps its target.
+        if (!stopGlide) pending = undefined;
       },
       { passive: true },
     );
 
     track.addEventListener("pointerdown", (event) => {
-      const from = pending ?? current;
-      if (!stopGlide) pending = undefined;
-      if (event.pointerType !== "mouse" || event.button !== 0 || lone) return;
       const onPhoto = event.target instanceof Element && event.target.closest(".viewer-figure");
-      if (!onPhoto) return;
-      const caught = halt();
-      drag = { x: event.clientX, left: track.scrollLeft, from, moved: caught, samples: [] };
-      if (caught) track.setPointerCapture(event.pointerId);
+      if (event.pointerType === "mouse" && event.button === 0 && !lone && onPhoto) {
+        const caught = halt();
+        drag = {
+          x: event.clientX,
+          left: track.scrollLeft,
+          from: nearest(),
+          moved: caught,
+          samples: [],
+        };
+        if (caught) track.setPointerCapture(event.pointerId);
+      }
+      if (!stopGlide) pending = undefined;
     });
     const release = (event: PointerEvent) => {
       const held = drag;
