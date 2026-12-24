@@ -165,6 +165,10 @@ vrt/
   after an intended visual change. Run locally only — the baselines render
   with macOS system fonts, so CI would diff on fonts alone. Needs the
   Playwright browser once: `pnpm exec playwright install chromium`.
+  The baselines on main can be stale: nothing in CI runs them, so a PR that
+  changes what a page renders (`src/data/*` included) without re-recording
+  leaves a diff behind. Before reading a diff as your own, run `pnpm test:vrt`
+  on main, and re-record only the pages you touched.
 
 ## Gotchas
 
