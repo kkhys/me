@@ -32,10 +32,7 @@ type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 const { entry, prev, next, firstDate } = Astro.props;
 ---
 
-<BaseLayout
-  title={`${entry.data.date} | Trend Digest`}
-  description={entry.data.digest.headline}
->
+<BaseLayout title={`${entry.data.date} | Trend Digest`} description={entry.data.digest.headline}>
   <SiteHeader ask />
   <DigestView entry={entry} prev={prev} next={next} firstDate={firstDate} indexable />
 </BaseLayout>

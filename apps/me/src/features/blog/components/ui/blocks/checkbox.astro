@@ -8,12 +8,8 @@ const { type, checked, ...rest } = Astro.props;
 ---
 
 {type === "checkbox" && (
-  <button role="checkbox" aria-checked={checked ? 'true' : 'false'} class="checkbox" {...rest}>
-    <span class="checkbox-inner">
-      {checked && (
-        <CheckIcon class="checkbox-icon" />
-      )}
-    </span>
+  <button role="checkbox" aria-checked={checked ? "true" : "false"} class="checkbox" {...rest}>
+    <span class="checkbox-inner">{checked && <CheckIcon class="checkbox-icon" />}</span>
   </button>
 )}
 

@@ -84,7 +84,7 @@ exports[`cited source lines > still say what they said when they were cited 1`] 
     "aspect-ratio: var(--aspect-ratio);",
     "border: 1px solid light-dark(transparent, var(--c-border));",
     "const placeholder =",
-    "const widths = isWide",
+    "const widths = isWide ? [640, 750, 828, 1080, 1344, 1792] : [640, 750, 828, 1080, 1344];",
     "transition: filter 250ms ease-in-out;",
   ],
   "apps/me/src/components/ui/site-brand.astro": [
@@ -98,7 +98,7 @@ exports[`cited source lines > still say what they said when they were cited 1`] 
     ".site-nav-link:hover {",
     "<div id="site-menu" popover class="site-menu">",
     "<nav class="site-nav" aria-label="サイトナビゲーション">",
-    "<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">",
+    "<svg",
     "anchor-name: --menu-button;",
     "aria-current={isActive(href) ? "page" : undefined}",
     "data-umami-event="sidebar-nav"",
@@ -120,17 +120,17 @@ exports[`cited source lines > still say what they said when they were cited 1`] 
     "<nav class="pager" aria-label="前後の作品">",
   ],
   "apps/me/src/features/blog/components/link-handler.astro": [
-    "<a href={href} target="_blank" rel="noreferrer" class="external-link" {...rest}><slot /><span class="sr-only">(新しいタブで開く)</span><MoveUpRightIcon class="external-icon" /></a>",
-    "<a href={href} target="_blank" rel="noreferrer" class="external-link" {...rest}><slot /><span class="sr-only">(新しいタブで開く)</span><MoveUpRightIcon class="external-icon" /></a>",
+    "<a href={href} target="_blank" rel="noreferrer" class="external-link" {...rest}>",
+    "<a href={href} target="_blank" rel="noreferrer" class="external-link" {...rest}>",
   ],
   "apps/me/src/features/blog/components/ui/blocks/alert-block.astro": [
     ".alert-container {",
-    "aria-hidden="true"",
-    "aria-hidden="true"",
+    "<IconComponent class="alert-icon" aria-hidden="true" />",
+    "<IconComponent class="alert-icon" aria-hidden="true" />",
   ],
   "apps/me/src/features/blog/components/ui/blocks/heading.astro": [
     ".heading-link:focus .anchor-wrapper {",
-    "<a href={\`#\${id}\`} class="heading-link"><div class="anchor-wrapper"><div class="anchor-box"><LinkIcon class="anchor-icon" /></div></div><slot /></a>",
+    "<a href={\`#\${id}\`} class="heading-link">",
     "scroll-margin-top: 3rem;",
   ],
   "apps/me/src/features/blog/components/ui/category-navigation.astro": [
@@ -144,9 +144,9 @@ exports[`cited source lines > still say what they said when they were cited 1`] 
     "/* Full-bleed rows: an outer ring would overlap the sibling separators, so",
     "<Budoux>",
     "<p>ブログ記事がありません。</p>",
-    "<span class="entry-draft"><span class="sr-only">下書き</span></span>",
     "<span class="sr-only">(新しいタブで開く)</span>",
-    "<time",
+    "<span class="sr-only">下書き</span>",
+    "<time class="entry-date palt" datetime={entry.publishedAt.toISOString()}>",
     "font-variant-numeric: tabular-nums;",
   ],
   "apps/me/src/features/blog/components/ui/pagination.astro": [
@@ -209,7 +209,7 @@ exports[`cited source lines > still say what they said when they were cited 1`] 
   ],
   "apps/me/src/features/notes/components/thread-post.astro": [
     "<Avatar src={avatarImage} alt={authorName} size={27} />",
-    "<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>",
+    "<svg",
     "font-size: var(--fs-sm);",
     "line-height: var(--lh-sm);",
     "margin-top: var(--space-3);",
@@ -241,7 +241,7 @@ exports[`cited source lines > still say what they said when they were cited 1`] 
     "command="show-modal"",
   ],
   "apps/me/src/features/search/components/search-dialog.astro": [
-    "<button type="button" class="search-filter search-filter--active" data-category="" aria-pressed="true">",
+    "aria-pressed="true"",
   ],
   "apps/me/src/features/things/components/thing-viewer.astro": [
     ".viewer-external-icon {",
@@ -258,7 +258,7 @@ exports[`cited source lines > still say what they said when they were cited 1`] 
     "<HeadMeta />",
     "<HeadMeta />",
     "<SkipLink label="本文へ移動" />",
-    "<Umami websiteId='80a06017-d3fc-4362-ae8a-d5de251c3ef5' domains='kkhys.me' />",
+    "<Umami websiteId="80a06017-d3fc-4362-ae8a-d5de251c3ef5" domains="kkhys.me" />",
     "<html lang="ja">",
     "<main id="main">",
     "@media (width >= 640px) {",
@@ -266,7 +266,7 @@ exports[`cited source lines > still say what they said when they were cited 1`] 
   ],
   "apps/me/src/layouts/blog-layout.astro": [
     ".post-body {",
-    "<Budoux><h1 class="post-title" data-pagefind-body data-pagefind-meta={pagefindTitleMeta}>{title}</h1></Budoux>",
+    "<h1 class="post-title" data-pagefind-body data-pagefind-meta={pagefindTitleMeta}>",
     "@media (width >= 1280px) {",
     "anchor-name: --post-date;",
     "class="post-date post-date--trigger palt"",
@@ -334,7 +334,7 @@ exports[`cited source lines > still say what they said when they were cited 1`] 
     "font-variant-numeric: tabular-nums;",
   ],
   "apps/trends/src/components/seen-filter.astro": [
-    "<button type="button" data-mode="all" aria-pressed="true">すべて</button>",
+    "<button type="button" data-mode="all" aria-pressed="true">",
     "<nav class="seen-filter" aria-label="既出フィルタ" hidden>",
     "button.setAttribute("aria-pressed", String(button.dataset.mode === mode));",
     "button::before {",
@@ -398,7 +398,7 @@ exports[`cited source lines > still say what they said when they were cited 1`] 
     ".search-status:empty {",
     "/* Both the entry (@starting-style) and the exit (:not([open])) states are",
     "0 14px 28px -6px oklch(var(--uchu-yin-raw) / 20%),",
-    "<button type="button" class="search-more" hidden>さらに表示</button>",
+    "<button type="button" class="search-more" hidden>",
     "<dialog id={id} class="search-dialog" closedby="any" aria-label={label}>",
     "<dialog id={id} class="search-dialog" closedby="any" aria-label={label}>",
     "<p class="search-status" role="status"></p>",
@@ -472,7 +472,7 @@ exports[`cited source lines > still say what they said when they were cited 1`] 
     "{...blurLoadHandlers(".blur-load")}",
   ],
   "packages/ui/src/blur-load-noscript.astro": [
-    "<noscript><style set:html={css}></style></noscript>",
+    "<style set:html={css}></style>",
     "const css = \`\${selector} { filter: none !important; background: none !important; }\`;",
   ],
   "packages/ui/src/blur-load.ts": [
@@ -485,8 +485,8 @@ exports[`cited source lines > still say what they said when they were cited 1`] 
     "export const restoreAutospace = (root: Element) => {",
   ],
   "packages/ui/src/head-meta.astro": [
-    "<meta name="viewport" content="width=device-width, initial-scale=1"/>",
-    "<meta name="viewport" content="width=device-width, initial-scale=1"/>",
+    "<meta name="viewport" content="width=device-width, initial-scale=1" />",
+    "<meta name="viewport" content="width=device-width, initial-scale=1" />",
   ],
   "packages/ui/src/icons/copy.svg": [
     "<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>",
@@ -543,7 +543,7 @@ exports[`cited source lines > still say what they said when they were cited 1`] 
     "width: 1.5rem;",
   ],
   "packages/ui/src/skip-link.astro": [
-    "<a href={href} class="skip-link">{label}</a>",
+    "<a href={href} class="skip-link">",
   ],
   "packages/ui/src/spinner.astro": [
     ".spinner {",

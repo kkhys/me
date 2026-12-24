@@ -14,9 +14,23 @@ const { prev, next, back } = Astro.props;
 ---
 
 <nav class="pager" aria-label="前後の作品">
-  {prev ? <a href={prev.href} rel="prev">← {prev.label}</a> : <span />}
-  <a href={back.href} class="back">{back.label}</a>
-  {next ? <a href={next.href} rel="next">{next.label} →</a> : <span />}
+  {prev ? (
+    <a href={prev.href} rel="prev">
+      ← {prev.label}
+    </a>
+  ) : (
+    <span />
+  )}
+  <a href={back.href} class="back">
+    {back.label}
+  </a>
+  {next ? (
+    <a href={next.href} rel="next">
+      {next.label} →
+    </a>
+  ) : (
+    <span />
+  )}
 </nav>
 
 {/* Stepping to the next piece should swap it in place, but a navigation starts

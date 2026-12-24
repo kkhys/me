@@ -18,7 +18,9 @@ import { searchConfig } from "#/features/search/config";
     >
       関連度
     </button>
-    <span class="sep" aria-hidden="true">/</span>
+    <span class="sep" aria-hidden="true">
+      /
+    </span>
     <button
       type="button"
       data-sort="date"
@@ -258,9 +260,7 @@ import { searchConfig } from "#/features/search/config";
     searchOptions: () => buildSearchOptions(sortMode),
   });
 
-  const sortToggle = document.querySelector<HTMLElement>(
-    `#${searchConfig.dialogId} .search-sort`,
-  );
+  const sortToggle = document.querySelector<HTMLElement>(`#${searchConfig.dialogId} .search-sort`);
   if (api && sortToggle) {
     const buttons = [...sortToggle.querySelectorAll<HTMLButtonElement>("button[data-sort]")];
     const applySortMode = (mode: SortMode) => {

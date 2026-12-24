@@ -28,89 +28,91 @@ const fullDateTimeString = formatDateTime(createdAt);
 ---
 
 <div class="quote-card">
-    <div class="quote-header">
-        <Avatar src={avatarImage} alt={authorName} size={20} />
-        <span class="quote-author">{authorName}</span>
-        {isBot && <BotBadge />}
-        <a href={postPath(id)} class="quote-time-link">
-            <time class="quote-time" datetime={createdAt.toISOString()} title={fullDateTimeString}>{createdAtString}</time>
-        </a>
+  <div class="quote-header">
+    <Avatar src={avatarImage} alt={authorName} size={20} />
+    <span class="quote-author">{authorName}</span>
+    {isBot && <BotBadge />}
+    <a href={postPath(id)} class="quote-time-link">
+      <time class="quote-time" datetime={createdAt.toISOString()} title={fullDateTimeString}>
+        {createdAtString}
+      </time>
+    </a>
+  </div>
+  <div class="quote-text">
+    <Content />
+  </div>
+  {tag && <TagLink tag={tag} />}
+  <NoteImages images={images} alts={note.data.images} />
+  {!hideLinkCard && firstExternalLink && (
+    <div class="quote-link-card">
+      <LinkCard href={firstExternalLink} />
     </div>
-    <div class="quote-text">
-        <Content />
-    </div>
-    {tag && <TagLink tag={tag} />}
-    <NoteImages images={images} alts={note.data.images} />
-    {!hideLinkCard && firstExternalLink && (
-        <div class="quote-link-card">
-            <LinkCard href={firstExternalLink} />
-        </div>
-    )}
+  )}
 </div>
 
 <style>
-    .quote-card {
-        display: block;
-        border: 1px solid var(--c-border);
-        border-radius: 0.75rem;
-        padding: var(--space-4);
-    }
+  .quote-card {
+    display: block;
+    border: 1px solid var(--c-border);
+    border-radius: 0.75rem;
+    padding: var(--space-4);
+  }
 
-    .quote-header {
-        display: flex;
-        align-items: center;
-        gap: 0.35rem;
-        margin-bottom: var(--space-1);
-        line-height: 1;
-    }
+  .quote-header {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-bottom: var(--space-1);
+    line-height: 1;
+  }
 
-    .quote-header :global(.avatar) {
-        display: block;
-    }
+  .quote-header :global(.avatar) {
+    display: block;
+  }
 
-    .quote-author {
-        font-size: var(--fs-xs);
-        font-weight: var(--fw-semibold);
-        color: var(--c-text);
-    }
+  .quote-author {
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-semibold);
+    color: var(--c-text);
+  }
 
-    .quote-time {
-        font-size: var(--fs-xs);
-        color: var(--c-sub);
-        font-variant-numeric: tabular-nums;
-    }
+  .quote-time {
+    font-size: var(--fs-xs);
+    color: var(--c-sub);
+    font-variant-numeric: tabular-nums;
+  }
 
-    /* An inline <time> sits on this box's strut, so the box needs the same font
+  /* An inline <time> sits on this box's strut, so the box needs the same font
        size as the author name for their baselines to line up. */
-    .quote-time-link {
-        font-size: var(--fs-xs);
-        text-decoration: none;
-    }
+  .quote-time-link {
+    font-size: var(--fs-xs);
+    text-decoration: none;
+  }
 
-    .quote-time-link:hover {
-        text-decoration: underline;
-    }
+  .quote-time-link:hover {
+    text-decoration: underline;
+  }
 
-    :global(.quote-text p) {
-        font-size: var(--fs-sm);
-        line-height: var(--lh-sm);
-        color: var(--c-text);
-    }
+  :global(.quote-text p) {
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
+    color: var(--c-text);
+  }
 
-    :global(.quote-text p + p) {
-        margin-top: var(--space-2);
-    }
+  :global(.quote-text p + p) {
+    margin-top: var(--space-2);
+  }
 
-    :global(.quote-text a) {
-        color: var(--c-link);
-        text-decoration: none;
-    }
+  :global(.quote-text a) {
+    color: var(--c-link);
+    text-decoration: none;
+  }
 
-    :global(.quote-text a:hover) {
-        text-decoration: underline;
-    }
+  :global(.quote-text a:hover) {
+    text-decoration: underline;
+  }
 
-    .quote-link-card {
-        margin-top: var(--space-3);
-    }
+  .quote-link-card {
+    margin-top: var(--space-3);
+  }
 </style>

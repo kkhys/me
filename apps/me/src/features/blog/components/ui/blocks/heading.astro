@@ -8,15 +8,18 @@ interface Props extends HTMLAttributes<"h2"> {
 }
 
 const { as: Tag, id, class: className, ...rest } = Astro.props;
-const classes = new Set([
-  "heading",
-  "budoux",
-  ...(className?.split(/\s+/u).filter(Boolean) ?? []),
-]);
+const classes = new Set(["heading", "budoux", ...(className?.split(/\s+/u).filter(Boolean) ?? [])]);
 ---
 
 <Tag id={id} class={[...classes].join(" ")} {...rest}>
-  <a href={`#${id}`} class="heading-link"><div class="anchor-wrapper"><div class="anchor-box"><LinkIcon class="anchor-icon" /></div></div><slot /></a>
+  <a href={`#${id}`} class="heading-link">
+    <div class="anchor-wrapper">
+      <div class="anchor-box">
+        <LinkIcon class="anchor-icon" />
+      </div>
+    </div>
+    <slot />
+  </a>
 </Tag>
 
 <style>

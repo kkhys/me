@@ -5,11 +5,7 @@ import BlogIndex from "#/features/blog/components/ui/blog-index.astro";
 import { withCacheKey } from "#/features/blog/utils/cache-key";
 import { getPublicListEntries } from "#/features/blog/utils/entry";
 
-export const getStaticPaths = async ({
-  paginate,
-}: {
-  paginate: PaginateFunction;
-}) => {
+export const getStaticPaths = async ({ paginate }: { paginate: PaginateFunction }) => {
   const entries = await getPublicListEntries();
   return withCacheKey(paginate(entries, { pageSize: countPerPage }));
 };

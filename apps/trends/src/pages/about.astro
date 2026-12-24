@@ -72,21 +72,36 @@ const glossary = [
   <SiteHeader />
   <main class="wrap" id="main">
     <h1 class="page-title">About</h1>
-    <p>Trend Digest は、5つのソースの技術トレンドと開発ツール7製品のアップデートを1日1回集計し、日ごとのダイジェストとして掲載する <a href="https://kkhys.me" target="_blank" rel="noreferrer">kkhys</a> の個人サイトです。トレンドはグローバル（Hacker News / GitHub Trending / Techmeme）と日本（はてなブックマーク / Zenn）に分けて、各ソースの上位記事と要約、その日の総括を載せています。要約、ハイライトの選定、アップデートの取捨選択は Claude が行っています。過去のダイジェストには、2026年9月5日以前は dev.to と Hugging Face Daily Papers、2026年11月17日以前は Reddit、2026年12月5日以前は Qiita と Lobsters も含まれています。</p>
-    <p>投稿は不定期です。ダイジェストは Claude Code の <a href={SKILL_URL} target="_blank" rel="noreferrer">creating-trend-digest</a> スキルを手動で実行して生成・公開しているため、実行しなかった日の分はありません。</p>
+    <p>
+      Trend Digest
+      は、5つのソースの技術トレンドと開発ツール7製品のアップデートを1日1回集計し、日ごとのダイジェストとして掲載する{" "}
+      <a href="https://kkhys.me" target="_blank" rel="noreferrer">
+        kkhys
+      </a>{" "}
+      の個人サイトです。トレンドはグローバル（Hacker News / GitHub Trending /
+      Techmeme）と日本（はてなブックマーク /
+      Zenn）に分けて、各ソースの上位記事と要約、その日の総括を載せています。要約、ハイライトの選定、アップデートの取捨選択は
+      Claude が行っています。過去のダイジェストには、2026年9月5日以前は dev.to と Hugging Face Daily
+      Papers、2026年11月17日以前は Reddit、2026年12月5日以前は Qiita と Lobsters も含まれています。
+    </p>
+    <p>
+      投稿は不定期です。ダイジェストは Claude Code の{" "}
+      <a href={SKILL_URL} target="_blank" rel="noreferrer">
+        creating-trend-digest
+      </a>{" "}
+      スキルを手動で実行して生成・公開しているため、実行しなかった日の分はありません。
+    </p>
 
     <section>
       <h2>スコア（0-100）</h2>
       <p>{scoreIntro}</p>
       <dl class="glossary">
-        {
-          scoreItems.map(({ term, description }) => (
-            <>
-              <dt>{term}</dt>
-              <dd>{description}</dd>
-            </>
-          ))
-        }
+        {scoreItems.map(({ term, description }) => (
+          <>
+            <dt>{term}</dt>
+            <dd>{description}</dd>
+          </>
+        ))}
       </dl>
       <p>{scoreNote}</p>
     </section>
@@ -101,11 +116,17 @@ const glossary = [
       <h2>星（★1-3）</h2>
       <p>{starsIntro}</p>
       <dl class="legend">
-        <dt><span class="stars">★★★</span></dt>
+        <dt>
+          <span class="stars">★★★</span>
+        </dt>
         <dd>関心の高いテーマに合致</dd>
-        <dt><span class="stars">★★☆</span></dt>
+        <dt>
+          <span class="stars">★★☆</span>
+        </dt>
         <dd>中程度のテーマに合致</dd>
-        <dt><span class="stars">なし</span></dt>
+        <dt>
+          <span class="stars">なし</span>
+        </dt>
         <dd>合致が弱い、または該当なし</dd>
       </dl>
       <p>{starsNote}</p>
@@ -114,14 +135,12 @@ const glossary = [
     <section>
       <h2>その他の表示</h2>
       <dl class="glossary">
-        {
-          glossary.map(({ term, description }) => (
-            <>
-              <dt>{term}</dt>
-              <dd>{description}</dd>
-            </>
-          ))
-        }
+        {glossary.map(({ term, description }) => (
+          <>
+            <dt>{term}</dt>
+            <dd>{description}</dd>
+          </>
+        ))}
       </dl>
     </section>
   </main>

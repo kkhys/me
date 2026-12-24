@@ -18,71 +18,69 @@ const PARAGRAPH =
   <header class="page-header">
     <h1>Typography</h1>
     <p class="lead">
-      本文は <code>system-ui, sans-serif</code>。見出しは <code>font-feature-settings: "palt"</code> で詰め、
-      日本語の折り返しは BudouX(<a href="/components#budoux">Components</a>)に任せる。
+      本文は <code>system-ui, sans-serif</code>。見出しは <code>font-feature-settings: "palt"</code>{" "}
+      で詰め、 日本語の折り返しは BudouX(<a href="/components#budoux">Components</a>)に任せる。
       このサイトの本文は <code>--fs-sm</code>、注釈は <code>--fs-xs</code>。
     </p>
   </header>
 
-  <h2 id="font-size">Font size <small>{fontSizes.length} steps</small></h2>
+  <h2 id="font-size">
+    Font size <small>{fontSizes.length} steps</small>
+  </h2>
   <div class="rows">
-    {
-      fontSizes.map(({ name, value }) => (
-        <div class="row">
-          <code class="token-name">{name}</code>
-          <code class="token-value">{value}</code>
-          <p class="sample palt" style={`font-size: var(${name})`} data-budoux="off">
-            {SAMPLE}
-          </p>
-        </div>
-      ))
-    }
+    {fontSizes.map(({ name, value }) => (
+      <div class="row">
+        <code class="token-name">{name}</code>
+        <code class="token-value">{value}</code>
+        <p class="sample palt" style={`font-size: var(${name})`} data-budoux="off">
+          {SAMPLE}
+        </p>
+      </div>
+    ))}
   </div>
 
-  <h2 id="font-weight">Font weight <small>{fontWeights.length} steps</small></h2>
+  <h2 id="font-weight">
+    Font weight <small>{fontWeights.length} steps</small>
+  </h2>
   <div class="rows">
-    {
-      fontWeights.map(({ name, value }) => (
-        <div class="row">
-          <code class="token-name">{name}</code>
-          <code class="token-value">{value}</code>
-          <p class="sample" style={`font-weight: var(${name})`} data-budoux="off">
-            {SAMPLE}
-          </p>
-        </div>
-      ))
-    }
+    {fontWeights.map(({ name, value }) => (
+      <div class="row">
+        <code class="token-name">{name}</code>
+        <code class="token-value">{value}</code>
+        <p class="sample" style={`font-weight: var(${name})`} data-budoux="off">
+          {SAMPLE}
+        </p>
+      </div>
+    ))}
   </div>
 
-  <h2 id="line-height">Line height <small>{lineHeights.length} steps</small></h2>
+  <h2 id="line-height">
+    Line height <small>{lineHeights.length} steps</small>
+  </h2>
   <div class="paragraphs">
-    {
-      lineHeights.map(({ name, value }) => (
-        <figure class="paragraph">
-          <figcaption>
-            <code class="token-name">{name}</code>
-            <code class="token-value">{value}</code>
-          </figcaption>
-          <p style={`line-height: var(${name})`}>{PARAGRAPH}</p>
-        </figure>
-      ))
-    }
+    {lineHeights.map(({ name, value }) => (
+      <figure class="paragraph">
+        <figcaption>
+          <code class="token-name">{name}</code>
+          <code class="token-value">{value}</code>
+        </figcaption>
+        <p style={`line-height: var(${name})`}>{PARAGRAPH}</p>
+      </figure>
+    ))}
   </div>
 
   <h2 id="mono">Monospace</h2>
-  {
-    fontMono && (
-      <div class="rows">
-        <div class="row">
-          <code class="token-name">{fontMono.name}</code>
-          <code class="token-value">{fontMono.value}</code>
-          <p class="sample" style="font-family: var(--font-mono)">
-            const parsed = parseCustomProperties(css);
-          </p>
-        </div>
+  {fontMono && (
+    <div class="rows">
+      <div class="row">
+        <code class="token-name">{fontMono.name}</code>
+        <code class="token-value">{fontMono.value}</code>
+        <p class="sample" style="font-family: var(--font-mono)">
+          const parsed = parseCustomProperties(css);
+        </p>
       </div>
-    )
-  }
+    </div>
+  )}
 </BaseLayout>
 
 <style>

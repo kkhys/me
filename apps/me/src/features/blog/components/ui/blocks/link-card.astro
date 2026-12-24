@@ -20,10 +20,4 @@ const { title, image, icon } = ownPost ?? (await getMetadata(props.href));
 const favicon: Favicon = icon ? await getFavicon(icon) : { kind: "none" };
 ---
 
-<LinkCard
-  {...props}
-  title={title}
-  imageSrc={image?.src}
-  favicon={favicon}
-  external={isExternal}
-/>
+<LinkCard {...props} title={title} imageSrc={image?.src} favicon={favicon} external={isExternal} />

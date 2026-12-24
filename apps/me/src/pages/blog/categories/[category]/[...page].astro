@@ -6,11 +6,7 @@ import { getCategoryBySlug } from "#/features/blog/config/category";
 import { withCacheKey } from "#/features/blog/utils/cache-key";
 import { getPublicListEntries } from "#/features/blog/utils/entry";
 
-export const getStaticPaths = async ({
-  paginate,
-}: {
-  paginate: PaginateFunction;
-}) => {
+export const getStaticPaths = async ({ paginate }: { paginate: PaginateFunction }) => {
   const entries = await getPublicListEntries();
   const categories = [...new Set(entries.map((entry) => entry.category))];
   return categories.flatMap((category) => {

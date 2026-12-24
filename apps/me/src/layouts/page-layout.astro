@@ -8,18 +8,11 @@ import BaseLayout from "#/layouts/base-layout.astro";
 interface Props extends InferEntrySchema<"pages"> {}
 
 const { title, description } = Astro.props;
-
 ---
 
 <BaseLayout>
-  <SEO
-    title={title}
-    description={description}
-    image={defaultOgImage}
-    type="article"
-    slot='seo'
-  />
-  <slot name='head' slot='head'/>
+  <SEO title={title} description={description} image={defaultOgImage} type="article" slot="seo" />
+  <slot name="head" slot="head" />
   <SiteBrand />
   <h1 class="page-title">{title}</h1>
   <section class="prose page-body">

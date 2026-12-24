@@ -48,7 +48,7 @@ const { title, description, image } = Astro.props;
 
     {/* The new page is snapshotted as soon as it renders; hold rendering until
         <main> is parsed so the image that should morph is already in the DOM. */}
-    <link rel="expect" href="#main" blocking="render">
+    <link rel="expect" href="#main" blocking="render" />
   </Fragment>
 
   <PhotoSeo title={title} description={description} image={image} slot="seo" />

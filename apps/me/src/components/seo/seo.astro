@@ -21,14 +21,7 @@ interface Props {
   noindex?: boolean | undefined;
 }
 
-const {
-  title,
-  description,
-  image,
-  type = "website",
-  article,
-  noindex,
-} = Astro.props;
+const { title, description, image, type = "website", article, noindex } = Astro.props;
 
 const ogTitle = resolveTitle(title);
 const ogDescription = resolveDescription(description);
@@ -44,10 +37,5 @@ const ogDescription = resolveDescription(description);
     type={type}
     article={article}
   />
-  <TwitterCard
-    title={ogTitle}
-    description={ogDescription}
-    image={image}
-    imageAlt={ogTitle}
-  />
+  <TwitterCard title={ogTitle} description={ogDescription} image={image} imageAlt={ogTitle} />
 )}

@@ -27,40 +27,41 @@ const preconnectImageHost = imagesOnR2(process.env);
 ---
 
 <html lang="ja">
-<head>
-  <HeadMeta />
-  <link rel="alternate" type="application/rss+xml" title={siteConfig.title} href="/rss.xml" />
-  {preconnectImageHost && <link rel="preconnect" href={IMAGE_HOST} />}
+  <head>
+    <HeadMeta />
+    <link rel="alternate" type="application/rss+xml" title={siteConfig.title} href="/rss.xml" />
+    {preconnectImageHost && <link rel="preconnect" href={IMAGE_HOST} />}
 
-  <Umami websiteId='80a06017-d3fc-4362-ae8a-d5de251c3ef5' domains='kkhys.me' />
+    <Umami websiteId="80a06017-d3fc-4362-ae8a-d5de251c3ef5" domains="kkhys.me" />
 
-  <slot name='head' />
-  <slot name='seo'>
-    <BaseSEO />
-  </slot>
+    <slot name="head" />
+    <slot name="seo">
+      <BaseSEO />
+    </slot>
 
-  <BlurLoadNoscript />
-  <noscript>
-    <style>
-      lite-youtube { display: none !important; }
-    </style>
-  </noscript>
-
-</head>
-<body>
-<SkipLink label="本文へ移動" />
-<SiteNav />
-<SearchButton label={searchLabel} />
-<main id="main">
-  <div class:list={["content", className]}>
-    <slot/>
-  </div>
-</main>
-{showFooter && <SiteFooter />}
-<slot name="search-dialog">
-  <SearchDialog />
-</slot>
-</body>
+    <BlurLoadNoscript />
+    <noscript>
+      <style>
+        lite-youtube {
+          display: none !important;
+        }
+      </style>
+    </noscript>
+  </head>
+  <body>
+    <SkipLink label="本文へ移動" />
+    <SiteNav />
+    <SearchButton label={searchLabel} />
+    <main id="main">
+      <div class:list={["content", className]}>
+        <slot />
+      </div>
+    </main>
+    {showFooter && <SiteFooter />}
+    <slot name="search-dialog">
+      <SearchDialog />
+    </slot>
+  </body>
 </html>
 
 <style>

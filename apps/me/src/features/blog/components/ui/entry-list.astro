@@ -16,8 +16,7 @@ interface Props extends HTMLAttributes<"div"> {
 const { entries, class: className, showDate = false, umamiEvent, ...rest } = Astro.props;
 ---
 
-{
-  entries.length ? (
+{entries.length ? (
   <div class:list={["entry-list", className]} {...rest}>
     {entries.map((entry) => {
       const publishedAtString = convertDateToString(entry.publishedAt);
@@ -43,10 +42,7 @@ const { entries, class: className, showDate = false, umamiEvent, ...rest } = Ast
               </Budoux>
             </div>
             {showDate && (
-              <time
-                class="entry-date palt"
-                datetime={entry.publishedAt.toISOString()}
-              >
+              <time class="entry-date palt" datetime={entry.publishedAt.toISOString()}>
                 {publishedAtString}
               </time>
             )}
@@ -63,26 +59,24 @@ const { entries, class: className, showDate = false, umamiEvent, ...rest } = Ast
             </Budoux>
           </div>
           {showDate && (
-            <time
-              class="entry-date palt"
-              datetime={entry.publishedAt.toISOString()}
-            >
+            <time class="entry-date palt" datetime={entry.publishedAt.toISOString()}>
               {publishedAtString}
             </time>
           )}
           {entry.status === "draft" && (
-            <span class="entry-draft"><span class="sr-only">下書き</span></span>
+            <span class="entry-draft">
+              <span class="sr-only">下書き</span>
+            </span>
           )}
         </a>
       );
     })}
   </div>
-  ) : (
+) : (
   <div class={className} {...rest}>
     <p>ブログ記事がありません。</p>
   </div>
-  )
-}
+)}
 
 <style>
   .entry-list {

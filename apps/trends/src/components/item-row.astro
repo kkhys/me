@@ -7,8 +7,7 @@ import { splitParagraphs } from "#/utils/paragraphs";
 import { scoreLevel } from "#/utils/score";
 import { interestStars } from "#/utils/stars";
 
-type Item =
-  CollectionEntry<"runs">["data"]["markets"][number]["services"][number]["items"][number];
+type Item = CollectionEntry<"runs">["data"]["markets"][number]["services"][number]["items"][number];
 
 interface Props {
   item: Item;
@@ -45,27 +44,23 @@ const stars = interestStars(item.interest);
       </h4>
     </Budoux>
     {originalTitle && <p class="original-title">{originalTitle}</p>}
-    {
-      item.summary && (
-        <Budoux>
-          <p class="summary">{item.summary}</p>
-        </Budoux>
-      )
-    }
-    {
-      foldParagraphs.length > 0 && (
-        <details class="discussion">
-          <summary data-pagefind-ignore>{foldLabel}</summary>
-          <div class="fold-body">
-            <Budoux>
-              {foldParagraphs.map((paragraph) => (
-                <p>{paragraph}</p>
-              ))}
-            </Budoux>
-          </div>
-        </details>
-      )
-    }
+    {item.summary && (
+      <Budoux>
+        <p class="summary">{item.summary}</p>
+      </Budoux>
+    )}
+    {foldParagraphs.length > 0 && (
+      <details class="discussion">
+        <summary data-pagefind-ignore>{foldLabel}</summary>
+        <div class="fold-body">
+          <Budoux>
+            {foldParagraphs.map((paragraph) => (
+              <p>{paragraph}</p>
+            ))}
+          </Budoux>
+        </div>
+      </details>
+    )}
     <div class="meta">
       <span class="facts">
         {highlighted && (
@@ -81,19 +76,17 @@ const stars = interestStars(item.interest);
             既出
           </span>
         )}
-        {
-          hasDiscussionLink && (
-            <a
-              class="comments"
-              href={item.comments_url}
-              target="_blank"
-              rel="noreferrer"
-              data-pagefind-ignore
-            >
-              コメントを見る<span class="sr-only">(新しいタブで開く)</span>
-            </a>
-          )
-        }
+        {hasDiscussionLink && (
+          <a
+            class="comments"
+            href={item.comments_url}
+            target="_blank"
+            rel="noreferrer"
+            data-pagefind-ignore
+          >
+            コメントを見る<span class="sr-only">(新しいタブで開く)</span>
+          </a>
+        )}
       </span>
       <span class="signal" data-pagefind-ignore>
         <span
@@ -104,14 +97,12 @@ const stars = interestStars(item.interest);
           <span class="score-bar" aria-hidden="true" style={`--score:${item.score}`}></span>
           {item.score}
         </span>
-        {
-          stars && (
-            <span class="stars" title="興味マッチ度">
-              <span class="sr-only">興味マッチ度 {item.interest}</span>
-              <span aria-hidden="true">{"★".repeat(stars.filled) + "☆".repeat(stars.empty)}</span>
-            </span>
-          )
-        }
+        {stars && (
+          <span class="stars" title="興味マッチ度">
+            <span class="sr-only">興味マッチ度 {item.interest}</span>
+            <span aria-hidden="true">{"★".repeat(stars.filled) + "☆".repeat(stars.empty)}</span>
+          </span>
+        )}
       </span>
     </div>
   </div>

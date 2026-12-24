@@ -33,7 +33,13 @@ const { id, label, placeholder } = Astro.props;
           spellcheck="false"
           enterkeyhint="go"
         />
-        <button type="button" class="search-close" commandfor={id} command="close" aria-label="閉じる">
+        <button
+          type="button"
+          class="search-close"
+          commandfor={id}
+          command="close"
+          aria-label="閉じる"
+        >
           esc
         </button>
       </div>
@@ -42,7 +48,9 @@ const { id, label, placeholder } = Astro.props;
     <p class="search-status" role="status"></p>
     <div class="search-scroller scroller-thin">
       <ol class="search-results" aria-label="検索結果"></ol>
-      <button type="button" class="search-more" hidden>さらに表示</button>
+      <button type="button" class="search-more" hidden>
+        さらに表示
+      </button>
     </div>
   </search>
   <slot name="template" />

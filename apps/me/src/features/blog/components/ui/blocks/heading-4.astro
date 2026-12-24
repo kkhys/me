@@ -9,4 +9,6 @@ interface Props extends HTMLAttributes<"h4"> {
 const { id, ...rest } = Astro.props;
 ---
 
-<Heading as="h4" id={id} {...rest}><slot /></Heading>
+<Heading as="h4" id={id} {...rest}>
+  <slot />
+</Heading>

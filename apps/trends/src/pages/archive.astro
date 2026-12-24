@@ -14,18 +14,16 @@ const runs = sortRunsByDateDesc(await getCollection("runs"));
   <main class="wrap" id="main">
     <h1 class="page-title">Archive</h1>
     <div class="entry-list">
-      {
-        runs.map((run) => (
-          <a href={`/${run.id}`} class="entry-item">
-            <Budoux>
-              <span class="entry-headline palt">{run.data.digest.headline}</span>
-            </Budoux>
-            <time class="entry-date" datetime={run.id}>
-              {formatRunDate(run.id)}
-            </time>
-          </a>
-        ))
-      }
+      {runs.map((run) => (
+        <a href={`/${run.id}`} class="entry-item">
+          <Budoux>
+            <span class="entry-headline palt">{run.data.digest.headline}</span>
+          </Budoux>
+          <time class="entry-date" datetime={run.id}>
+            {formatRunDate(run.id)}
+          </time>
+        </a>
+      ))}
     </div>
   </main>
 </BaseLayout>

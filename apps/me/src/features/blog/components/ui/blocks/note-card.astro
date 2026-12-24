@@ -19,17 +19,15 @@ const noteId = extractNoteId(href);
 const note = noteId ? await getQuotedNote(noteId) : undefined;
 ---
 
-{
-  note ? (
-    <div class="note-card">
-      <ThreadPost note={note} showTime />
-    </div>
-  ) : (
-    <a href={href} target="_blank" rel="noreferrer">
-      {href}
-    </a>
-  )
-}
+{note ? (
+  <div class="note-card">
+    <ThreadPost note={note} showTime />
+  </div>
+) : (
+  <a href={href} target="_blank" rel="noreferrer">
+    {href}
+  </a>
+)}
 
 <style>
   .note-card {

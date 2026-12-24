@@ -23,7 +23,8 @@ const years = [...Map.groupBy(months, ({ key }) => key.slice(0, 4))];
             {yearMonths.toReversed().map(({ key, href }) => (
               <li>
                 <a href={href} aria-current={key === current ? "page" : undefined}>
-                  <span class="sr-only">{year}-</span>{key.slice(5)}
+                  <span class="sr-only">{year}-</span>
+                  {key.slice(5)}
                 </a>
               </li>
             ))}

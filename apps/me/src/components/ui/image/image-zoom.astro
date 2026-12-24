@@ -636,7 +636,9 @@
       const step = target?.closest<HTMLElement>("[data-zoom-step]");
       if (step) goTo(position + Number(step.dataset.zoomStep));
       else if (
-        !target?.closest(slides.length > 1 ? ".image-zoom-bar, .image-zoom-slide" : ".image-zoom-bar")
+        !target?.closest(
+          slides.length > 1 ? ".image-zoom-bar, .image-zoom-slide" : ".image-zoom-bar",
+        )
       ) {
         dialog.close();
       }

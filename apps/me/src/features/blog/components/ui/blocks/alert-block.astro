@@ -27,10 +27,7 @@ const IconComponent = alertIcons[alertType];
 
 <div class="alert-container">
   <div class:list={["alert", `alert--${alertType}`]} {...rest}>
-    <IconComponent
-        class="alert-icon"
-        aria-hidden="true"
-    />
+    <IconComponent class="alert-icon" aria-hidden="true" />
     <slot />
   </div>
 </div>

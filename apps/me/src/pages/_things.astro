@@ -30,9 +30,7 @@ const photos = useFixtureData()
       eager: true,
     });
 
-const postTitles = new Map(
-  (await getPublicBlogEntries()).map(({ id, data }) => [id, data.title]),
-);
+const postTitles = new Map((await getPublicBlogEntries()).map(({ id, data }) => [id, data.title]));
 const categoryLabels = new Map<string, string>(
   thingCategories.map(({ slug, label }) => [slug, label]),
 );
@@ -51,7 +49,8 @@ const things = pairWithPhotos(entry.data, photos).map(({ thing, photo }) => {
     url,
     categoryLabel: categoryLabels.get(category) ?? category,
     // A draft or missing post simply drops the row instead of linking to a 404.
-    post: post !== undefined && postTitle !== undefined ? { id: post, title: postTitle } : undefined,
+    post:
+      post !== undefined && postTitle !== undefined ? { id: post, title: postTitle } : undefined,
   };
 });
 
@@ -68,17 +67,10 @@ const description = "仕事と暮らしで使っているモノの一覧です�
 ---
 
 <BaseLayout>
-  <SEO
-    title="Things"
-    description={description}
-    image={defaultOgImage}
-    slot='seo'
-  />
+  <SEO title="Things" description={description} image={defaultOgImage} slot="seo" />
   <SiteBrand />
   <div data-things>
-    <h1 class="page-title">
-      Things
-    </h1>
+    <h1 class="page-title">Things</h1>
     <Budoux>
       <p class="page-description">{description}</p>
     </Budoux>
@@ -91,7 +83,8 @@ const description = "仕事と暮らしで使っているモノの一覧です�
           data-filter={slug}
           data-label={label}
         >
-          {label}<span class="things-filter-count">{count}</span>
+          {label}
+          <span class="things-filter-count">{count}</span>
         </button>
       ))}
     </div>
@@ -99,7 +92,12 @@ const description = "仕事と暮らしで使っているモノの一覧です�
     <ul class="things-grid" data-things-grid>
       {things.map(({ id, name, brand, category, image }, index) => (
         <li class="thing" data-thing={id} data-category={category} style={`--vt-name: thing-${id}`}>
-          <a href={`#${id}`} class="thing-link" data-umami-event="thing-open" data-umami-event-id={id}>
+          <a
+            href={`#${id}`}
+            class="thing-link"
+            data-umami-event="thing-open"
+            data-umami-event-id={id}
+          >
             {/* The photo is decorative here: the link is named by the caption. */}
             <BlurImage
               src={image}
@@ -355,7 +353,11 @@ const description = "仕事と暮らしで使っているモノの一覧です�
         return;
       }
       // The close button, or the empty space around a slide's content.
-      if (target.closest("[data-viewer-close]") || target === track || slides.includes(target as HTMLElement)) {
+      if (
+        target.closest("[data-viewer-close]") ||
+        target === track ||
+        slides.includes(target as HTMLElement)
+      ) {
         hide(true);
       }
     });

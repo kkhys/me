@@ -87,7 +87,14 @@ const jsonLd = {
 };
 ---
 
-<BlogLayout id={entry.id} publishedAtString={publishedAtString} description={description} headings={headings} {...entry.data} updatedAtString={updatedAtString}>
-  <JsonLd schema={jsonLd} slot='head' />
+<BlogLayout
+  id={entry.id}
+  publishedAtString={publishedAtString}
+  description={description}
+  headings={headings}
+  {...entry.data}
+  updatedAtString={updatedAtString}
+>
+  <JsonLd schema={jsonLd} slot="head" />
   <ContentWrapper content={Content} />
 </BlogLayout>
