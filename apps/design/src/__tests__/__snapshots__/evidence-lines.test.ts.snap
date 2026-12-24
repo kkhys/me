@@ -1,0 +1,554 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`cited source lines > still say what they said when they were cited 1`] = `
+{
+  "apps/design/src/components/code-block.astro": [
+    "<button class="copy-button" type="button" aria-label="コードをコピー" data-copy>",
+    "<span class="sr-only" role="status" data-copy-status></span>",
+  ],
+  "apps/design/src/components/demo.astro": [
+    "<div class="scroll-demo scroll-demo--x" tabindex="0">",
+  ],
+  "apps/design/src/components/search-dialog.astro": [
+    "const section = pickSubResult(fragment);",
+  ],
+  "apps/design/src/components/site-sidebar.astro": [
+    "<a href={href} aria-current={current ? "page" : undefined}>",
+  ],
+  "apps/design/src/components/stage.astro": [
+    "<button type="button" aria-pressed="false" data-viewport-toggle>",
+  ],
+  "apps/design/src/components/theme-init.astro": [
+    "theme = localStorage.getItem("theme");",
+  ],
+  "apps/design/src/components/theme-toggle.astro": [
+    "label::before {",
+    "label:has(:focus-visible) {",
+    "opacity: 0;",
+  ],
+  "apps/design/src/styles/global.css": [
+    "--site-width: 84rem;",
+    "scroll-margin-block-start: var(--space-6);",
+  ],
+  "apps/lgtm/src/components/legal-layout.astro": [
+    "font-variant-numeric: tabular-nums;",
+  ],
+  "apps/lgtm/src/components/legal-page.astro": [
+    "<Layout lang={lang}>",
+    "<h1>{title}</h1>",
+  ],
+  "apps/lgtm/src/layouts/layout.astro": [
+    "<HeadMeta />",
+    "<SkipLink label="Skip to content" />",
+    "<html lang={lang}>",
+  ],
+  "apps/lgtm/src/loaders/lgtm-dir-loader.ts": [
+    "export const readDescription = async (entryDir: string): Promise<string> => {",
+  ],
+  "apps/lgtm/src/pages/[...page].astro": [
+    ".lgtm-item:has(.lgtm-link:active) {",
+    "loading="lazy"",
+    "return { entry, format, blurSrc: await blurDataUri(sourcePathForEntry(entry)) };",
+    "transition: filter 250ms ease-in-out;",
+    "{/* Announces the clipboard result; the button itself only swaps its icon. */}",
+    "{page.currentPage < page.lastPage && (",
+  ],
+  "apps/lgtm/src/pages/[id].astro": [
+    ".icon-button:active {",
+    "{/* Announces the clipboard result; the button itself only swaps its icon. */}",
+  ],
+  "apps/lgtm/src/styles/global.css": [
+    "--c-bg-gray: light-dark(var(--uchu-gray-2), var(--uchu-yin-8));",
+    "@layer reset, tokens, base;",
+    "grid-template-rows: [top] auto [main-start] 1fr [main-end] auto [bottom];",
+  ],
+  "apps/lgtm/src/utils/alt.ts": [
+    "export const lgtmAlt = (description: string): string => \`LGTM over \${description.trim()}\`;",
+  ],
+  "apps/me/src/components/icons/zenn.svg": [
+    "<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="-20 -20 128.3 128.3" fill="currentColor"><path d="M3.9,83.3h17c0.9,0,1.7-0.5,2.2-1.2L69.9,5.2c0.6-1-0.1-2.2-1.3-2.2H52.5c-0.8,0-1.5,0.4-1.9,1.1L3.1,81.9C2.8,82.5,3.2,83.3,3.9,83.3z"/><path d="M62.5,82.1l22.1-35.5c0.7-1.1-0.1-2.5-1.4-2.5h-16c-0.6,0-1.2,0.3-1.5,0.8L43,81.2c-0.6,0.9,0.1,2.1,1.2,2.1h16.3C61.3,83.3,62.1,82.9,62.5,82.1z"/></svg>",
+  ],
+  "apps/me/src/components/seo/json-ld.astro": [
+    "<script is:inline type="application/ld+json" set:html={JSON.stringify(schema)} />",
+  ],
+  "apps/me/src/components/ui/emoji-eye-catch.astro": [
+    ".eye-catch {",
+  ],
+  "apps/me/src/components/ui/image/image-zoom.astro": [
+    ".image-zoom::backdrop {",
+    "const dialog = document.createElement("dialog");",
+  ],
+  "apps/me/src/components/ui/image/image.astro": [
+    "...blurLoadHandlers(".blur-load"),",
+    ".image-rounded {",
+    "aspect-ratio: var(--aspect-ratio);",
+    "border: 1px solid light-dark(transparent, var(--c-border));",
+    "const placeholder =",
+    "const widths = isWide",
+    "transition: filter 250ms ease-in-out;",
+  ],
+  "apps/me/src/components/ui/site-brand.astro": [
+    "text-decoration: none;",
+  ],
+  "apps/me/src/components/ui/site-footer.astro": [
+    ".footer-link:hover {",
+    "padding-inline: var(--space-4);",
+  ],
+  "apps/me/src/components/ui/site-nav.astro": [
+    ".site-nav-link:hover {",
+    "<div id="site-menu" popover class="site-menu">",
+    "<nav class="site-nav" aria-label="サイトナビゲーション">",
+    "<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">",
+    "anchor-name: --menu-button;",
+    "aria-current={isActive(href) ? "page" : undefined}",
+    "data-umami-event="sidebar-nav"",
+    "popovertarget="site-menu"",
+    "transition:",
+    "transition: color 0.2s;",
+  ],
+  "apps/me/src/content.config.ts": [
+    "images: z",
+  ],
+  "apps/me/src/features/art/components/art-figure.astro": [
+    "alt=""",
+    "font-variant-numeric: tabular-nums;",
+    "widths={WIDTHS}",
+    "{/* The figcaption carries the text; an alt would be read twice. */}",
+  ],
+  "apps/me/src/features/art/components/pager.astro": [
+    "&:hover {",
+    "<nav class="pager" aria-label="前後の作品">",
+  ],
+  "apps/me/src/features/blog/components/link-handler.astro": [
+    "<a href={href} target="_blank" rel="noreferrer" class="external-link" {...rest}><slot /><span class="sr-only">(新しいタブで開く)</span><MoveUpRightIcon class="external-icon" /></a>",
+    "<a href={href} target="_blank" rel="noreferrer" class="external-link" {...rest}><slot /><span class="sr-only">(新しいタブで開く)</span><MoveUpRightIcon class="external-icon" /></a>",
+  ],
+  "apps/me/src/features/blog/components/ui/blocks/alert-block.astro": [
+    ".alert-container {",
+    "aria-hidden="true"",
+    "aria-hidden="true"",
+  ],
+  "apps/me/src/features/blog/components/ui/blocks/heading.astro": [
+    ".heading-link:focus .anchor-wrapper {",
+    "<a href={\`#\${id}\`} class="heading-link"><div class="anchor-wrapper"><div class="anchor-box"><LinkIcon class="anchor-icon" /></div></div><slot /></a>",
+    "scroll-margin-top: 3rem;",
+  ],
+  "apps/me/src/features/blog/components/ui/category-navigation.astro": [
+    ".cat-link:focus-visible {",
+    "scroll-timeline: --category-scroll inline;",
+  ],
+  "apps/me/src/features/blog/components/ui/entry-list.astro": [
+    ".entry-external-icon {",
+    ".entry-item:focus-visible {",
+    ".entry-item:hover {",
+    "/* Full-bleed rows: an outer ring would overlap the sibling separators, so",
+    "<Budoux>",
+    "<p>ブログ記事がありません。</p>",
+    "<span class="entry-draft"><span class="sr-only">下書き</span></span>",
+    "<span class="sr-only">(新しいタブで開く)</span>",
+    "<time",
+    "font-variant-numeric: tabular-nums;",
+  ],
+  "apps/me/src/features/blog/components/ui/pagination.astro": [
+    ".pager-arrow--disabled {",
+    ".pager-arrow:focus-visible,",
+    "<div id={menuId} popover class="page-menu">",
+    "<span class="page-menu-item page-menu-item--current" aria-current="page">",
+    "anchor-name: --pager;",
+    "font-family: var(--font-mono);",
+    "font-size: var(--fs-2xs);",
+    "popovertarget={menuId}",
+    "transition:",
+  ],
+  "apps/me/src/features/blog/components/ui/site-icon.astro": [
+    ".site-icon {",
+  ],
+  "apps/me/src/features/blog/components/ui/tag-cloud.astro": [
+    ".tag:active {",
+  ],
+  "apps/me/src/features/blog/components/ui/toc.astro": [
+    "-webkit-line-clamp: 2;",
+    ".toc {",
+    ".toc-rail--active {",
+    ".toc:focus-within .toc-panel {",
+    ".toc:focus-within .toc-panel {",
+    "<div class="toc-panel scroller-thin">",
+    "<nav class="toc" aria-label="目次">",
+    "box-shadow:",
+    "overscroll-behavior: contain;",
+  ],
+  "apps/me/src/features/notes/components/avatar.astro": [
+    ".avatar {",
+  ],
+  "apps/me/src/features/notes/components/note-header.astro": [
+    "<h1 class="page-title">{title}</h1>",
+    "transition: background-color 0.15s;",
+  ],
+  "apps/me/src/features/notes/components/note-images.astro": [
+    "alt: noteImageAlt(file, index, alts),",
+  ],
+  "apps/me/src/features/notes/components/paginated-feed.astro": [
+    "endMessage="最後まで読み込みました \\u{1F389}"",
+  ],
+  "apps/me/src/features/notes/components/post-header.astro": [
+    "<a href={postLink} class="post-time-link">",
+    "<time",
+    "font-variant-numeric: tabular-nums;",
+    "title={fullDateTimeString}",
+  ],
+  "apps/me/src/features/notes/components/quote-embed.astro": [
+    "<a href={postPath(id)} class="quote-time-link">",
+  ],
+  "apps/me/src/features/notes/components/search-dialog.astro": [
+    "background-color: oklch(from var(--c-surface) l c h / 50%);",
+    "outline-offset: -0.5px;",
+    "outline-offset: calc(-1 * var(--ring-width));",
+  ],
+  "apps/me/src/features/notes/components/tag-link.astro": [
+    "text-decoration: none;",
+  ],
+  "apps/me/src/features/notes/components/thread-post.astro": [
+    "<Avatar src={avatarImage} alt={authorName} size={27} />",
+    "<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>",
+    "font-size: var(--fs-sm);",
+    "line-height: var(--lh-sm);",
+    "margin-top: var(--space-3);",
+  ],
+  "apps/me/src/features/notes/lib/markdown.ts": [
+    "content: {",
+  ],
+  "apps/me/src/features/notes/utils/image-alt.ts": [
+    "): string => alts?.find((entry) => entry.file === file)?.alt ?? \`Image \${index + 1}\`;",
+  ],
+  "apps/me/src/features/pages/components/not-found-art.astro": [
+    "<noscript>",
+    "const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");",
+    "role="img"",
+  ],
+  "apps/me/src/features/photos/components/photo-archive.astro": [
+    "<ul role="list" class="years">",
+  ],
+  "apps/me/src/features/photos/components/photo-image.astro": [
+    "font-family: var(--font-mono);",
+    "font-variant-numeric: tabular-nums;",
+    "letter-spacing: 0.02em;",
+    "widths={WIDTHS}",
+  ],
+  "apps/me/src/features/search/components/search-button.astro": [
+    ".search-button svg {",
+    ".search-button {",
+    "aria-label={label}",
+    "command="show-modal"",
+  ],
+  "apps/me/src/features/search/components/search-dialog.astro": [
+    "<button type="button" class="search-filter search-filter--active" data-category="" aria-pressed="true">",
+  ],
+  "apps/me/src/features/things/components/thing-viewer.astro": [
+    ".viewer-external-icon {",
+    "backdrop-filter: blur(40px);",
+  ],
+  "apps/me/src/layouts/art-layout.astro": [
+    "@media (prefers-reduced-motion: no-preference) {",
+    "@media (prefers-reduced-motion: no-preference) {",
+    "@media (prefers-reduced-motion: no-preference) {",
+  ],
+  "apps/me/src/layouts/base-layout.astro": [
+    "<BlurLoadNoscript />",
+    "<BlurLoadNoscript />",
+    "<HeadMeta />",
+    "<HeadMeta />",
+    "<SkipLink label="本文へ移動" />",
+    "<Umami websiteId='80a06017-d3fc-4362-ae8a-d5de251c3ef5' domains='kkhys.me' />",
+    "<html lang="ja">",
+    "<main id="main">",
+    "@media (width >= 640px) {",
+    "@media (width >= 768px) {",
+  ],
+  "apps/me/src/layouts/blog-layout.astro": [
+    ".post-body {",
+    "<Budoux><h1 class="post-title" data-pagefind-body data-pagefind-meta={pagefindTitleMeta}>{title}</h1></Budoux>",
+    "@media (width >= 1280px) {",
+    "anchor-name: --post-date;",
+    "class="post-date post-date--trigger palt"",
+  ],
+  "apps/me/src/lib/rehype-budoux.ts": [
+    "const rehypeBudoux =",
+  ],
+  "apps/me/src/pages/art/index.astro": [
+    "<ul class="grid grid-fashion" role="list">",
+    "<ul class="grid grid-works" role="list">",
+    "@media (width >= 640px) {",
+    "alt={work.title}",
+    "scroll-margin-top: 7rem;",
+  ],
+  "apps/me/src/pages/index.astro": [
+    ".home-link {",
+    ".home-link:visited {",
+  ],
+  "apps/me/src/pages/photos/[...month].astro": [
+    "alt={\`\${entry.date} / \${entry.number}\`}",
+  ],
+  "apps/me/src/styles/global.css": [
+    "--c-codeblock-border: light-dark(",
+    "--c-prose-text: light-dark(var(--uchu-yin-8), var(--uchu-gray-2));",
+    "@layer reset, tokens, base, layout, components, utilities;",
+  ],
+  "apps/me/src/styles/prose.css": [
+    "&:visited {",
+    ".prose :is(p, td, li) > a {",
+    ".prose p,",
+    "/* text-wrap: pretty crashes Chrome's renderer on long CJK prose with many",
+    "border-bottom: 1px solid light-dark(var(--uchu-gray-2), var(--uchu-yin-8));",
+    "font-size: var(--fs-sm);",
+    "scroll-timeline: --table-scroll inline;",
+  ],
+  "apps/me/src/utils/glide.ts": [
+    "const still = matchMedia("(prefers-reduced-motion: reduce)").matches;",
+  ],
+  "apps/me/src/utils/image-alt.ts": [
+    "export const figureAlt = (alt: string, caption: string | null | undefined): string =>",
+    "export const figureAlt = (alt: string, caption: string | null | undefined): string =>",
+  ],
+  "apps/studio/src/note-store.ts": [
+    "return alt === "" ? [] : [{ file: imageNames[index] as string, alt }];",
+  ],
+  "apps/trends/src/components/date-nav.astro": [
+    "<nav class:list={["date-nav", position]} aria-label={label}>",
+  ],
+  "apps/trends/src/components/digest-hero.astro": [
+    "<Budoux>",
+    "<h1 class="headline palt">{digest.headline}</h1>",
+  ],
+  "apps/trends/src/components/digest-view.astro": [
+    ".sidebar {",
+    "<main",
+    "padding-inline: 0;",
+  ],
+  "apps/trends/src/components/item-row.astro": [
+    "<a href={item.url} target="_blank" rel="noreferrer">",
+    "<details class="discussion">",
+    "<h4 class="title palt" id={anchorId}>",
+    "<span class="sr-only" data-pagefind-ignore>",
+    "<span class="sr-only">スコア </span>",
+    "<span class="sr-only">興味マッチ度 {item.interest}</span>",
+    "font-variant-numeric: tabular-nums;",
+  ],
+  "apps/trends/src/components/seen-filter.astro": [
+    "<button type="button" data-mode="all" aria-pressed="true">すべて</button>",
+    "<nav class="seen-filter" aria-label="既出フィルタ" hidden>",
+    "button.setAttribute("aria-pressed", String(button.dataset.mode === mode));",
+    "button::before {",
+    "nav.hidden = false;",
+    "stored = localStorage.getItem(KEY);",
+  ],
+  "apps/trends/src/components/service-card.astro": [
+    "empty={service.items.length === 0 && service.status === "ok" ? "該当なし" : undefined}",
+  ],
+  "apps/trends/src/components/site-header.astro": [
+    ".menu a:hover,",
+  ],
+  "apps/trends/src/components/source-card.astro": [
+    "scroll-margin-top: var(--toolbar-height);",
+  ],
+  "apps/trends/src/components/source-toc.astro": [
+    "-webkit-line-clamp: 1;",
+    "<nav class="toc scroller-thin" aria-label="ソース一覧">",
+    "overscroll-behavior: contain;",
+    "transition: color 0.15s;",
+  ],
+  "apps/trends/src/features/ask/components/ask-dialog.astro": [
+    ".ask-dialog::backdrop {",
+  ],
+  "apps/trends/src/features/search/components/search-dialog.astro": [
+    "const section = pickSubResult(fragment, isItemSection);",
+  ],
+  "apps/trends/src/layouts/base-layout.astro": [
+    "<HeadMeta />",
+    "<HeadMeta />",
+    "<SkipLink label="本文へ移動" />",
+  ],
+  "apps/trends/src/pages/archive.astro": [
+    ".entry-item:focus-visible {",
+    "<main class="wrap" id="main">",
+    "background-color: oklch(from var(--c-surface) l c h / 50%);",
+  ],
+  "apps/trends/src/styles/global.css": [
+    "--c-faint: light-dark(var(--uchu-gray-7), var(--uchu-yin-6));",
+    "a {",
+  ],
+  "packages/og/src/og.tsx": [
+    "const svg = await satori(",
+    "fonts: [",
+  ],
+  "packages/search/src/dialog-setup.ts": [
+    "...(more.hidden ? [] : [more]),",
+    "? new IntersectionObserver(",
+    "append: (fragments) => {",
+    "document.addEventListener("keydown", (event) => {",
+    "if (event.isComposing) return;",
+    "if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;",
+    "if (event.key === "Escape") {",
+    "input.focus();",
+  ],
+  "packages/search/src/dialog.astro": [
+    ".search-close::before {",
+    ".search-dialog::backdrop {",
+    ".search-input:focus-visible {",
+    ".search-input:focus-visible {",
+    ".search-status:empty {",
+    "/* Both the entry (@starting-style) and the exit (:not([open])) states are",
+    "0 14px 28px -6px oklch(var(--uchu-yin-raw) / 20%),",
+    "<button type="button" class="search-more" hidden>さらに表示</button>",
+    "<dialog id={id} class="search-dialog" closedby="any" aria-label={label}>",
+    "<dialog id={id} class="search-dialog" closedby="any" aria-label={label}>",
+    "<p class="search-status" role="status"></p>",
+    "<p class="search-status" role="status"></p>",
+    "<search class="search">",
+    "font-size: max(16px, var(--fs-base));",
+    "font-size: max(16px, var(--fs-base));",
+    "overscroll-behavior: contain;",
+  ],
+  "packages/search/src/keyboard.ts": [
+    "export const isToggleShortcut = (event: ShortcutKeyEvent): boolean =>",
+  ],
+  "packages/search/src/runner.ts": [
+    "const loadMore = async () => {",
+    "export const formatResultStatus = (",
+  ],
+  "packages/search/src/sub-result.ts": [
+    "export const pickSubResult = (",
+  ],
+  "packages/seo/src/base-seo.astro": [
+    "descriptionMaxLength = 200,",
+  ],
+  "packages/seo/src/json-ld.astro": [
+    "<script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />",
+  ],
+  "packages/seo/src/open-graph.astro": [
+    "descriptionMaxLength = 200,",
+    "imageWidth = 1200,",
+  ],
+  "packages/styles/base.css": [
+    ".budoux {",
+    ".budoux {",
+    ".budoux-autospace {",
+    ".palt {",
+    ".scroller-thin::-webkit-scrollbar {",
+    ".sr-only {",
+    "/* Avoid standard scrollbar-* on :root in Chromium: it disables",
+    "/* Site-wide keyboard focus ring. Every focusable element gets the same",
+    ":focus-visible {",
+    "@media (prefers-reduced-motion: reduce) {",
+    "h1,",
+    "html {",
+    "scroll-behavior: auto !important;",
+  ],
+  "packages/styles/components.css": [
+    "&:active:not(:disabled) {",
+    "&:disabled {",
+    "&:focus-visible {",
+    "&:not([class*="size-"]) {",
+    ".btn {",
+    "height: 2.25rem;",
+    "outline: none;",
+    "transition:",
+  ],
+  "packages/styles/tokens.css": [
+    "--c-border: light-dark(var(--uchu-gray-2), oklch(var(--uchu-yang-raw) / 10%));",
+    "--c-link-visited: light-dark(var(--uchu-purple-5), var(--uchu-purple-3));",
+    "--content-width: 42rem;",
+    "--font-mono:",
+    "--fs-2xs: 0.65rem;",
+    "--fs-2xs: 0.65rem;",
+    "--lh-xs: 1.25;",
+    "--ring: oklch(from var(--c-ring) l c h / 70%);",
+    "--shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);",
+    "border-radius, never shifts layout, and survives Forced Colors Mode",
+  ],
+  "packages/ui/src/blur-image.astro": [
+    "loading={priority ? "eager" : "lazy"}",
+    "path === undefined ? (await getImage({ src, width: 20 })).src : await blurDataUri(path);",
+    "transition: filter 250ms ease-in-out;",
+    "{...blurLoadHandlers(".blur-load")}",
+  ],
+  "packages/ui/src/blur-load-noscript.astro": [
+    "<noscript><style set:html={css}></style></noscript>",
+    "const css = \`\${selector} { filter: none !important; background: none !important; }\`;",
+  ],
+  "packages/ui/src/blur-load.ts": [
+    "export const blurLoadHandlers = (selector: string) => {",
+  ],
+  "packages/ui/src/blur-placeholder.ts": [
+    "export const blurDataUri = (source: string | Uint8Array): Promise<string> => {",
+  ],
+  "packages/ui/src/budoux.ts": [
+    "export const restoreAutospace = (root: Element) => {",
+  ],
+  "packages/ui/src/head-meta.astro": [
+    "<meta name="viewport" content="width=device-width, initial-scale=1"/>",
+    "<meta name="viewport" content="width=device-width, initial-scale=1"/>",
+  ],
+  "packages/ui/src/icons/copy.svg": [
+    "<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>",
+  ],
+  "packages/ui/src/icons/globe.svg": [
+    "<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>",
+  ],
+  "packages/ui/src/icons/search.svg": [
+    "<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>",
+  ],
+  "packages/ui/src/infinite-scroll.astro": [
+    ".loading-indicator {",
+    "<div id="loading-indicator" class="loading-indicator hidden" aria-live="polite" aria-busy="false">",
+  ],
+  "packages/ui/src/infinite-scroll.ts": [
+    "// Keep the loading indicator visible for at least 500ms so fast responses",
+    "showMessage("status", endMessage);",
+    "span.setAttribute("role", role);",
+    "{ rootMargin: "200px" },",
+  ],
+  "packages/ui/src/link-card.astro": [
+    "-webkit-line-clamp: 2;",
+    "<a",
+    "alt=""",
+    "aspect-ratio: var(--aspect-ratio);",
+    "background-color: light-dark(var(--uchu-yang), var(--uchu-gray-3));",
+    "background-color: oklch(from var(--c-surface) l c h / 50%);",
+    "blurryImage = await getImage({",
+    "container-type: inline-size;",
+    "loading="lazy"",
+    "transform: scale(0.99);",
+    "transition: filter 250ms ease-in-out;",
+    "user-select: none;",
+    "widths={[168, 336, 504]}",
+    "{external && <span class="sr-only">(新しいタブで開く)</span>}",
+  ],
+  "packages/ui/src/picture-sources.ts": [
+    "getImage({ ...options, format: "avif", widths }),",
+  ],
+  "packages/ui/src/site-footer.astro": [
+    ".site-footer a {",
+    "<a href={authorUrl} target="_blank" rel="noreferrer">",
+    "<nav class="footer-nav" aria-label={navLabel}>",
+    "grid-row: main-end / bottom;",
+  ],
+  "packages/ui/src/site-header.astro": [
+    ".back-button {",
+    "<ArrowLeftIcon width={14} height={14} />",
+    "<ArrowLeftIcon width={14} height={14} />",
+    "<h1 class="site-title">{href ? <a href={href}>{title}</a> : title}</h1>",
+    "aria-label={backLabel}",
+    "grid-row: top / main-start;",
+    "transition: background-color 0.15s;",
+    "width: 1.5rem;",
+  ],
+  "packages/ui/src/skip-link.astro": [
+    "<a href={href} class="skip-link">{label}</a>",
+  ],
+  "packages/ui/src/spinner.astro": [
+    ".spinner {",
+    "aria-label={label}",
+    "role="status"",
+  ],
+}
+`;

@@ -125,7 +125,11 @@ vrt/
 - The Conventions page is hand-curated data, not parsed from CSS: each
   rule needs evidence from two or more apps (or a shared package) as
   `path:line` on main, and a `deviation` when an app departs from it.
-  Line numbers drift; re-check the cited files when they change. The
+  Line numbers drift when a cited file gains or loses a line above them:
+  `src/__tests__/evidence-lines.test.ts` holds the text of every cited
+  line in a snapshot and fails when it changes. Move the line number to
+  where the text went; run `pnpm exec vitest run -u` only for a line
+  whose text was meant to change. The
   component pages carry short 使う / 使わない / 配慮 guidance in the DADS
   style (spec, usage, caveats) above each stage.
 - The Accessibility page is the a11y counterpart: `data/accessibility.ts`

@@ -108,7 +108,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
           at("packages/ui/src/skip-link.astro", 15),
           at("apps/me/src/layouts/base-layout.astro", 51),
           at("apps/lgtm/src/layouts/layout.astro", 35),
-          at("apps/trends/src/layouts/base-layout.astro", 33),
+          at("apps/trends/src/layouts/base-layout.astro", 34),
         ],
       },
     ],
@@ -123,7 +123,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
         evidence: [
           at("apps/me/src/layouts/base-layout.astro", 29),
           at("apps/lgtm/src/layouts/layout.astro", 25),
-          at("apps/lgtm/src/components/legal-page.astro", 27),
+          at("apps/lgtm/src/components/legal-page.astro", 25),
         ],
       },
       {
@@ -132,7 +132,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
           "レイアウトが main を持つのが基本形。trends はページ側(digest-view、About、Archive)が持つ。",
         evidence: [
           at("apps/me/src/layouts/base-layout.astro", 54),
-          at("apps/trends/src/components/digest-view.astro", 35),
+          at("apps/trends/src/components/digest-view.astro", 57),
           at("apps/trends/src/pages/archive.astro", 14),
         ],
       },
@@ -143,7 +143,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
         evidence: [
           at("apps/me/src/components/ui/site-nav.astro", 11),
           at("apps/me/src/features/blog/components/ui/toc.astro", 15),
-          at("apps/trends/src/components/date-nav.astro", 13),
+          at("apps/trends/src/components/date-nav.astro", 17),
           at("apps/me/src/features/art/components/pager.astro", 16),
           at("packages/ui/src/site-footer.astro", 17),
         ],
@@ -153,7 +153,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
         evidence: [
           at("apps/me/src/components/ui/site-nav.astro", 18),
           at("apps/me/src/features/blog/components/ui/pagination.astro", 79),
-          at("apps/design/src/components/site-sidebar.astro", 38),
+          at("apps/design/src/components/site-sidebar.astro", 40),
         ],
       },
       {
@@ -163,9 +163,9 @@ export const A11Y_GROUPS: ConventionGroup[] = [
         evidence: [
           at("apps/me/src/layouts/blog-layout.astro", 109),
           at("apps/me/src/features/notes/components/note-header.astro", 25),
-          at("apps/trends/src/components/digest-hero.astro", 15),
+          at("apps/trends/src/components/digest-hero.astro", 17),
           at("packages/ui/src/site-header.astro", 47),
-          at("apps/lgtm/src/components/legal-page.astro", 35),
+          at("apps/lgtm/src/components/legal-page.astro", 33),
         ],
       },
       {
@@ -174,7 +174,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
         evidence: [
           at("apps/me/src/features/blog/components/ui/entry-list.astro", 46),
           at("apps/me/src/features/notes/components/post-header.astro", 52),
-          at("apps/trends/src/components/item-row.astro", 49),
+          at("apps/trends/src/components/item-row.astro", 57),
           at("packages/search/src/dialog.astro", 21),
         ],
       },
@@ -213,11 +213,11 @@ export const A11Y_GROUPS: ConventionGroup[] = [
         evidence: [
           at("apps/me/src/pages/art/index.astro", 70),
           at("apps/me/src/pages/photos/[...month].astro", 62),
-          at("apps/me/src/features/notes/components/thread-post.astro", 88),
+          at("apps/me/src/features/notes/components/thread-post.astro", 95),
           at("apps/me/src/features/art/components/art-figure.astro", 57),
           at("apps/me/src/utils/image-alt.ts", 6),
           at("apps/me/src/content.config.ts", 142),
-          at("apps/me/src/features/notes/components/note-images.astro", 24),
+          at("apps/me/src/features/notes/components/note-images.astro", 26),
           at("apps/lgtm/src/loaders/lgtm-dir-loader.ts", 32),
           at("apps/lgtm/src/utils/alt.ts", 5),
         ],
@@ -276,24 +276,24 @@ export const A11Y_GROUPS: ConventionGroup[] = [
       {
         rule: "トグルは button[aria-pressed]。見た目は属性セレクタで描き、状態を class と二重に持たない",
         evidence: [
-          at("apps/trends/src/components/seen-filter.astro", 10),
-          at("apps/trends/src/components/seen-filter.astro", 28),
+          at("apps/trends/src/components/seen-filter.astro", 11),
+          at("apps/trends/src/components/seen-filter.astro", 29),
           at("apps/me/src/features/search/components/search-dialog.astro", 9),
-          at("apps/design/src/components/stage.astro", 28),
+          at("apps/design/src/components/stage.astro", 33),
         ],
       },
       {
         rule: "JS 前提の UI は hidden 属性で出荷し、初期化が終わってから外す",
         detail: "JS なしでは効かないトグルを、効かないまま見せない。",
         evidence: [
-          at("apps/trends/src/components/seen-filter.astro", 9),
-          at("apps/trends/src/components/seen-filter.astro", 52),
+          at("apps/trends/src/components/seen-filter.astro", 10),
+          at("apps/trends/src/components/seen-filter.astro", 53),
         ],
       },
       {
         rule: "localStorage は try/catch で包み、読めないときは既定表示に落とす",
         evidence: [
-          at("apps/trends/src/components/seen-filter.astro", 34),
+          at("apps/trends/src/components/seen-filter.astro", 35),
           at("apps/design/src/components/theme-init.astro", 14),
         ],
       },
@@ -310,7 +310,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
       {
         rule: 'スクロールする領域はキーボードでも届くようにする。tabindex="0" か、中にフォーカスできるもの',
         evidence: [
-          at("apps/design/src/components/demo.astro", 190),
+          at("apps/design/src/components/demo.astro", 192),
           at("apps/me/src/features/blog/components/ui/toc.astro", 126),
         ],
       },
@@ -355,8 +355,8 @@ export const A11Y_GROUPS: ConventionGroup[] = [
           at("apps/me/src/features/blog/components/link-handler.astro", 25),
           at("apps/me/src/features/blog/components/ui/entry-list.astro", 40),
           at("packages/ui/src/link-card.astro", 78),
-          at("apps/trends/src/components/item-row.astro", 35),
-          at("apps/me/src/features/notes/lib/markdown.ts", 26),
+          at("apps/trends/src/components/item-row.astro", 41),
+          at("apps/me/src/features/notes/lib/markdown.ts", 29),
         ],
       },
     ],
@@ -415,8 +415,8 @@ export const A11Y_GROUPS: ConventionGroup[] = [
           "title はポインタの hover でしか出ず、タッチとキーボードには届かない。日時の完全表記のように、見える文字の補足に限る。意味を持つ記号には sr-only の名前を添える。",
         evidence: [
           at("apps/me/src/features/notes/components/post-header.astro", 55),
-          at("apps/trends/src/components/item-row.astro", 61),
-          at("apps/trends/src/components/item-row.astro", 64),
+          at("apps/trends/src/components/item-row.astro", 103),
+          at("apps/trends/src/components/item-row.astro", 110),
         ],
       },
       {
@@ -453,7 +453,7 @@ export const GAPS: Gap[] = [
     severity: "medium",
     evidence: [
       at("apps/me/src/features/notes/utils/image-alt.ts", 15),
-      at("apps/studio/src/note-store.ts", 208),
+      at("apps/studio/src/note-store.ts", 199),
     ],
   },
   {
