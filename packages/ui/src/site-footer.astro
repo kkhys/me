@@ -12,29 +12,25 @@ const year = new Date().getFullYear();
 ---
 
 <footer class="site-footer">
-  {
-    links.length > 0 && (
-      <nav class="footer-nav" aria-label={navLabel}>
-        {links.map(({ href, label }, index) => (
-          <>
-            {index > 0 && <span class="footer-separator">|</span>}
-            <a href={href}>{label}</a>
-          </>
-        ))}
-      </nav>
-    )
-  }
+  {links.length > 0 && (
+    <nav class="footer-nav" aria-label={navLabel}>
+      {links.map(({ href, label }, index) => (
+        <>
+          {index > 0 && <span class="footer-separator">|</span>}
+          <a href={href}>{label}</a>
+        </>
+      ))}
+    </nav>
+  )}
   <span class="footer-copyright">
     &copy;{year}{" "}
-    {
-      authorUrl ? (
-        <a href={authorUrl} target="_blank" rel="noreferrer">
-          {author}
-        </a>
-      ) : (
-        author
-      )
-    }
+    {authorUrl ? (
+      <a href={authorUrl} target="_blank" rel="noreferrer">
+        {author}
+      </a>
+    ) : (
+      author
+    )}
   </span>
 </footer>
 

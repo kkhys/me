@@ -88,12 +88,9 @@ const secureUrl =
 {type === "article" && article?.modifiedTime && (
   <meta property="article:modified_time" content={article.modifiedTime} />
 )}
-{type === "article" && article?.authors?.map((author) => (
-  <meta property="article:author" content={author} />
-))}
+{type === "article" &&
+  article?.authors?.map((author) => <meta property="article:author" content={author} />)}
 {type === "article" && article?.section && (
   <meta property="article:section" content={article.section} />
 )}
-{type === "article" && article?.tags?.map((tag) => (
-  <meta property="article:tag" content={tag} />
-))}
+{type === "article" && article?.tags?.map((tag) => <meta property="article:tag" content={tag} />)}

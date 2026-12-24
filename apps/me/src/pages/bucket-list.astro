@@ -30,11 +30,7 @@ if (import.meta.env.PROD) {
 
 const totalItems = bucketList.data.reduce(
   (total, categoryObj) =>
-    total +
-    Object.values(categoryObj).reduce(
-      (catTotal, items) => catTotal + items.length,
-      0,
-    ),
+    total + Object.values(categoryObj).reduce((catTotal, items) => catTotal + items.length, 0),
   0,
 );
 
@@ -42,65 +38,60 @@ const completedItems = bucketList.data.reduce(
   (total, categoryObj) =>
     total +
     Object.values(categoryObj).reduce(
-      (catTotal, items) =>
-        catTotal + items.filter((item) => item.completedAt).length,
+      (catTotal, items) => catTotal + items.filter((item) => item.completedAt).length,
       0,
     ),
   0,
 );
 
-const seoDescription =
-  "これは僕がこの人生で達成したいこと、手に入れたいことのリストです。";
+const seoDescription = "これは僕がこの人生で達成したいこと、手に入れたいことのリストです。";
 ---
 
 <BaseLayout>
-  <SEO
-    title="バケットリスト"
-    description={seoDescription}
-    image={defaultOgImage}
-    slot='seo'
-  />
+  <SEO title="バケットリスト" description={seoDescription} image={defaultOgImage} slot="seo" />
   <SiteBrand />
-  <h1 class="page-title">
-    バケットリスト
-  </h1>
+  <h1 class="page-title">バケットリスト</h1>
   <Budoux>
-    <p class="page-description">これは僕がこの人生で達成したいこと、手に入れたいことのリストです。</p>
+    <p class="page-description">
+      これは僕がこの人生で達成したいこと、手に入れたいことのリストです。
+    </p>
   </Budoux>
   <section class="bucket-section">
     <ul class="bucket-list">
       {(() => {
         let globalIndex = 0;
-        return bucketList.data.map((categoryObj) =>
-          Object.entries(categoryObj).map(([, items]) =>
-            items.map(({ title, description, completedAt }) => (
-              <li class="bucket-item">
-                <div class="bucket-index">
-                  <span class="bucket-index-num">
-                    {++globalIndex}
-                  </span>
-                </div>
-                <div data-checked={completedAt ? 'true' : 'false'} class="bucket-check">
-                  <span class="bucket-check-inner">
-                    {!!completedAt && (
-                        <CheckIcon class="bucket-check-icon" />
-                    )}
-                 </span>
-                </div>
-                {description ? (
+        return bucketList.data
+          .map((categoryObj) =>
+            Object.entries(categoryObj).map(([, items]) =>
+              items.map(({ title, description, completedAt }) => (
+                <li class="bucket-item">
+                  <div class="bucket-index">
+                    <span class="bucket-index-num">{++globalIndex}</span>
+                  </div>
+                  <div data-checked={completedAt ? "true" : "false"} class="bucket-check">
+                    <span class="bucket-check-inner">
+                      {!!completedAt && <CheckIcon class="bucket-check-icon" />}
+                    </span>
+                  </div>
+                  {description ? (
                     <div class="bucket-content">
-                      <Budoux><p>{title}</p></Budoux>
-                      <Budoux><p class="bucket-desc">{description}</p></Budoux>
+                      <Budoux>
+                        <p>{title}</p>
+                      </Budoux>
+                      <Budoux>
+                        <p class="bucket-desc">{description}</p>
+                      </Budoux>
                     </div>
-                ) : (
-                  <Budoux>
-                    <p>{title}</p>
-                  </Budoux>
-                )}
-            </li>
-          ))
-        )
-        ).flat(2);
+                  ) : (
+                    <Budoux>
+                      <p>{title}</p>
+                    </Budoux>
+                  )}
+                </li>
+              )),
+            ),
+          )
+          .flat(2);
       })()}
     </ul>
   </section>
@@ -112,9 +103,7 @@ const seoDescription =
   <Separator class="bucket-separator" />
   <div class="bucket-footer">
     <p>初回作成日: 2025年6月29日（満30歳）</p>
-    {updatedAtString && (
-        <p>最終更新日: {updatedAtString}</p>
-    )}
+    {updatedAtString && <p>最終更新日: {updatedAtString}</p>}
   </div>
 </BaseLayout>
 

@@ -17,7 +17,9 @@ const hostOf = (href: string) => new URL(href).host;
     {sites.map(({ label, href, description }) => (
       <tr>
         <td>{label}</td>
-        <td><LinkHandler href={href}>{hostOf(href)}</LinkHandler></td>
+        <td>
+          <LinkHandler href={href}>{hostOf(href)}</LinkHandler>
+        </td>
         <td>{description}</td>
       </tr>
     ))}

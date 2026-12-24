@@ -31,18 +31,16 @@ const freshCount = service.items.length - seenCount;
   empty={service.items.length === 0 && service.status === "ok" ? "該当なし" : undefined}
   allSeen={service.items.length > 0 && freshCount === 0}
 >
-  {
-    service.items.map((item, i) => {
-      const anchorId = itemAnchorId(marketId, service.id, i + 1);
+  {service.items.map((item, i) => {
+    const anchorId = itemAnchorId(marketId, service.id, i + 1);
 
-      return (
-        <ItemRow
-          item={item}
-          rank={i + 1}
-          anchorId={anchorId}
-          highlighted={highlightedAnchors.has(anchorId)}
-        />
-      );
-    })
-  }
+    return (
+      <ItemRow
+        item={item}
+        rank={i + 1}
+        anchorId={anchorId}
+        highlighted={highlightedAnchors.has(anchorId)}
+      />
+    );
+  })}
 </SourceCard>

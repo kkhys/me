@@ -23,14 +23,12 @@ if (!feed) throw new Error(`InfiniteScroll demo: page ${page} is out of range`);
   data-total-pages={feed.totalPages}
   data-base-path={FEED_DEMO.basePath}
 >
-  {
-    feed.items.map((item) => (
-      <li class="feed-item">
-        <span class="feed-id">#{item.id}</span>
-        <p class="feed-text">{item.text}</p>
-      </li>
-    ))
-  }
+  {feed.items.map((item) => (
+    <li class="feed-item">
+      <span class="feed-id">#{item.id}</span>
+      <p class="feed-text">{item.text}</p>
+    </li>
+  ))}
 </ol>
 
 <style>

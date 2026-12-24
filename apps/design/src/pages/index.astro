@@ -43,7 +43,11 @@ const pages = [
   { href: "/icons", title: "Icons", body: "共有アイコンの一覧・サイズ・使い方" },
   { href: "/components", title: "Components", body: "@kkhys/ui とベーススタイルの挙動" },
   { href: "/conventions", title: "Conventions", body: "各サイトが暗黙に共有している UI/UX の規約" },
-  { href: "/accessibility", title: "Accessibility", body: "コントラスト・フォーカス・構造の規約と既知の課題" },
+  {
+    href: "/accessibility",
+    title: "Accessibility",
+    body: "コントラスト・フォーカス・構造の規約と既知の課題",
+  },
 ];
 ---
 
@@ -51,22 +55,20 @@ const pages = [
   <header class="page-header">
     <h1 class="palt">kkhys design system</h1>
     <p class="lead">
-      kkhys.me / lgtm / trends の各サイトを支えるデザイントークンと共有コンポーネント。
-      実体は monorepo の <code>packages/styles</code> と <code>packages/ui</code> にあり、
+      kkhys.me / lgtm / trends の各サイトを支えるデザイントークンと共有コンポーネント。 実体は
+      monorepo の <code>packages/styles</code> と <code>packages/ui</code> にあり、
       このサイトは同じソースをビルド時に読んで描画している。
     </p>
   </header>
 
   <h2 id="principles">Principles</h2>
   <dl class="principles">
-    {
-      principles.map(({ title, body }) => (
-        <div class="principle">
-          <dt>{title}</dt>
-          <dd>{body}</dd>
-        </div>
-      ))
-    }
+    {principles.map(({ title, body }) => (
+      <div class="principle">
+        <dt>{title}</dt>
+        <dd>{body}</dd>
+      </div>
+    ))}
   </dl>
 
   <h2 id="usage">Usage</h2>
@@ -84,14 +86,12 @@ const pages = [
 
   <h2 id="pages">Pages</h2>
   <nav class="pages" aria-label="ページ一覧">
-    {
-      pages.map(({ href, title, body }) => (
-        <a href={href}>
-          <strong>{title}</strong>
-          <span>{body}</span>
-        </a>
-      ))
-    }
+    {pages.map(({ href, title, body }) => (
+      <a href={href}>
+        <strong>{title}</strong>
+        <span>{body}</span>
+      </a>
+    ))}
   </nav>
 </BaseLayout>
 

@@ -20,40 +20,38 @@ const { digest, anchors } = Astro.props;
     <p class="lead">{digest.lead}</p>
   </Budoux>
   <ol class="highlights">
-    {
-      digest.highlights.map((highlight, i) => {
-        const anchor = anchors.get(highlight.url);
+    {digest.highlights.map((highlight, i) => {
+      const anchor = anchors.get(highlight.url);
 
-        return (
-          <li>
-            <span class="hl-rank">{i + 1}</span>
-            <div class="hl-body">
-              <Budoux>
-                <span class="hl-title palt">
-                  <a href={highlight.url} target="_blank" rel="noreferrer">
-                    {highlight.title_ja || highlight.title}
-                    <span class="sr-only" data-pagefind-ignore>
-                      (新しいタブで開く)
-                    </span>
+      return (
+        <li>
+          <span class="hl-rank">{i + 1}</span>
+          <div class="hl-body">
+            <Budoux>
+              <span class="hl-title palt">
+                <a href={highlight.url} target="_blank" rel="noreferrer">
+                  {highlight.title_ja || highlight.title}
+                  <span class="sr-only" data-pagefind-ignore>
+                    (新しいタブで開く)
+                  </span>
+                </a>
+                {anchor ? (
+                  <a class="hl-service is-link" href={`#${anchor}`} title="一覧の該当記事へ移動">
+                    {highlight.service_label}
                   </a>
-                  {anchor ? (
-                    <a class="hl-service is-link" href={`#${anchor}`} title="一覧の該当記事へ移動">
-                      {highlight.service_label}
-                    </a>
-                  ) : (
-                    <span class="hl-service">{highlight.service_label}</span>
-                  )}
-                </span>
-              </Budoux>
-              {highlight.title_ja && <span class="hl-original">{highlight.title}</span>}
-              <Budoux>
-                <span class="hl-reason">{highlight.reason}</span>
-              </Budoux>
-            </div>
-          </li>
-        );
-      })
-    }
+                ) : (
+                  <span class="hl-service">{highlight.service_label}</span>
+                )}
+              </span>
+            </Budoux>
+            {highlight.title_ja && <span class="hl-original">{highlight.title}</span>}
+            <Budoux>
+              <span class="hl-reason">{highlight.reason}</span>
+            </Budoux>
+          </div>
+        </li>
+      );
+    })}
   </ol>
 </section>
 

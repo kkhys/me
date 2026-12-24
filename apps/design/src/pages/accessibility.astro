@@ -83,10 +83,12 @@ const totalRules = A11Y_GROUPS.reduce((sum, group) => sum + group.items.length, 
     </p>
   </header>
 
-  <h2 id="contrast">Contrast <small>{rows.length} pairs</small></h2>
+  <h2 id="contrast">
+    Contrast <small>{rows.length} pairs</small>
+  </h2>
   <p class="note">
-    各トークンを OKLCH から sRGB に変換し、透過色は背景に合成してから WCAG 2.x の比を出す。
-    文字は 4.5:1 で AA、7:1 で AAA、3:1 は 18pt 相当以上の大きな文字だけ。フォーカスリングや
+    各トークンを OKLCH から sRGB に変換し、透過色は背景に合成してから WCAG 2.x の比を出す。 文字は
+    4.5:1 で AA、7:1 で AAA、3:1 は 18pt 相当以上の大きな文字だけ。フォーカスリングや
     ボタンの輪郭のような非テキストは 3:1。情報を持たない装飾は比だけ記録して「対象外」にする。
     左のサンプルは実トークンを <code>color-scheme</code> を固定して描いたもの。
   </p>
@@ -105,40 +107,38 @@ const totalRules = A11Y_GROUPS.reduce((sum, group) => sum + group.items.length, 
         </tr>
       </thead>
       <tbody>
-        {
-          textRows.map(({ pair: { fg, bg, label }, light, dark }) => (
-            <tr>
-              <td>
-                <span class="samples">
-                  {SCHEMES.map((scheme) => (
-                    <span
-                      class="sample"
-                      style={`color-scheme: ${scheme}; color: var(${fg}); background: var(${bg})`}
-                      aria-hidden="true"
-                    >
-                      Aa あ
-                    </span>
-                  ))}
-                </span>
-              </td>
-              <th scope="row">
-                <span class="tokens">
-                  <code class="token-name">{fg}</code>
-                  <code class="token-value">on {bg}</code>
-                </span>
-              </th>
-              <td class="label">{label}</td>
-              <td class:list={["reading", `reading--${light.grade}`]}>
-                <span class="ratio">{format(light.ratio)}</span>
-                <span class="grade">{GRADE_LABEL[light.grade]}</span>
-              </td>
-              <td class:list={["reading", `reading--${dark.grade}`]}>
-                <span class="ratio">{format(dark.ratio)}</span>
-                <span class="grade">{GRADE_LABEL[dark.grade]}</span>
-              </td>
-            </tr>
-          ))
-        }
+        {textRows.map(({ pair: { fg, bg, label }, light, dark }) => (
+          <tr>
+            <td>
+              <span class="samples">
+                {SCHEMES.map((scheme) => (
+                  <span
+                    class="sample"
+                    style={`color-scheme: ${scheme}; color: var(${fg}); background: var(${bg})`}
+                    aria-hidden="true"
+                  >
+                    Aa あ
+                  </span>
+                ))}
+              </span>
+            </td>
+            <th scope="row">
+              <span class="tokens">
+                <code class="token-name">{fg}</code>
+                <code class="token-value">on {bg}</code>
+              </span>
+            </th>
+            <td class="label">{label}</td>
+            <td class:list={["reading", `reading--${light.grade}`]}>
+              <span class="ratio">{format(light.ratio)}</span>
+              <span class="grade">{GRADE_LABEL[light.grade]}</span>
+            </td>
+            <td class:list={["reading", `reading--${dark.grade}`]}>
+              <span class="ratio">{format(dark.ratio)}</span>
+              <span class="grade">{GRADE_LABEL[dark.grade]}</span>
+            </td>
+          </tr>
+        ))}
       </tbody>
     </table>
   </div>
@@ -157,57 +157,61 @@ const totalRules = A11Y_GROUPS.reduce((sum, group) => sum + group.items.length, 
         </tr>
       </thead>
       <tbody>
-        {
-          uiRows.map(({ pair: { fg, bg, label }, light, dark }) => (
-            <tr>
-              <td>
-                <span class="samples">
-                  {SCHEMES.map((scheme) => (
-                    <span
-                      class="sample sample--ui"
-                      style={`color-scheme: ${scheme}; background: var(${bg})`}
-                      aria-hidden="true"
-                    >
-                      <span class="sample-ui" style={`background: var(${fg})`} />
-                    </span>
-                  ))}
-                </span>
-              </td>
-              <th scope="row">
-                <span class="tokens">
-                  <code class="token-name">{fg}</code>
-                  <code class="token-value">on {bg}</code>
-                </span>
-              </th>
-              <td class="label">{label}</td>
-              <td class:list={["reading", `reading--${light.grade}`]}>
-                <span class="ratio">{format(light.ratio)}</span>
-                <span class="grade">{GRADE_LABEL[light.grade]}</span>
-              </td>
-              <td class:list={["reading", `reading--${dark.grade}`]}>
-                <span class="ratio">{format(dark.ratio)}</span>
-                <span class="grade">{GRADE_LABEL[dark.grade]}</span>
-              </td>
-            </tr>
-          ))
-        }
+        {uiRows.map(({ pair: { fg, bg, label }, light, dark }) => (
+          <tr>
+            <td>
+              <span class="samples">
+                {SCHEMES.map((scheme) => (
+                  <span
+                    class="sample sample--ui"
+                    style={`color-scheme: ${scheme}; background: var(${bg})`}
+                    aria-hidden="true"
+                  >
+                    <span class="sample-ui" style={`background: var(${fg})`} />
+                  </span>
+                ))}
+              </span>
+            </td>
+            <th scope="row">
+              <span class="tokens">
+                <code class="token-name">{fg}</code>
+                <code class="token-value">on {bg}</code>
+              </span>
+            </th>
+            <td class="label">{label}</td>
+            <td class:list={["reading", `reading--${light.grade}`]}>
+              <span class="ratio">{format(light.ratio)}</span>
+              <span class="grade">{GRADE_LABEL[light.grade]}</span>
+            </td>
+            <td class:list={["reading", `reading--${dark.grade}`]}>
+              <span class="ratio">{format(dark.ratio)}</span>
+              <span class="grade">{GRADE_LABEL[dark.grade]}</span>
+            </td>
+          </tr>
+        ))}
       </tbody>
     </table>
   </div>
   <p class="note">
     境界線・サーフェス・スクロールバーは意図して淡く、区切りは余白と並びでも読めるようにしてある(Principles
-    の「髪の毛ラインで区切る」)。1.4.11 が 3:1 を求めるのは部品の識別に要る境界と状態表示だけなので、
-    これらは装飾として「対象外」にしている。スクロールバーは <code>scrollbar-color</code> で色を指定して
+    の「髪の毛ラインで区切る」)。1.4.11 が 3:1
+    を求めるのは部品の識別に要る境界と状態表示だけなので、
+    これらは装飾として「対象外」にしている。スクロールバーは <code>scrollbar-color</code>{" "}
+    で色を指定して
     いるぶん厳密には操作部品だが、つまみの位置と長さで足りると判断した。フォーカスリングはそうではないので、
-    <code>--ring</code> は 70% 透過の <code>--c-ring</code> で 3:1 を超える値に決めてある。ダークの選択色も
-    yellow-9 の 45% 透過で本文が AA を保つ。アプリ固有の色(me の alert、trends の star)はこの表に含まれない。
+    <code>--ring</code> は 70% 透過の <code>--c-ring</code> で 3:1
+    を超える値に決めてある。ダークの選択色も yellow-9 の 45% 透過で本文が AA
+    を保つ。アプリ固有の色(me の alert、trends の star)はこの表に含まれない。
   </p>
 
-  <h2 id="focus">Focus <small>{A11Y_GROUPS[0]?.items.length} rules</small></h2>
+  <h2 id="focus">
+    Focus <small>{A11Y_GROUPS[0]?.items.length} rules</small>
+  </h2>
   <p class="note">
-    キーボードフォーカスは共有 <code>base.css</code> の <code>:focus-visible</code> で全サイト同じリングになる。
-    ポインタのクリックでは出ない。実物は <a href="/components#focus-ring">Components の Focus ring</a>。
-    ネイティブの dialog / popover を使っているので、フォーカスの移動と復帰はブラウザが行い、
+    キーボードフォーカスは共有 <code>base.css</code> の <code>:focus-visible</code>{" "}
+    で全サイト同じリングになる。 ポインタのクリックでは出ない。実物は{" "}
+    <a href="/components#focus-ring">Components の Focus ring</a>。 ネイティブの dialog / popover
+    を使っているので、フォーカスの移動と復帰はブラウザが行い、
     自前で管理するのは検索ダイアログの入力欄への移動だけ。
   </p>
   <RuleList items={A11Y_GROUPS[0]?.items ?? []} />
@@ -215,16 +219,21 @@ const totalRules = A11Y_GROUPS.reduce((sum, group) => sum + group.items.length, 
   <h2 id="motion">Motion</h2>
   <div class="prose">
     <p>
-      動きは <code>transition</code> に限り、<code>@keyframes</code> はスピナーの回転とスクロール駆動の端フェードだけ。
-      <code>prefers-reduced-motion: reduce</code> では共有 base.css が全 transition を 0.01ms に潰し、
-      smooth scroll を止める(<SourceRefs text="packages/styles/base.css:131" />)。<code>animation-duration</code>
+      動きは <code>transition</code> に限り、<code>@keyframes</code>{" "}
+      はスピナーの回転とスクロール駆動の端フェードだけ。
+      <code>prefers-reduced-motion: reduce</code> では共有 base.css が全 transition を 0.01ms
+      に潰し、 smooth scroll を止める(
+      <SourceRefs text="packages/styles/base.css:131" />
+      )。<code>animation-duration</code>
       は触らない。唯一の時間ベースでないアニメーションが端フェードのマスクで、これは利用者のスクロールに従うだけだから。
     </p>
     <p>
       装飾的な動きは局所で opt-in する。me の /art のページ間 view transition は
-      <code>prefers-reduced-motion: no-preference</code> の中でだけ宣言され(<SourceRefs text="apps/me/src/layouts/art-layout.astro:22" />)、
-      me の 404 の WebGL 演出は <code>matchMedia</code> で同じ設定を読む(<SourceRefs text="apps/me/src/features/pages/components/not-found-art.astro:191" />)。
-      popover と dialog の開閉は 0.2s の移動 4〜8px。自動再生や点滅、視差はどのサイトにもない。
+      <code>prefers-reduced-motion: no-preference</code> の中でだけ宣言され(
+      <SourceRefs text="apps/me/src/layouts/art-layout.astro:22" />
+      )、 me の 404 の WebGL 演出は <code>matchMedia</code> で同じ設定を読む(
+      <SourceRefs text="apps/me/src/features/pages/components/not-found-art.astro:193" />
+      )。 popover と dialog の開閉は 0.2s の移動 4〜8px。自動再生や点滅、視差はどのサイトにもない。
     </p>
   </div>
 
@@ -232,81 +241,93 @@ const totalRules = A11Y_GROUPS.reduce((sum, group) => sum + group.items.length, 
   <div class="prose">
     <p>
       文字サイズは全て rem で、<code>html</code> の 16px を基準にする。<code>viewport</code> に
-      <code>maximum-scale</code> や <code>user-scalable=no</code> は置かず(<SourceRefs text="packages/ui/src/head-meta.astro:19" />)、
-      ブラウザのズームと文字サイズ設定がそのまま効く。本文は <code>--fs-sm</code>(14px)、注釈は
+      <code>maximum-scale</code> や <code>user-scalable=no</code> は置かず(
+      <SourceRefs text="packages/ui/src/head-meta.astro:19" />
+      )、 ブラウザのズームと文字サイズ設定がそのまま効く。本文は <code>--fs-sm</code>(14px)、注釈は
       <code>--fs-xs</code>(12px)で、最小の <code>--fs-2xs</code> は 10.4px。読み物の行送りは
       <code>--lh-base</code> 1.75、prose 本文は 2 で、WCAG 1.4.12 の 1.5 倍を上回る。
     </p>
     <p>
-      日本語の折り返しは BudouX が <code>&lt;wbr&gt;</code> を入れ、CSS は <code>word-break: keep-all</code> と
-      <code>overflow-wrap: anywhere</code> の 2 行だけ(<SourceRefs text="packages/styles/base.css:57" />)。
-      狭い幅でも文節の途中で切れず、長い URL は溢れない。見出しは <code>text-wrap: balance</code>。
-      Web フォントは読まないので、OS の文字設定(太さ・字形)がそのまま反映される。
+      日本語の折り返しは BudouX が <code>&lt;wbr&gt;</code> を入れ、CSS は{" "}
+      <code>word-break: keep-all</code> と<code>overflow-wrap: anywhere</code> の 2 行だけ(
+      <SourceRefs text="packages/styles/base.css:57" />
+      )。 狭い幅でも文節の途中で切れず、長い URL は溢れない。見出しは{" "}
+      <code>text-wrap: balance</code>。 Web フォントは読まないので、OS
+      の文字設定(太さ・字形)がそのまま反映される。
     </p>
   </div>
 
-  {
-    A11Y_GROUPS.slice(1).map((group) => (
-      <>
-        <h2 id={group.id}>
-          {group.title} <small>{group.items.length} rules</small>
-        </h2>
-        <RuleList items={group.items} />
-      </>
-    ))
-  }
+  {A11Y_GROUPS.slice(1).map((group) => (
+    <>
+      <h2 id={group.id}>
+        {group.title} <small>{group.items.length} rules</small>
+      </h2>
+      <RuleList items={group.items} />
+    </>
+  ))}
 
   <h2 id="color">Color & theme</h2>
   <div class="prose">
     <p>
-      色は <code>light-dark()</code> を持つセマンティックトークンだけを使い、テーマは <code>color-scheme</code>
+      色は <code>light-dark()</code> を持つセマンティックトークンだけを使い、テーマは{" "}
+      <code>color-scheme</code>
       で切り替わる。<code>&lt;meta name="color-scheme"&gt;</code> をスタイルシートより先に置くので、
       ダーク設定の環境で白い画面が一瞬出ない。フォーカスリングを <code>box-shadow</code> ではなく
-      <code>outline</code> で描いているのは、Windows の Forced Colors モードで box-shadow が消えるから
-      (<SourceRefs text="packages/styles/tokens.css:65" />)。kiso.css も <code>mark</code> をシステムカラーに寄せる。
+      <code>outline</code> で描いているのは、Windows の Forced Colors モードで box-shadow
+      が消えるから (<SourceRefs text="packages/styles/tokens.css:65" />
+      )。kiso.css も <code>mark</code> をシステムカラーに寄せる。
     </p>
     <p>
-      色だけで情報を伝えている箇所はない。trends の「既出」は文字で示し、星は sr-only の「興味マッチ度 n」が読まれる。
-      me の下書きマークも sr-only の「下書き」を持つ。リンクは prose では下線と色の両方、chrome では位置と文言で分かる。
-      <code>prefers-contrast</code> への対応はない。上の表の文字とフォーカスリングは、両テーマとも AA 以上。
+      色だけで情報を伝えている箇所はない。trends の「既出」は文字で示し、星は sr-only
+      の「興味マッチ度 n」が読まれる。 me の下書きマークも sr-only の「下書き」を持つ。リンクは
+      prose では下線と色の両方、chrome では位置と文言で分かる。
+      <code>prefers-contrast</code> への対応はない。上の表の文字とフォーカスリングは、両テーマとも
+      AA 以上。
     </p>
   </div>
 
-  <h2 id="gaps">Known gaps <small>{GAPS.length} items</small></h2>
+  <h2 id="gaps">
+    Known gaps <small>{GAPS.length} items</small>
+  </h2>
   <p class="note">
-    重い順。それぞれ WCAG 2.2 の達成基準を添えた。コードで閉じられるものは閉じてあり、残りはコンテンツか
+    重い順。それぞれ WCAG 2.2
+    の達成基準を添えた。コードで閉じられるものは閉じてあり、残りはコンテンツか
     仕様の判断が要るもの。共有トークンを変えるときは VRT の更新まで含めて 1 つの PR にする。
   </p>
   <ol class="gaps">
-    {
-      GAPS.map(({ issue, impact, fix, sc, severity, evidence }) => (
-        <li class="gap">
-          <div class="gap-head">
-            <span class:list={["severity", `severity--${severity}`]}>{SEVERITY_LABEL[severity]}</span>
-            <strong class="gap-issue">{issue}</strong>
-            <span class="gap-sc">{sc}</span>
-          </div>
-          <p class="gap-impact">{impact}</p>
-          <p class="gap-fix">対処: {fix}</p>
-          <ul class="evidence">
-            {evidence.map(({ path, line }) => (
-              <li>
-                <a href={sourceUrl(path, line)}>
-                  {path}
-                  <span class="line">:{line}</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </li>
-      ))
-    }
+    {GAPS.map(({ issue, impact, fix, sc, severity, evidence }) => (
+      <li class="gap">
+        <div class="gap-head">
+          <span class:list={["severity", `severity--${severity}`]}>{SEVERITY_LABEL[severity]}</span>
+          <strong class="gap-issue">{issue}</strong>
+          <span class="gap-sc">{sc}</span>
+        </div>
+        <p class="gap-impact">{impact}</p>
+        <p class="gap-fix">対処: {fix}</p>
+        <ul class="evidence">
+          {evidence.map(({ path, line }) => (
+            <li>
+              <a href={sourceUrl(path, line)}>
+                {path}
+                <span class="line">:{line}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </li>
+    ))}
   </ol>
 
-  <h2 id="checklist">Checklist <small>{CHECKLIST.length} items</small></h2>
-  <p class="note">画面を 1 つ足すときに通す項目。上の各節の要約なので、迷ったら該当する節へ戻る。</p>
+  <h2 id="checklist">
+    Checklist <small>{CHECKLIST.length} items</small>
+  </h2>
+  <p class="note">
+    画面を 1 つ足すときに通す項目。上の各節の要約なので、迷ったら該当する節へ戻る。
+  </p>
   <ol class="checklist">
-    {CHECKLIST.map((item) => <li>{item}</li>)}
+    {CHECKLIST.map((item) => (
+      <li>{item}</li>
+    ))}
   </ol>
 
   <p class="note total">

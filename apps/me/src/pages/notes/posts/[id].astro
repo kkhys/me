@@ -28,11 +28,7 @@ const comments = await getCommentsByNoteId(note.data.id);
 const { name: authorName } = await getAuthorInfo(note.data.author);
 
 const noteContent =
-  note.body
-    ?.replaceAll('\n', " ")
-    .trim()
-    .replaceAll('<', "&lt;")
-    .replaceAll('>', "&gt;") || "";
+  note.body?.replaceAll("\n", " ").trim().replaceAll("<", "&lt;").replaceAll(">", "&gt;") || "";
 
 const pageTitle = noteContent ? `${noteContent}｜${TITLE}` : TITLE;
 ---
@@ -64,12 +60,6 @@ const pageTitle = noteContent ? `${noteContent}｜${TITLE}` : TITLE;
   />
   <NoteHeader title="Thread" />
   <Feed>
-    <ThreadPost
-      note={note}
-      comments={comments}
-      asLink={false}
-      indexable={true}
-      priority
-    />
+    <ThreadPost note={note} comments={comments} asLink={false} indexable={true} priority />
   </Feed>
 </NotesLayout>

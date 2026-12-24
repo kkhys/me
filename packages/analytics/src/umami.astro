@@ -11,18 +11,16 @@ interface Props {
 const { websiteId, domains, host = "https://analytics.kkhys.me" } = Astro.props;
 ---
 
-{
-  import.meta.env.PROD && (
-    <>
-      <link rel="preconnect" href={host} crossorigin />
-      <script
-        is:inline
-        defer
-        src={`${host}/script.js`}
-        data-website-id={websiteId}
-        data-domains={domains}
-        data-exclude-search="true"
-      />
-    </>
-  )
-}
+{import.meta.env.PROD && (
+  <>
+    <link rel="preconnect" href={host} crossorigin />
+    <script
+      is:inline
+      defer
+      src={`${host}/script.js`}
+      data-website-id={websiteId}
+      data-domains={domains}
+      data-exclude-search="true"
+    />
+  </>
+)}

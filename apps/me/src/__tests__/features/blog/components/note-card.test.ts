@@ -48,6 +48,6 @@ describe("note-card", () => {
     expect(postHeader).toMatch(
       /showTime\s*\?\s*`\$\{createdAtString\} \$\{formatTime\(createdAt\)\}`/u,
     );
-    expect(postHeader).toContain(">{linkedDateString}</time");
+    expect(postHeader).toMatch(/>\s*\{linkedDateString\}\s*<\/time/u);
   });
 });

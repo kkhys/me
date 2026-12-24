@@ -21,13 +21,11 @@ const links = [
       <a href="/">Trend Digest</a>
     </span>
     <nav class="menu" aria-label="サイト内リンク">
-      {
-        links.map(({ href, label }) => (
-          <a href={href} aria-current={path === href ? "page" : undefined}>
-            {label}
-          </a>
-        ))
-      }
+      {links.map(({ href, label }) => (
+        <a href={href} aria-current={path === href ? "page" : undefined}>
+          {label}
+        </a>
+      ))}
     </nav>
     {ask && <AskButton />}
     <SearchButton />

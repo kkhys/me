@@ -44,7 +44,9 @@ const zoomSrcset = (
         without nesting the picture's block markup inside a button. */}
     <button type="button" class="zoom-button" aria-label={`拡大表示: ${alt}`}></button>
   </div>
-  <a class="meta" href={href}><time datetime={date}>{date}</time> / {number}</a>
+  <a class="meta" href={href}>
+    <time datetime={date}>{date}</time> / {number}
+  </a>
 </article>
 
 <ImageZoom />

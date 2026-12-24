@@ -15,20 +15,12 @@ if (!about) {
 }
 
 const { Content: AboutContent } = await render(about);
-
 ---
 
 <BaseLayout>
-  <SEO
-    title="About"
-    description={about.data.description}
-    image={defaultOgImage}
-    slot='seo'
-  />
+  <SEO title="About" description={about.data.description} image={defaultOgImage} slot="seo" />
   <SiteBrand />
-  <h1 class="page-title">
-    About
-  </h1>
+  <h1 class="page-title">About</h1>
   <div class="about-profile">
     <Image
       src={profileImage}
@@ -67,5 +59,4 @@ const { Content: AboutContent } = await render(about);
   .about-body {
     margin-top: var(--space-8);
   }
-
 </style>

@@ -14,68 +14,67 @@ const shadow = declarations.find(({ name }) => name === "--shadow-sm");
   <header class="page-header">
     <h1>Layout</h1>
     <p class="lead">
-      余白と寸法のスケール。gap や padding の値はこのスケールから選び、スケール外の直値を増やさない。
+      余白と寸法のスケール。gap や padding
+      の値はこのスケールから選び、スケール外の直値を増やさない。
     </p>
   </header>
 
-  <h2 id="spacing">Spacing <small>{spaces.length} steps</small></h2>
+  <h2 id="spacing">
+    Spacing <small>{spaces.length} steps</small>
+  </h2>
   <div class="rows">
-    {
-      spaces.map(({ name, value }) => (
-        <div class="row">
-          <code class="token-name">{name}</code>
-          <code class="token-value">{value}</code>
-          <span class="space-bar" style={`width: var(${name})`} />
-        </div>
-      ))
-    }
+    {spaces.map(({ name, value }) => (
+      <div class="row">
+        <code class="token-name">{name}</code>
+        <code class="token-value">{value}</code>
+        <span class="space-bar" style={`width: var(${name})`} />
+      </div>
+    ))}
   </div>
 
-  <h2 id="radius">Radius <small>{radii.length} steps</small></h2>
+  <h2 id="radius">
+    Radius <small>{radii.length} steps</small>
+  </h2>
   <div class="radius-grid">
-    {
-      radii.map(({ name, value }) => (
-        <figure class="radius-box-wrap">
-          <span class="radius-box" style={`border-radius: var(${name})`} />
-          <figcaption>
-            <code class="token-name">{name}</code>
-            <code class="token-value">{value}</code>
-          </figcaption>
-        </figure>
-      ))
-    }
+    {radii.map(({ name, value }) => (
+      <figure class="radius-box-wrap">
+        <span class="radius-box" style={`border-radius: var(${name})`} />
+        <figcaption>
+          <code class="token-name">{name}</code>
+          <code class="token-value">{value}</code>
+        </figcaption>
+      </figure>
+    ))}
   </div>
 
   <h2 id="content-width">Content width</h2>
-  {
-    contentWidth && (
-      <>
-        <p class="note">
-          各アプリの本文カラムは <code>{contentWidth.name}</code> = <code>{contentWidth.value}</code>。
-          このサイトだけは資料として横に広く、下のルーラーが実寸。
-        </p>
-        <div class="ruler">
-          <span class="ruler-bar" style={`width: var(${contentWidth.name})`}>
-            <code class="token-value">{contentWidth.value}</code>
-          </span>
-        </div>
-      </>
-    )
-  }
+  {contentWidth && (
+    <>
+      <p class="note">
+        各アプリの本文カラムは <code>{contentWidth.name}</code> = <code>{contentWidth.value}</code>
+        。 このサイトだけは資料として横に広く、下のルーラーが実寸。
+      </p>
+      <div class="ruler">
+        <span class="ruler-bar" style={`width: var(${contentWidth.name})`}>
+          <code class="token-value">{contentWidth.value}</code>
+        </span>
+      </div>
+    </>
+  )}
 
   <h2 id="shadow">Shadow</h2>
-  <p class="note">影はボタンなど操作要素の浮きにだけ使い、区切りには使わない(区切りは 1px の境界線)。</p>
-  {
-    shadow && (
-      <div class="rows">
-        <div class="row">
-          <code class="token-name">{shadow.name}</code>
-          <code class="token-value">{shadow.value}</code>
-          <span class="shadow-box" />
-        </div>
+  <p class="note">
+    影はボタンなど操作要素の浮きにだけ使い、区切りには使わない(区切りは 1px の境界線)。
+  </p>
+  {shadow && (
+    <div class="rows">
+      <div class="row">
+        <code class="token-name">{shadow.name}</code>
+        <code class="token-value">{shadow.value}</code>
+        <span class="shadow-box" />
       </div>
-    )
-  }
+    </div>
+  )}
 
   <h2 id="selection">Selection</h2>
   <p class="selection-demo">

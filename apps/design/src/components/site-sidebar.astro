@@ -21,38 +21,35 @@ const pages = [
 
 /* build.format "file" leaves `.html` (and `index.html`) on the pathname
    during the build. */
-const currentPath =
-  Astro.url.pathname
-    .replace(/(?:index)?\.html$/u, "")
-    .replace(/\/$/u, "") || "/";
+const currentPath = Astro.url.pathname.replace(/(?:index)?\.html$/u, "").replace(/\/$/u, "") || "/";
 const isCurrent = (href: string) => href === currentPath;
 ---
 
 <aside class="sidebar">
-  <a class="brand palt" href="/">kkhys<span class="brand-sub">design</span></a>
+  <a class="brand palt" href="/">
+    kkhys<span class="brand-sub">design</span>
+  </a>
   <nav class="site-nav" aria-label="サイト内ナビゲーション">
     <ul class="pages">
-      {
-        pages.map(({ href, label }) => {
-          const current = isCurrent(href);
-          return (
-            <li>
-              <a href={href} aria-current={current ? "page" : undefined}>
-                {label}
-              </a>
-              {current && sections.length > 0 && (
-                <ul class="sections">
-                  {sections.map(({ id, label: sectionLabel }) => (
-                    <li>
-                      <a href={`#${id}`}>{sectionLabel}</a>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </li>
-          );
-        })
-      }
+      {pages.map(({ href, label }) => {
+        const current = isCurrent(href);
+        return (
+          <li>
+            <a href={href} aria-current={current ? "page" : undefined}>
+              {label}
+            </a>
+            {current && sections.length > 0 && (
+              <ul class="sections">
+                {sections.map(({ id, label: sectionLabel }) => (
+                  <li>
+                    <a href={`#${id}`}>{sectionLabel}</a>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </li>
+        );
+      })}
     </ul>
   </nav>
   <ThemeToggle />

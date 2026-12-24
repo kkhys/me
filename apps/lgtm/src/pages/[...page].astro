@@ -79,44 +79,42 @@ const ogImageUrl = new URL("/api/og/default.png", Astro.site).href;
       data-current-page={page.currentPage}
       data-total-pages={page.lastPage}
     >
-      {
-        items.map(({ entry, format, blurSrc }) => (
-          <article class="lgtm-item">
-            <a href={`/${entry.id}`} class="lgtm-link">
-              <div
-                class="blur-load"
-                style={`background: url(${blurSrc}) center / cover no-repeat;`}
-              >
-                <img
-                  src={`/${entry.id}-1000.${format}`}
-                  alt={lgtmAlt(entry.data.description)}
-                  width={515}
-                  height={343}
-                  loading="lazy"
-                  decoding="async"
-                  class="lgtm-image"
-                  {...blurLoadHandlers(".blur-load")}
-                />
-              </div>
-            </a>
-            <button
-              class="copy-button"
-              data-id={entry.id}
-              data-format={format}
-              title="Copy embed code"
-              aria-label="Copy embed code"
-            >
-              <CopyIcon class="copy-icon" width={18} height={18} />
-              <CheckIcon class="check-icon" width={18} height={18} />
-            </button>
-          </article>
-        ))
-      }
+      {items.map(({ entry, format, blurSrc }) => (
+        <article class="lgtm-item">
+          <a href={`/${entry.id}`} class="lgtm-link">
+            <div class="blur-load" style={`background: url(${blurSrc}) center / cover no-repeat;`}>
+              <img
+                src={`/${entry.id}-1000.${format}`}
+                alt={lgtmAlt(entry.data.description)}
+                width={515}
+                height={343}
+                loading="lazy"
+                decoding="async"
+                class="lgtm-image"
+                {...blurLoadHandlers(".blur-load")}
+              />
+            </div>
+          </a>
+          <button
+            class="copy-button"
+            data-id={entry.id}
+            data-format={format}
+            title="Copy embed code"
+            aria-label="Copy embed code"
+          >
+            <CopyIcon class="copy-icon" width={18} height={18} />
+            <CheckIcon class="check-icon" width={18} height={18} />
+          </button>
+        </article>
+      ))}
     </div>
   </div>
 
   {page.currentPage < page.lastPage && (
-    <InfiniteScroll containerId="lgtm-container" errorMessage="Failed to load more images \u{1F622}" />
+    <InfiniteScroll
+      containerId="lgtm-container"
+      errorMessage="Failed to load more images \u{1F622}"
+    />
   )}
 </Layout>
 
@@ -234,7 +232,6 @@ const ogImageUrl = new URL("/api/og/default.png", Astro.site).href;
     object-fit: cover;
     display: block;
   }
-
 
   @media (max-width: 768px) {
     .lgtm-grid {

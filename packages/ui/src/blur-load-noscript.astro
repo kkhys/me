@@ -8,4 +8,6 @@ const { selector = ".blur-load" } = Astro.props;
 const css = `${selector} { filter: none !important; background: none !important; }`;
 ---
 
-<noscript><style set:html={css}></style></noscript>
+<noscript>
+  <style set:html={css}></style>
+</noscript>

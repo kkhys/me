@@ -14,32 +14,36 @@ const pair = single ? null : splitLightDark(value);
 
 <div class="token-row">
   <span class="swatches">
-    {
-      single ? (
-        <span class="swatch"><span class="swatch-fill" style={`background: var(${name})`} /></span>
-      ) : (
-        <>
-          <span class="swatch" style="color-scheme: light" title="light">
-            <span class="swatch-fill" style={`background: var(${name})`} />
-          </span>
-          <span class="swatch swatch--dark" style="color-scheme: dark" title="dark">
-            <span class="swatch-fill" style={`background: var(${name})`} />
-          </span>
-        </>
-      )
-    }
-  </span>
-  <code class="token-name">{name}</code>
-  {
-    pair ? (
-      <span class="token-pair">
-        <code class="token-value"><span class="scheme">L</span>{pair.light}</code>
-        <code class="token-value"><span class="scheme">D</span>{pair.dark}</code>
+    {single ? (
+      <span class="swatch">
+        <span class="swatch-fill" style={`background: var(${name})`} />
       </span>
     ) : (
-      <code class="token-value">{value}</code>
-    )
-  }
+      <>
+        <span class="swatch" style="color-scheme: light" title="light">
+          <span class="swatch-fill" style={`background: var(${name})`} />
+        </span>
+        <span class="swatch swatch--dark" style="color-scheme: dark" title="dark">
+          <span class="swatch-fill" style={`background: var(${name})`} />
+        </span>
+      </>
+    )}
+  </span>
+  <code class="token-name">{name}</code>
+  {pair ? (
+    <span class="token-pair">
+      <code class="token-value">
+        <span class="scheme">L</span>
+        {pair.light}
+      </code>
+      <code class="token-value">
+        <span class="scheme">D</span>
+        {pair.dark}
+      </code>
+    </span>
+  ) : (
+    <code class="token-value">{value}</code>
+  )}
 </div>
 
 <style>

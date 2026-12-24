@@ -23,20 +23,20 @@ const FOOTER_LINKS = [
 ---
 
 <html lang={lang}>
-    <head>
-        <HeadMeta />
-        <Umami websiteId="115514e5-6612-4721-8913-1d0d904fd333" domains="lgtm.kkhys.me" />
-        <slot name="head" />
-        <slot name="seo" />
-        <slot name="structured-data" />
-        <BlurLoadNoscript />
-    </head>
-    <body>
-        <SkipLink label="Skip to content" />
-        <SiteHeader title="LGTM" href="/" heading={heading} />
-        <main id="main">
-            <slot />
-        </main>
-        <SiteFooter author="Keisuke Hayashi" authorUrl="https://kkhys.me" links={FOOTER_LINKS} />
-    </body>
+  <head>
+    <HeadMeta />
+    <Umami websiteId="115514e5-6612-4721-8913-1d0d904fd333" domains="lgtm.kkhys.me" />
+    <slot name="head" />
+    <slot name="seo" />
+    <slot name="structured-data" />
+    <BlurLoadNoscript />
+  </head>
+  <body>
+    <SkipLink label="Skip to content" />
+    <SiteHeader title="LGTM" href="/" heading={heading} />
+    <main id="main">
+      <slot />
+    </main>
+    <SiteFooter author="Keisuke Hayashi" authorUrl="https://kkhys.me" links={FOOTER_LINKS} />
+  </body>
 </html>

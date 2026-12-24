@@ -65,9 +65,7 @@ const allTagCloudItems = await Promise.all(
   ),
 );
 
-const tagCloudItems = allTagCloudItems.filter(({ title: tagTitle }) =>
-  tags?.includes(tagTitle),
-);
+const tagCloudItems = allTagCloudItems.filter(({ title: tagTitle }) => tags?.includes(tagTitle));
 
 const relatedPosts = await getRelatedPosts({ id, category, tags });
 
@@ -92,21 +90,23 @@ const pagefindCategoryFilter = buildCategoryFilter(category);
       section: categoryObject.label,
       tags: tagCloudItems.map((tag) => tag.label),
     }}
-    slot='seo'
+    slot="seo"
   />
-  <slot name='head' slot='head' />
+  <slot name="head" slot="head" />
   <section>
     <SiteBrand />
     <div class="sidebar">
       <Toc headings={headings} />
     </div>
-    <div class:list={[status === 'draft' && 'draft-header']}>
+    <div class:list={[status === "draft" && "draft-header"]}>
       <EmojiEyeCatch emoji={emoji} isColored />
-      {status === "draft" && (
-          <span class="draft-badge">Draft</span>
-      )}
+      {status === "draft" && <span class="draft-badge">Draft</span>}
     </div>
-    <Budoux><h1 class="post-title" data-pagefind-body data-pagefind-meta={pagefindTitleMeta}>{title}</h1></Budoux>
+    <Budoux>
+      <h1 class="post-title" data-pagefind-body data-pagefind-meta={pagefindTitleMeta}>
+        {title}
+      </h1>
+    </Budoux>
     <div class="post-meta">
       {updatedInfo ? (
         <button
@@ -150,9 +150,7 @@ const pagefindCategoryFilter = buildCategoryFilter(category);
     >
       <slot />
     </article>
-    {tagCloudItems.length > 0 && (
-        <TagCloud tags={tagCloudItems} class="post-tags" />
-    )}
+    {tagCloudItems.length > 0 && <TagCloud tags={tagCloudItems} class="post-tags" />}
     {relatedPosts.length > 0 && (
       <Fragment>
         <Separator class="post-separator" />
@@ -215,8 +213,7 @@ const pagefindCategoryFilter = buildCategoryFilter(category);
     font-family: inherit;
     cursor: pointer;
     anchor-name: --post-date;
-    border-bottom: 1px dashed
-      color-mix(in oklch, currentColor 30%, transparent);
+    border-bottom: 1px dashed color-mix(in oklch, currentColor 30%, transparent);
   }
 
   .post-updated-at {
@@ -310,4 +307,3 @@ const pagefindCategoryFilter = buildCategoryFilter(category);
     line-height: 1.75;
   }
 </style>
-

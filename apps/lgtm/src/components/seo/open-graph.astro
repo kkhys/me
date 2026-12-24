@@ -18,14 +18,7 @@ interface Props {
   article?: Article | undefined;
 }
 
-const {
-  title,
-  description,
-  image,
-  imageAlt,
-  type = "website",
-  article,
-} = Astro.props;
+const { title, description, image, imageAlt, type = "website", article } = Astro.props;
 
 const mappedArticle = article
   ? {

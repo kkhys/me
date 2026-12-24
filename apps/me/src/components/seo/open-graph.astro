@@ -19,14 +19,7 @@ interface Props {
     | undefined;
 }
 
-const {
-  title,
-  description,
-  image,
-  imageAlt,
-  type = "website",
-  article,
-} = Astro.props;
+const { title, description, image, imageAlt, type = "website", article } = Astro.props;
 ---
 
 <OpenGraph

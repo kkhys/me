@@ -24,11 +24,28 @@ const lastUpdatedLabel = lang === "ja" ? "最終更新日：" : "Last updated: "
 
 <Layout lang={lang}>
   <BaseSeo slot="seo" title={pageTitle} description={description} />
-  <OpenGraph slot="seo" title={pageTitle} description={description} image={ogImage} imageAlt={title} />
-  <TwitterCard slot="seo" title={pageTitle} description={description} image={ogImage} imageAlt={title} />
+  <OpenGraph
+    slot="seo"
+    title={pageTitle}
+    description={description}
+    image={ogImage}
+    imageAlt={title}
+  />
+  <TwitterCard
+    slot="seo"
+    title={pageTitle}
+    description={description}
+    image={ogImage}
+    imageAlt={title}
+  />
   <link rel="alternate" hreflang="en" href={new URL(`/${page}`, Astro.site).href} slot="seo" />
   <link rel="alternate" hreflang="ja" href={new URL(`/${page}/ja`, Astro.site).href} slot="seo" />
-  <link rel="alternate" hreflang="x-default" href={new URL(`/${page}`, Astro.site).href} slot="seo" />
+  <link
+    rel="alternate"
+    hreflang="x-default"
+    href={new URL(`/${page}`, Astro.site).href}
+    slot="seo"
+  />
   <LegalLayout currentLang={lang} currentPage={page}>
     <h1>{title}</h1>
     <Content />

@@ -32,9 +32,7 @@ const {
   indexable = false,
 } = Astro.props;
 const createdAtString = formatDate(createdAt);
-const linkedDateString = showTime
-  ? `${createdAtString} ${formatTime(createdAt)}`
-  : createdAtString;
+const linkedDateString = showTime ? `${createdAtString} ${formatTime(createdAt)}` : createdAtString;
 const fullDateTimeString = formatDateTime(createdAt);
 const authorMeta = indexable ? buildAuthorMeta() : undefined;
 const dateMeta = indexable ? buildDateMeta() : undefined;
@@ -45,57 +43,62 @@ const datetimeMeta = indexable ? buildDatetimeMeta() : undefined;
 ---
 
 <div class="post-header">
-    <span class="post-username" data-pagefind-meta={authorMeta}>{author}</span>
-    {isBot && <BotBadge />}
-    {postLink ? (
-        <a href={postLink} class="post-time-link">
-            <time
-                class="post-time"
-                datetime={createdAt.toISOString()}
-                title={fullDateTimeString}
-                data-pagefind-meta={dateMeta}
-                >{linkedDateString}</time
-            >
-        </a>
-    ) : (
-        <time
-            class="post-time"
-            datetime={createdAt.toISOString()}
-            title={fullDateTimeString}
-            data-pagefind-meta={datetimeMeta}
-            ><span data-pagefind-meta={dateTextMeta}>{createdAtString}</span>{` ${formatTime(createdAt)}`}</time
-        >
-    )}
+  <span class="post-username" data-pagefind-meta={authorMeta}>
+    {author}
+  </span>
+  {isBot && <BotBadge />}
+  {postLink ? (
+    <a href={postLink} class="post-time-link">
+      <time
+        class="post-time"
+        datetime={createdAt.toISOString()}
+        title={fullDateTimeString}
+        data-pagefind-meta={dateMeta}
+      >
+        {linkedDateString}
+      </time>
+    </a>
+  ) : (
+    <time
+      class="post-time"
+      datetime={createdAt.toISOString()}
+      title={fullDateTimeString}
+      data-pagefind-meta={datetimeMeta}
+    >
+      <span data-pagefind-meta={dateTextMeta}>{createdAtString}</span>
+      {` ${formatTime(createdAt)}`}
+    </time>
+  )}
 </div>
 
 <style>
-    .post-header {
-        display: flex;
-        align-items: center;
-        gap: var(--space-2);
-        margin-bottom: 0.15rem;
-    }
+  .post-header {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin-bottom: 0.15rem;
+  }
 
-    .post-username {
-        font-size: var(--fs-xs);
-        font-weight: var(--fw-semibold);
-        color: var(--c-text);
-    }
+  .post-username {
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-semibold);
+    color: var(--c-text);
+  }
 
-    .post-time {
-        font-size: var(--fs-xs);
-        color: var(--c-sub);
-        font-variant-numeric: tabular-nums;
-    }
+  .post-time {
+    font-size: var(--fs-xs);
+    color: var(--c-sub);
+    font-variant-numeric: tabular-nums;
+  }
 
-    /* An inline <time> sits on this box's strut, so the box needs the same font
+  /* An inline <time> sits on this box's strut, so the box needs the same font
        size as the author name for their baselines to line up. */
-    .post-time-link {
-        font-size: var(--fs-xs);
-        text-decoration: none;
-    }
+  .post-time-link {
+    font-size: var(--fs-xs);
+    text-decoration: none;
+  }
 
-    .post-time-link:hover {
-        text-decoration: underline;
-    }
+  .post-time-link:hover {
+    text-decoration: underline;
+  }
 </style>
