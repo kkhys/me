@@ -15,19 +15,21 @@ const isLinkCard = Object.hasOwn(rest, "data-link-card");
 const isNoteLink = isLinkCard && !!extractNoteId(href);
 ---
 
-{
-  isNoteLink ? (
-    <NoteCard href={href} {...rest} />
-  ) : isLinkCard ? (
-    <LinkCard href={href} {...rest} />
-  ) : (
-    href.startsWith('http') ? (
-      <a href={href} target="_blank" rel="noreferrer" class="external-link" {...rest}><slot /><span class="sr-only">(新しいタブで開く)</span><MoveUpRightIcon class="external-icon" /></a>
-    ) : (
-      <a href={href} {...rest}><slot /></a>
-    )
-  )
-}
+{isNoteLink ? (
+  <NoteCard href={href} {...rest} />
+) : isLinkCard ? (
+  <LinkCard href={href} {...rest} />
+) : href.startsWith("http") ? (
+  <a href={href} target="_blank" rel="noreferrer" class="external-link" {...rest}>
+    <slot />
+    <span class="sr-only">(新しいタブで開く)</span>
+    <MoveUpRightIcon class="external-icon" />
+  </a>
+) : (
+  <a href={href} {...rest}>
+    <slot />
+  </a>
+)}
 
 <style>
   .external-link {

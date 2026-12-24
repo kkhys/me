@@ -6,7 +6,12 @@ import { searchConfig } from "#/features/search/config";
 
 <SearchDialog id={searchConfig.dialogId} label="記事を検索" placeholder="記事を検索">
   <div slot="filters" class="search-filters palt" role="group" aria-label="カテゴリで絞り込み">
-    <button type="button" class="search-filter search-filter--active" data-category="" aria-pressed="true">
+    <button
+      type="button"
+      class="search-filter search-filter--active"
+      data-category=""
+      aria-pressed="true"
+    >
       すべて
     </button>
     {categories.map(({ title, label }) => (

@@ -63,19 +63,17 @@ const highlightedAnchors = new Set(anchors.values());
   >
     <DigestHero digest={digest} anchors={anchors} />
     <DigestToolbar date={date} total={itemTotal} seen={seenTotal} />
-    {
-      markets.map((market) => (
-        <GroupSection id={market.id} label={market.label}>
-          {market.services.map((service) => (
-            <ServiceCard
-              service={service}
-              marketId={market.id}
-              highlightedAnchors={highlightedAnchors}
-            />
-          ))}
-        </GroupSection>
-      ))
-    }
+    {markets.map((market) => (
+      <GroupSection id={market.id} label={market.label}>
+        {market.services.map((service) => (
+          <ServiceCard
+            service={service}
+            marketId={market.id}
+            highlightedAnchors={highlightedAnchors}
+          />
+        ))}
+      </GroupSection>
+    ))}
     <UpdatesSection updates={updates} highlightedAnchors={highlightedAnchors} />
   </main>
   <DateNav current={date} prev={prev} next={next} position="bottom" />

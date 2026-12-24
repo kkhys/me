@@ -92,7 +92,8 @@ const scrollbarSnippet = `::-webkit-scrollbar {
   <header class="page-header">
     <h1>Components</h1>
     <p class="lead">
-      <code>@kkhys/ui</code> の共有 Astro コンポーネントと、<code>base.css</code> が全サイトに与える挙動。
+      <code>@kkhys/ui</code> の共有 Astro コンポーネントと、<code>base.css</code>{" "}
+      が全サイトに与える挙動。
       ステージ上のものは実物なので、押したり、タブで移動したり、スクロールしたりして確かめられる。
       mobile を押すと同じものを 375px 幅の実ビューポートで表示する。
     </p>
@@ -105,23 +106,51 @@ const scrollbarSnippet = `::-webkit-scrollbar {
     <code>--ghost</code> / <code>--size-icon</code> / <code>--size-sm</code> の修飾子を持つ。
   </p>
   <dl class="guidance">
-    <div><dt>使う</dt><dd>フォーム送信や投稿など、画面内で 1 つだけの主操作は塗り。並ぶ副操作は <code>--outline</code>、取り消しは <code>--ghost</code>。</dd></div>
-    <div><dt>使わない</dt><dd>ナビゲーションの遷移先(リンクは下線かテキストのまま)。塗りボタンを 1 画面に 2 つ以上並べない。</dd></div>
-    <div><dt>配慮</dt><dd>高さ 2.25rem はタップ領域の下限。<code>disabled</code> は <code>pointer-events: none</code> なので、理由はボタンの外に書く。</dd></div>
+    <div>
+      <dt>使う</dt>
+      <dd>
+        フォーム送信や投稿など、画面内で 1 つだけの主操作は塗り。並ぶ副操作は <code>--outline</code>
+        、取り消しは <code>--ghost</code>。
+      </dd>
+    </div>
+    <div>
+      <dt>使わない</dt>
+      <dd>
+        ナビゲーションの遷移先(リンクは下線かテキストのまま)。塗りボタンを 1 画面に 2
+        つ以上並べない。
+      </dd>
+    </div>
+    <div>
+      <dt>配慮</dt>
+      <dd>
+        高さ 2.25rem はタップ領域の下限。<code>disabled</code> は <code>pointer-events: none</code>{" "}
+        なので、理由はボタンの外に書く。
+      </dd>
+    </div>
   </dl>
   <div class="example">
     <Stage preview="button">
-      <button slot="controls" type="button" aria-pressed="false" data-toggle-disabled>disabled</button>
+      <button slot="controls" type="button" aria-pressed="false" data-toggle-disabled>
+        disabled
+      </button>
       <Demo kind="button" />
     </Stage>
     <CodeBlock code={buttonSnippet} lang="astro" title="src/pages/index.astro" />
   </div>
 
   <h2 id="spinner">Spinner</h2>
-  <p class="note">無限スクロールの読み込み表示(me の /notes / lgtm)。色は <code>--c-sub</code> を参照する。</p>
+  <p class="note">
+    無限スクロールの読み込み表示(me の /notes / lgtm)。色は <code>--c-sub</code> を参照する。
+  </p>
   <dl class="guidance">
-    <div><dt>使う</dt><dd>次ページの取得中だけ。最低 500ms は表示してチラつきを防ぐ。</dd></div>
-    <div><dt>使わない</dt><dd>初回描画やボタン内。終端と失敗はスピナーではなくテキストで告げる。</dd></div>
+    <div>
+      <dt>使う</dt>
+      <dd>次ページの取得中だけ。最低 500ms は表示してチラつきを防ぐ。</dd>
+    </div>
+    <div>
+      <dt>使わない</dt>
+      <dd>初回描画やボタン内。終端と失敗はスピナーではなくテキストで告げる。</dd>
+    </div>
   </dl>
   <div class="example">
     <Stage size="sm" preview="spinner">
@@ -137,8 +166,17 @@ const scrollbarSnippet = `::-webkit-scrollbar {
     幅を動かすと、右側だけが文節で折り返す。
   </p>
   <dl class="guidance">
-    <div><dt>使う</dt><dd>見出し・リード・カードのタイトルなど、折り返し位置が目立つ短い日本語。</dd></div>
-    <div><dt>使わない</dt><dd>長文本文(me は rehype で自動適用)、<code>&lt;pre&gt;</code> / <code>&lt;code&gt;</code>、ボタンのラベル。</dd></div>
+    <div>
+      <dt>使う</dt>
+      <dd>見出し・リード・カードのタイトルなど、折り返し位置が目立つ短い日本語。</dd>
+    </div>
+    <div>
+      <dt>使わない</dt>
+      <dd>
+        長文本文(me は rehype で自動適用)、<code>&lt;pre&gt;</code> / <code>&lt;code&gt;</code>
+        、ボタンのラベル。
+      </dd>
+    </div>
   </dl>
   <div class="example">
     <Stage preview="budoux">
@@ -154,15 +192,26 @@ const scrollbarSnippet = `::-webkit-scrollbar {
   <h2 id="link-card">LinkCard</h2>
   <p class="note">
     OG メタデータ付きの外部リンクカード(me のブログと /notes)。メタデータの取得は各アプリの
-    データ層が行い、このコンポーネントは表示だけを担う。タイトル(最大 2 行)と
-    ホスト名の 1 行だけのコンパクトな横型で、og:image があれば右端いっぱいに
-    blur-up 付きで置く。画像は行の高さに合わせ、幅は画像自身の比率(1.91:1、16:9、
-    1:1 など)に従うので切り落とさない。幅が狭くても縦積みにはせず、行を少し低くする。
+    データ層が行い、このコンポーネントは表示だけを担う。タイトル(最大 2 行)と ホスト名の 1
+    行だけのコンパクトな横型で、og:image があれば右端いっぱいに blur-up
+    付きで置く。画像は行の高さに合わせ、幅は画像自身の比率(1.91:1、16:9、 1:1
+    など)に従うので切り落とさない。幅が狭くても縦積みにはせず、行を少し低くする。
   </p>
   <dl class="guidance">
-    <div><dt>使う</dt><dd>本文中で単独の段落として置く外部参照。メタデータはビルド時に取得済みのものを渡す。</dd></div>
-    <div><dt>使わない</dt><dd>文中のインラインリンク、同一サイト内の相互リンクの羅列。</dd></div>
-    <div><dt>配慮</dt><dd>favicon は取得失敗時に globe へ、og:image は取得失敗時にプレースホルダなしへ自動で落ちる。</dd></div>
+    <div>
+      <dt>使う</dt>
+      <dd>本文中で単独の段落として置く外部参照。メタデータはビルド時に取得済みのものを渡す。</dd>
+    </div>
+    <div>
+      <dt>使わない</dt>
+      <dd>文中のインラインリンク、同一サイト内の相互リンクの羅列。</dd>
+    </div>
+    <div>
+      <dt>配慮</dt>
+      <dd>
+        favicon は取得失敗時に globe へ、og:image は取得失敗時にプレースホルダなしへ自動で落ちる。
+      </dd>
+    </div>
   </dl>
   <div class="example">
     <Stage preview="link-card">
@@ -177,11 +226,23 @@ const scrollbarSnippet = `::-webkit-scrollbar {
     でブランドリンクに、<code>showBack</code> で左端に戻るボタンが付く。<code>actions</code>
     スロットは右端に操作を置く。<code>historyBackLabel</code>
     を渡すと、同じサイトから来た訪問者には戻るボタンが <code>history.back()</code>
-    になり、無限スクロールのフィードが読んでいた位置のまま戻る(me の /notes は同じ処理を自前の戻るボタンで使う)。
+    になり、無限スクロールのフィードが読んでいた位置のまま戻る(me の /notes
+    は同じ処理を自前の戻るボタンで使う)。
   </p>
   <dl class="guidance">
-    <div><dt>使う</dt><dd>ページ数の少ないサイトのトップ chrome。下層ページは <code>showBack</code> でホームへ戻る導線を出す。</dd></div>
-    <div><dt>使わない</dt><dd>複数の主要ナビを持つサイト(me は独自の <code>site-nav</code>)。</dd></div>
+    <div>
+      <dt>使う</dt>
+      <dd>
+        ページ数の少ないサイトのトップ chrome。下層ページは <code>showBack</code>{" "}
+        でホームへ戻る導線を出す。
+      </dd>
+    </div>
+    <div>
+      <dt>使わない</dt>
+      <dd>
+        複数の主要ナビを持つサイト(me は独自の <code>site-nav</code>)。
+      </dd>
+    </div>
   </dl>
   <div class="example">
     <Stage fill preview="site-header">
@@ -196,8 +257,16 @@ const scrollbarSnippet = `::-webkit-scrollbar {
     <code>authorUrl</code> で名前がリンクになる。
   </p>
   <dl class="guidance">
-    <div><dt>使う</dt><dd>本文カラム末尾の © 表記。法務ページがあれば <code>links</code> に並べる。</dd></div>
-    <div><dt>使わない</dt><dd>サイトマップ代わりのリンク集。</dd></div>
+    <div>
+      <dt>使う</dt>
+      <dd>
+        本文カラム末尾の © 表記。法務ページがあれば <code>links</code> に並べる。
+      </dd>
+    </div>
+    <div>
+      <dt>使わない</dt>
+      <dd>サイトマップ代わりのリンク集。</dd>
+    </div>
   </dl>
   <div class="example">
     <Stage fill size="sm" preview="site-footer">
@@ -208,18 +277,36 @@ const scrollbarSnippet = `::-webkit-scrollbar {
 
   <h2 id="blur-image">BlurImage</h2>
   <p class="note">
-    blur-up 付きの <code>&lt;picture&gt;</code>(me の /art と /photos と /notes)。avif の srcset に、フォールバックは元形式の 1 枚。20px のプレースホルダを
-    <code>blur(36px)</code> で敷き、読み込み(または失敗)で 250ms かけて解く。アスペクト比を先に確保するので
-    レイアウトが動かない。
+    blur-up 付きの <code>&lt;picture&gt;</code>(me の /art と /photos と /notes)。avif の srcset
+    に、フォールバックは元形式の 1 枚。20px のプレースホルダを
+    <code>blur(36px)</code> で敷き、読み込み(または失敗)で 250ms
+    かけて解く。アスペクト比を先に確保するので レイアウトが動かない。
   </p>
   <dl class="guidance">
-    <div><dt>使う</dt><dd>コンテンツ画像全般。<code>radius</code> / <code>framed</code> で枠、<code>transitionName</code> で一覧と詳細をつなぐ。</dd></div>
-    <div><dt>使わない</dt><dd>アイコンやアバターなど小さな画像、CSS 背景。</dd></div>
-    <div><dt>配慮</dt><dd>最初の 1 枚は <code>priority</code>(eager + fetchpriority high)。JS 無効時は <code>BlurLoadNoscript</code> がぼかしを解く。</dd></div>
+    <div>
+      <dt>使う</dt>
+      <dd>
+        コンテンツ画像全般。<code>radius</code> / <code>framed</code> で枠、
+        <code>transitionName</code> で一覧と詳細をつなぐ。
+      </dd>
+    </div>
+    <div>
+      <dt>使わない</dt>
+      <dd>アイコンやアバターなど小さな画像、CSS 背景。</dd>
+    </div>
+    <div>
+      <dt>配慮</dt>
+      <dd>
+        最初の 1 枚は <code>priority</code>(eager + fetchpriority high)。JS 無効時は{" "}
+        <code>BlurLoadNoscript</code> がぼかしを解く。
+      </dd>
+    </div>
   </dl>
   <div class="example">
     <Stage preview="blur-image">
-      <button slot="controls" type="button" data-replay-blur>replay</button>
+      <button slot="controls" type="button" data-replay-blur>
+        replay
+      </button>
       <Demo kind="blur-image" />
     </Stage>
     <CodeBlock code={blurImageSnippet} lang="astro" title="src/components/photo.astro" />
@@ -227,46 +314,91 @@ const scrollbarSnippet = `::-webkit-scrollbar {
 
   <h2 id="search-dialog">SearchDialog</h2>
   <p class="note">
-    Pagefind 検索のコマンドパレット(me のブログと /notes / trends)。シェル・キーボード操作・読み込みは <code>@kkhys/search</code>
-    が持ち、アプリは結果行のテンプレートと描画関数だけを書く。このサイト自身の 8 ページを索引にしてあるので
-    実際に検索できる。結果行はヒットした <code>h2</code> の節を名指しし、その見出しへ直接飛ぶ。
+    Pagefind 検索のコマンドパレット(me のブログと /notes /
+    trends)。シェル・キーボード操作・読み込みは <code>@kkhys/search</code>
+    が持ち、アプリは結果行のテンプレートと描画関数だけを書く。このサイト自身の 8
+    ページを索引にしてあるので 実際に検索できる。結果行はヒットした <code>h2</code>{" "}
+    の節を名指しし、その見出しへ直接飛ぶ。
   </p>
   <dl class="guidance">
-    <div><dt>使う</dt><dd>ページ数が多く、目次だけでは辿れないサイト。トリガーは <code>commandfor</code> のボタンか ⌘K / Ctrl+K(単キーのショートカットは持たない)。</dd></div>
-    <div><dt>使わない</dt><dd>数ページのサイト、フィルタ 1 つで済む一覧。</dd></div>
-    <div><dt>配慮</dt><dd>IME 変換中は検索しない、Esc は入力を保持したまま閉じる、状態行は <code>role=status</code> のまま残す。</dd></div>
+    <div>
+      <dt>使う</dt>
+      <dd>
+        ページ数が多く、目次だけでは辿れないサイト。トリガーは <code>commandfor</code> のボタンか ⌘K
+        / Ctrl+K(単キーのショートカットは持たない)。
+      </dd>
+    </div>
+    <div>
+      <dt>使わない</dt>
+      <dd>数ページのサイト、フィルタ 1 つで済む一覧。</dd>
+    </div>
+    <div>
+      <dt>配慮</dt>
+      <dd>
+        IME 変換中は検索しない、Esc は入力を保持したまま閉じる、状態行は <code>role=status</code>{" "}
+        のまま残す。
+      </dd>
+    </div>
   </dl>
   <div class="example">
     <Stage preview="search-dialog">
       <Demo kind="search-dialog" />
     </Stage>
-    <CodeBlock code={searchDialogSnippet} lang="astro" title="src/features/search/components/search-dialog.astro" />
+    <CodeBlock
+      code={searchDialogSnippet}
+      lang="astro"
+      title="src/features/search/components/search-dialog.astro"
+    />
   </div>
 
   <h2 id="infinite-scroll">InfiniteScroll</h2>
   <p class="note">
-    次ページを取得してコンテナへ追記する(me の /notes / lgtm)。トリガーが見えてから 200px 手前で読み込み、
-    スピナーは最低 500ms 表示、終端と失敗はテキスト。2 ページ目以降への直接アクセスは
-    <code>PaginatedGuard</code> が先頭へ戻す。下のフィードは 24 件を 6 件ずつ 4 ページに分けた固定データで、
+    次ページを取得してコンテナへ追記する(me の /notes / lgtm)。トリガーが見えてから 200px
+    手前で読み込み、 スピナーは最低 500ms 表示、終端と失敗はテキスト。2
+    ページ目以降への直接アクセスは
+    <code>PaginatedGuard</code> が先頭へ戻す。下のフィードは 24 件を 6 件ずつ 4
+    ページに分けた固定データで、
     <code>/preview/infinite-scroll/2</code> 以降を実際に fetch している。
   </p>
   <dl class="guidance">
-    <div><dt>使う</dt><dd>時系列で流し読みするフィード。ページ境界に意味がなく、途中の位置を人に伝える必要がないもの。</dd></div>
-    <div><dt>使わない</dt><dd>検索結果や一覧表など位置を指して参照するもの、フッターへ辿り着く必要があるページ。</dd></div>
-    <div><dt>配慮</dt><dd>読み込み中は <code>aria-busy</code>、終端は <code>role=status</code>、失敗は <code>role=alert</code> で告げる。スクロール以外の再試行手段はないので、失敗文言には再読み込みの含みを持たせる。</dd></div>
+    <div>
+      <dt>使う</dt>
+      <dd>
+        時系列で流し読みするフィード。ページ境界に意味がなく、途中の位置を人に伝える必要がないもの。
+      </dd>
+    </div>
+    <div>
+      <dt>使わない</dt>
+      <dd>検索結果や一覧表など位置を指して参照するもの、フッターへ辿り着く必要があるページ。</dd>
+    </div>
+    <div>
+      <dt>配慮</dt>
+      <dd>
+        読み込み中は <code>aria-busy</code>、終端は <code>role=status</code>、失敗は{" "}
+        <code>role=alert</code>{" "}
+        で告げる。スクロール以外の再試行手段はないので、失敗文言には再読み込みの含みを持たせる。
+      </dd>
+    </div>
   </dl>
   <div class="example">
     <Stage size="lg" preview="infinite-scroll">
-      <button slot="controls" type="button" data-reset-feed data-mobile-control>reset</button>
+      <button slot="controls" type="button" data-reset-feed data-mobile-control>
+        reset
+      </button>
       <Demo kind="infinite-scroll" />
     </Stage>
-    <CodeBlock code={infiniteScrollSnippet} lang="astro" title="src/components/paginated-feed.astro" />
+    <CodeBlock
+      code={infiniteScrollSnippet}
+      lang="astro"
+      title="src/components/paginated-feed.astro"
+    />
   </div>
 
   <h2 id="focus-ring">Focus ring</h2>
   <p class="note">
     キーボードフォーカス(<kbd>Tab</kbd>)で全サイト共通のリングが出る。
-    <code>outline</code> ベースなので角丸に追従し、レイアウトを揺らさず、Forced Colors でも消えない。
+    <code>outline</code> ベースなので角丸に追従し、レイアウトを揺らさず、Forced Colors
+    でも消えない。
   </p>
   <div class="example">
     <Stage preview="focus-ring">
@@ -322,7 +454,9 @@ const scrollbarSnippet = `::-webkit-scrollbar {
     const pristine = scroller.cloneNode(true) as HTMLElement;
     button.addEventListener("click", () => {
       if (stage.classList.contains("stage--mobile")) {
-        stage.querySelector<HTMLIFrameElement>(".stage-phone iframe")?.contentWindow?.location.reload();
+        stage
+          .querySelector<HTMLIFrameElement>(".stage-phone iframe")
+          ?.contentWindow?.location.reload();
         return;
       }
       scroller.replaceChildren(...[...pristine.childNodes].map((node) => node.cloneNode(true)));
@@ -335,7 +469,8 @@ const scrollbarSnippet = `::-webkit-scrollbar {
     toggle.addEventListener("click", () => {
       const next = toggle.getAttribute("aria-pressed") !== "true";
       toggle.setAttribute("aria-pressed", String(next));
-      const buttons = toggle.closest("[data-stage]")?.querySelectorAll<HTMLButtonElement>(".btn") ?? [];
+      const buttons =
+        toggle.closest("[data-stage]")?.querySelectorAll<HTMLButtonElement>(".btn") ?? [];
       for (const button of buttons) button.disabled = next;
     });
   }

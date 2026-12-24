@@ -17,20 +17,18 @@ const { updates, highlightedAnchors } = Astro.props;
 const { active, quiet } = splitProducts(updates);
 ---
 
-{
-  updates.length > 0 && (
-    <GroupSection id={UPDATES_ID} label={UPDATES_LABEL}>
-      {active.map((product) => (
-        <UpdateCard product={product} highlightedAnchors={highlightedAnchors} />
-      ))}
-      {quiet.length > 0 && (
-        <p class="quiet" data-pagefind-ignore>
-          更新なし: {quiet.join(" / ")}
-        </p>
-      )}
-    </GroupSection>
-  )
-}
+{updates.length > 0 && (
+  <GroupSection id={UPDATES_ID} label={UPDATES_LABEL}>
+    {active.map((product) => (
+      <UpdateCard product={product} highlightedAnchors={highlightedAnchors} />
+    ))}
+    {quiet.length > 0 && (
+      <p class="quiet" data-pagefind-ignore>
+        更新なし: {quiet.join(" / ")}
+      </p>
+    )}
+  </GroupSection>
+)}
 
 <style>
   /* Products with nothing notable share one line instead of an empty card

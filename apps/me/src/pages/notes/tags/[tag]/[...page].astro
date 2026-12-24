@@ -4,7 +4,12 @@ import JsonLd from "@kkhys/seo/json-ld.astro";
 import NoteHeader from "#/features/notes/components/note-header.astro";
 import PaginatedFeed from "#/features/notes/components/paginated-feed.astro";
 import ThreadPost from "#/features/notes/components/thread-post.astro";
-import { PAGE_SIZE, PRIORITY_POSTS, SITE_OWNER_SLUG, TITLE } from "#/features/notes/config/constants";
+import {
+  PAGE_SIZE,
+  PRIORITY_POSTS,
+  SITE_OWNER_SLUG,
+  TITLE,
+} from "#/features/notes/config/constants";
 import { getAllTags, getNotesByTag } from "#/features/notes/utils/note";
 import { tagPath } from "#/features/notes/utils/routes";
 import { getAuthorInfo } from "#/features/notes/utils/user";
@@ -59,30 +64,30 @@ const description = `「${tag}」タグが付けられた${totalPosts}件のノ�
   <PaginatedFeed page={page} basePath={tagPath(tag)} containerId="tag-note-container">
     {isFirstPage && (
       <div class="tag-header">
-        <p>{totalPosts} {totalPosts === 1 ? "post" : "posts"}</p>
+        <p>
+          {totalPosts} {totalPosts === 1 ? "post" : "posts"}
+        </p>
       </div>
     )}
-    {
-      page.data.map(({ main, comments }, index) => (
-        <ThreadPost
-          note={main}
-          comments={comments}
-          hideTag={true}
-          priority={isFirstPage && index < PRIORITY_POSTS}
-        />
-      ))
-    }
+    {page.data.map(({ main, comments }, index) => (
+      <ThreadPost
+        note={main}
+        comments={comments}
+        hideTag={true}
+        priority={isFirstPage && index < PRIORITY_POSTS}
+      />
+    ))}
   </PaginatedFeed>
 </NotesLayout>
 
 <style>
-    .tag-header {
-        margin: var(--space-4) 0;
-    }
+  .tag-header {
+    margin: var(--space-4) 0;
+  }
 
-    .tag-header p {
-        margin: 0;
-        color: var(--c-sub);
-        font-size: var(--fs-xs);
-    }
+  .tag-header p {
+    margin: 0;
+    color: var(--c-sub);
+    font-size: var(--fs-xs);
+  }
 </style>

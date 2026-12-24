@@ -33,53 +33,60 @@ const defaultScope = scopes[0].id;
     <header class="ask-head">
       <SparklesIcon class="ask-head-icon" aria-hidden="true" />
       <h2 class="ask-title">AI に質問</h2>
-      <button type="button" class="ask-reset" hidden>履歴を消す</button>
-      <button type="button" class="ask-close" commandfor={dialogId} command="close" aria-label="閉じる">
+      <button type="button" class="ask-reset" hidden>
+        履歴を消す
+      </button>
+      <button
+        type="button"
+        class="ask-close"
+        commandfor={dialogId}
+        command="close"
+        aria-label="閉じる"
+      >
         esc
       </button>
     </header>
     <div class="ask-scope" role="group" aria-label="範囲">
-      {
-        scopes.map((scope, i) => (
-          <>
-            {i > 0 && (
-              <span class="sep" aria-hidden="true">
-                /
-              </span>
-            )}
-            <button
-              type="button"
-              data-scope={scope.id}
-              aria-pressed={scope.id === defaultScope ? "true" : "false"}
-              data-umami-event="ask-scope"
-              data-umami-event-scope={scope.id}
-            >
-              {scope.label}
-            </button>
-          </>
-        ))
-      }
+      {scopes.map((scope, i) => (
+        <>
+          {i > 0 && (
+            <span class="sep" aria-hidden="true">
+              /
+            </span>
+          )}
+          <button
+            type="button"
+            data-scope={scope.id}
+            aria-pressed={scope.id === defaultScope ? "true" : "false"}
+            data-umami-event="ask-scope"
+            data-umami-event-scope={scope.id}
+          >
+            {scope.label}
+          </button>
+        </>
+      ))}
     </div>
     <div class="ask-setup" hidden>
       <p>初回だけ Gemini Nano のダウンロードが必要です（数 GB、Wi-Fi 推奨）。</p>
-      <button type="button" class="btn ask-download">ダウンロードして始める</button>
+      <button type="button" class="btn ask-download">
+        ダウンロードして始める
+      </button>
     </div>
     <ol class="ask-log scroller-thin" aria-label="会話"></ol>
     <p class="ask-about">
-      Chrome 内蔵の Gemini Nano が端末内で答えます。<br />
+      Chrome 内蔵の Gemini Nano が端末内で答えます。
+      <br />
       選んだ範囲のダイジェストを根拠にし、内容は外部へ送られません。
     </p>
-    {
-      scopes.map((scope) => (
-        <div class="ask-suggestions" role="group" aria-label="質問の例" data-scope={scope.id}>
-          {scope.suggestions.map((text) => (
-            <button type="button" class="ask-suggestion">
-              {text}
-            </button>
-          ))}
-        </div>
-      ))
-    }
+    {scopes.map((scope) => (
+      <div class="ask-suggestions" role="group" aria-label="質問の例" data-scope={scope.id}>
+        {scope.suggestions.map((text) => (
+          <button type="button" class="ask-suggestion">
+            {text}
+          </button>
+        ))}
+      </div>
+    ))}
     <p class="ask-status" role="status"></p>
     <form class="ask-form">
       <input
@@ -93,15 +100,21 @@ const defaultScope = scopes[0].id;
         spellcheck="false"
         enterkeyhint="send"
       />
-      <button type="submit" class="ask-send">送信</button>
-      <button type="button" class="ask-stop" hidden>停止</button>
+      <button type="submit" class="ask-send">
+        送信
+      </button>
+      <button type="button" class="ask-stop" hidden>
+        停止
+      </button>
     </form>
   </div>
   <template class="ask-turn-template">
     <li class="ask-turn">
       <p class="ask-q"></p>
       <p class="ask-a"></p>
-      <p class="ask-refs" hidden>参考: </p>
+      <p class="ask-refs" hidden>
+        参考:{" "}
+      </p>
     </li>
   </template>
 </dialog>
@@ -396,7 +409,9 @@ const defaultScope = scopes[0].id;
 
   .ask-dialog[data-scope="day"] .ask-log:empty ~ .ask-suggestions[data-scope="day"]:not([hidden]),
   .ask-dialog[data-scope="week"] .ask-log:empty ~ .ask-suggestions[data-scope="week"]:not([hidden]),
-  .ask-dialog[data-scope="month"] .ask-log:empty ~ .ask-suggestions[data-scope="month"]:not([hidden]),
+  .ask-dialog[data-scope="month"]
+    .ask-log:empty
+    ~ .ask-suggestions[data-scope="month"]:not([hidden]),
   .ask-dialog[data-scope="all"] .ask-log:empty ~ .ask-suggestions[data-scope="all"]:not([hidden]) {
     display: flex;
   }

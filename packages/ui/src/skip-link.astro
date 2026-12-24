@@ -12,7 +12,9 @@ interface Props {
 const { href = "#main", label } = Astro.props;
 ---
 
-<a href={href} class="skip-link">{label}</a>
+<a href={href} class="skip-link">
+  {label}
+</a>
 
 <style>
   .skip-link {

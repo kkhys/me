@@ -9,11 +9,7 @@ import { withCacheKey } from "#/features/blog/utils/cache-key";
 import { getPublicListEntries } from "#/features/blog/utils/entry";
 import { BASE_URL } from "#/utils/base-url";
 
-export const getStaticPaths = async ({
-  paginate,
-}: {
-  paginate: PaginateFunction;
-}) => {
+export const getStaticPaths = async ({ paginate }: { paginate: PaginateFunction }) => {
   const entries = await getPublicListEntries();
   const tags = [...new Set(entries.flatMap((entry) => entry.tags ?? []))];
   return tags.flatMap((tag) => {
@@ -65,5 +61,5 @@ const breadcrumbSchema: WithContext<BreadcrumbList> = {
   heading={`#${tag.label}`}
   showCategoryNav={false}
 >
-  <JsonLd schema={breadcrumbSchema} slot='head' />
+  <JsonLd schema={breadcrumbSchema} slot="head" />
 </BlogIndex>

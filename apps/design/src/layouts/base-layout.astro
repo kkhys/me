@@ -25,21 +25,21 @@ const { html, sections } = enhanceProse(await Astro.slots.render("default"));
 ---
 
 <html lang="ja">
-<head>
-  <HeadMeta icons={false} />
-  <ThemeInit />
+  <head>
+    <HeadMeta icons={false} />
+    <ThemeInit />
 
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 
-  <BaseSEO title={resolvedTitle} description={description} />
-</head>
-<body>
-  <SkipLink label="本文へ移動" />
-  <SiteSidebar sections={sections} />
-  {/* Only the doc pages carry data-pagefind-body, so /preview/* stays out of the index. */}
-  <main id="main" data-pagefind-body set:html={html} />
-  <SiteFooter />
-</body>
+    <BaseSEO title={resolvedTitle} description={description} />
+  </head>
+  <body>
+    <SkipLink label="本文へ移動" />
+    <SiteSidebar sections={sections} />
+    {/* Only the doc pages carry data-pagefind-body, so /preview/* stays out of the index. */}
+    <main id="main" data-pagefind-body set:html={html} />
+    <SiteFooter />
+  </body>
 </html>
 
 <style>

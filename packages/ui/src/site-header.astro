@@ -30,27 +30,25 @@ const {
 ---
 
 <header class="site-header">
-  {
-    showBack && (
-      <a
-        href="/"
-        class="back-button"
-        aria-label={backLabel}
-        data-history-back-label={historyBackLabel}
-      >
-        <ArrowLeftIcon width={14} height={14} />
-      </a>
-    )
-  }
-  {
-    heading ? (
-      <h1 class="site-title">{href ? <a href={href}>{title}</a> : title}</h1>
-    ) : href ? (
-      <a href={href} class="site-title">{title}</a>
-    ) : (
-      <div class="site-title">{title}</div>
-    )
-  }
+  {showBack && (
+    <a
+      href="/"
+      class="back-button"
+      aria-label={backLabel}
+      data-history-back-label={historyBackLabel}
+    >
+      <ArrowLeftIcon width={14} height={14} />
+    </a>
+  )}
+  {heading ? (
+    <h1 class="site-title">{href ? <a href={href}>{title}</a> : title}</h1>
+  ) : href ? (
+    <a href={href} class="site-title">
+      {title}
+    </a>
+  ) : (
+    <div class="site-title">{title}</div>
+  )}
   {
     /* `actions`: controls pinned to the right edge, opposite the back button. */
     Astro.slots.has("actions") && (

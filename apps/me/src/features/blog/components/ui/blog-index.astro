@@ -22,8 +22,8 @@ const { page, title, description, heading = "Blog", showCategoryNav = true } = A
 ---
 
 <BaseLayout>
-  <SEO title={title} description={description} image={defaultOgImage} slot='seo' />
-  <slot name='head' slot='head' />
+  <SEO title={title} description={description} image={defaultOgImage} slot="seo" />
+  <slot name="head" slot="head" />
   <SiteBrand />
   <section>
     <h1 class="page-title">{heading}</h1>

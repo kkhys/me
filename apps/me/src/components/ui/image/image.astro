@@ -21,17 +21,13 @@ const { src } = rest;
 // In dev, markdown images arrive as a function-shaped Proxy around
 // ImageMetadata, so a plain `typeof === "object"` check misses them.
 const metadata: ImageMetadata | null =
-  src === undefined || src === null || typeof src === "string"
-    ? null
-    : (src as ImageMetadata);
+  src === undefined || src === null || typeof src === "string" ? null : (src as ImageMetadata);
 const intrinsicWidth = metadata?.width ?? 0;
 const intrinsicHeight = metadata?.height ?? 0;
 const isLandscape = intrinsicWidth > intrinsicHeight;
 const isWide = allowWide && isLandscape && intrinsicWidth >= WIDE_THRESHOLD_PX;
 
-const widths = isWide
-  ? [640, 750, 828, 1080, 1344, 1792]
-  : [640, 750, 828, 1080, 1344];
+const widths = isWide ? [640, 750, 828, 1080, 1344, 1792] : [640, 750, 828, 1080, 1344];
 const sizes = isWide
   ? `(min-width: 960px) ${WIDE_DISPLAY_PX}px, (min-width: 672px) calc(100vw - 4rem), 100vw`
   : `(min-width: 672px) 672px, 100vw`;
@@ -97,9 +93,7 @@ const frameProps = zoomable
 
 // Reserve layout box before image data loads (prevents CLS).
 const aspectRatio =
-  intrinsicWidth && intrinsicHeight
-    ? `${intrinsicWidth} / ${intrinsicHeight}`
-    : "auto";
+  intrinsicWidth && intrinsicHeight ? `${intrinsicWidth} / ${intrinsicHeight}` : "auto";
 ---
 
 {title ? (
@@ -112,7 +106,15 @@ const aspectRatio =
     <figcaption class="image-caption">{title}</figcaption>
   </figure>
 ) : (
-  <div class:list={["blur-load-wrapper", "image-rounded", "image-border", isWide && "image-wide", className]}>
+  <div
+    class:list={[
+      "blur-load-wrapper",
+      "image-rounded",
+      "image-border",
+      isWide && "image-wide",
+      className,
+    ]}
+  >
     <Frame class="blur-load" {...frameProps}>
       {rasterProps ? <AvifPicture {...rasterProps} /> : <AstroPicture {...pictureProps} />}
     </Frame>
@@ -121,7 +123,7 @@ const aspectRatio =
 
 {zoomable && <ImageZoom />}
 
-<style define:vars={{ 'bg-image': `url(${placeholder})`, 'aspect-ratio': aspectRatio }}>
+<style define:vars={{ "bg-image": `url(${placeholder})`, "aspect-ratio": aspectRatio }}>
   .image-rounded {
     border-radius: var(--radius-lg);
     user-select: none;

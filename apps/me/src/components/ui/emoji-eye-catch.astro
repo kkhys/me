@@ -8,12 +8,7 @@ interface Props extends HTMLAttributes<"span"> {
   size?: "default" | "sm";
 }
 
-const {
-  emoji,
-  isColored = false,
-  size = "default",
-  class: className,
-} = Astro.props;
+const { emoji, isColored = false, size = "default", class: className } = Astro.props;
 
 const rowEmojiSvg = await emojiSvg({ emoji, isColored });
 ---

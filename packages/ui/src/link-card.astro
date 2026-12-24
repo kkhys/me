@@ -67,79 +67,77 @@ if (imageSrc && !hotlinkImage) {
 
 <div class="link-card">
   <a
-      class="link-card-inner"
-      {...(external && { target: "_blank", rel: "noreferrer" })}
-      href={href}
-      {...rest}
+    class="link-card-inner"
+    {...(external && { target: "_blank", rel: "noreferrer" })}
+    href={href}
+    {...rest}
   >
     <div class="link-card-content">
       <span class="link-card-title">
-      <span class="link-card-title-text">{title}</span>
-      {external && <span class="sr-only">(新しいタブで開く)</span>}
+        <span class="link-card-title-text">{title}</span>
+        {external && <span class="sr-only">(新しいタブで開く)</span>}
       </span>
       <div class="link-card-domain">
         {favicon.kind === "remote" ? (
-            <Image
-                src={favicon.src}
-                alt=""
-                width={32}
-                height={32}
-                format="png"
-                class="link-card-favicon"
-            />
+          <Image
+            src={favicon.src}
+            alt=""
+            width={32}
+            height={32}
+            format="png"
+            class="link-card-favicon"
+          />
         ) : favicon.kind === "inline" ? (
-            <img
-                src={favicon.src}
-                alt=""
-                width="32"
-                height="32"
-                loading="lazy"
-                decoding="async"
-                class="link-card-favicon"
-            />
+          <img
+            src={favicon.src}
+            alt=""
+            width="32"
+            height="32"
+            loading="lazy"
+            decoding="async"
+            class="link-card-favicon"
+          />
         ) : (
-            <GlobeIcon class="link-card-globe" />
+          <GlobeIcon class="link-card-globe" />
         )}
-        <span class="link-card-hostname">
-        {new URL(href).hostname}
-      </span>
+        <span class="link-card-hostname">{new URL(href).hostname}</span>
       </div>
     </div>
     {imageSrc && (
-        <div class="link-card-image" style={`--aspect-ratio: ${size.width} / ${size.height}`}>
-          <div
-              class="link-card-blur-load blur-load"
-              style={blurryImage && `background-image: url(${blurryImage.src})`}
-          >
-            {hotlinkImage ? (
-                <img
-                    src={imageSrc}
-                    alt={`${title}のカバー画像`}
-                    width={size.width}
-                    height={size.height}
-                    loading="lazy"
-                    decoding="async"
-                    class="link-card-img"
-                    onload={`${onload};${adoptRatio}`}
-                    onerror={onerror}
-                />
-            ) : (
-                <Image
-                    src={imageSrc}
-                    alt={`${title}のカバー画像`}
-                    width={size.width}
-                    height={size.height}
-                    widths={[168, 336, 504]}
-                    sizes="10.5rem"
-                    format="avif"
-                    quality={80}
-                    class="link-card-img"
-                    onload={size === OG_SIZE ? `${onload};${adoptRatio}` : onload}
-                    onerror={onerror}
-                />
-            )}
-          </div>
+      <div class="link-card-image" style={`--aspect-ratio: ${size.width} / ${size.height}`}>
+        <div
+          class="link-card-blur-load blur-load"
+          style={blurryImage && `background-image: url(${blurryImage.src})`}
+        >
+          {hotlinkImage ? (
+            <img
+              src={imageSrc}
+              alt={`${title}のカバー画像`}
+              width={size.width}
+              height={size.height}
+              loading="lazy"
+              decoding="async"
+              class="link-card-img"
+              onload={`${onload};${adoptRatio}`}
+              onerror={onerror}
+            />
+          ) : (
+            <Image
+              src={imageSrc}
+              alt={`${title}のカバー画像`}
+              width={size.width}
+              height={size.height}
+              widths={[168, 336, 504]}
+              sizes="10.5rem"
+              format="avif"
+              quality={80}
+              class="link-card-img"
+              onload={size === OG_SIZE ? `${onload};${adoptRatio}` : onload}
+              onerror={onerror}
+            />
+          )}
         </div>
+      </div>
     )}
   </a>
 </div>

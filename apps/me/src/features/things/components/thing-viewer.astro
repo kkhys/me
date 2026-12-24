@@ -33,7 +33,8 @@ const { things } = Astro.props;
         閉じる
       </button>
       <p class="viewer-count" aria-hidden="true">
-        <span data-viewer-current>01</span> / <span data-viewer-total>{String(things.length).padStart(2, "0")}</span>
+        <span data-viewer-current>01</span> /{" "}
+        <span data-viewer-total>{String(things.length).padStart(2, "0")}</span>
       </p>
       <div class="viewer-steps">
         <button
@@ -79,7 +80,9 @@ const { things } = Astro.props;
             <div>
               {brand && <p class="viewer-brand">{brand}</p>}
               <h2 class="viewer-name">{name}</h2>
-              <Budoux><p class="viewer-note">{note}</p></Budoux>
+              <Budoux>
+                <p class="viewer-note">{note}</p>
+              </Budoux>
             </div>
             <dl class="viewer-meta">
               <div>
@@ -89,7 +92,11 @@ const { things } = Astro.props;
               {post && (
                 <div>
                   <dt>Post</dt>
-                  <dd><a href={`/blog/posts/${post.id}`} class="viewer-link">{post.title}</a></dd>
+                  <dd>
+                    <a href={`/blog/posts/${post.id}`} class="viewer-link">
+                      {post.title}
+                    </a>
+                  </dd>
                 </div>
               )}
               {url && (
@@ -104,7 +111,8 @@ const { things } = Astro.props;
                       data-umami-event="thing-link"
                       data-umami-event-id={id}
                     >
-                      製品ページ<span class="sr-only">(新しいタブで開く)</span><MoveUpRightIcon class="viewer-external-icon" />
+                      製品ページ<span class="sr-only">(新しいタブで開く)</span>
+                      <MoveUpRightIcon class="viewer-external-icon" />
                     </a>
                   </dd>
                 </div>

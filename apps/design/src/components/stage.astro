@@ -25,29 +25,25 @@ const { fill = false, size = "md", preview, class: className } = Astro.props;
   data-stage
   data-pagefind-ignore
 >
-  {
-    (Astro.slots.has("controls") || preview !== undefined) && (
-      <div class="stage-controls">
-        <slot name="controls" />
-        {preview !== undefined && (
-          <button type="button" aria-pressed="false" data-viewport-toggle>
-            mobile
-          </button>
-        )}
-      </div>
-    )
-  }
+  {(Astro.slots.has("controls") || preview !== undefined) && (
+    <div class="stage-controls">
+      <slot name="controls" />
+      {preview !== undefined && (
+        <button type="button" aria-pressed="false" data-viewport-toggle>
+          mobile
+        </button>
+      )}
+    </div>
+  )}
   <div class="stage-body">
     <slot />
   </div>
-  {
-    preview !== undefined && (
-      <div class="stage-phone" hidden>
-        {/* src is assigned on first toggle so idle stages cost nothing. */}
-        <iframe data-src={previewPath(preview)} title={`${preview} のモバイル表示`} loading="lazy" />
-      </div>
-    )
-  }
+  {preview !== undefined && (
+    <div class="stage-phone" hidden>
+      {/* src is assigned on first toggle so idle stages cost nothing. */}
+      <iframe data-src={previewPath(preview)} title={`${preview} のモバイル表示`} loading="lazy" />
+    </div>
+  )}
 </div>
 
 <script>

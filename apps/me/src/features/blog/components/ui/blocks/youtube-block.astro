@@ -8,11 +8,7 @@ interface Props extends HTMLAttributes<"div"> {
 const { videoId, class: className, ...rest } = Astro.props;
 ---
 
-<lite-youtube
-  videoid={videoId}
-  class:list={["youtube-embed", className]}
-  {...rest}
-></lite-youtube>
+<lite-youtube videoid={videoId} class:list={["youtube-embed", className]} {...rest}></lite-youtube>
 
 <style>
   .youtube-embed {

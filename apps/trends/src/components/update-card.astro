@@ -27,18 +27,16 @@ const { product, highlightedAnchors } = Astro.props;
   empty={undefined}
   allSeen={false}
 >
-  {
-    product.items.map((item, i) => {
-      const anchorId = itemAnchorId(UPDATES_ID, product.id, i + 1);
+  {product.items.map((item, i) => {
+    const anchorId = itemAnchorId(UPDATES_ID, product.id, i + 1);
 
-      return (
-        <UpdateRow
-          item={item}
-          rank={i + 1}
-          anchorId={anchorId}
-          highlighted={highlightedAnchors.has(anchorId)}
-        />
-      );
-    })
-  }
+    return (
+      <UpdateRow
+        item={item}
+        rank={i + 1}
+        anchorId={anchorId}
+        highlighted={highlightedAnchors.has(anchorId)}
+      />
+    );
+  })}
 </SourceCard>

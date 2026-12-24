@@ -7,14 +7,12 @@ const options = [
 ---
 
 <div class="theme-toggle" role="radiogroup" aria-label="テーマ" data-theme-toggle>
-  {
-    options.map(({ value, label }) => (
-      <label data-value={value}>
-        <input type="radio" name="theme" value={value} checked={value === "system"} />
-        <span>{label}</span>
-      </label>
-    ))
-  }
+  {options.map(({ value, label }) => (
+    <label data-value={value}>
+      <input type="radio" name="theme" value={value} checked={value === "system"} />
+      <span>{label}</span>
+    </label>
+  ))}
 </div>
 
 <script>

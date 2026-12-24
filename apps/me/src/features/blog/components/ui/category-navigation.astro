@@ -11,27 +11,23 @@ const pathname = normalizePathname(Astro.url.pathname);
 const isBlogRoot = /^\/blog(\/\d+)?$/u.test(pathname);
 ---
 
-<nav class:list={['category-scroll palt', className]} aria-label="カテゴリ" {...rest}>
+<nav class:list={["category-scroll palt", className]} aria-label="カテゴリ" {...rest}>
   {isBlogRoot ? (
-      <span class="cat-link cat-link--active">
-      すべて
-    </span>
+    <span class="cat-link cat-link--active">すべて</span>
   ) : (
-      <a href="/blog" class="cat-link">
-        すべて
-      </a>
+    <a href="/blog" class="cat-link">
+      すべて
+    </a>
   )}
-  {categories.map(({ slug, label }) => (
+  {categories.map(({ slug, label }) =>
     pathname.startsWith(`/blog/categories/${slug}`) ? (
-        <span class="cat-link cat-link--active">
-      {label}
-    </span>
+      <span class="cat-link cat-link--active">{label}</span>
     ) : (
-        <a href={`/blog/categories/${slug}`} class="cat-link">
-          {label}
-        </a>
-    )
-  ))}
+      <a href={`/blog/categories/${slug}`} class="cat-link">
+        {label}
+      </a>
+    ),
+  )}
 </nav>
 
 <style>
@@ -59,11 +55,23 @@ const isBlogRoot = /^\/blog(\/\d+)?$/u.test(pathname);
     0% {
       mask-image: linear-gradient(to right, var(--uchu-yin) calc(100% - 2rem), transparent);
     }
-    1%, 99% {
-      mask-image: linear-gradient(to right, transparent, var(--uchu-yin) 2rem, var(--uchu-yin) calc(100% - 2rem), transparent);
+    1%,
+    99% {
+      mask-image: linear-gradient(
+        to right,
+        transparent,
+        var(--uchu-yin) 2rem,
+        var(--uchu-yin) calc(100% - 2rem),
+        transparent
+      );
     }
     100% {
-      mask-image: linear-gradient(to right, transparent, var(--uchu-yin) 2rem, var(--uchu-yin) 100%);
+      mask-image: linear-gradient(
+        to right,
+        transparent,
+        var(--uchu-yin) 2rem,
+        var(--uchu-yin) 100%
+      );
     }
   }
 

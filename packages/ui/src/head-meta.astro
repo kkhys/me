@@ -15,17 +15,15 @@ interface Props {
 const { colorScheme = "light dark", icons = true, sitemap = true } = Astro.props;
 ---
 
-<meta charset="utf-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1"/>
-<meta name="color-scheme" content={colorScheme}/>
-{
-  icons && (
-    <>
-      <link rel="manifest" href="/manifest.webmanifest"/>
-      <link rel="icon" href="/favicon.ico" sizes="32x32"/>
-      <link rel="icon" href="/icon.svg" type="image/svg+xml"/>
-      <link rel="apple-touch-icon" href="/apple-touch-icon.png"/>
-    </>
-  )
-}
-{sitemap && <link rel="sitemap" href="/sitemap-index.xml"/>}
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content={colorScheme} />
+{icons && (
+  <>
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  </>
+)}
+{sitemap && <link rel="sitemap" href="/sitemap-index.xml" />}

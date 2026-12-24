@@ -11,18 +11,16 @@ interface Props {
 const { text } = Astro.props;
 ---
 
-{
-  splitSourceRefs(text).map((part) =>
-    part.kind === "ref" ? (
-      <a class="source-ref" href={sourceUrl(part.path, part.line)}>
-        {part.path}
-        <span class="line">:{part.line}</span>
-      </a>
-    ) : (
-      part.text
-    ),
-  )
-}
+{splitSourceRefs(text).map((part) =>
+  part.kind === "ref" ? (
+    <a class="source-ref" href={sourceUrl(part.path, part.line)}>
+      {part.path}
+      <span class="line">:{part.line}</span>
+    </a>
+  ) : (
+    part.text
+  ),
+)}
 
 <style>
   .source-ref {
