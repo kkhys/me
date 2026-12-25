@@ -523,9 +523,6 @@ importers:
       hast-util-to-html:
         specifier: 9.0.7
         version: 9.0.7
-      linkedom:
-        specifier: 'catalog:'
-        version: 0.18.15
       mdast-util-mdx-jsx:
         specifier: 3.2.2
         version: 3.2.2(supports-color@10.2.2)
