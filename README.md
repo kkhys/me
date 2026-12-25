@@ -71,9 +71,11 @@ Run from the repo root:
 | -------------------------------------------------- | -------------------------------------------------- |
 | `pnpm build`                                       | Build every app and package (`pnpm -r`)            |
 | `pnpm test`                                        | Run unit tests across the workspace                |
+| `pnpm coverage`                                    | Run unit tests with coverage thresholds (CI)       |
 | `pnpm check`                                       | Type check across the workspace                    |
 | `pnpm lint` / `pnpm lint:fix`                      | Check / auto-fix with oxlint + oxfmt               |
 | `pnpm dev:me` / `pnpm build:me` / `pnpm deploy:me` | me shortcuts (`:lgtm` / `:trends` / `:design` too) |
+| `pnpm dev:studio`                                  | Start studio, the local-only note composer         |
 | `pnpm --filter @kkhys/lgtm <script>`               | Target a single app                                |
 | `pnpm release`                                     | Tag a repo-wide release                            |
 
