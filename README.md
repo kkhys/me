@@ -71,9 +71,11 @@ Run from the repo root:
 | -------------------------------------------------- | -------------------------------------------------- |
 | `pnpm build`                                       | Build every app and package (`pnpm -r`)            |
 | `pnpm test`                                        | Run unit tests across the workspace                |
+| `pnpm coverage`                                    | Run unit tests with coverage thresholds (CI)       |
 | `pnpm check`                                       | Type check across the workspace                    |
 | `pnpm lint` / `pnpm lint:fix`                      | Check / auto-fix with oxlint + oxfmt               |
 | `pnpm dev:me` / `pnpm build:me` / `pnpm deploy:me` | me shortcuts (`:lgtm` / `:trends` / `:design` too) |
+| `pnpm dev:studio`                                  | Start studio, the local-only note composer         |
 | `pnpm --filter @kkhys/lgtm <script>`               | Target a single app                                |
 | `pnpm release`                                     | Tag a repo-wide release                            |
 
@@ -81,7 +83,7 @@ Per-app commands are documented in each app's README ([me](./apps/me/README.md),
 
 ## CI / Deploy
 
-- `.github/workflows/ci.yml` — runs on pull requests and the merge queue: lint, test, type check, and build across the workspace against fixtures.
+- `.github/workflows/ci.yml` — runs on pull requests: lint, test, type check, and build across the workspace against fixtures.
 - me, lgtm, trends, and design are built and deployed locally via `pnpm deploy:me` / `pnpm deploy:lgtm` / `pnpm deploy:trends` / `pnpm deploy:design`. trends is normally published end-to-end by the `creating-trend-digest` Claude Code skill in `.claude/skills/` (data commit → deploy → push). Nothing deploys from CI: the notes at kkhys.me/notes ship with `pnpm deploy:me`, which studio can run after a sync.
 
 ## License
