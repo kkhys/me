@@ -58,6 +58,5 @@ packageExtensions:
 
 allowBuilds:
   esbuild: true
-  lefthook: true
   sharp: true
   workerd: true
