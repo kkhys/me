@@ -69,6 +69,7 @@ Consumed as source (no build step); this app supplies its own config via thin wr
 
 - `exactOptionalPropertyTypes: true` — optional props need `| undefined`, not just `?:`
 - `lgtm-content/` is a private Git submodule — initialize it before local builds or deploy
+- `lgtm-content/` is excluded from `tsconfig.json`: its `scripts/create-lgtm.ts` resolves `ulid` from the submodule's own `node_modules`, which a worktree's copy of the content does not have
 - `BBHBartle-Regular.ttf` must exist in `src/assets/`
 - ULIDs must be lowercase
 - A new entry needs both the media file and `description.txt` — the dev server logs the missing file and keeps the previous entries, the build stops. `pnpm lgtm "<description>"` in `lgtm-content/` (`scripts/create-lgtm.ts`) creates the ULID directory with the file written; it refuses to run without the description
