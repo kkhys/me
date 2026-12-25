@@ -7,9 +7,6 @@ coverage/
 # generated types
 .astro/
 
-# vite build artifacts
-.vite-hooks/
-
 # wrangler local state from `wrangler pages deploy`
 .wrangler/
 
@@ -28,6 +25,7 @@ pnpm-debug.log*
 # environment variables
 .env
 .env.production
+.env*.local
 
 # macOS-specific files
 .DS_Store
@@ -37,10 +35,6 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
-
-.vercel/
-.vercel
-.env*.local
 
 # playwright
 playwright-report/
