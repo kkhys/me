@@ -48,6 +48,8 @@ export interface SearchDialogOptions {
   renderResult: (fragment: PagefindSearchFragment, template: HTMLTemplateElement) => Node;
   /** Extra Pagefind options for the current UI state (filters). */
   searchOptions?: (() => PagefindSearchOptions) | undefined;
+  /** Called when ⌘K / Ctrl+K opens the dialog, not when it closes it. */
+  onShortcutOpen?: (() => void) | undefined;
 }
 
 export interface SearchDialogApi {
@@ -259,8 +261,12 @@ export const setupSearchDialog = (
   document.addEventListener("keydown", (event) => {
     if (!isToggleShortcut(event)) return;
     event.preventDefault();
-    if (dialog.open) dialog.close();
-    else openDialog();
+    if (dialog.open) {
+      dialog.close();
+      return;
+    }
+    openDialog();
+    options.onShortcutOpen?.();
   });
 
   // Invoker commands (`commandfor`) are Baseline 2025 (Safari 26.2); older

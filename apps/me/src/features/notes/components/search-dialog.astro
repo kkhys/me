@@ -135,6 +135,7 @@ import { searchConfig } from "#/features/notes/config/search";
   import { toResultHref } from "@kkhys/search/query";
   import type { PagefindSearchFragment } from "@kkhys/search/types";
   import { searchConfig } from "#/features/notes/config/search";
+  import { trackShortcutOpen } from "#/features/search/utils/track";
 
   const { metaKeys, filter } = searchConfig;
 
@@ -191,5 +192,6 @@ import { searchConfig } from "#/features/notes/config/search";
     noun: "ノート",
     renderResult,
     searchOptions: () => ({ filters: { [filter.key]: filter.value } }),
+    onShortcutOpen: trackShortcutOpen,
   });
 </script>
