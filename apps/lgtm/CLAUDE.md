@@ -62,7 +62,7 @@ Consumed as source (no build step); this app supplies its own config via thin wr
 - Dev tools come from the Nix Flake at the repo root (`flake.nix`, includes ffmpeg). Run `direnv allow` once.
 - Run scripts from this directory, or from the repo root via `pnpm --filter @kkhys/lgtm <script>` (or `pnpm dev:lgtm` / `build:lgtm` / `deploy:lgtm`).
 - CI: lint → test → type check → build against fixtures (via `USE_FIXTURE_DATA`). Add the `skip-ci` label to PRs to skip.
-- Deploy: built and shipped locally via `pnpm deploy:lgtm`; lgtm is not deployed from CI. The `lgtm-content` submodule must be initialized first.
+- Deploy: built and shipped locally via `pnpm deploy:lgtm`; lgtm is not deployed from CI. The `lgtm-content` submodule must be initialized first; a build that finds no entry fails.
 - Release: repo-wide from the root (`pnpm release`); lgtm has no separate release.
 
 ## Gotchas
