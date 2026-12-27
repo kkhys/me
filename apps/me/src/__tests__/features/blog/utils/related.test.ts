@@ -1,7 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+const SITE = "https://example.com";
+
 type MockEntry = {
   id: string;
+  body?: string;
   data: {
     title: string;
     category: string;
@@ -11,179 +14,178 @@ type MockEntry = {
   };
 };
 
-const createEntry = (overrides: Partial<MockEntry["data"]> & { id: string }): MockEntry => ({
-  id: overrides.id,
+type EntryInput = {
+  id: string;
+  category?: string;
+  tags?: string[] | undefined;
+  status?: MockEntry["data"]["status"];
+  publishedAt?: string;
+  body?: string;
+};
+
+const createEntry = ({ id, category, tags, status, publishedAt, body }: EntryInput): MockEntry => ({
+  id,
+  ...(body !== undefined && { body }),
   data: {
-    title: overrides.id,
-    category: overrides.category ?? "Tech",
-    status: overrides.status ?? "published",
-    publishedAt: overrides.publishedAt ?? new Date("2025-01-01"),
-    ...(overrides.tags !== undefined && { tags: overrides.tags }),
+    title: id,
+    category: category ?? "Tech",
+    status: status ?? "published",
+    publishedAt: new Date(publishedAt ?? "2025-01-01"),
+    ...(tags !== undefined && { tags }),
   },
 });
 
-const mockEntries: MockEntry[] = [
-  createEntry({
-    id: "current",
-    category: "Tech",
-    tags: ["React", "TypeScript"],
-  }),
+const candidates: MockEntry[] = [
   createEntry({ id: "a", category: "Tech", tags: ["React", "TypeScript"] }),
   createEntry({ id: "b", category: "Tech", tags: ["React"] }),
   createEntry({ id: "c", category: "Tech", tags: ["Go"] }),
   createEntry({ id: "d", category: "Tech" }),
   createEntry({ id: "e", category: "Life", tags: ["React"] }),
   createEntry({ id: "f", category: "Tech", tags: ["TypeScript"] }),
-  createEntry({
-    id: "g",
-    category: "Tech",
-    tags: ["React", "TypeScript", "Go"],
-  }),
+  createEntry({ id: "g", category: "Tech", tags: ["React", "TypeScript", "Go"] }),
 ];
 
-const loadEntryModule = () => import("#/features/blog/utils/related");
+/** Ids related to a post called "current", in display order. */
+const relatedTo = async (current: Omit<EntryInput, "id">, others: MockEntry[] = candidates) => {
+  const collection = [createEntry({ id: "current", ...current }), ...others];
+  vi.doMock("astro:content", () => ({
+    getCollection: vi.fn<() => Promise<MockEntry[]>>(() => Promise.resolve(collection)),
+  }));
+  const { getRelatedPosts } = await import("#/features/blog/utils/related");
 
-const loadGetRelatedPosts = async () => (await loadEntryModule()).getRelatedPosts;
-
-type GetRelatedPosts = Awaited<ReturnType<typeof loadGetRelatedPosts>>;
-
-const runTagScoreSimulation = async (
-  getRelatedPosts: GetRelatedPosts,
-  tracked: string[],
-  iterations: number,
-): Promise<Map<string, number>> => {
-  const tagScores = new Map<string, number>();
-  for (let i = 0; i < iterations; i++) {
-    const results = await getRelatedPosts({
-      id: "current",
-      category: "Tech",
-      tags: ["React", "TypeScript"],
-    });
-    for (const [rank, result] of results.entries()) {
-      tagScores.set(result.id, (tagScores.get(result.id) ?? 0) + rank);
-    }
-    // Penalize posts not in results with the worst rank
-    for (const id of tracked) {
-      if (!results.some((r) => r.id === id)) {
-        tagScores.set(id, (tagScores.get(id) ?? 0) + results.length);
-      }
-    }
-  }
-  return new Map([...tagScores].map(([id, score]) => [id, score / iterations]));
+  return (await getRelatedPosts("current")).map(({ id }) => id);
 };
-
-const avgRankOf = (avgRanks: Map<string, number>, id: string): number => avgRanks.get(id) ?? 0;
 
 describe("getRelatedPosts", () => {
   beforeEach(() => {
     vi.resetModules();
     vi.doMock("astro:env/client", () => ({ NODE_ENV: "production" }));
-    vi.doMock("astro:content", () => ({
-      getCollection: vi.fn<() => Promise<MockEntry[]>>(() => Promise.resolve(mockEntries)),
-    }));
   });
 
   it("excludes the current post from results", async () => {
-    const getRelatedPosts = await loadGetRelatedPosts();
-    const results = await getRelatedPosts({
-      id: "current",
-      category: "Tech",
-      tags: ["React"],
-    });
-    expect(results.every((r) => r.id !== "current")).toBe(true);
+    const ids = await relatedTo({ category: "Tech", tags: ["React"] });
+
+    expect(ids).not.toContain("current");
   });
 
   it("includes cross-category posts that share tags", async () => {
-    const getRelatedPosts = await loadGetRelatedPosts();
-    const results = await getRelatedPosts({
-      id: "current",
-      category: "Life",
-      tags: ["React"],
-    });
+    const ids = await relatedTo({ category: "Life", tags: ["React"] });
+
     // "a", "b", "g" are Tech posts sharing the React tag.
-    expect(results.some((r) => r.data.category === "Tech")).toBe(true);
+    expect(ids).toEqual(expect.arrayContaining(["a", "b", "g"]));
   });
 
   it("excludes cross-category posts with no shared tags", async () => {
-    const getRelatedPosts = await loadGetRelatedPosts();
-    const results = await getRelatedPosts({
-      id: "current",
-      category: "Life",
-      tags: ["React"],
-    });
+    const ids = await relatedTo({ category: "Life", tags: ["React"] });
+
     // "c" (Go), "d" (no tags), "f" (TypeScript) are Tech posts without React.
-    const ids = results.map((r) => r.id);
     expect(ids).not.toContain("c");
     expect(ids).not.toContain("d");
     expect(ids).not.toContain("f");
   });
 
   it("ranks tag matches above posts that only share the category", async () => {
-    const getRelatedPosts = await loadGetRelatedPosts();
-    const results = await getRelatedPosts({
-      id: "current",
-      category: "Life",
-      tags: ["React", "TypeScript"],
-    });
+    const ids = await relatedTo({ category: "Life", tags: ["React", "TypeScript"] });
+
     // "a" and "g" (Tech, 2 shared tags, score 4) outrank "e" (Life, 1 shared
-    // tag + same category, score 3).
-    const ids = results.map((r) => r.id);
-    expect(ids.slice(0, 2).toSorted()).toEqual(["a", "g"]);
-    expect(ids[2]).toBe("e");
+    // tag + same category, score 3), which outranks "b" and "f" (score 2).
+    expect(ids).toEqual(["a", "g", "e", "b", "f"]);
+  });
+
+  it("ranks posts with more shared tags first", async () => {
+    const ids = await relatedTo({ category: "Tech", tags: ["React", "TypeScript"] });
+
+    // Scores: "a" and "g" 5, "b" and "f" 3, "e" 2; "c" and "d" (1) miss the cut.
+    expect(ids).toEqual(["a", "g", "b", "f", "e"]);
   });
 
   it("falls back to same-category posts without shared tags", async () => {
-    const getRelatedPosts = await loadGetRelatedPosts();
-    const results = await getRelatedPosts({
-      id: "current",
-      category: "Life",
-      tags: undefined,
-    });
+    const ids = await relatedTo({ category: "Life", tags: undefined });
+
     // Only "e" shares the Life category; nothing else scores.
-    expect(results.map((r) => r.id)).toEqual(["e"]);
+    expect(ids).toEqual(["e"]);
   });
 
   it("returns at most relatedEntriesCount posts", async () => {
-    const getRelatedPosts = await loadGetRelatedPosts();
-    const results = await getRelatedPosts({
-      id: "current",
-      category: "Tech",
-      tags: ["React"],
-    });
-    expect(results.length).toBeLessThanOrEqual(5);
-  });
+    const ids = await relatedTo({ category: "Tech", tags: ["React"] });
 
-  it("prioritizes posts with more shared tags", async () => {
-    const getRelatedPosts = await loadGetRelatedPosts();
-
-    // Run multiple times to account for randomness within same score.
-    // "g" shares 2 tags (React, TypeScript) — same as "a", should have low avg rank.
-    // "c" and "d" share 0 tags — should have high avg rank.
-    const avgRanks = await runTagScoreSimulation(getRelatedPosts, ["a", "c", "d", "g"], 50);
-
-    // Posts with 2 shared tags should rank higher (lower number) than 0 shared tags
-    expect(avgRankOf(avgRanks, "a")).toBeLessThan(avgRankOf(avgRanks, "c"));
-    expect(avgRankOf(avgRanks, "a")).toBeLessThan(avgRankOf(avgRanks, "d"));
+    expect(ids).toHaveLength(5);
   });
 
   it("works when current post has no tags", async () => {
-    const getRelatedPosts = await loadGetRelatedPosts();
-    const results = await getRelatedPosts({
-      id: "current",
-      category: "Tech",
-      tags: undefined,
-    });
-    expect(results.length).toBeGreaterThan(0);
-    expect(results.every((r) => r.data.category === "Tech")).toBe(true);
+    const ids = await relatedTo({ category: "Tech", tags: undefined });
+
+    // Every Tech post scores 1, so the first five by id are shown.
+    expect(ids).toEqual(["a", "b", "c", "d", "f"]);
   });
 
   it("returns empty array when nothing shares a category or tag", async () => {
-    const getRelatedPosts = await loadGetRelatedPosts();
-    const results = await getRelatedPosts({
-      id: "current",
-      category: "DIY",
-      tags: undefined,
-    });
-    expect(results).toEqual([]);
+    const ids = await relatedTo({ category: "DIY", tags: undefined });
+
+    expect(ids).toEqual([]);
+  });
+
+  it("returns empty array for a post that is not in the collection", async () => {
+    await relatedTo({});
+    const { getRelatedPosts } = await import("#/features/blog/utils/related");
+
+    expect(await getRelatedPosts("unknown")).toEqual([]);
+  });
+
+  it("picks the same posts in the same order however the collection is ordered", async () => {
+    const current = { category: "Tech", tags: ["React"] };
+    const ids = await relatedTo(current);
+
+    expect(await relatedTo(current)).toEqual(ids);
+    vi.resetModules();
+    expect(await relatedTo(current, candidates.toReversed())).toEqual(ids);
+  });
+
+  it("breaks ties by the closest publish date, then by id", async () => {
+    const ids = await relatedTo({ category: "Tech", publishedAt: "2025-06-10" }, [
+      createEntry({ id: "year-before", publishedAt: "2024-06-10" }),
+      createEntry({ id: "week-after", publishedAt: "2025-06-17" }),
+      createEntry({ id: "z-day-before", publishedAt: "2025-06-09" }),
+      createEntry({ id: "day-after", publishedAt: "2025-06-11" }),
+      createEntry({ id: "same-day", publishedAt: "2025-06-10" }),
+    ]);
+
+    expect(ids).toEqual(["same-day", "day-after", "z-day-before", "week-after", "year-before"]);
+  });
+
+  it("leaves out posts the body already links to, as a card or inline", async () => {
+    const body = [
+      "前回の記事です。",
+      "",
+      `${SITE}/blog/posts/a`,
+      "",
+      "詳しくは[こちら](/blog/posts/g)と[この節](/blog/posts/b#heading)に書きました。",
+    ].join("\n");
+
+    const ids = await relatedTo({ category: "Tech", tags: ["React", "TypeScript"], body });
+
+    // Without the links: ["a", "g", "b", "f", "e"].
+    expect(ids).toEqual(["f", "e", "c", "d"]);
+  });
+
+  it("ranks a post that links to the current one above a single shared tag", async () => {
+    const ids = await relatedTo({ category: "Life", tags: ["React"] }, [
+      createEntry({ id: "same-tag", category: "Tech", tags: ["React"] }),
+      createEntry({ id: "links-here", category: "Tech", body: "[前回](/blog/posts/current)" }),
+      createEntry({ id: "links-elsewhere", category: "Tech", body: "[別](/blog/posts/other)" }),
+    ]);
+
+    // The link alone scores 3 against the shared tag's 2; a link to another
+    // post scores nothing.
+    expect(ids).toEqual(["links-here", "same-tag"]);
+  });
+
+  it("leaves out a post linked in both directions", async () => {
+    const ids = await relatedTo({ category: "Tech", body: `${SITE}/blog/posts/next` }, [
+      createEntry({ id: "next", body: `${SITE}/blog/posts/current` }),
+      createEntry({ id: "other" }),
+    ]);
+
+    expect(ids).toEqual(["other"]);
   });
 });

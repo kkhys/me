@@ -68,7 +68,7 @@ const allTagCloudItems = await Promise.all(
 
 const tagCloudItems = allTagCloudItems.filter(({ title: tagTitle }) => tags?.includes(tagTitle));
 
-const relatedPosts = await getRelatedPosts({ id, category, tags });
+const relatedPosts = await getRelatedPosts(id);
 
 const seoImage = `${BASE_URL}/api/og/${id}.png`;
 
