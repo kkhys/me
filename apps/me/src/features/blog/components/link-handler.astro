@@ -43,6 +43,13 @@ const isNoteLink = isLinkCard && !!extractNoteId(href);
     }
   }
 
+  /* The joiner has no hold on the inline-block that code is elsewhere. The
+     padding restores that box's height. */
+  .external-link :global(code) {
+    display: inline;
+    padding-block: 0.18em;
+  }
+
   .external-icon {
     display: inline;
     margin-inline: var(--space-1);
