@@ -328,7 +328,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
           "margin / padding / gap でトークンと一致する値は var(--space-*) で書く。0.125rem や 2.5rem のようにトークンのない値だけ生 rem。",
         values: ["--space-1: 0.25rem", "--space-3: 0.75rem", "--space-8: 2rem", "--space-12: 3rem"],
         evidence: [
-          at("apps/me/src/layouts/blog-layout.astro", 312),
+          at("apps/me/src/layouts/blog-layout.astro", 307),
           at("apps/me/src/features/notes/components/thread-post.astro", 265),
         ],
       },
