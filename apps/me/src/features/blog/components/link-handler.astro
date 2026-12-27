@@ -23,7 +23,9 @@ const isNoteLink = isLinkCard && !!extractNoteId(href);
   <a href={href} target="_blank" rel="noreferrer" class="external-link" {...rest}>
     <slot />
     <span class="sr-only">(新しいタブで開く)</span>
-    <MoveUpRightIcon class="external-icon" />
+    <span class="external-mark">
+      <MoveUpRightIcon class="external-icon" />
+    </span>
   </a>
 ) : (
   <a href={href} {...rest}>
@@ -32,6 +34,15 @@ const isNoteLink = isLinkCard && !!extractNoteId(href);
 )}
 
 <style>
+  .external-mark {
+    white-space: nowrap;
+
+    /* A word joiner: without it the icon can wrap to a line of its own. */
+    &::before {
+      content: "\2060";
+    }
+  }
+
   .external-icon {
     display: inline;
     margin-inline: var(--space-1);
