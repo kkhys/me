@@ -34,12 +34,14 @@ const isNoteLink = isLinkCard && !!extractNoteId(href);
 )}
 
 <style>
+  /* Room for the icon made of text, with word joiners around it, so that no
+     line breaks before the icon. An inline SVG held there by `nowrap` makes
+     WebKit paint the words around the link twice. */
   .external-mark {
-    white-space: nowrap;
+    position: relative;
 
-    /* A word joiner: without it the icon can wrap to a line of its own. */
     &::before {
-      content: "\2060";
+      content: "\2060\2003\2002\2060";
     }
   }
 
@@ -51,10 +53,11 @@ const isNoteLink = isLinkCard && !!extractNoteId(href);
   }
 
   .external-icon {
-    display: inline;
-    margin-inline: var(--space-1);
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: var(--space-1);
+    margin-block: auto;
     width: 0.75rem;
     height: 0.75rem;
-    vertical-align: -0.05em;
   }
 </style>
