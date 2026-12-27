@@ -32,15 +32,11 @@ const isNoteLink = isLinkCard && !!extractNoteId(href);
 )}
 
 <style>
-  .external-link {
-    display: inline-flex;
-    align-items: center;
-  }
-
   .external-icon {
+    display: inline;
     margin-inline: var(--space-1);
-    margin-top: 0.125rem;
     width: 0.75rem;
     height: 0.75rem;
+    vertical-align: -0.05em;
   }
 </style>

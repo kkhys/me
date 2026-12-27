@@ -183,7 +183,7 @@
   }
 }
 
-.prose hr {
+.prose hr:not(.sr-only) {
   margin-block: 5rem;
   height: 1px;
   width: 100%;
