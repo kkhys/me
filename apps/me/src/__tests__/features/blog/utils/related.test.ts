@@ -41,7 +41,7 @@ const mockEntries: MockEntry[] = [
   }),
 ];
 
-const loadEntryModule = () => import("#/features/blog/utils/entry");
+const loadEntryModule = () => import("#/features/blog/utils/related");
 
 const loadGetRelatedPosts = async () => (await loadEntryModule()).getRelatedPosts;
 

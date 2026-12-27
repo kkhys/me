@@ -1,11 +1,8 @@
 import { createHash } from "node:crypto";
 import type { GetStaticPathsItem } from "astro";
 import type { CollectionEntry } from "astro:content";
-import {
-  type RelatedPostsInput,
-  scoreRelatedPosts,
-  toListEntries,
-} from "#/features/blog/utils/entry";
+import { toListEntries } from "#/features/blog/utils/entry";
+import { type RelatedPostsInput, scoreRelatedPosts } from "#/features/blog/utils/related";
 
 // Render inputs that every cached page reads outside of its props. The footer
 // prints the current year, so a page restored from the cache would keep last
