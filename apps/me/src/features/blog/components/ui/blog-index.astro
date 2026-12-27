@@ -16,9 +16,18 @@ interface Props {
   /** Page heading. Defaults to "Blog". */
   heading?: string | undefined;
   showCategoryNav?: boolean | undefined;
+  /** Category and external site under each title. */
+  showSource?: boolean | undefined;
 }
 
-const { page, title, description, heading = "Blog", showCategoryNav = true } = Astro.props;
+const {
+  page,
+  title,
+  description,
+  heading = "Blog",
+  showCategoryNav = true,
+  showSource = true,
+} = Astro.props;
 ---
 
 <BaseLayout>
@@ -30,7 +39,7 @@ const { page, title, description, heading = "Blog", showCategoryNav = true } = A
     {showCategoryNav && <CategoryNavigation class="blog-nav" />}
   </section>
   <section class="blog-entries">
-    <EntryList entries={page.data} showDate />
+    <EntryList entries={page.data} showDate showSource={showSource} />
   </section>
   <Pagination page={page} class="blog-pagination" />
 </BaseLayout>

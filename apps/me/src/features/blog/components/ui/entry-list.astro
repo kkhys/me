@@ -4,22 +4,32 @@ import Budoux from "@kkhys/ui/budoux.astro";
 import MoveUpRightIcon from "@kkhys/ui/icons/move-up-right.svg";
 import EmojiEyeCatch from "#/components/ui/emoji-eye-catch.astro";
 import SiteIcon from "#/features/blog/components/ui/site-icon.astro";
+import { getCategoryByTitle } from "#/features/blog/config/category";
 import type { ListEntry } from "#/features/blog/utils/entry";
 import { convertDateToString } from "#/utils/date";
 
 interface Props extends HTMLAttributes<"div"> {
   entries: ListEntry[];
   showDate?: boolean;
+  showSource?: boolean;
   umamiEvent?: string | undefined;
 }
 
-const { entries, class: className, showDate = false, umamiEvent, ...rest } = Astro.props;
+const {
+  entries,
+  class: className,
+  showDate = false,
+  showSource = false,
+  umamiEvent,
+  ...rest
+} = Astro.props;
 ---
 
 {entries.length ? (
   <div class:list={["entry-list", className]} {...rest}>
     {entries.map((entry) => {
       const publishedAtString = convertDateToString(entry.publishedAt);
+      const categoryLabel = getCategoryByTitle(entry.category)?.label;
 
       if (entry.type === "external") {
         return (
@@ -33,13 +43,20 @@ const { entries, class: className, showDate = false, umamiEvent, ...rest } = Ast
           >
             <div class="entry-left">
               <SiteIcon siteName={entry.siteName} />
-              <Budoux>
-                <p class="palt">
-                  {entry.title}
-                  <span class="sr-only">(新しいタブで開く)</span>
-                  <MoveUpRightIcon class="entry-external-icon" />
-                </p>
-              </Budoux>
+              <div>
+                <Budoux>
+                  <p class="palt">
+                    {entry.title}
+                    <span class="sr-only">(新しいタブで開く)</span>
+                    <MoveUpRightIcon class="entry-external-icon" />
+                  </p>
+                </Budoux>
+                {showSource && (
+                  <p class="entry-source palt">
+                    {categoryLabel}・{entry.siteName}
+                  </p>
+                )}
+              </div>
             </div>
             {showDate && (
               <time class="entry-date palt" datetime={entry.publishedAt.toISOString()}>
@@ -54,9 +71,12 @@ const { entries, class: className, showDate = false, umamiEvent, ...rest } = Ast
         <a href={`/blog/posts/${entry.id}`} class="entry-item" data-umami-event={umamiEvent}>
           <div class="entry-left">
             <EmojiEyeCatch emoji={entry.emoji} size="sm" isColored class="entry-emoji" />
-            <Budoux>
-              <p class="palt">{entry.title}</p>
-            </Budoux>
+            <div>
+              <Budoux>
+                <p class="palt">{entry.title}</p>
+              </Budoux>
+              {showSource && <p class="entry-source palt">{categoryLabel}</p>}
+            </div>
           </div>
           {showDate && (
             <time class="entry-date palt" datetime={entry.publishedAt.toISOString()}>
@@ -115,6 +135,11 @@ const { entries, class: className, showDate = false, umamiEvent, ...rest } = Ast
     display: flex;
     align-items: center;
     gap: var(--space-4);
+  }
+
+  .entry-source {
+    font-size: var(--fs-xs);
+    color: var(--c-sub);
   }
 
   .entry-date {
