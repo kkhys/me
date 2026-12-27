@@ -139,6 +139,9 @@ const pagefindCategoryFilter = buildCategoryFilter(category);
           {publishedAtString}
         </time>
       )}
+      <a href={`/blog/categories/${categoryObject.slug}`} class="post-category palt">
+        {categoryObject.label}
+      </a>
     </div>
   </section>
   <section class="post-body">
@@ -196,7 +199,7 @@ const pagefindCategoryFilter = buildCategoryFilter(category);
     margin-top: var(--space-2);
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    gap: var(--space-4);
   }
 
   .post-date {
@@ -214,6 +217,24 @@ const pagefindCategoryFilter = buildCategoryFilter(category);
     cursor: pointer;
     anchor-name: --post-date;
     border-bottom: 1px dashed color-mix(in oklch, currentColor 30%, transparent);
+  }
+
+  .post-category {
+    position: relative;
+    font-size: var(--fs-sm);
+    color: var(--c-sub);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .post-category::before {
+    content: "";
+    position: absolute;
+    inset: -0.25rem 0;
+  }
+
+  .post-category:hover {
+    color: var(--c-text);
   }
 
   .post-updated-at {
