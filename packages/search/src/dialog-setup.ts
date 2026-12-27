@@ -162,11 +162,26 @@ export const setupSearchDialog = (
     { pageSize: options.pageSize, debounceMs: options.debounceMs, noun: options.noun },
   );
 
+  let lastSearch = Promise.resolve();
+  let searchToFollow: Promise<void> | undefined;
+  const cancelFollow = () => {
+    searchToFollow = undefined;
+  };
+
   const runSearch = () => {
+    cancelFollow();
     // The runner catches everything it expects; anything left is a bug.
-    runner.search(input.value, options.searchOptions?.()).catch((error: unknown) => {
+    lastSearch = runner.search(input.value, options.searchOptions?.()).catch((error: unknown) => {
       console.error("Search runner threw", error);
     });
+  };
+
+  const followFirstResult = async () => {
+    const search = lastSearch;
+    searchToFollow = search;
+    await search;
+    if (searchToFollow !== search) return;
+    list.querySelector<HTMLAnchorElement>(".search-result")?.click();
   };
 
   const focusableItems = () => [
@@ -195,6 +210,7 @@ export const setupSearchDialog = (
   });
   input.addEventListener("compositionstart", () => {
     composing = true;
+    cancelFollow();
   });
   input.addEventListener("compositionend", () => {
     composing = false;
@@ -206,8 +222,10 @@ export const setupSearchDialog = (
     // Some engines let the Enter that commits an IME candidate submit the
     // form; that Enter must not follow the first result.
     if (composing) return;
-    list.querySelector<HTMLAnchorElement>(".search-result")?.click();
+    void followFirstResult();
   });
+
+  dialog.addEventListener("close", cancelFollow);
 
   more.addEventListener("click", () => {
     runner.loadMore().catch((error: unknown) => {
@@ -283,8 +301,22 @@ export const setupSearchDialog = (
     });
   }
 
+  // A section of the page the reader is already on: only the fragment
+  // changes, so nothing unloads the dialog and it would stay over the
+  // section. A modified click goes to another tab and leaves this one alone.
+  list.addEventListener("click", (event) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const row =
+      event.target instanceof Element
+        ? event.target.closest<HTMLAnchorElement>("a.search-result")
+        : null;
+    if (row?.hash && withoutHash(row.href) === withoutHash(location.href)) dialog.close();
+  });
+
   return { input, runSearch, openDialog };
 };
+
+const withoutHash = (href: string) => href.split("#", 1)[0];
 
 /** Finds the dialog by id and runs `setupSearchDialog`, logging a miss. */
 export const mountSearchDialog = (

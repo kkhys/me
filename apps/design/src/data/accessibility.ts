@@ -257,8 +257,8 @@ export const A11Y_GROUPS: ConventionGroup[] = [
         detail: "自前で書くのは「開いたら入力欄へ」「Esc で入力を保持したまま閉じる」の 2 点だけ。",
         evidence: [
           at("packages/search/src/dialog.astro", 20),
-          at("packages/search/src/dialog-setup.ts", 180),
-          at("packages/search/src/dialog-setup.ts", 222),
+          at("packages/search/src/dialog-setup.ts", 195),
+          at("packages/search/src/dialog-setup.ts", 240),
           at("apps/me/src/components/ui/site-nav.astro", 49),
           at("apps/me/src/features/blog/components/ui/pagination.astro", 110),
         ],
@@ -268,9 +268,9 @@ export const A11Y_GROUPS: ConventionGroup[] = [
         detail:
           "isComposing のあいだは Esc も矢印も候補選択に使われるので、ダイアログは何もしない。",
         evidence: [
-          at("packages/search/src/dialog-setup.ts", 231),
-          at("packages/search/src/dialog-setup.ts", 221),
-          at("packages/search/src/dialog-setup.ts", 175),
+          at("packages/search/src/dialog-setup.ts", 249),
+          at("packages/search/src/dialog-setup.ts", 239),
+          at("packages/search/src/dialog-setup.ts", 190),
         ],
       },
       {
@@ -333,7 +333,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
           "WCAG 2.1.4 は単キーのショートカットに無効化か付け替えを求める。設定画面のない静的サイトではどちらも用意できないので、検索を開く / は持たない。Alt を除外するのは AltGr で文字を打つ配列のため。",
         evidence: [
           at("packages/search/src/keyboard.ts", 5),
-          at("packages/search/src/dialog-setup.ts", 259),
+          at("packages/search/src/dialog-setup.ts", 277),
         ],
       },
       {
