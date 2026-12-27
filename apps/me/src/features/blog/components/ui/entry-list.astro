@@ -29,7 +29,6 @@ const {
   <div class:list={["entry-list", className]} {...rest}>
     {entries.map((entry) => {
       const publishedAtString = convertDateToString(entry.publishedAt);
-      const categoryLabel = getCategoryByTitle(entry.category)?.label;
 
       if (entry.type === "external") {
         return (
@@ -53,7 +52,7 @@ const {
                 </Budoux>
                 {showSource && (
                   <p class="entry-source palt">
-                    {categoryLabel}・{entry.siteName}
+                    {getCategoryByTitle(entry.category)?.label}・{entry.siteName}
                   </p>
                 )}
               </div>
@@ -75,7 +74,9 @@ const {
               <Budoux>
                 <p class="palt">{entry.title}</p>
               </Budoux>
-              {showSource && <p class="entry-source palt">{categoryLabel}</p>}
+              {showSource && (
+                <p class="entry-source palt">{getCategoryByTitle(entry.category)?.label}</p>
+              )}
             </div>
           </div>
           {showDate && (

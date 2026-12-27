@@ -94,7 +94,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
           "full-bleed な行、ピル型のページャ、横スクロールするチップ。Conventions の Interaction & focus と同じ規則。",
         values: ["outline-offset: calc(-1 * var(--ring-width))"],
         evidence: [
-          at("apps/me/src/features/blog/components/ui/entry-list.astro", 129),
+          at("apps/me/src/features/blog/components/ui/entry-list.astro", 130),
           at("apps/me/src/features/blog/components/ui/pagination.astro", 243),
           at("apps/me/src/features/blog/components/ui/category-navigation.astro", 99),
         ],
@@ -172,7 +172,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
         rule: "日付は time[datetime]、折りたたみは details/summary、検索 UI は search 要素",
         detail: "意味を持つ HTML 要素があるものは role で作り直さない。",
         evidence: [
-          at("apps/me/src/features/blog/components/ui/entry-list.astro", 62),
+          at("apps/me/src/features/blog/components/ui/entry-list.astro", 61),
           at("apps/me/src/features/notes/components/post-header.astro", 52),
           at("apps/trends/src/components/item-row.astro", 53),
           at("packages/search/src/dialog.astro", 21),
@@ -353,7 +353,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
         values: ['<span class="sr-only">(新しいタブで開く)</span>'],
         evidence: [
           at("apps/me/src/features/blog/components/link-handler.astro", 23),
-          at("apps/me/src/features/blog/components/ui/entry-list.astro", 50),
+          at("apps/me/src/features/blog/components/ui/entry-list.astro", 49),
           at("packages/ui/src/link-card.astro", 78),
           at("apps/trends/src/components/item-row.astro", 40),
           at("apps/me/src/features/notes/lib/markdown.ts", 29),
@@ -422,7 +422,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
       {
         rule: "色だけの目印には sr-only のテキストを添える",
         detail: "一覧の下書きマーク(赤いバー)。",
-        evidence: [at("apps/me/src/features/blog/components/ui/entry-list.astro", 88)],
+        evidence: [at("apps/me/src/features/blog/components/ui/entry-list.astro", 89)],
       },
     ],
   },
