@@ -172,10 +172,11 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         detail: "noreferrer は noopener を含意するので、rel はこの一語で足りる。",
         values: ['target="_blank" rel="noreferrer"'],
         evidence: [
-          at("packages/ui/src/site-footer.astro", 28),
           at("apps/me/src/features/blog/components/link-handler.astro", 23),
           at("apps/trends/src/components/item-row.astro", 38),
         ],
+        deviation:
+          "自分のサイトどうし(kkhys.me と *.kkhys.me)のリンクは rel=noopener。noreferrer だと referrer が空になり、着地側の Umami に流入元が残らない(packages/ui/src/site-footer.astro:28、apps/me/src/features/pages/components/site-list.astro:24、apps/trends/src/pages/about.astro:78)。",
       },
       {
         rule: "visited 色を変えるのは prose 本文だけ",
