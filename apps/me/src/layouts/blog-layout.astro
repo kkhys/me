@@ -151,6 +151,13 @@ const pagefindCategoryFilter = buildCategoryFilter(category);
       <slot />
     </article>
     {tagCloudItems.length > 0 && <TagCloud tags={tagCloudItems} class="post-tags" />}
+    {tags?.includes("Sewing") && (
+      <div class="prose post-hub">
+        <p>
+          <a href="/blog/sewing">裁縫の記事を作るものごとに読む</a>
+        </p>
+      </div>
+    )}
     {relatedPosts.length > 0 && (
       <Fragment>
         <Separator class="post-separator" />
@@ -289,6 +296,10 @@ const pagefindCategoryFilter = buildCategoryFilter(category);
 
   .post-tags {
     margin-top: var(--space-8);
+  }
+
+  .post-hub {
+    margin-top: var(--space-4);
   }
 
   .post-separator {
