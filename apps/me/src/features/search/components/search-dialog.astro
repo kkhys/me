@@ -182,6 +182,7 @@ import { searchConfig } from "#/features/search/config";
   import type { PagefindSearchFragment } from "@kkhys/search/types";
   import { searchConfig } from "#/features/search/config";
   import { buildSearchOptions } from "#/features/search/utils/query";
+  import { trackShortcutOpen } from "#/features/search/utils/track";
 
   const ACTIVE_FILTER_CLASS = "search-filter--active";
   const { metaKeys } = searchConfig;
@@ -235,6 +236,7 @@ import { searchConfig } from "#/features/search/config";
     noun: "記事",
     renderResult,
     searchOptions: () => buildSearchOptions(category),
+    onShortcutOpen: trackShortcutOpen,
   });
 
   const filters = document.querySelector<HTMLElement>(`#${searchConfig.dialogId} .search-filters`);
