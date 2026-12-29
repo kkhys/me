@@ -151,6 +151,11 @@ const ogImageUrl = new URL("/api/og/default.png", Astro.site).href;
     transform: scale(0.98);
   }
 
+  .lgtm-item:has(.lgtm-link:focus-visible) {
+    outline: var(--ring-width) solid var(--ring);
+    outline-offset: var(--ring-offset);
+  }
+
   .copy-button {
     position: absolute;
     top: 0.5rem;
@@ -170,7 +175,8 @@ const ogImageUrl = new URL("/api/og/default.png", Astro.site).href;
     z-index: 1;
   }
 
-  .lgtm-item:hover .copy-button {
+  .lgtm-item:hover .copy-button,
+  .lgtm-item:focus-within .copy-button {
     opacity: 1;
   }
 
