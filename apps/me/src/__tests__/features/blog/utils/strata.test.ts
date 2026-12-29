@@ -238,13 +238,47 @@ describe("selectStrata", () => {
       ).toBe("別の記事と前回の記事の続きを書きます。");
     });
 
-    it("cuts a long sentence at punctuation and marks the cut", async () => {
-      const quote = await quoteFrom(
+    it("keeps the words of inline code and of snake_case names", async () => {
+      expect(
+        await quoteFrom(
+          "[SSH鍵で`UseKeychain`を使ったとき](/blog/posts/current)と同じ発想で、`use_key_chain`も試しました。",
+        ),
+      ).toBe("SSH鍵でUseKeychainを使ったときと同じ発想で、use_key_chainも試しました。");
+    });
+
+    it("takes the sentence with the link out of a line of several", async () => {
+      expect(
+        await quoteFrom(
+          "まず別の話をします。続きは[前回の記事](/blog/posts/current)に書きました。最後にまた別の話です。",
+        ),
+      ).toBe("続きは前回の記事に書きました。");
+    });
+
+    it("cuts a long sentence around the link and marks the cuts", async () => {
+      const sentence = await quoteFrom(
+        `${"長い前置きが続きます、".repeat(10)}[前回の記事](/blog/posts/current)に書きました、${"そして話は続きます、".repeat(10)}おわり。`,
+      );
+
+      expect(sentence).toMatch(/^….*前回の記事に書きました.*…$/u);
+      expect(sentence).toHaveLength(92);
+    });
+
+    it("cuts only the tail when the link opens a long sentence", async () => {
+      const sentence = await quoteFrom(
+        `[前回](/blog/posts/current)に書きました、${"そして話は続きます、".repeat(10)}おわり。`,
+      );
+
+      expect(sentence).toMatch(/^前回に書きました、.*…$/u);
+      expect(sentence).toHaveLength(91);
+    });
+
+    it("keeps the link in view when it closes a long sentence", async () => {
+      const sentence = await quoteFrom(
         `${"長い前置きが続きます、".repeat(10)}[前回](/blog/posts/current)に書きました。`,
       );
 
-      expect(quote).toMatch(/、…$/u);
-      expect(quote?.length).toBeLessThanOrEqual(91);
+      expect(sentence).toMatch(/^….*前回に書きました。$/u);
+      expect(sentence).toHaveLength(91);
     });
 
     it("is absent on a layer the post only links to", async () => {

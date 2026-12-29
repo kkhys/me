@@ -135,4 +135,10 @@ console.log("hello");
     expect(result).not.toContain("https://");
     expect(result).toContain("こちら");
   });
+
+  it("ignores punctuation in the first half when it looks for a place to cut", () => {
+    const body = `はい、${"あ".repeat(30)}`;
+
+    expect(extractDescription(body, 20)).toBe(body.slice(0, 20));
+  });
 });

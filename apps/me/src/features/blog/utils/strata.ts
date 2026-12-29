@@ -1,6 +1,5 @@
 import type { CollectionEntry } from "astro:content";
-import { getInlinePostIds, getLinkedPostIds } from "#/features/blog/utils/own-post";
-import { extractDescription } from "#/utils/extract-description";
+import { getInlineLinkText, getLinkedPostIds } from "#/features/blog/utils/own-post";
 
 type Post = CollectionEntry<"blog">;
 
@@ -27,8 +26,13 @@ const SAME_CATEGORY_SCORE = 1;
 const SENTENCE_MAX_LENGTH = 90;
 const SENTENCE_MIN_CONTEXT = 8;
 
-const MARKDOWN_LINK = /\[[^\]]*\]\([^)]*\)/gu;
 const LIST_MARKER = /^\s*(?:[-*+]|\d+\.)\s+/u;
+const AFTER_SENTENCE_END = /(?<=[。！？!?])/u;
+const MARKDOWN_IMAGE = /!\[[^\]]*\]\([^)]*\)/gu;
+const MARKDOWN_LINK = /\[([^\]]*)\]\([^)]*\)/gu;
+const FOOTNOTE_REF = /\[\^[^\]]*\]/gu;
+const INLINE_MARKERS = /[`*]/gu;
+const HTML_TAG = /<[^>]+>/gu;
 
 const SIZE_MD_FROM = 3000;
 const SIZE_LG_FROM = 9000;
@@ -37,29 +41,60 @@ const GAP_MIN_MONTHS = 4;
 
 const byId = (a: Post, b: Post) => (a.id < b.id ? -1 : 1);
 
+const bodyOf = (post: Post) => post.body ?? "";
+
 const similarLimit = (linkedCount: number) => Math.max(SIMILAR_MIN, LAYERS_TARGET - linkedCount);
 
-const saysMoreThanTheLink = (line: string) =>
-  extractDescription(line.replaceAll(MARKDOWN_LINK, ""), Infinity).length >= SENTENCE_MIN_CONTEXT;
+const toPlainText = (markdown: string): string => {
+  let text = markdown
+    .replaceAll(MARKDOWN_IMAGE, "")
+    .replaceAll(MARKDOWN_LINK, "$1")
+    .replaceAll(FOOTNOTE_REF, "")
+    .replaceAll(INLINE_MARKERS, "");
+
+  // One pass strips every tag, but CodeQL
+  // (js/incomplete-multi-character-sanitization) only accepts a replace that
+  // runs to a fixpoint.
+  let previous: string;
+  do {
+    previous = text;
+    text = text.replaceAll(HTML_TAG, "");
+  } while (text !== previous);
+
+  return text.trim();
+};
+
+const clipAround = (text: string, anchor: string): string => {
+  if (text.length <= SENTENCE_MAX_LENGTH) return text;
+
+  const room = SENTENCE_MAX_LENGTH - anchor.length;
+  const start = Math.max(
+    0,
+    Math.min(text.indexOf(anchor) - Math.floor(room / 2), text.length - SENTENCE_MAX_LENGTH),
+  );
+  const end = start + SENTENCE_MAX_LENGTH;
+
+  return `${start > 0 ? "…" : ""}${text.slice(start, end)}${end < text.length ? "…" : ""}`;
+};
 
 const findInlineCitingSentence = (body: string, id: string): string | undefined => {
   for (const rawLine of body.split("\n")) {
-    if (!getInlinePostIds(rawLine).includes(id)) continue;
+    for (const sentence of rawLine.replace(LIST_MARKER, "").split(AFTER_SENTENCE_END)) {
+      const linkText = getInlineLinkText(sentence, id);
+      if (linkText === undefined) continue;
 
-    const line = rawLine.replace(LIST_MARKER, "");
-    if (!saysMoreThanTheLink(line)) continue;
+      const text = toPlainText(sentence);
+      const anchor = toPlainText(linkText);
+      if (text.length - anchor.length < SENTENCE_MIN_CONTEXT) continue;
 
-    const text = extractDescription(line, Infinity);
-    return text.length <= SENTENCE_MAX_LENGTH
-      ? text
-      : `${extractDescription(line, SENTENCE_MAX_LENGTH)}…`;
+      return clipAround(text, anchor);
+    }
   }
 
   return undefined;
 };
 
-const toSize = (body: string | undefined): LayerSize => {
-  const length = body?.length ?? 0;
+const toSize = ({ length }: string): LayerSize => {
   if (length >= SIZE_LG_FROM) return "lg";
   return length >= SIZE_MD_FROM ? "md" : "sm";
 };
@@ -78,14 +113,14 @@ export const formatGap = (newer: Date, older: Date): string | undefined => {
 
 export const selectStrata = (entries: Post[], entry: Post): Layer[] => {
   const { category, tags, publishedAt } = entry.data;
-  const cited = new Set(getLinkedPostIds(entry.body ?? ""));
+  const cited = new Set(getLinkedPostIds(bodyOf(entry)));
   const distance = (post: Post) =>
     Math.abs(post.data.publishedAt.getTime() - publishedAt.getTime());
 
   const others = entries.filter((post) => post.id !== entry.id);
   const linked = others.flatMap((post) => {
     const cites = cited.has(post.id);
-    const citedBy = getLinkedPostIds(post.body ?? "").includes(entry.id);
+    const citedBy = getLinkedPostIds(bodyOf(post)).includes(entry.id);
     if (!cites && !citedBy) return [];
 
     const kind: LayerKind = cites && citedBy ? "mutual" : cites ? "cites" : "citedBy";
@@ -122,10 +157,10 @@ export const selectStrata = (entries: Post[], entry: Post): Layer[] => {
       emoji: post.data.emoji,
       publishedAt: post.data.publishedAt,
       kind,
-      size: toSize(post.body),
+      size: toSize(bodyOf(post)),
       citingSentence:
         kind === "citedBy" || kind === "mutual"
-          ? findInlineCitingSentence(post.body ?? "", entry.id)
+          ? findInlineCitingSentence(bodyOf(post), entry.id)
           : undefined,
     }));
 };

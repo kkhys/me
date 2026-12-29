@@ -29,7 +29,20 @@ export const getCardPostIds = (body: string): string[] => [
 // a deeper path.
 const INLINE_POST_LINK = /(?<=\]\(\/blog\/posts\/)[a-z0-9]+(?=\/?[)#\s])/gu;
 
-export const getInlinePostIds = (text: string): string[] => text.match(INLINE_POST_LINK) ?? [];
+const getInlinePostIds = (text: string): string[] => text.match(INLINE_POST_LINK) ?? [];
+
+const INLINE_LINK_TARGET = "](/blog/posts/";
+
+export const getInlineLinkText = (text: string, id: string): string | undefined => {
+  for (const match of text.matchAll(INLINE_POST_LINK)) {
+    if (match[0] !== id) continue;
+
+    const close = match.index - INLINE_LINK_TARGET.length;
+    return text.slice(text.lastIndexOf("[", close) + 1, close);
+  }
+
+  return undefined;
+};
 
 const linkedPostIds = new Map<string, readonly string[]>();
 
