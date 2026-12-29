@@ -10,7 +10,7 @@ declare global {
  * tracker (dev server, a blocked script) nothing is sent.
  */
 export const trackRelatedView = (
-  target: Element | null = document.querySelector(".related-posts"),
+  target: Element | null = document.querySelector("[data-related-view]"),
 ): void => {
   if (!target) return;
 

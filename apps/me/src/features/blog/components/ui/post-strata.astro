@@ -24,21 +24,26 @@ const count = (...kinds: LayerKind[]) => layers.filter(({ kind }) => kinds.inclu
 let position = 0;
 const rows = layers.map((layer, index) => {
   const newer = layers[index - 1];
-  const year = layer.publishedAt.getFullYear();
-  const [, month, day] = convertDateToString(layer.publishedAt).split(".");
+  const [year, month, day] = convertDateToString(layer.publishedAt).split(".");
 
   return {
     layer,
     relation: relations[layer.kind],
     gap: newer && formatGap(newer.publishedAt, layer.publishedAt),
-    year: newer?.publishedAt.getFullYear() === year ? undefined : year,
-    date: { year, monthDay: `${month}.${day}` },
+    year,
+    monthDay: `${month}.${day}`,
+    startsYear: newer?.publishedAt.getFullYear() !== layer.publishedAt.getFullYear(),
     position: layer.kind === "current" ? undefined : (position += 1),
   };
 });
 ---
 
-<section class:list={["strata", className]} aria-labelledby="strata-title" {...rest}>
+<section
+  class:list={["strata", className]}
+  aria-labelledby="strata-title"
+  data-related-view
+  {...rest}
+>
   <div class="strata-header">
     <h2 id="strata-title" class="strata-title">
       つながり
@@ -47,70 +52,75 @@ const rows = layers.map((layer, index) => {
       → {count("cites", "mutual")}　← {count("citedBy", "mutual")}
     </span>
   </div>
-  <ol class="strata-list" role="list">
-    <li class="strata-edge" aria-hidden="true">
+  <ol class="strata-list">
+    <li aria-hidden="true">
       <span class="strata-edge-label">↑ 新しい層</span>
     </li>
-    {rows.map(({ layer, relation, gap, year, date, position }) => (
-      <Fragment>
-        {gap && (
-          <li class="strata-gap" aria-hidden="true">
-            <span class="strata-gap-line" />
-            <span class="strata-gap-label">{gap}</span>
-          </li>
-        )}
-        <li class:list={["layer", `layer--${layer.kind}`, `layer--${layer.size}`]}>
-          <span class="layer-year" aria-hidden="true">
-            {year}
+    {rows.map(({ layer, relation, gap, year, monthDay, startsYear, position }) => {
+      const content = (
+        <Fragment>
+          <EmojiEyeCatch emoji={layer.emoji} size="sm" isColored />
+          <span class="layer-text">
+            <Budoux>
+              <span class="layer-title palt">{layer.title}</span>
+            </Budoux>
+            <span class="layer-relation">
+              {relation.mark && <span aria-hidden="true">{relation.mark} </span>}
+              {relation.label}
+            </span>
+            {layer.quote && <q class="layer-quote">{layer.quote}</q>}
           </span>
-          <span class="layer-core" aria-hidden="true" />
-          {layer.kind === "current" ? (
-            <div class="layer-body" aria-current="page">
-              <EmojiEyeCatch emoji={layer.emoji} size="sm" isColored />
-              <span class="layer-text">
-                <Budoux>
-                  <span class="layer-title palt">{layer.title}</span>
-                </Budoux>
-                <span class="layer-relation">{relation.label}</span>
-              </span>
-              <time class="layer-date" datetime={layer.publishedAt.toISOString()}>
-                <span class="sr-only">{date.year}.</span>
-                {date.monthDay}
-              </time>
-            </div>
-          ) : (
-            <a
-              href={`/blog/posts/${layer.id}`}
-              class="layer-body"
-              data-umami-event="related-post"
-              data-umami-event-position={position}
-              data-umami-event-target={layer.id}
-              data-umami-event-kind={layer.kind}
-            >
-              <EmojiEyeCatch emoji={layer.emoji} size="sm" isColored />
-              <span class="layer-text">
-                <Budoux>
-                  <span class="layer-title palt">{layer.title}</span>
-                </Budoux>
-                <span class="layer-relation">
-                  <span aria-hidden="true">{relation.mark}</span> {relation.label}
-                </span>
-                {layer.quote && <q class="layer-quote">{layer.quote}</q>}
-              </span>
-              <time class="layer-date" datetime={layer.publishedAt.toISOString()}>
-                <span class="sr-only">{date.year}.</span>
-                {date.monthDay}
-              </time>
-            </a>
+          <time class="layer-date" datetime={layer.publishedAt.toISOString()}>
+            <span class="sr-only">{year}.</span>
+            {monthDay}
+          </time>
+        </Fragment>
+      );
+
+      return (
+        <Fragment>
+          {gap && (
+            <li class="strata-gap" aria-hidden="true">
+              <span class="strata-gap-line" />
+              <span class="strata-gap-label">{gap}</span>
+            </li>
           )}
-        </li>
-      </Fragment>
-    ))}
-    <li class="strata-edge" aria-hidden="true">
+          <li class:list={["layer", `layer--${layer.kind}`, `layer--${layer.size}`]}>
+            <span class="layer-year" aria-hidden="true">
+              {startsYear && year}
+            </span>
+            <span class="layer-core" aria-hidden="true" />
+            {layer.kind === "current" ? (
+              <div class="layer-body" aria-current="page">
+                {content}
+              </div>
+            ) : (
+              <a
+                href={`/blog/posts/${layer.id}`}
+                class="layer-body"
+                data-umami-event="related-post"
+                data-umami-event-position={position}
+                data-umami-event-target={layer.id}
+                data-umami-event-kind={layer.kind}
+              >
+                {content}
+              </a>
+            )}
+          </li>
+        </Fragment>
+      );
+    })}
+    <li aria-hidden="true">
       <span class="strata-edge-label">↓ 古い層</span>
     </li>
   </ol>
 </section>
+
+<script>
+  import { trackRelatedView } from "#/features/blog/utils/related-view";
+
+  trackRelatedView();
+</script>
 
 <style>
   .strata {
@@ -158,9 +168,6 @@ const rows = layers.map((layer, index) => {
     display: grid;
     grid-template-columns: 2.25rem var(--space-3) minmax(0, 1fr);
     column-gap: var(--space-3);
-    margin: 0;
-    padding: 0;
-    list-style: none;
   }
 
   .strata-list > li {
@@ -211,7 +218,7 @@ const rows = layers.map((layer, index) => {
 
   /* The gap under each band is what makes the column read as layers. */
   .layer-core {
-    margin-bottom: 2px;
+    margin-bottom: 0.125rem;
     border-radius: var(--radius-xs);
     background-color: oklch(from var(--c-text) l c h / 82%);
   }

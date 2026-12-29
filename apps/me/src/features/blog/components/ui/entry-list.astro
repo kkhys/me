@@ -10,17 +10,15 @@ import { convertDateToString } from "#/utils/date";
 interface Props extends HTMLAttributes<"div"> {
   entries: ListEntry[];
   showDate?: boolean;
-  umamiEvent?: string | undefined;
 }
 
-const { entries, class: className, showDate = false, umamiEvent, ...rest } = Astro.props;
+const { entries, class: className, showDate = false, ...rest } = Astro.props;
 ---
 
 {entries.length ? (
   <div class:list={["entry-list", className]} {...rest}>
-    {entries.map((entry, index) => {
+    {entries.map((entry) => {
       const publishedAtString = convertDateToString(entry.publishedAt);
-      const position = umamiEvent ? index + 1 : undefined;
 
       if (entry.type === "external") {
         return (
@@ -30,9 +28,6 @@ const { entries, class: className, showDate = false, umamiEvent, ...rest } = Ast
             target="_blank"
             rel="noreferrer"
             data-astro-prefetch="false"
-            data-umami-event={umamiEvent}
-            data-umami-event-position={position}
-            data-umami-event-target={umamiEvent ? new URL(entry.url).host : undefined}
           >
             <div class="entry-left">
               <SiteIcon siteName={entry.siteName} />
@@ -54,13 +49,7 @@ const { entries, class: className, showDate = false, umamiEvent, ...rest } = Ast
       }
 
       return (
-        <a
-          href={`/blog/posts/${entry.id}`}
-          class="entry-item"
-          data-umami-event={umamiEvent}
-          data-umami-event-position={position}
-          data-umami-event-target={umamiEvent ? entry.id : undefined}
-        >
+        <a href={`/blog/posts/${entry.id}`} class="entry-item">
           <div class="entry-left">
             <EmojiEyeCatch emoji={entry.emoji} size="sm" isColored class="entry-emoji" />
             <Budoux>

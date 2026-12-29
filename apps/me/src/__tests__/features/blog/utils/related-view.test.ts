@@ -79,13 +79,13 @@ describe("trackRelatedView", () => {
     expect(observer.observed.size).toBe(0);
   });
 
-  it("finds the related posts by their class", () => {
+  it("finds the strata by their hook", () => {
     const querySelector = vi.fn<(selector: string) => Element | null>(() => target);
     vi.stubGlobal("document", { querySelector });
 
     trackRelatedView();
 
-    expect(querySelector).toHaveBeenCalledExactlyOnceWith(".related-posts");
+    expect(querySelector).toHaveBeenCalledExactlyOnceWith("[data-related-view]");
     expect(lastObserver().observed.has(target)).toBe(true);
   });
 

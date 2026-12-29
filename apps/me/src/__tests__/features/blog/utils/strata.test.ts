@@ -85,12 +85,12 @@ const gap = async (newer: string, older: string) => {
   return formatGap(new Date(newer), new Date(older));
 };
 
-describe("getStrata", () => {
-  beforeEach(() => {
-    vi.resetModules();
-    vi.doMock("astro:env/client", () => ({ NODE_ENV: "production" }));
-  });
+beforeEach(() => {
+  vi.resetModules();
+  vi.doMock("astro:env/client", () => ({ NODE_ENV: "production" }));
+});
 
+describe("getStrata", () => {
   it("holds the post itself as the one current layer", async () => {
     const layers = await strataOf({ category: "Tech", tags: ["React"] });
 
@@ -166,8 +166,8 @@ describe("getStrata", () => {
     });
 
     it("marks a post linked in both directions as mutual", async () => {
-      const layers = await strataOf({ category: "Tech", body: `${SITE}/blog/posts/next` }, [
-        createEntry({ id: "next", body: `${SITE}/blog/posts/current` }),
+      const layers = await strataOf({ category: "Tech", body: linkTo("next") }, [
+        createEntry({ id: "next", body: linkTo("current") }),
       ]);
 
       expect(idsOf(layers, "mutual")).toEqual(["next"]);
@@ -176,7 +176,7 @@ describe("getStrata", () => {
     });
 
     it("keeps a linked post out of the similar layers", async () => {
-      const body = `${SITE}/blog/posts/a`;
+      const body = linkTo("a");
 
       expect(await similarTo({ category: "Tech", tags: ["React", "TypeScript"], body })).toEqual([
         "b",
@@ -190,7 +190,7 @@ describe("getStrata", () => {
       const others = Array.from({ length: 8 }, (_, index) =>
         createEntry({ id: `p${index}`, category: "Life" }),
       );
-      const body = others.map(({ id }) => `${SITE}/blog/posts/${id}`).join("\n\n");
+      const body = linkTo(...others.map(({ id }) => id));
 
       expect(idsOf(await strataOf({ category: "Tech", body }, others), "cites")).toHaveLength(8);
     });
@@ -212,7 +212,7 @@ describe("getStrata", () => {
     });
 
     it("is absent for a card, which has no sentence of its own", async () => {
-      expect(await quoteFrom(`前回の記事です。\n\n${SITE}/blog/posts/current`)).toBeUndefined();
+      expect(await quoteFrom(`前回の記事です。\n\n${linkTo("current")}`)).toBeUndefined();
     });
 
     it("is absent when the line is little more than the link", async () => {
@@ -227,14 +227,19 @@ describe("getStrata", () => {
     });
 
     it("skips a link to a post whose slug merely starts the same", async () => {
-      const layers = await strataOf({ category: "Life" }, [
-        createEntry({
-          id: "other",
-          body: "これは[別の記事](/blog/posts/currently)の話です。\n\n[前回の記事](/blog/posts/current)の続きを書きます。",
-        }),
-      ]);
+      expect(
+        await quoteFrom(
+          "これは[別の記事](/blog/posts/currently)の話です。\n\n[前回の記事](/blog/posts/current)の続きを書きます。",
+        ),
+      ).toBe("前回の記事の続きを書きます。");
+    });
 
-      expect(layers.find(({ id }) => id === "other")?.quote).toBe("前回の記事の続きを書きます。");
+    it("finds the link behind another one on the same line", async () => {
+      expect(
+        await quoteFrom(
+          "[別の記事](/blog/posts/currently)と[前回の記事](/blog/posts/current)の続きを書きます。",
+        ),
+      ).toBe("別の記事と前回の記事の続きを書きます。");
     });
 
     it("cuts a long sentence at punctuation and marks the cut", async () => {
@@ -339,11 +344,6 @@ describe("getStrata", () => {
 });
 
 describe("formatGap", () => {
-  beforeEach(() => {
-    vi.resetModules();
-    vi.doMock("astro:env/client", () => ({ NODE_ENV: "production" }));
-  });
-
   it("is absent between layers less than four months apart", async () => {
     expect(await gap("2026-06-20T12:00", "2026-02-21T12:00")).toBeUndefined();
     expect(await gap("2026-06-20T12:00", "2026-06-20T12:00")).toBeUndefined();

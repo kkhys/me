@@ -154,7 +154,7 @@ const pagefindCategoryFilter = buildCategoryFilter(category);
     {strata.length > 0 && (
       <Fragment>
         <Separator class="post-separator" />
-        <PostStrata layers={strata} class="related-posts" />
+        <PostStrata layers={strata} class="post-strata" />
       </Fragment>
     )}
   </section>
@@ -292,13 +292,7 @@ const pagefindCategoryFilter = buildCategoryFilter(category);
     margin-top: var(--space-8);
   }
 
-  .related-posts {
+  .post-strata {
     margin-top: var(--space-8);
   }
 </style>
-
-<script>
-  import { trackRelatedView } from "#/features/blog/utils/related-view";
-
-  trackRelatedView();
-</script>

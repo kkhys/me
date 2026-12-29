@@ -1,7 +1,6 @@
 import type { CollectionEntry } from "astro:content";
-import { minSimilarEntriesCount, relatedEntriesCount } from "#/config/constant";
 import { getPublicBlogEntries } from "#/features/blog/utils/entry";
-import { getLinkedPostIds } from "#/features/blog/utils/own-post";
+import { getInlinePostIds, getLinkedPostIds } from "#/features/blog/utils/own-post";
 import { extractDescription } from "#/utils/extract-description";
 
 /**
@@ -11,7 +10,7 @@ import { extractDescription } from "#/utils/extract-description";
  */
 export type LayerKind = "current" | "cites" | "citedBy" | "mutual" | "similar";
 
-export type LayerSize = "sm" | "md" | "lg";
+type LayerSize = "sm" | "md" | "lg";
 
 export type Layer = {
   id: string;
@@ -23,6 +22,12 @@ export type Layer = {
   /** The sentence in which the layer's post links to the post being read. */
   quote: string | undefined;
 };
+
+// Linked and similar layers together aim at this many; links displace the
+// similar ones, but never below the minimum, so a well-linked post still
+// leads somewhere its author did not point.
+const LAYERS_TARGET = 5;
+const SIMILAR_MIN = 2;
 
 const QUOTE_MAX_LENGTH = 90;
 // Below this, the line around the link is a bare list item or a label such as
@@ -41,13 +46,9 @@ const GAP_MIN_MONTHS = 4;
  * The line of `body` that links inline to post `id`, as plain text. A card
  * (a URL alone on its line) has no sentence of its own, so it yields nothing.
  */
-export const getLinkQuote = (body: string, id: string): string | undefined => {
-  const target = `](/blog/posts/${id}`;
-
+const getLinkQuote = (body: string, id: string): string | undefined => {
   for (const rawLine of body.split("\n")) {
-    const at = rawLine.indexOf(target);
-    // The character after the slug rules out a longer slug or a deeper path.
-    if (at === -1 || !")#/ ".includes(rawLine.charAt(at + target.length))) continue;
+    if (!getInlinePostIds(rawLine).includes(id)) continue;
 
     const line = rawLine.replace(LIST_MARKER, "");
     const context = extractDescription(line.replaceAll(MARKDOWN_LINK, ""), Infinity);
@@ -106,7 +107,7 @@ export const selectStrata = (
     if (!cites && !citedBy) return [];
 
     const kind: LayerKind = cites && citedBy ? "mutual" : cites ? "cites" : "citedBy";
-    return [{ post, kind, quote: citedBy ? getLinkQuote(post.body ?? "", entry.id) : undefined }];
+    return [{ post, kind }];
   });
   const linkedIds = new Set(linked.map(({ post }) => post.id));
 
@@ -129,26 +130,28 @@ export const selectStrata = (
         distance(a.post) - distance(b.post) ||
         (a.post.id < b.post.id ? -1 : 1),
     )
-    // Links displace the computed layers, but never all of them.
-    .slice(0, Math.max(minSimilarEntriesCount, relatedEntriesCount - linked.length))
-    .map(({ post }) => ({ post, kind: "similar" as const, quote: undefined }));
+    .slice(0, Math.max(SIMILAR_MIN, LAYERS_TARGET - linked.length))
+    .map(({ post }) => ({ post, kind: "similar" as const }));
 
   if (linked.length === 0 && similar.length === 0) return [];
 
-  return [...linked, ...similar, { post: entry, kind: "current" as const, quote: undefined }]
+  return [...linked, ...similar, { post: entry, kind: "current" as const }]
     .toSorted(
       (a, b) =>
         b.post.data.publishedAt.getTime() - a.post.data.publishedAt.getTime() ||
         (a.post.id < b.post.id ? -1 : 1),
     )
-    .map(({ post, kind, quote }) => ({
+    .map(({ post, kind }) => ({
       id: post.id,
       title: post.data.title,
       emoji: post.data.emoji,
       publishedAt: post.data.publishedAt,
       kind,
       size: toSize(post.body),
-      quote,
+      quote:
+        kind === "citedBy" || kind === "mutual"
+          ? getLinkQuote(post.body ?? "", entry.id)
+          : undefined,
     }));
 };
 

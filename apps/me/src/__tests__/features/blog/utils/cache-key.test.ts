@@ -98,11 +98,7 @@ describe("getPostCacheKey", () => {
 
   const citing = (body: string) =>
     asEntries([target, createEntry("sibling", { digest: "d-sibling", tags: ["React"], body })]);
-  const sized = (length: number) =>
-    asEntries([
-      target,
-      createEntry("sibling", { digest: "d-sibling", tags: ["React"], body: "あ".repeat(length) }),
-    ]);
+  const sized = (length: number) => citing("あ".repeat(length));
 
   it("returns undefined when the entry has no digest", async () => {
     const { getPostCacheKey } = await loadModule();
