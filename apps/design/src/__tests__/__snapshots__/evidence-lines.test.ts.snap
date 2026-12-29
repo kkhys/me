@@ -225,6 +225,9 @@ exports[`cited source lines > still say what they said when they were cited 1`] 
     "const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");",
     "role="img"",
   ],
+  "apps/me/src/features/pages/components/site-list.astro": [
+    "<a href={href} target="_blank" rel="noopener" class="external-link">",
+  ],
   "apps/me/src/features/photos/components/photo-archive.astro": [
     "<ul role="list" class="years">",
   ],
@@ -366,6 +369,9 @@ exports[`cited source lines > still say what they said when they were cited 1`] 
     "<HeadMeta />",
     "<HeadMeta />",
     "<SkipLink label="本文へ移動" />",
+  ],
+  "apps/trends/src/pages/about.astro": [
+    "<a href="https://kkhys.me" target="_blank" rel="noopener">",
   ],
   "apps/trends/src/pages/archive.astro": [
     ".entry-item:focus-visible {",
@@ -528,7 +534,7 @@ exports[`cited source lines > still say what they said when they were cited 1`] 
   ],
   "packages/ui/src/site-footer.astro": [
     ".site-footer a {",
-    "<a href={authorUrl} target="_blank" rel="noreferrer">",
+    "<a href={authorUrl} target="_blank" rel="noopener">",
     "<nav class="footer-nav" aria-label={navLabel}>",
     "grid-row: main-end / bottom;",
   ],

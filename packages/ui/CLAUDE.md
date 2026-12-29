@@ -31,8 +31,10 @@ step).
   link otherwise),
   `heading` (renders the title as the page's `<h1>` — lgtm), and the
   `actions` slot that pins controls to the right edge. Footer props: `author` (required),
-  `authorUrl`, `links`, and `navLabel` (names the footer nav in the page's
-  language).
+  `authorUrl` (the author's own site, kkhys.me; linked with `rel="noopener"`
+  and not `noreferrer`, so that site's analytics sees which sister site the
+  visit came from), `links`, and `navLabel` (names the footer nav in the
+  page's language).
 - `skip-link.astro` — the "skip to content" link placed first in `<body>`;
   hidden until keyboard focus, targets `#main` (every layout gives its
   `<main>` that id). `label` is required, in the page's language. Rendered
