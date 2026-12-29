@@ -70,7 +70,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         evidence: [
           at("packages/styles/components.css", 33),
           at("packages/ui/src/link-card.astro", 158),
-          at("apps/me/src/features/blog/components/ui/tag-cloud.astro", 53),
+          at("apps/me/src/features/blog/components/ui/tag-cloud.astro", 59),
           at("apps/lgtm/src/pages/[...page].astro", 150),
           at("apps/lgtm/src/pages/[id].astro", 222),
         ],

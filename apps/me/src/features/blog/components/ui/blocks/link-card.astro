@@ -20,4 +20,15 @@ const { title, image, icon } = ownPost ?? (await getMetadata(props.href));
 const favicon: Favicon = icon ? await getFavicon(icon) : { kind: "none" };
 ---
 
-<LinkCard {...props} title={title} imageSrc={image?.src} favicon={favicon} external={isExternal} />
+<LinkCard
+  {...props}
+  {...(ownPostId && {
+    "data-umami-event": "content-link",
+    "data-umami-event-kind": "card",
+    "data-umami-event-target": ownPostId,
+  })}
+  title={title}
+  imageSrc={image?.src}
+  favicon={favicon}
+  external={isExternal}
+/>
