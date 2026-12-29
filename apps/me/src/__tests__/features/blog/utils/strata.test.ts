@@ -48,21 +48,23 @@ const candidates: MockEntry[] = [
   createEntry({ id: "g", category: "Tech", tags: ["React", "TypeScript", "Go"] }),
 ];
 
-const loadModule = (collection: MockEntry[]) => {
-  vi.doMock("astro:content", () => ({
-    getCollection: vi.fn<() => Promise<MockEntry[]>>(() => Promise.resolve(collection)),
-  }));
+const loadModule = () => {
+  vi.doMock("astro:content", () => ({ getCollection: vi.fn<() => Promise<never[]>>() }));
   return import("#/features/blog/utils/strata");
 };
 
-/** The strata of a post called "current", newest layer first. */
+// selectStrata takes `CollectionEntry<"blog">`; the mock entries cover every
+// field it reads, so the cast only bridges the generated content types.
+type Entries = Parameters<Awaited<ReturnType<typeof loadModule>>["selectStrata"]>[0];
+
 const strataOf = async (
   current: Omit<EntryInput, "id">,
   others: MockEntry[] = candidates,
 ): Promise<Layer[]> => {
-  const { getStrata } = await loadModule([createEntry({ id: "current", ...current }), ...others]);
+  const collection = [createEntry({ id: "current", ...current }), ...others] as unknown as Entries;
+  const { selectStrata } = await loadModule();
 
-  return getStrata("current");
+  return selectStrata(collection, collection[0]!);
 };
 
 const idsOf = (layers: Layer[], kind: LayerKind) =>
@@ -74,13 +76,13 @@ const similarTo = async (current: Omit<EntryInput, "id">, others: MockEntry[] = 
 const quoteFrom = async (body: string) => {
   const layers = await strataOf({ category: "Life" }, [createEntry({ id: "other", body })]);
 
-  return layers.find(({ id }) => id === "other")?.quote;
+  return layers.find(({ id }) => id === "other")?.citingSentence;
 };
 
 const linkTo = (...ids: string[]) => ids.map((id) => `${SITE}/blog/posts/${id}`).join("\n\n");
 
 const gap = async (newer: string, older: string) => {
-  const { formatGap } = await loadModule([]);
+  const { formatGap } = await loadModule();
 
   return formatGap(new Date(newer), new Date(older));
 };
@@ -90,7 +92,7 @@ beforeEach(() => {
   vi.doMock("astro:env/client", () => ({ NODE_ENV: "production" }));
 });
 
-describe("getStrata", () => {
+describe("selectStrata", () => {
   it("holds the post itself as the one current layer", async () => {
     const layers = await strataOf({ category: "Tech", tags: ["React"] });
 
@@ -109,7 +111,7 @@ describe("getStrata", () => {
       publishedAt: new Date("2025-03-04"),
       kind: "similar",
       size: "sm",
-      quote: undefined,
+      citingSentence: undefined,
     });
   });
 
@@ -132,12 +134,6 @@ describe("getStrata", () => {
 
   it("returns nothing for a post that would stand alone", async () => {
     expect(await strataOf({ category: "DIY", tags: undefined })).toEqual([]);
-  });
-
-  it("returns nothing for a post that is not in the collection", async () => {
-    const { getStrata } = await loadModule(candidates);
-
-    expect(await getStrata("unknown")).toEqual([]);
   });
 
   describe("linked layers", () => {
@@ -196,7 +192,7 @@ describe("getStrata", () => {
     });
   });
 
-  describe("quote", () => {
+  describe("citing sentence", () => {
     it("is the sentence that links here, as plain text", async () => {
       expect(
         await quoteFrom(
@@ -259,7 +255,7 @@ describe("getStrata", () => {
 
       expect(layers.find(({ id }) => id === "other")).toMatchObject({
         kind: "cites",
-        quote: undefined,
+        citingSentence: undefined,
       });
     });
   });
@@ -282,14 +278,10 @@ describe("getStrata", () => {
 
   describe("similar layers", () => {
     it("include cross-category posts that share tags, and no others", async () => {
-      // "a", "b", "g" are Tech posts sharing the React tag; "e" shares the
-      // category as well. "c" (Go), "d" (no tags) and "f" (TypeScript) share
-      // nothing with a Life post tagged React.
       expect(await similarTo({ category: "Life", tags: ["React"] })).toEqual(["a", "b", "e", "g"]);
     });
 
     it("keep the highest-scoring posts when more score than fit", async () => {
-      // Scores: "a" and "g" 5, "b" and "f" 3, "e" 2; "c" and "d" (1) miss the cut.
       expect(await similarTo({ category: "Tech", tags: ["React", "TypeScript"] })).toEqual([
         "a",
         "b",
@@ -337,7 +329,6 @@ describe("getStrata", () => {
       vi.resetModules();
       expect(await similarTo({ ...current, body: linkTo("c") })).toHaveLength(4);
       vi.resetModules();
-      // Four links leave room for one, but two are always shown.
       expect(await similarTo({ ...current, body: linkTo("a", "b", "c", "d") })).toEqual(["f", "g"]);
     });
   });

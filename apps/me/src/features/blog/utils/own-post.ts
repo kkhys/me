@@ -29,7 +29,6 @@ export const getCardPostIds = (body: string): string[] => [
 // a deeper path.
 const INLINE_POST_LINK = /(?<=\]\(\/blog\/posts\/)[a-z0-9]+(?=\/?[)#\s])/gu;
 
-/** Slugs of the own posts a piece of Markdown links to inline. */
 export const getInlinePostIds = (text: string): string[] => text.match(INLINE_POST_LINK) ?? [];
 
 const linkedPostIds = new Map<string, readonly string[]>();

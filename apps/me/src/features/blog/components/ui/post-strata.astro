@@ -68,7 +68,7 @@ const rows = layers.map((layer, index) => {
               {relation.mark && <span aria-hidden="true">{relation.mark} </span>}
               {relation.label}
             </span>
-            {layer.quote && <q class="layer-quote">{layer.quote}</q>}
+            {layer.citingSentence && <q class="layer-quote">{layer.citingSentence}</q>}
           </span>
           <time class="layer-date" datetime={layer.publishedAt.toISOString()}>
             <span class="sr-only">{year}.</span>
@@ -163,10 +163,11 @@ const rows = layers.map((layer, index) => {
     font-size: var(--fs-2xs);
   }
 
-  /* Year, core sample, layer. Every row is a subgrid of these columns. */
   .strata-list {
     display: grid;
-    grid-template-columns: 2.25rem var(--space-3) minmax(0, 1fr);
+    --layer-seam: 0.125rem;
+
+    grid-template-columns: [year] 2.25rem [core] var(--space-3) [body] minmax(0, 1fr);
     column-gap: var(--space-3);
   }
 
@@ -179,7 +180,7 @@ const rows = layers.map((layer, index) => {
   }
 
   .strata-edge-label {
-    grid-column: 3;
+    grid-column: body;
     padding: var(--space-1) var(--space-2);
   }
 
@@ -189,7 +190,7 @@ const rows = layers.map((layer, index) => {
   }
 
   .strata-gap-line {
-    grid-column: 2;
+    grid-column: core;
     justify-self: center;
     height: 100%;
     border-left: 1px dashed var(--c-sub);
@@ -216,9 +217,8 @@ const rows = layers.map((layer, index) => {
     text-align: right;
   }
 
-  /* The gap under each band is what makes the column read as layers. */
   .layer-core {
-    margin-bottom: 0.125rem;
+    margin-bottom: var(--layer-seam);
     border-radius: var(--radius-xs);
     background-color: oklch(from var(--c-text) l c h / 82%);
   }
@@ -248,8 +248,6 @@ const rows = layers.map((layer, index) => {
     background-color: oklch(from var(--c-surface) l c h / 50%);
   }
 
-  /* Full-bleed rows: an outer ring would overlap the neighbouring layers, so
-     draw it inset. */
   a.layer-body:focus-visible {
     outline: var(--ring-width) solid var(--ring);
     outline-offset: calc(-1 * var(--ring-width));

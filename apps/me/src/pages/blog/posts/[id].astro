@@ -8,6 +8,7 @@ import { getCategoryByTitle } from "#/features/blog/config/category";
 import { getPostCacheKey } from "#/features/blog/utils/cache-key";
 import { getPublicBlogEntries } from "#/features/blog/utils/entry";
 import { getCardPostIds, getOwnPostMetadata } from "#/features/blog/utils/own-post";
+import { selectStrata } from "#/features/blog/utils/strata";
 import BlogLayout from "#/layouts/blog-layout.astro";
 import { getBlogPostingSchema } from "#/lib/json-ld";
 import { BASE_URL } from "#/utils/base-url";
@@ -22,7 +23,8 @@ export const getStaticPaths = (async () => {
       const linkedPosts = await Promise.all(
         getCardPostIds(entry.body ?? "").map((id) => getOwnPostMetadata(id)),
       );
-      const cacheKey = getPostCacheKey(entries, entry, linkedPosts);
+      const strata = selectStrata(entries, entry);
+      const cacheKey = getPostCacheKey(entry, strata, linkedPosts);
       const path = {
         params: {
           id: entry.id,
@@ -30,6 +32,7 @@ export const getStaticPaths = (async () => {
         props: {
           entry,
           description: extractDescription(entry.body ?? ""),
+          strata,
         },
       };
 
@@ -38,7 +41,7 @@ export const getStaticPaths = (async () => {
   );
 }) satisfies GetStaticPaths;
 
-const { entry, description } = Astro.props;
+const { entry, description, strata } = Astro.props;
 const { Content, headings } = await render(entry);
 const publishedAtString = convertDateToString(entry.data.publishedAt);
 const updatedAtString = entry.data.updatedAt
@@ -92,6 +95,7 @@ const jsonLd = {
   publishedAtString={publishedAtString}
   description={description}
   headings={headings}
+  strata={strata}
   {...entry.data}
   updatedAtString={updatedAtString}
 >

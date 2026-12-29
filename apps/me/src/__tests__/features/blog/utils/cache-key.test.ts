@@ -39,16 +39,25 @@ const createEntry = (
   };
 };
 
-const loadModule = () => {
+const loadModule = async () => {
   vi.doMock("astro:env/client", () => ({ NODE_ENV: "production" }));
   vi.doMock("astro:content", () => ({ getCollection: vi.fn<() => Promise<never[]>>() }));
-  return import("#/features/blog/utils/cache-key");
+  const cacheKey = await import("#/features/blog/utils/cache-key");
+  const { selectStrata } = await import("#/features/blog/utils/strata");
+  type Entries = Parameters<typeof selectStrata>[0];
+
+  return {
+    ...cacheKey,
+    // The key of a post page, put together the way the page does.
+    keyOf: (entries: Entries, entry: Entries[number], linkedPosts: readonly unknown[]) =>
+      cacheKey.getPostCacheKey(entry, selectStrata(entries, entry), linkedPosts),
+  };
 };
 
 // The helpers take `CollectionEntry<"blog">`; the mock entries cover every
 // field they read, so the cast only bridges the generated content types.
 const asEntries = (entries: Entry[]) =>
-  entries as unknown as Parameters<Awaited<ReturnType<typeof loadModule>>["getPostCacheKey"]>[0];
+  entries as unknown as Parameters<Awaited<ReturnType<typeof loadModule>>["keyOf"]>[0];
 
 describe("toCacheKey", () => {
   beforeEach(() => {
@@ -87,7 +96,7 @@ describe("withCacheKey", () => {
   });
 });
 
-describe("getPostCacheKey", () => {
+describe("the cache key of a post page", () => {
   beforeEach(() => {
     vi.resetModules();
   });
@@ -101,45 +110,43 @@ describe("getPostCacheKey", () => {
   const sized = (length: number) => citing("あ".repeat(length));
 
   it("returns undefined when the entry has no digest", async () => {
-    const { getPostCacheKey } = await loadModule();
+    const { keyOf } = await loadModule();
     const noDigest = createEntry("no-digest");
 
-    expect(getPostCacheKey(asEntries([noDigest]), asEntries([noDigest])[0]!, [])).toBeUndefined();
+    expect(keyOf(asEntries([noDigest]), asEntries([noDigest])[0]!, [])).toBeUndefined();
   });
 
   it("is deterministic across calls", async () => {
-    const { getPostCacheKey } = await loadModule();
+    const { keyOf } = await loadModule();
     const entries = asEntries([target, sibling, unrelated]);
 
-    expect(getPostCacheKey(entries, entries[0]!, [])).toBe(
-      getPostCacheKey(entries, entries[0]!, []),
-    );
+    expect(keyOf(entries, entries[0]!, [])).toBe(keyOf(entries, entries[0]!, []));
   });
 
   it("changes when the entry body or what a layer displays changes", async () => {
-    const { getPostCacheKey } = await loadModule();
+    const { keyOf } = await loadModule();
     const entries = asEntries([target, sibling, unrelated]);
-    const base = getPostCacheKey(entries, entries[0]!, []);
+    const base = keyOf(entries, entries[0]!, []);
 
     const edited = asEntries([
       createEntry("target", { digest: "d-target-2", tags: ["React"] }),
       sibling,
       unrelated,
     ]);
-    expect(getPostCacheKey(edited, edited[0]!, [])).not.toBe(base);
+    expect(keyOf(edited, edited[0]!, [])).not.toBe(base);
 
     const renamedSibling = asEntries([
       target,
       createEntry("sibling", { digest: "d-sibling", tags: ["React"], title: "renamed" }),
       unrelated,
     ]);
-    expect(getPostCacheKey(renamedSibling, renamedSibling[0]!, [])).not.toBe(base);
+    expect(keyOf(renamedSibling, renamedSibling[0]!, [])).not.toBe(base);
   });
 
   it("changes when a new layer appears but not when an unrelated post changes", async () => {
-    const { getPostCacheKey } = await loadModule();
+    const { keyOf } = await loadModule();
     const entries = asEntries([target, sibling, unrelated]);
-    const base = getPostCacheKey(entries, entries[0]!, []);
+    const base = keyOf(entries, entries[0]!, []);
 
     const withNewRelated = asEntries([
       target,
@@ -147,35 +154,34 @@ describe("getPostCacheKey", () => {
       unrelated,
       createEntry("newcomer", { digest: "d-new", tags: ["React"] }),
     ]);
-    expect(getPostCacheKey(withNewRelated, withNewRelated[0]!, [])).not.toBe(base);
+    expect(keyOf(withNewRelated, withNewRelated[0]!, [])).not.toBe(base);
 
     const unrelatedEdited = asEntries([
       target,
       sibling,
       createEntry("unrelated", { digest: "d-unrelated-2", category: "Life", title: "renamed" }),
     ]);
-    expect(getPostCacheKey(unrelatedEdited, unrelatedEdited[0]!, [])).toBe(base);
+    expect(keyOf(unrelatedEdited, unrelatedEdited[0]!, [])).toBe(base);
   });
 
   it("ignores body-only edits of a layer's post", async () => {
-    const { getPostCacheKey } = await loadModule();
+    const { keyOf } = await loadModule();
     const entries = asEntries([target, sibling]);
-    const base = getPostCacheKey(entries, entries[0]!, []);
+    const base = keyOf(entries, entries[0]!, []);
 
     const siblingBodyEdited = asEntries([
       target,
       createEntry("sibling", { digest: "d-sibling-2", tags: ["React"] }),
     ]);
-    expect(getPostCacheKey(siblingBodyEdited, siblingBodyEdited[0]!, [])).toBe(base);
+    expect(keyOf(siblingBodyEdited, siblingBodyEdited[0]!, [])).toBe(base);
   });
 
   it("changes when another post gains a link to the entry, not on its other body edits", async () => {
-    const { getPostCacheKey } = await loadModule();
+    const { keyOf } = await loadModule();
     const later = createEntry("later", { digest: "d-later", tags: ["React"] });
     const entries = asEntries([target, sibling, later]);
-    const base = getPostCacheKey(entries, entries[0]!, []);
+    const base = keyOf(entries, entries[0]!, []);
 
-    // The link turns "sibling" from a similar layer into one that cites the entry.
     const siblingLinksBack = asEntries([
       target,
       createEntry("sibling", {
@@ -185,7 +191,7 @@ describe("getPostCacheKey", () => {
       }),
       later,
     ]);
-    expect(getPostCacheKey(siblingLinksBack, siblingLinksBack[0]!, [])).not.toBe(base);
+    expect(keyOf(siblingLinksBack, siblingLinksBack[0]!, [])).not.toBe(base);
 
     const siblingLinksElsewhere = asEntries([
       target,
@@ -196,11 +202,11 @@ describe("getPostCacheKey", () => {
       }),
       later,
     ]);
-    expect(getPostCacheKey(siblingLinksElsewhere, siblingLinksElsewhere[0]!, [])).toBe(base);
+    expect(keyOf(siblingLinksElsewhere, siblingLinksElsewhere[0]!, [])).toBe(base);
   });
 
   it("changes when the entry's body links to a similar post, which then becomes a cited layer", async () => {
-    const { getPostCacheKey } = await loadModule();
+    const { keyOf } = await loadModule();
     const entries = asEntries([target, sibling]);
     const linking = asEntries([
       createEntry("target", {
@@ -211,25 +217,23 @@ describe("getPostCacheKey", () => {
       sibling,
     ]);
 
-    expect(getPostCacheKey(linking, linking[0]!, [])).not.toBe(
-      getPostCacheKey(entries, entries[0]!, []),
-    );
+    expect(keyOf(linking, linking[0]!, [])).not.toBe(keyOf(entries, entries[0]!, []));
   });
 
   it("ignores a new post that ranks below the ones shown", async () => {
-    const { getPostCacheKey } = await loadModule();
+    const { keyOf } = await loadModule();
     const shown = ["s1", "s2", "s3", "s4", "s5"].map((id) =>
       createEntry(id, { digest: `d-${id}`, tags: ["React"] }),
     );
     const entries = asEntries([target, ...shown]);
-    const base = getPostCacheKey(entries, entries[0]!, []);
+    const base = keyOf(entries, entries[0]!, []);
 
     const withLowerRanked = asEntries([
       target,
       ...shown,
       createEntry("category-only", { digest: "d-category-only" }),
     ]);
-    expect(getPostCacheKey(withLowerRanked, withLowerRanked[0]!, [])).toBe(base);
+    expect(keyOf(withLowerRanked, withLowerRanked[0]!, [])).toBe(base);
 
     const withHigherRanked = asEntries([
       target,
@@ -240,44 +244,42 @@ describe("getPostCacheKey", () => {
         body: "[前回](/blog/posts/target)",
       }),
     ]);
-    expect(getPostCacheKey(withHigherRanked, withHigherRanked[0]!, [])).not.toBe(base);
+    expect(keyOf(withHigherRanked, withHigherRanked[0]!, [])).not.toBe(base);
   });
 
   it("changes when the sentence around a link to the entry is reworded", async () => {
-    const { getPostCacheKey } = await loadModule();
+    const { keyOf } = await loadModule();
     const entries = citing("続きは[前回の記事](/blog/posts/target)に書きました。");
-    const base = getPostCacheKey(entries, entries[0]!, []);
+    const base = keyOf(entries, entries[0]!, []);
 
     const reworded = citing("くわしい経緯は[前回の記事](/blog/posts/target)に書きました。");
-    expect(getPostCacheKey(reworded, reworded[0]!, [])).not.toBe(base);
+    expect(keyOf(reworded, reworded[0]!, [])).not.toBe(base);
 
     const editedElsewhere = citing(
       "続きは[前回の記事](/blog/posts/target)に書きました。\n\n別の段落を足しました。",
     );
-    expect(getPostCacheKey(editedElsewhere, editedElsewhere[0]!, [])).toBe(base);
+    expect(keyOf(editedElsewhere, editedElsewhere[0]!, [])).toBe(base);
   });
 
   it("changes when a layer's post grows into another size", async () => {
-    const { getPostCacheKey } = await loadModule();
-    const base = getPostCacheKey(sized(100), sized(100)[0]!, []);
+    const { keyOf } = await loadModule();
+    const base = keyOf(sized(100), sized(100)[0]!, []);
 
-    expect(getPostCacheKey(sized(200), sized(200)[0]!, [])).toBe(base);
-    expect(getPostCacheKey(sized(3000), sized(3000)[0]!, [])).not.toBe(base);
+    expect(keyOf(sized(200), sized(200)[0]!, [])).toBe(base);
+    expect(keyOf(sized(3000), sized(3000)[0]!, [])).not.toBe(base);
   });
 
   it("changes when what a link card to another own post renders changes", async () => {
-    const { getPostCacheKey } = await loadModule();
+    const { keyOf } = await loadModule();
     const entries = asEntries([target, sibling]);
     const card = { title: "linked", description: "body", icon: "icon.png", image: undefined };
-    const base = getPostCacheKey(entries, entries[0]!, [card]);
+    const base = keyOf(entries, entries[0]!, [card]);
 
-    expect(getPostCacheKey(entries, entries[0]!, [{ ...card }])).toBe(base);
-    expect(getPostCacheKey(entries, entries[0]!, [])).not.toBe(base);
-    expect(getPostCacheKey(entries, entries[0]!, [{ ...card, title: "renamed" }])).not.toBe(base);
+    expect(keyOf(entries, entries[0]!, [{ ...card }])).toBe(base);
+    expect(keyOf(entries, entries[0]!, [])).not.toBe(base);
+    expect(keyOf(entries, entries[0]!, [{ ...card, title: "renamed" }])).not.toBe(base);
     // The og:image of a post published in the same build only exists on the
     // deployed site from the next build on.
-    expect(getPostCacheKey(entries, entries[0]!, [{ ...card, image: { src: "og.png" } }])).not.toBe(
-      base,
-    );
+    expect(keyOf(entries, entries[0]!, [{ ...card, image: { src: "og.png" } }])).not.toBe(base);
   });
 });

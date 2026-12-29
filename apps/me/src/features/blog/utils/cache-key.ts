@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import type { GetStaticPathsItem } from "astro";
 import type { CollectionEntry } from "astro:content";
-import { selectStrata } from "#/features/blog/utils/strata";
+import type { Layer } from "#/features/blog/utils/strata";
 
 // Render inputs that every cached page reads outside of its props. The footer
 // prints the current year, so a page restored from the cache would keep last
@@ -17,28 +17,21 @@ export const toCacheKey = (value: unknown): string =>
     .digest("hex")
     .slice(0, 16);
 
-// The post page renders the entry and its strata, picked from the whole
-// collection, so both feed the key. The strata are keyed on exactly what they
-// display: `selectStrata` returns the rendered rows. Another post's body
-// reaches the key only where it changes a row: by gaining or losing a link to
-// this entry, by rewording the sentence around that link, or by growing into
-// another layer size; any other body edit elsewhere must not invalidate this
-// page.
 // `linkedPosts` is what the entry's link cards to other posts of this site
 // render (`getOwnPostMetadata`): that data lives outside the entry, so a cached
 // page would otherwise keep a stale card.
 // `digest` is set by the glob loader from the file contents; without one we
 // cannot prove the page is unchanged, so it is left uncached.
 export const getPostCacheKey = (
-  entries: CollectionEntry<"blog">[],
   entry: CollectionEntry<"blog">,
+  strata: readonly Layer[],
   linkedPosts: readonly unknown[],
 ): string | undefined => {
   if (entry.digest === undefined) {
     return undefined;
   }
 
-  return toCacheKey([entry.digest, selectStrata(entries, entry), linkedPosts]);
+  return toCacheKey([entry.digest, strata, linkedPosts]);
 };
 
 // `paginate()` has no cacheKey hook, so key each page on its full props. The
