@@ -8,11 +8,18 @@
 /memo /notes 301
 /legal/privacy-policy /privacy 301
 
-# Posts were /posts/p<hash> before they were /blog/posts/b<hash>. A placeholder
-# cannot stand for part of a segment, so only the two addresses Google still
-# requests are listed.
+# The blog index was /posts, and a post was /posts/p<hash> before it was
+# /blog/posts/b<hash>. A placeholder cannot stand for part of a segment, so
+# only the addresses something still points at are listed: the ones Google
+# requests or Search Console reports as 404, and the ones a note or a post
+# links to.
+/posts /blog 301
 /posts/p1rklfz /blog/posts/b1rklfz 301
 /posts/p128uug /blog/posts/b128uug 301
+/posts/p1ffkqq /blog/posts/b1ffkqq 301
+/posts/p1tnt9a /blog/posts/b1tnt9a 301
+/posts/p1zn5cl /blog/posts/b1zn5cl 301
+/posts/p1x6nt3 /blog/posts/b1x6nt3 301
 
 # /diary became /photos
 /diary/* /photos/:splat 301
