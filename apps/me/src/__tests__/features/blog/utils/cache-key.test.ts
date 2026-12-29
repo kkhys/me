@@ -4,6 +4,7 @@ type Entry = {
   id: string;
   collection: "blog";
   digest?: string;
+  body?: string;
   data: {
     title: string;
     emoji: string;
@@ -16,13 +17,17 @@ type Entry = {
 
 const createEntry = (
   id: string,
-  overrides: Partial<Entry["data"]> & { digest?: string | undefined } = {},
+  overrides: Partial<Entry["data"]> & {
+    digest?: string | undefined;
+    body?: string | undefined;
+  } = {},
 ): Entry => {
-  const { digest, ...data } = overrides;
+  const { digest, body, ...data } = overrides;
   return {
     id,
     collection: "blog",
     ...(digest !== undefined && { digest }),
+    ...(body !== undefined && { body }),
     data: {
       title: `title-${id}`,
       emoji: "📝",
@@ -158,6 +163,81 @@ describe("getPostCacheKey", () => {
       createEntry("sibling", { digest: "d-sibling-2", tags: ["React"] }),
     ]);
     expect(getPostCacheKey(siblingBodyEdited, siblingBodyEdited[0]!, [])).toBe(base);
+  });
+
+  it("changes when another post gains a link to the entry, not on its other body edits", async () => {
+    const { getPostCacheKey } = await loadModule();
+    const later = createEntry("later", { digest: "d-later", tags: ["React"] });
+    const entries = asEntries([target, sibling, later]);
+    const base = getPostCacheKey(entries, entries[0]!, []);
+
+    // "later" ties with "sibling" and sorts first by id; the link lifts
+    // "sibling" above it.
+    const siblingLinksBack = asEntries([
+      target,
+      createEntry("sibling", {
+        digest: "d-sibling-2",
+        tags: ["React"],
+        body: "[前回](/blog/posts/target)",
+      }),
+      later,
+    ]);
+    expect(getPostCacheKey(siblingLinksBack, siblingLinksBack[0]!, [])).not.toBe(base);
+
+    const siblingLinksElsewhere = asEntries([
+      target,
+      createEntry("sibling", {
+        digest: "d-sibling-3",
+        tags: ["React"],
+        body: "[別の記事](/blog/posts/unrelated)",
+      }),
+      later,
+    ]);
+    expect(getPostCacheKey(siblingLinksElsewhere, siblingLinksElsewhere[0]!, [])).toBe(base);
+  });
+
+  it("changes when the entry's body links to a related post, which then leaves the list", async () => {
+    const { getPostCacheKey } = await loadModule();
+    const entries = asEntries([target, sibling]);
+    const linking = asEntries([
+      createEntry("target", {
+        digest: "d-target",
+        tags: ["React"],
+        body: "https://example.com/blog/posts/sibling",
+      }),
+      sibling,
+    ]);
+
+    expect(getPostCacheKey(linking, linking[0]!, [])).not.toBe(
+      getPostCacheKey(entries, entries[0]!, []),
+    );
+  });
+
+  it("ignores a new post that ranks below the ones shown", async () => {
+    const { getPostCacheKey } = await loadModule();
+    const shown = ["s1", "s2", "s3", "s4", "s5"].map((id) =>
+      createEntry(id, { digest: `d-${id}`, tags: ["React"] }),
+    );
+    const entries = asEntries([target, ...shown]);
+    const base = getPostCacheKey(entries, entries[0]!, []);
+
+    const withLowerRanked = asEntries([
+      target,
+      ...shown,
+      createEntry("category-only", { digest: "d-category-only" }),
+    ]);
+    expect(getPostCacheKey(withLowerRanked, withLowerRanked[0]!, [])).toBe(base);
+
+    const withHigherRanked = asEntries([
+      target,
+      ...shown,
+      createEntry("links-back", {
+        digest: "d-links-back",
+        tags: ["React"],
+        body: "[前回](/blog/posts/target)",
+      }),
+    ]);
+    expect(getPostCacheKey(withHigherRanked, withHigherRanked[0]!, [])).not.toBe(base);
   });
 
   it("changes when what a link card to another own post renders changes", async () => {
