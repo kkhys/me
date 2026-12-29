@@ -94,7 +94,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         values: ["background-color: oklch(from var(--c-surface) l c h / 50%)"],
         evidence: [
           at("packages/ui/src/link-card.astro", 177),
-          at("apps/me/src/features/blog/components/ui/entry-list.astro", 103),
+          at("apps/me/src/features/blog/components/ui/entry-list.astro", 112),
           at("apps/me/src/features/notes/components/search-dialog.astro", 53),
           at("apps/trends/src/pages/archive.astro", 72),
         ],
@@ -195,7 +195,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         values: ["width: 0.625rem", "vertical-align: -0.05em"],
         evidence: [
           at("apps/me/src/features/things/components/thing-viewer.astro", 355),
-          at("apps/me/src/features/blog/components/ui/entry-list.astro", 136),
+          at("apps/me/src/features/blog/components/ui/entry-list.astro", 145),
         ],
       },
     ],
@@ -230,7 +230,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         detail: "日付・件数・ランク・年号・ページ番号。全アプリに分布。日付の書式は YYYY.MM.DD。",
         values: ["font-variant-numeric: tabular-nums", "YYYY.MM.DD"],
         evidence: [
-          at("apps/me/src/features/blog/components/ui/entry-list.astro", 123),
+          at("apps/me/src/features/blog/components/ui/entry-list.astro", 132),
           at("apps/me/src/features/notes/components/post-header.astro", 91),
           at("apps/trends/src/components/item-row.astro", 129),
           at("apps/me/src/features/art/components/art-figure.astro", 88),
@@ -254,7 +254,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         values: ["word-break: keep-all", "overflow-wrap: anywhere", "letter-spacing: 0.125em"],
         evidence: [
           at("packages/styles/base.css", 57),
-          at("apps/me/src/features/blog/components/ui/entry-list.astro", 36),
+          at("apps/me/src/features/blog/components/ui/entry-list.astro", 39),
           at("apps/trends/src/components/digest-hero.astro", 16),
           at("apps/me/src/lib/rehype-budoux.ts", 14),
           at("packages/styles/base.css", 72),
@@ -452,7 +452,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         values: ["outline-offset: calc(-1 * var(--ring-width))"],
         evidence: [
           at("packages/styles/base.css", 8),
-          at("apps/me/src/features/blog/components/ui/entry-list.astro", 107),
+          at("apps/me/src/features/blog/components/ui/entry-list.astro", 116),
           at("apps/me/src/features/notes/components/search-dialog.astro", 59),
           at("apps/trends/src/pages/archive.astro", 77),
         ],
@@ -637,7 +637,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
       {
         rule: "空状態は 1 行の日本語テキストだけ。イラストやアイコンは置かない",
         evidence: [
-          at("apps/me/src/features/blog/components/ui/entry-list.astro", 77),
+          at("apps/me/src/features/blog/components/ui/entry-list.astro", 86),
           at("apps/trends/src/components/service-card.astro", 31),
         ],
       },
