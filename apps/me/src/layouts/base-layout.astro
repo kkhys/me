@@ -108,3 +108,9 @@ const preconnectImageHost = imagesOnR2(process.env);
     }
   }
 </style>
+
+<script>
+  import { trackOutboundLinks } from "#/utils/outbound-link";
+
+  trackOutboundLinks();
+</script>

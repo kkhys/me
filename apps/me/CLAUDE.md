@@ -6,7 +6,7 @@ Personal blog (kkhys.me) with the short threaded notes under `/notes`, the artwo
 
 - `src/features/` — Self-contained feature modules (art, blog, notes, pages, photos, search, things)
 - `src/lib/` — remark/rehype plugins, API wrappers (`api/`), content loaders (`loaders/zenn.ts`), JSON-LD builders (`json-ld.ts`), Expressive Code options (`expressive-code.ts`), the photo OG image builder (`photo-og-image.ts`), the image host helpers (`image-host.ts`, see Image Host)
-- `src/utils/` — Pure helpers (date, hash, font-loader, base-url, extract-description, image-alt, image-zoom), plus `glide.ts`, the spring that carries a dragged gallery on after the mouse lets go (its frame loop is the one helper here that touches the DOM)
+- `src/utils/` — Pure helpers (date, hash, font-loader, base-url, extract-description, image-alt, image-zoom), plus `glide.ts`, the spring that carries a dragged gallery on after the mouse lets go, and `outbound-link.ts`, the document click listener that reports a click on a link to another origin as the `outbound` Umami event, with the hostname alone (the two helpers here that touch the DOM)
 - `src/content/` — Repo-side content: `pages/*.mdx` and `external-posts/data.yaml` (not part of the submodule)
 - `src/styles/` — Global CSS with light-dark() theme switching
 - `src/__tests__/` — Vitest unit tests mirroring source structure
