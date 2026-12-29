@@ -1,0 +1,99 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { trackRelatedView } from "#/features/blog/utils/related-view";
+
+class FakeIntersectionObserver {
+  static instances: FakeIntersectionObserver[] = [];
+  readonly observed = new Set<Element>();
+
+  constructor(readonly callback: IntersectionObserverCallback) {
+    FakeIntersectionObserver.instances.push(this);
+  }
+
+  observe(element: Element) {
+    this.observed.add(element);
+  }
+
+  unobserve(element: Element) {
+    this.observed.delete(element);
+  }
+
+  // Like the real observer, reports only the elements still observed.
+  notify(isIntersecting: boolean) {
+    if (this.observed.size === 0) return;
+    this.callback(
+      [...this.observed].map((target) => ({ isIntersecting, target }) as IntersectionObserverEntry),
+      this as unknown as IntersectionObserver,
+    );
+  }
+}
+
+const lastObserver = () => {
+  const observer = FakeIntersectionObserver.instances.at(-1);
+  if (!observer) throw new Error("no observer was created");
+  return observer;
+};
+
+const target = {} as Element;
+
+describe("trackRelatedView", () => {
+  const track = vi.fn<(event: string) => void>();
+
+  beforeEach(() => {
+    FakeIntersectionObserver.instances = [];
+    vi.stubGlobal("IntersectionObserver", FakeIntersectionObserver);
+    vi.stubGlobal("window", { umami: { track } });
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.clearAllMocks();
+  });
+
+  it("sends nothing while the related posts are outside the viewport", () => {
+    trackRelatedView(target);
+
+    lastObserver().notify(false);
+
+    expect(track).not.toHaveBeenCalled();
+  });
+
+  it("sends related-view once, however often the related posts come back into view", () => {
+    trackRelatedView(target);
+    const observer = lastObserver();
+
+    observer.notify(false);
+    observer.notify(true);
+    observer.notify(false);
+    observer.notify(true);
+
+    expect(track).toHaveBeenCalledExactlyOnceWith("related-view");
+    expect(observer.observed.size).toBe(0);
+  });
+
+  it("does not throw when the tracker is not loaded", () => {
+    vi.stubGlobal("window", {});
+    trackRelatedView(target);
+    const observer = lastObserver();
+
+    expect(() => observer.notify(true)).not.toThrow();
+    expect(observer.observed.size).toBe(0);
+  });
+
+  it("finds the related posts by their class", () => {
+    const querySelector = vi.fn<(selector: string) => Element | null>(() => target);
+    vi.stubGlobal("document", { querySelector });
+
+    trackRelatedView();
+
+    expect(querySelector).toHaveBeenCalledExactlyOnceWith(".related-posts");
+    expect(lastObserver().observed.has(target)).toBe(true);
+  });
+
+  it("observes nothing on a post without related posts", () => {
+    vi.stubGlobal("document", { querySelector: () => null });
+
+    trackRelatedView();
+
+    expect(FakeIntersectionObserver.instances).toHaveLength(0);
+  });
+});
