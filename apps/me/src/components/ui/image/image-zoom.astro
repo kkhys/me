@@ -109,11 +109,25 @@
     overflow: hidden;
   }
 
-  /* Room for the first and the last slide to reach the centre. */
+  /* Pinched in, a finger on the image has to move the page's visual viewport.
+     Neither scroller may hold that back: not by containing its overscroll,
+     nor, in a strip, by scrolling to the next image. */
+  .image-zoom[data-pinched],
+  .image-zoom[data-pinched] .image-zoom-track {
+    overscroll-behavior: auto;
+  }
+
+  .image-zoom[data-pinched] .image-zoom-track {
+    overflow: hidden;
+  }
+
+  /* Room for the first and the last slide to reach the centre. Firefox leaves
+     a box without a height out of the scrollable area, hence the stretch. */
   .image-zoom-track::before,
   .image-zoom-track::after {
     content: "";
     flex: none;
+    align-self: stretch;
     width: 50%;
   }
 
@@ -363,7 +377,8 @@
   // the file that size calls for.
   const measure = ({ trigger, thumb }: Slide, stage: DOMRect) => {
     const candidates = parseSrcset(trigger.dataset.zoomSrcset ?? "");
-    const from = thumb.getBoundingClientRect();
+    const loaded = thumb.getBoundingClientRect();
+    const from = loaded.width > 0 && loaded.height > 0 ? loaded : trigger.getBoundingClientRect();
     const size = zoomedSize({
       thumb: from,
       // No candidates means a vector, which has no pixels to run out of.
@@ -520,6 +535,11 @@
 
   const onResize = () => layout(false);
 
+  // A pinch resizes the visual viewport only; the window stays as it is.
+  const onPinch = () => {
+    viewer?.dialog.toggleAttribute("data-pinched", (window.visualViewport?.scale ?? 1) > 1);
+  };
+
   const createStep = (direction: -1 | 1) => {
     const step = document.createElement("button");
     step.type = "button";
@@ -655,6 +675,7 @@
       halt();
       delete track.dataset.dragging;
       window.removeEventListener("resize", onResize);
+      window.visualViewport?.removeEventListener("resize", onPinch);
     });
 
     dialog.append(close, track, bar);
@@ -703,6 +724,8 @@
 
     viewer.dialog.showModal();
     layout(true);
+    onPinch();
     window.addEventListener("resize", onResize);
+    window.visualViewport?.addEventListener("resize", onPinch);
   });
 </script>
