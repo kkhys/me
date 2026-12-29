@@ -689,8 +689,10 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         ],
       },
       {
-        rule: "Umami は websiteId と domains を対で渡す。イベント名は kebab-case、計測対象はナビと検索だけ",
-        values: ["data-umami-event", "data-umami-event-label"],
+        rule: "Umami は websiteId と domains を対で渡す。イベント名は kebab-case、プロパティは data-umami-event-* で渡す",
+        detail:
+          "計測対象はナビ、検索、記事内の導線、外部リンク。検索語のような自由入力は送らない。",
+        values: ["data-umami-event", "data-umami-event-*"],
         evidence: [
           at("apps/me/src/layouts/base-layout.astro", 35),
           at("apps/me/src/components/ui/site-nav.astro", 19),
