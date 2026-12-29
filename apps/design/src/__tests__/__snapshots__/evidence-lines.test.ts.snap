@@ -161,6 +161,9 @@ exports[`cited source lines > still say what they said when they were cited 1`] 
     "popovertarget={menuId}",
     "transition:",
   ],
+  "apps/me/src/features/blog/components/ui/post-strata.astro": [
+    "<span class="sr-only">{year}.</span>",
+  ],
   "apps/me/src/features/blog/components/ui/site-icon.astro": [
     ".site-icon {",
   ],
