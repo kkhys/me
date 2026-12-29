@@ -1,4 +1,5 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { getCollection } from "astro:content";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { GET, getStaticPaths } from "#/pages/[id].[format]";
 
 const stillEntry = {
@@ -31,6 +32,10 @@ describe("[id].[format].ts API Route", () => {
     vi.clearAllMocks();
   });
 
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
   describe("getStaticPaths", () => {
     it("should generate one path per entry with format derived from animated flag", async () => {
       const paths = await getStaticPaths();
@@ -46,6 +51,19 @@ describe("[id].[format].ts API Route", () => {
           }),
         ]),
       );
+    });
+
+    it("should fail a build that has no entries", async () => {
+      vi.stubEnv("PROD", true);
+      vi.mocked(getCollection).mockResolvedValueOnce([]);
+
+      await expect(getStaticPaths()).rejects.toThrow("No lgtm entries to build");
+    });
+
+    it("should let the dev server run without entries", async () => {
+      vi.mocked(getCollection).mockResolvedValueOnce([]);
+
+      await expect(getStaticPaths()).resolves.toEqual([]);
     });
   });
 
