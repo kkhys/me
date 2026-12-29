@@ -1,4 +1,5 @@
 ---
+import Budoux from "@kkhys/ui/budoux.astro";
 import SEO from "#/components/seo/seo.astro";
 import SiteBrand from "#/components/ui/site-brand.astro";
 import NotFoundArt from "#/features/pages/components/not-found-art.astro";
@@ -9,5 +10,13 @@ import BaseLayout from "#/layouts/base-layout.astro";
   <SEO title="見つかりませんでした" noindex slot="seo" />
   <SiteBrand />
   <h1 class="page-title">404</h1>
+  <Budoux>
+    <div class="prose">
+      <p>
+        ページが見つかりませんでした。<a href="/blog">ブログの一覧</a>か<a href="/">ホーム</a>
+        からお探しください。
+      </p>
+    </div>
+  </Budoux>
   <NotFoundArt />
 </BaseLayout>
