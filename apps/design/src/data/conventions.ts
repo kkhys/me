@@ -172,10 +172,11 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         detail: "noreferrer は noopener を含意するので、rel はこの一語で足りる。",
         values: ['target="_blank" rel="noreferrer"'],
         evidence: [
-          at("packages/ui/src/site-footer.astro", 28),
           at("apps/me/src/features/blog/components/link-handler.astro", 23),
           at("apps/trends/src/components/item-row.astro", 38),
         ],
+        deviation:
+          "自分のサイトどうし(kkhys.me と *.kkhys.me)のリンクは rel=noopener。noreferrer だと referrer が空になり、着地側の Umami に流入元が残らない(packages/ui/src/site-footer.astro:28、apps/me/src/features/pages/components/site-list.astro:24、apps/trends/src/pages/about.astro:78)。",
       },
       {
         rule: "visited 色を変えるのは prose 本文だけ",
@@ -209,7 +210,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         evidence: [
           at("packages/styles/base.css", 47),
           at("packages/styles/base.css", 76),
-          at("apps/me/src/layouts/blog-layout.astro", 115),
+          at("apps/me/src/layouts/blog-layout.astro", 116),
           at("apps/trends/src/components/item-row.astro", 37),
         ],
       },
@@ -317,7 +318,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         rule: "右サイドバー(目次)は 1280px 以上でのみ fixed で出す",
         values: ["position: fixed", "top: 13rem", "right: 2rem"],
         evidence: [
-          at("apps/me/src/layouts/blog-layout.astro", 167),
+          at("apps/me/src/layouts/blog-layout.astro", 168),
           at("apps/trends/src/components/digest-view.astro", 88),
           at("apps/me/src/features/blog/components/ui/toc.astro", 40),
         ],
@@ -328,7 +329,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
           "margin / padding / gap でトークンと一致する値は var(--space-*) で書く。0.125rem や 2.5rem のようにトークンのない値だけ生 rem。",
         values: ["--space-1: 0.25rem", "--space-3: 0.75rem", "--space-8: 2rem", "--space-12: 3rem"],
         evidence: [
-          at("apps/me/src/layouts/blog-layout.astro", 286),
+          at("apps/me/src/layouts/blog-layout.astro", 287),
           at("apps/me/src/features/notes/components/thread-post.astro", 265),
         ],
       },
@@ -497,7 +498,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         evidence: [
           at("apps/me/src/components/ui/site-nav.astro", 135),
           at("apps/me/src/features/blog/components/ui/pagination.astro", 198),
-          at("apps/me/src/layouts/blog-layout.astro", 215),
+          at("apps/me/src/layouts/blog-layout.astro", 216),
         ],
       },
       {
