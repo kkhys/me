@@ -18,8 +18,9 @@ const { entries, class: className, showDate = false, umamiEvent, ...rest } = Ast
 
 {entries.length ? (
   <div class:list={["entry-list", className]} {...rest}>
-    {entries.map((entry) => {
+    {entries.map((entry, index) => {
       const publishedAtString = convertDateToString(entry.publishedAt);
+      const position = umamiEvent ? index + 1 : undefined;
 
       if (entry.type === "external") {
         return (
@@ -30,6 +31,8 @@ const { entries, class: className, showDate = false, umamiEvent, ...rest } = Ast
             rel="noreferrer"
             data-astro-prefetch="false"
             data-umami-event={umamiEvent}
+            data-umami-event-position={position}
+            data-umami-event-target={umamiEvent ? new URL(entry.url).host : undefined}
           >
             <div class="entry-left">
               <SiteIcon siteName={entry.siteName} />
@@ -51,7 +54,13 @@ const { entries, class: className, showDate = false, umamiEvent, ...rest } = Ast
       }
 
       return (
-        <a href={`/blog/posts/${entry.id}`} class="entry-item" data-umami-event={umamiEvent}>
+        <a
+          href={`/blog/posts/${entry.id}`}
+          class="entry-item"
+          data-umami-event={umamiEvent}
+          data-umami-event-position={position}
+          data-umami-event-target={umamiEvent ? entry.id : undefined}
+        >
           <div class="entry-left">
             <EmojiEyeCatch emoji={entry.emoji} size="sm" isColored class="entry-emoji" />
             <Budoux>

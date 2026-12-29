@@ -94,7 +94,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         values: ["background-color: oklch(from var(--c-surface) l c h / 50%)"],
         evidence: [
           at("packages/ui/src/link-card.astro", 177),
-          at("apps/me/src/features/blog/components/ui/entry-list.astro", 103),
+          at("apps/me/src/features/blog/components/ui/entry-list.astro", 112),
           at("apps/me/src/features/notes/components/search-dialog.astro", 53),
           at("apps/trends/src/pages/archive.astro", 72),
         ],
@@ -172,10 +172,11 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         detail: "noreferrer は noopener を含意するので、rel はこの一語で足りる。",
         values: ['target="_blank" rel="noreferrer"'],
         evidence: [
-          at("packages/ui/src/site-footer.astro", 28),
           at("apps/me/src/features/blog/components/link-handler.astro", 23),
           at("apps/trends/src/components/item-row.astro", 38),
         ],
+        deviation:
+          "自分のサイトどうし(kkhys.me と *.kkhys.me)のリンクは rel=noopener。noreferrer だと referrer が空になり、着地側の Umami に流入元が残らない(packages/ui/src/site-footer.astro:28、apps/me/src/features/pages/components/site-list.astro:24、apps/trends/src/pages/about.astro:78)。",
       },
       {
         rule: "visited 色を変えるのは prose 本文だけ",
@@ -194,7 +195,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         values: ["width: 0.625rem", "vertical-align: -0.05em"],
         evidence: [
           at("apps/me/src/features/things/components/thing-viewer.astro", 355),
-          at("apps/me/src/features/blog/components/ui/entry-list.astro", 136),
+          at("apps/me/src/features/blog/components/ui/entry-list.astro", 145),
         ],
       },
     ],
@@ -209,7 +210,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         evidence: [
           at("packages/styles/base.css", 47),
           at("packages/styles/base.css", 76),
-          at("apps/me/src/layouts/blog-layout.astro", 115),
+          at("apps/me/src/layouts/blog-layout.astro", 116),
           at("apps/trends/src/components/item-row.astro", 37),
         ],
       },
@@ -229,7 +230,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         detail: "日付・件数・ランク・年号・ページ番号。全アプリに分布。日付の書式は YYYY.MM.DD。",
         values: ["font-variant-numeric: tabular-nums", "YYYY.MM.DD"],
         evidence: [
-          at("apps/me/src/features/blog/components/ui/entry-list.astro", 123),
+          at("apps/me/src/features/blog/components/ui/entry-list.astro", 132),
           at("apps/me/src/features/notes/components/post-header.astro", 91),
           at("apps/trends/src/components/item-row.astro", 129),
           at("apps/me/src/features/art/components/art-figure.astro", 88),
@@ -253,7 +254,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         values: ["word-break: keep-all", "overflow-wrap: anywhere", "letter-spacing: 0.125em"],
         evidence: [
           at("packages/styles/base.css", 57),
-          at("apps/me/src/features/blog/components/ui/entry-list.astro", 36),
+          at("apps/me/src/features/blog/components/ui/entry-list.astro", 39),
           at("apps/trends/src/components/digest-hero.astro", 16),
           at("apps/me/src/lib/rehype-budoux.ts", 14),
           at("packages/styles/base.css", 72),
@@ -317,7 +318,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         rule: "右サイドバー(目次)は 1280px 以上でのみ fixed で出す",
         values: ["position: fixed", "top: 13rem", "right: 2rem"],
         evidence: [
-          at("apps/me/src/layouts/blog-layout.astro", 167),
+          at("apps/me/src/layouts/blog-layout.astro", 168),
           at("apps/trends/src/components/digest-view.astro", 88),
           at("apps/me/src/features/blog/components/ui/toc.astro", 40),
         ],
@@ -328,7 +329,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
           "margin / padding / gap でトークンと一致する値は var(--space-*) で書く。0.125rem や 2.5rem のようにトークンのない値だけ生 rem。",
         values: ["--space-1: 0.25rem", "--space-3: 0.75rem", "--space-8: 2rem", "--space-12: 3rem"],
         evidence: [
-          at("apps/me/src/layouts/blog-layout.astro", 286),
+          at("apps/me/src/layouts/blog-layout.astro", 287),
           at("apps/me/src/features/notes/components/thread-post.astro", 265),
         ],
       },
@@ -451,7 +452,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         values: ["outline-offset: calc(-1 * var(--ring-width))"],
         evidence: [
           at("packages/styles/base.css", 8),
-          at("apps/me/src/features/blog/components/ui/entry-list.astro", 107),
+          at("apps/me/src/features/blog/components/ui/entry-list.astro", 116),
           at("apps/me/src/features/notes/components/search-dialog.astro", 59),
           at("apps/trends/src/pages/archive.astro", 77),
         ],
@@ -499,7 +500,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         evidence: [
           at("apps/me/src/components/ui/site-nav.astro", 135),
           at("apps/me/src/features/blog/components/ui/pagination.astro", 198),
-          at("apps/me/src/layouts/blog-layout.astro", 215),
+          at("apps/me/src/layouts/blog-layout.astro", 216),
         ],
       },
       {
@@ -638,7 +639,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
       {
         rule: "空状態は 1 行の日本語テキストだけ。イラストやアイコンは置かない",
         evidence: [
-          at("apps/me/src/features/blog/components/ui/entry-list.astro", 77),
+          at("apps/me/src/features/blog/components/ui/entry-list.astro", 86),
           at("apps/trends/src/components/service-card.astro", 31),
         ],
       },
@@ -690,8 +691,10 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         ],
       },
       {
-        rule: "Umami は websiteId と domains を対で渡す。イベント名は kebab-case、計測対象はナビと検索だけ",
-        values: ["data-umami-event", "data-umami-event-label"],
+        rule: "Umami は websiteId と domains を対で渡す。イベント名は kebab-case、プロパティは data-umami-event-* で渡す",
+        detail:
+          "計測対象はナビ、検索、記事内の導線、外部リンク。検索語のような自由入力は送らない。",
+        values: ["data-umami-event", "data-umami-event-*"],
         evidence: [
           at("apps/me/src/layouts/base-layout.astro", 35),
           at("apps/me/src/components/ui/site-nav.astro", 19),

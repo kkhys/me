@@ -15,6 +15,9 @@ render it.
   non-production hostnames (e.g. `*.pages.dev` previews).
   `data-exclude-search="true"` strips query strings from tracked URLs, so
   a search dialog's `?q=` never reaches the dashboard.
+  `data-exclude-hash="true"` strips the fragment the same way, so a visit
+  that lands on or jumps to a heading anchor (`/blog/posts/x#h1`) counts
+  under the page's own path instead of a separate row.
 - Website IDs are public (they ship in the served HTML), so apps hardcode
   them at the call site in their root layout.
 
