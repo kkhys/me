@@ -68,9 +68,9 @@ describe("own-post", () => {
     });
   });
 
-  describe("getLinkedPostIds", () => {
+  describe("getCardPostIds", () => {
     it("collects post URLs that stand alone on a line, once each", async () => {
-      const { getLinkedPostIds } = await loadModule();
+      const { getCardPostIds } = await loadModule();
       const body = [
         "前回の記事です。",
         "",
@@ -84,7 +84,46 @@ describe("own-post", () => {
         "https://other.example/blog/posts/b1foreign",
       ].join("\n");
 
-      expect(getLinkedPostIds(body)).toEqual(["b1linked", "b1other"]);
+      expect(getCardPostIds(body)).toEqual(["b1linked", "b1other"]);
+    });
+  });
+
+  describe("getLinkedPostIds", () => {
+    it("collects cards and root-relative inline links, once each", async () => {
+      const { getLinkedPostIds } = await loadModule();
+      const body = [
+        `${SITE}/blog/posts/b1card`,
+        "",
+        "[前回](/blog/posts/b1inline)と[その節](/blog/posts/b1anchor#h1abc)、",
+        '[末尾のスラッシュ](/blog/posts/b1slash/)、[タイトル付き](/blog/posts/b1title "題")です。',
+        "",
+        "[カードと同じ記事](/blog/posts/b1card)も[もう一度](/blog/posts/b1inline)書きます。",
+      ].join("\n");
+
+      expect(getLinkedPostIds(body)).toEqual([
+        "b1card",
+        "b1inline",
+        "b1anchor",
+        "b1slash",
+        "b1title",
+      ]);
+    });
+
+    it("ignores other pages, deeper paths and other sites", async () => {
+      const { getLinkedPostIds } = await loadModule();
+      const body = [
+        "[一覧](/blog/posts)と[タグ](/blog/tags/react)、[深いパス](/blog/posts/b1deep/extra)、",
+        "[他のサイト](https://other.example/blog/posts/b1foreign)、文中の /blog/posts/b1bare です。",
+      ].join("\n");
+
+      expect(getLinkedPostIds(body)).toEqual([]);
+    });
+
+    it("answers a body it has seen from memory", async () => {
+      const { getLinkedPostIds } = await loadModule();
+      const body = "[前回](/blog/posts/b1inline)";
+
+      expect(getLinkedPostIds(body)).toBe(getLinkedPostIds(body));
     });
   });
 
