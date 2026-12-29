@@ -13,7 +13,13 @@ const { tags, class: className, ...rest } = Astro.props;
 
 <div class:list={["tag-cloud", className]} {...rest}>
   {tags.map(({ slug, label, emojiSvg }) => (
-    <a href={`/blog/tags/${slug}`} class="tag">
+    <a
+      href={`/blog/tags/${slug}`}
+      class="tag"
+      data-umami-event="content-link"
+      data-umami-event-kind="tag"
+      data-umami-event-target={slug}
+    >
       <div set:html={emojiSvg} class="tag-emoji" />
       <p class="tag-label">{label}</p>
     </a>
