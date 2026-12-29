@@ -28,7 +28,17 @@ const isNoteLink = isLinkCard && !!extractNoteId(href);
     </span>
   </a>
 ) : (
-  <a href={href} {...rest}>
+  <a
+    href={href}
+    {...(href.startsWith("/") && {
+      // Site paths only: the tracker holds a same-tab navigation until the
+      // event is sent, which would delay a jump within the page (footnotes).
+      "data-umami-event": "content-link",
+      "data-umami-event-kind": "inline",
+      "data-umami-event-target": href,
+    })}
+    {...rest}
+  >
     <slot />
   </a>
 )}
