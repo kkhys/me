@@ -22,9 +22,10 @@ search icon in `src/dialog.astro`).
   onto the first row added; an IntersectionObserver over the scroller
   presses it when it comes within 100px of view, so scrolling alone grows
   the list and the button is the fallback and the visible end), keyboard
-  handling (⌘K / Ctrl+K, arrows over the rows and then the button, Escape,
-  IME composition), invoker and light-dismiss fallbacks on a `<dialog>`
-  element you already hold;
+  handling (⌘K / Ctrl+K, arrows over the rows and then the button, Enter for
+  the first result of the query as typed, Escape, IME composition), closing
+  on a result within the current page, invoker and light-dismiss fallbacks
+  on a `<dialog>` element you already hold;
   `mountSearchDialog(id, options)` looks the dialog up by id and calls it
   (logs and returns `undefined` on a miss). The app supplies
   `renderResult(fragment, template)` and, optionally, `searchOptions()`
@@ -83,4 +84,5 @@ pages. design has no `features/` dir: the dialog is
 `src/components/search-dialog.astro`, config lives in `src/utils/search.ts`,
 and the wrapper is `src/integrations/verify-pagefind-index.ts` over
 `src/utils/pagefind-index.ts` (`isDocPage`). `vitest run` covers runner /
-loader / keyboard / excerpt / query / sub-result / verify-index.
+loader / keyboard / excerpt / query / sub-result / verify-index, and the
+dialog's Enter and result clicks on a stand-in for the DOM.
