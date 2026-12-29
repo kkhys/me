@@ -96,6 +96,14 @@ describe("getPostCacheKey", () => {
   const sibling = createEntry("sibling", { digest: "d-sibling", tags: ["React"] });
   const unrelated = createEntry("unrelated", { digest: "d-unrelated", category: "Life" });
 
+  const citing = (body: string) =>
+    asEntries([target, createEntry("sibling", { digest: "d-sibling", tags: ["React"], body })]);
+  const sized = (length: number) =>
+    asEntries([
+      target,
+      createEntry("sibling", { digest: "d-sibling", tags: ["React"], body: "あ".repeat(length) }),
+    ]);
+
   it("returns undefined when the entry has no digest", async () => {
     const { getPostCacheKey } = await loadModule();
     const noDigest = createEntry("no-digest");
@@ -112,7 +120,7 @@ describe("getPostCacheKey", () => {
     );
   });
 
-  it("changes when the entry body or a related post's displayed data changes", async () => {
+  it("changes when the entry body or what a layer displays changes", async () => {
     const { getPostCacheKey } = await loadModule();
     const entries = asEntries([target, sibling, unrelated]);
     const base = getPostCacheKey(entries, entries[0]!, []);
@@ -132,7 +140,7 @@ describe("getPostCacheKey", () => {
     expect(getPostCacheKey(renamedSibling, renamedSibling[0]!, [])).not.toBe(base);
   });
 
-  it("changes when a new related post appears but not when an unrelated post changes", async () => {
+  it("changes when a new layer appears but not when an unrelated post changes", async () => {
     const { getPostCacheKey } = await loadModule();
     const entries = asEntries([target, sibling, unrelated]);
     const base = getPostCacheKey(entries, entries[0]!, []);
@@ -153,7 +161,7 @@ describe("getPostCacheKey", () => {
     expect(getPostCacheKey(unrelatedEdited, unrelatedEdited[0]!, [])).toBe(base);
   });
 
-  it("ignores body-only edits of a related post", async () => {
+  it("ignores body-only edits of a layer's post", async () => {
     const { getPostCacheKey } = await loadModule();
     const entries = asEntries([target, sibling]);
     const base = getPostCacheKey(entries, entries[0]!, []);
@@ -171,8 +179,7 @@ describe("getPostCacheKey", () => {
     const entries = asEntries([target, sibling, later]);
     const base = getPostCacheKey(entries, entries[0]!, []);
 
-    // "later" ties with "sibling" and sorts first by id; the link lifts
-    // "sibling" above it.
+    // The link turns "sibling" from a similar layer into one that cites the entry.
     const siblingLinksBack = asEntries([
       target,
       createEntry("sibling", {
@@ -196,7 +203,7 @@ describe("getPostCacheKey", () => {
     expect(getPostCacheKey(siblingLinksElsewhere, siblingLinksElsewhere[0]!, [])).toBe(base);
   });
 
-  it("changes when the entry's body links to a related post, which then leaves the list", async () => {
+  it("changes when the entry's body links to a similar post, which then becomes a cited layer", async () => {
     const { getPostCacheKey } = await loadModule();
     const entries = asEntries([target, sibling]);
     const linking = asEntries([
@@ -238,6 +245,28 @@ describe("getPostCacheKey", () => {
       }),
     ]);
     expect(getPostCacheKey(withHigherRanked, withHigherRanked[0]!, [])).not.toBe(base);
+  });
+
+  it("changes when the sentence around a link to the entry is reworded", async () => {
+    const { getPostCacheKey } = await loadModule();
+    const entries = citing("続きは[前回の記事](/blog/posts/target)に書きました。");
+    const base = getPostCacheKey(entries, entries[0]!, []);
+
+    const reworded = citing("くわしい経緯は[前回の記事](/blog/posts/target)に書きました。");
+    expect(getPostCacheKey(reworded, reworded[0]!, [])).not.toBe(base);
+
+    const editedElsewhere = citing(
+      "続きは[前回の記事](/blog/posts/target)に書きました。\n\n別の段落を足しました。",
+    );
+    expect(getPostCacheKey(editedElsewhere, editedElsewhere[0]!, [])).toBe(base);
+  });
+
+  it("changes when a layer's post grows into another size", async () => {
+    const { getPostCacheKey } = await loadModule();
+    const base = getPostCacheKey(sized(100), sized(100)[0]!, []);
+
+    expect(getPostCacheKey(sized(200), sized(200)[0]!, [])).toBe(base);
+    expect(getPostCacheKey(sized(3000), sized(3000)[0]!, [])).not.toBe(base);
   });
 
   it("changes when what a link card to another own post renders changes", async () => {
