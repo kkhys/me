@@ -4,6 +4,9 @@ import { CONTENT_TYPES, formatForEntry, LgtmImage } from "#/components/lgtm-imag
 
 export const getStaticPaths = async () => {
   const lgtmEntries = await getCollection("lgtm");
+  if (import.meta.env.PROD && lgtmEntries.length === 0) {
+    throw new Error("No lgtm entries to build: initialize the lgtm-content submodule");
+  }
 
   return lgtmEntries.map((entry) => ({
     params: { id: entry.id, format: formatForEntry(entry) },

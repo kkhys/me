@@ -260,8 +260,9 @@ recovery step. Never checkout, stash, or force anything:
 1. `git -C $REPO ls-files apps/trends/package.json` prints a path
    (repo exists and contains the trends app)
 2. `git -C $REPO rev-parse --abbrev-ref HEAD` prints `main`
-3. `git -C $REPO status --porcelain -- apps/trends/src/content/runs` is
-   empty (dirt elsewhere in the repo is fine — only this file gets committed)
+3. `git -C $REPO status --porcelain -- apps/trends packages package.json pnpm-lock.yaml pnpm-workspace.yaml`
+   is empty (the deploy builds the working tree, so an uncommitted change to
+   any of these would go live with the digest; dirt elsewhere is fine)
 4. `git -C $REPO pull --ff-only` succeeds
 
 Write `$REPO/apps/trends/src/content/runs/<date>.json` in this shape:
