@@ -531,7 +531,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         evidence: [
           at("packages/styles/components.css", 5),
           at("packages/ui/src/site-header.astro", 101),
-          at("apps/me/src/features/search/components/search-button.astro", 27),
+          at("apps/me/src/features/search/components/search-button.astro", 28),
         ],
       },
       {
@@ -573,7 +573,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         evidence: [
           at("packages/ui/src/site-header.astro", 40),
           at("packages/styles/components.css", 51),
-          at("apps/me/src/features/search/components/search-button.astro", 51),
+          at("apps/me/src/features/search/components/search-button.astro", 52),
         ],
       },
       {
@@ -607,8 +607,8 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         evidence: [
           at("packages/search/src/dialog.astro", 51),
           at("packages/search/src/runner.ts", 175),
-          at("packages/search/src/dialog-setup.ts", 111),
-          at("packages/search/src/dialog-setup.ts", 137),
+          at("packages/search/src/dialog-setup.ts", 113),
+          at("packages/search/src/dialog-setup.ts", 139),
         ],
       },
       {

@@ -29,7 +29,10 @@ search icon in `src/dialog.astro`).
   `mountSearchDialog(id, options)` looks the dialog up by id and calls it
   (logs and returns `undefined` on a miss). The app supplies
   `renderResult(fragment, template)` and, optionally, `searchOptions()`
-  for filters; it gets back `{ input, runSearch, openDialog }`.
+  for filters and `onShortcutOpen()`, called when ⌘K / Ctrl+K opens the
+  dialog (not when it closes it) — me counts those opens with it, since
+  the package itself knows nothing about analytics; it gets back
+  `{ input, runSearch, openDialog }`.
   `requireElement` / `isHTMLElement` / `renderExcerpt` are exported for
   renderers. All four apps use `mountSearchDialog`.
 - `loader` — `loadPagefind(bundlePath, options)`: imports
@@ -70,7 +73,9 @@ search icon in `src/dialog.astro`).
 App-local pieces: me and trends keep them in `src/features/search/` —
 `config.ts` (dialog id, bundle path, meta keys, `pageSize`), `utils/meta.ts`
 (data-pagefind-* attribute builders), me's `buildSearchOptions` (category
-filter), the result-row markup + CSS, and the `verify-index.ts` wrapper
+filter) and `utils/track.ts` (the Umami `search-open` event of a shortcut
+open, shared by both of me's dialogs), the result-row markup + CSS, and
+the `verify-index.ts` wrapper
 that names the indexable pages (me: `/blog/posts/*.html` and
 `/notes/posts/*.html`; trends: `/<YYYY-MM-DD>.html`). me's second dialog,
 the note one, keeps its own config, meta builders and result row in
