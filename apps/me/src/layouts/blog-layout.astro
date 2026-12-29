@@ -13,7 +13,8 @@ import TagCloud from "#/features/blog/components/ui/tag-cloud.astro";
 import Toc from "#/features/blog/components/ui/toc.astro";
 import { getCategoryByTitle } from "#/features/blog/config/category";
 import { tags as allTags } from "#/features/blog/config/tag";
-import { getRelatedPosts, toListEntries } from "#/features/blog/utils/entry";
+import { toListEntries } from "#/features/blog/utils/entry";
+import { getRelatedPosts } from "#/features/blog/utils/related";
 import {
   buildBodyMeta,
   buildCategoryFilter,
@@ -67,7 +68,7 @@ const allTagCloudItems = await Promise.all(
 
 const tagCloudItems = allTagCloudItems.filter(({ title: tagTitle }) => tags?.includes(tagTitle));
 
-const relatedPosts = await getRelatedPosts({ id, category, tags });
+const relatedPosts = await getRelatedPosts(id);
 
 const seoImage = `${BASE_URL}/api/og/${id}.png`;
 
@@ -307,3 +308,9 @@ const pagefindCategoryFilter = buildCategoryFilter(category);
     line-height: 1.75;
   }
 </style>
+
+<script>
+  import { trackRelatedView } from "#/features/blog/utils/related-view";
+
+  trackRelatedView();
+</script>
