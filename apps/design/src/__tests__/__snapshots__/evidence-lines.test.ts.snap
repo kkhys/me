@@ -47,6 +47,7 @@ exports[`cited source lines > still say what they said when they were cited 1`] 
   ],
   "apps/lgtm/src/pages/[...page].astro": [
     ".lgtm-item:has(.lgtm-link:active) {",
+    ".lgtm-item:has(.lgtm-link:focus-visible) {",
     "loading="lazy"",
     "return { entry, format, blurSrc: await blurDataUri(sourcePathForEntry(entry)) };",
     "transition: filter 250ms ease-in-out;",

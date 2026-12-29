@@ -60,7 +60,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
           at("packages/ui/src/link-card.astro", 265),
           at("apps/me/src/components/ui/image/image.astro", 177),
           at("packages/ui/src/blur-image.astro", 100),
-          at("apps/lgtm/src/pages/[...page].astro", 221),
+          at("apps/lgtm/src/pages/[...page].astro", 227),
         ],
       },
       {
@@ -456,6 +456,8 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
           at("apps/me/src/features/notes/components/search-dialog.astro", 59),
           at("apps/trends/src/pages/archive.astro", 77),
         ],
+        deviation:
+          "lgtm の一覧は、内側に描いたリングが filter 付きの画像の下に隠れるので、リンクではなくタイルが外側に描く(apps/lgtm/src/pages/[...page].astro:154)。",
       },
       {
         rule: "スクロールバーはページ 8px、内側スクローラ 3px + --c-sub。Firefox は @supports で分岐",
