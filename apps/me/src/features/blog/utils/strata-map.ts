@@ -32,6 +32,7 @@ type Island = {
   push: number;
   fade: number;
   spread: number;
+  shoulder: number;
 };
 
 export const STRATA_MAP_SIZE = 692;
@@ -59,17 +60,16 @@ export const STRATA_MAP_COLORS = {
 const CENTER = STRATA_MAP_SIZE / 2;
 const PITH_RADIUS = 84;
 const BARK_RADIUS = 292;
+const BARK_INSET = 2.5;
 const TAU = 2 * Math.PI;
 
-// A fixed seed keeps the drawing identical from one build to the next.
 const SEED = 20_200_518;
 const WAVE_AMPLITUDES = [0.05, 0.034, 0.02, 0.011, 0.006];
 
 const RING_WIDTH_MIN = 12;
 const RING_WIDTH_SPAN = 26;
 const GRAIN_GAP = 4;
-// Above 1 the grain bunches toward the end of a year, as latewood does.
-const GRAIN_BUNCHING = 0.72;
+const YEAR_END_BIAS = 0.72;
 
 const STONE_GAP = 8;
 const STONE_OFFSETS = [0, 8.5, -8.5, 17, -17];
@@ -77,25 +77,33 @@ const STONE_ANGLE_STEP = 0.03;
 const ISLAND_LINK = 10.5;
 const ISLAND_MIN_STONES = 8;
 
+const ROUTE_STEP = 5;
+const ROUTE_MIN_STEPS = 6;
+const LANE_GAP = 2.8;
+const LANE_BUDGET = 18;
+const LANE_FULL_STEPS = 14;
+const LANE_SWELL_SHAPE = 0.6;
+
 const RIPPLE_RADII = [9, 13.5, 18];
 const RIPPLE_CLEARING = 20.5;
 const BADGE_RADIUS = 8.5;
 const BADGE_CLEARING = 10.5;
-const BADGE_GAP = 17.5;
-const BADGE_FROM_CURRENT = 27;
+const NARROW_WIDTH = 480;
+const NARROW_BADGE_SCALE = 1.6;
+const BADGE_GAP = 2 * BADGE_RADIUS * NARROW_BADGE_SCALE + 0.5;
+const BADGE_MARGIN = BADGE_RADIUS * NARROW_BADGE_SCALE + 1;
+const BADGE_FROM_CURRENT = 32;
 const BADGE_FROM_STONE = 12;
 const BADGE_STEP = 7;
+const BADGE_REACHES = Array.from({ length: 12 }, (_, ring) => BADGE_GAP + ring * BADGE_STEP);
 const BADGE_TURNS = [0, 0.7, -0.7, 1.4, -1.4, 2.2, -2.2, Math.PI];
-const LANE_GAP = 2.8;
-const LANE_BUDGET = 18;
+const CROWDED_COST = STRATA_MAP_SIZE;
 
 const round = (value: number) => String(Math.round(value * 10) / 10);
 
 const tenths = (value: number) => Math.round(value * 10);
 
-// Relative steps between rounded points: a third shorter than absolute
-// coordinates, and the rounding never adds up along the line.
-const toPath = (points: readonly Point[]) =>
+const toRelativePath = (points: readonly Point[]) =>
   points
     .map(([x, y], index) => {
       const [fromX, fromY] = points[index - 1] ?? [0, 0];
@@ -105,6 +113,13 @@ const toPath = (points: readonly Point[]) =>
       return `${index ? "l" : "M"}${dx}${dy < 0 ? "" : " "}${dy}`;
     })
     .join("");
+
+const smoothstep = (progress: number) => progress * progress * (3 - 2 * progress);
+
+const towardYearEnd = (fraction: number) => fraction ** YEAR_END_BIAS;
+
+const insideFrame = (value: number) =>
+  Math.min(STRATA_MAP_SIZE - BADGE_MARGIN, Math.max(BADGE_MARGIN, value));
 
 const pointAt = (angle: number, reach: number): Point => [
   CENTER + reach * Math.cos(angle),
@@ -151,12 +166,90 @@ const svg = (content: string) =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${STRATA_MAP_SIZE} ${STRATA_MAP_SIZE}">${content}</svg>`;
 
 const BASE_STYLE = style(
-  ".disc{fill:var(--surface);fill-opacity:.4}.ring,.grain{fill:none;stroke:var(--sub)}.ring{stroke-width:.8;stroke-opacity:.55}.grain{stroke-width:.45;stroke-opacity:.24}.bark{stroke-width:1.1;stroke-opacity:.8}.pebble{fill:var(--sub);stroke:var(--bg);paint-order:stroke}text{fill:var(--sub)}.year{font-size:9px;stroke:var(--bg);stroke-width:4px;paint-order:stroke}@media(max-width:480px){text{font-size:15px}.year{font-size:13px}}",
+  `.disc{fill:var(--surface);fill-opacity:.4}.ring,.grain{fill:none;stroke:var(--sub)}.ring{stroke-width:.8;stroke-opacity:.55}.grain{stroke-width:.45;stroke-opacity:.24}.bark{stroke-width:1.1;stroke-opacity:.8}.pebble{fill:var(--sub);stroke:var(--bg);paint-order:stroke}text{fill:var(--sub)}.year{font-size:9px;stroke:var(--bg);stroke-width:4px;paint-order:stroke}@media(max-width:${NARROW_WIDTH}px){text{font-size:18px}.year{font-size:14px}}`,
 );
 
 const OVERLAY_STYLE = style(
-  ".clearing{fill:var(--bg)}.ripple,.edge,.lead{fill:none}.ripple{stroke:var(--sub);stroke-width:.7;stroke-opacity:.8}.edge{stroke:var(--text);stroke-width:1.15;stroke-linecap:round}.edge.in{stroke-width:1.5;stroke-dasharray:.01 4}.lead{stroke:var(--sub);stroke-width:.5}.stone{fill:var(--text)}.current{fill:var(--link)}.badge circle{fill:var(--text);stroke:var(--bg);stroke-width:1.5}.badge text{fill:var(--bg);font-weight:600}.badge.similar circle{fill:var(--bg);stroke:var(--sub);stroke-width:1}.badge.similar text{fill:var(--sub)}@media(max-width:480px){.badge{transform:scale(1.6)}}",
+  `.clearing{fill:var(--bg)}.ripple,.edge,.lead{fill:none}.ripple{stroke:var(--sub);stroke-width:.7;stroke-opacity:.8}.edge{stroke:var(--text);stroke-width:1.15;stroke-linecap:round}.edge.in{stroke-width:1.5;stroke-dasharray:.01 4}.lead{stroke:var(--sub);stroke-width:.5}.stone{fill:var(--text)}.current{fill:var(--link)}.badge circle{fill:var(--text);stroke:var(--bg);stroke-width:1.5}.badge text{fill:var(--bg);font-weight:600}.badge.similar circle{fill:var(--bg);stroke:var(--sub);stroke-width:1}.badge.similar text{fill:var(--sub)}@media(max-width:${NARROW_WIDTH}px){.badge{transform:scale(${NARROW_BADGE_SCALE})}}`,
 );
+
+const groupNeighbours = (stones: readonly Stone[]) =>
+  stones.reduce<Stone[][]>((groups, stone) => {
+    const touches = (group: Stone[]) =>
+      group.some((other) => distance(other, stone.x, stone.y) < ISLAND_LINK);
+
+    return [
+      ...groups.filter((group) => !touches(group)),
+      [stone, ...groups.filter((group) => touches(group)).flat()],
+    ];
+  }, []);
+
+const nudgeOf = ({ x, y, angle, reach, size }: Stone): Island => {
+  const push = size + 1.2;
+
+  return { x, y, angle, reach, push, fade: push * 2.6, spread: push * 4.2, shoulder: 2 };
+};
+
+const islandOf = (group: readonly Stone[]): Island => {
+  const x = group.reduce((sum, stone) => sum + stone.x, 0) / group.length;
+  const y = group.reduce((sum, stone) => sum + stone.y, 0) / group.length;
+  const angle = Math.atan2(y - CENTER, x - CENTER);
+  const across = group.map((stone) =>
+    Math.abs((stone.x - x) * Math.cos(angle) + (stone.y - y) * Math.sin(angle)),
+  );
+  const along = group.map((stone) =>
+    Math.abs((stone.y - y) * Math.cos(angle) - (stone.x - x) * Math.sin(angle)),
+  );
+  const push = Math.max(...across) + 5;
+
+  return {
+    x,
+    y,
+    angle,
+    reach: Math.hypot(x - CENTER, y - CENTER),
+    push,
+    fade: push * 2.4,
+    spread: (Math.max(...along) + 8) * 1.15,
+    shoulder: 4,
+  };
+};
+
+type Marked = { number: number; kind: MapMark["kind"]; stone: Stone };
+
+type Spot = { mark: Marked; x: number; y: number };
+
+const placeBadges = (current: Stone, marked: readonly Marked[]): Spot[] => {
+  const spots: Spot[] = [];
+  const isFree = (stone: Stone, x: number, y: number) =>
+    spots.every((spot) => distance(spot, x, y) >= BADGE_GAP) &&
+    distance(current, x, y) >= BADGE_FROM_CURRENT &&
+    marked.every(
+      (other) => other.stone === stone || distance(other.stone, x, y) >= BADGE_FROM_STONE,
+    );
+
+  for (const mark of marked) {
+    if (isFree(mark.stone, mark.stone.x, mark.stone.y)) {
+      spots.push({ mark, x: mark.stone.x, y: mark.stone.y });
+    }
+  }
+  for (const mark of marked.filter((candidate) => spots.every((spot) => spot.mark !== candidate))) {
+    const { stone } = mark;
+    const outward = Math.atan2(stone.y - CENTER, stone.x - CENTER);
+    const cost = (candidate: { x: number; y: number; reach: number }) =>
+      (isFree(stone, candidate.x, candidate.y) ? 0 : CROWDED_COST) + candidate.reach;
+    const { x, y } = BADGE_REACHES.flatMap((reach) =>
+      BADGE_TURNS.map((turn) => ({
+        x: insideFrame(stone.x + reach * Math.cos(outward + turn)),
+        y: insideFrame(stone.y + reach * Math.sin(outward + turn)),
+        reach,
+      })),
+    ).reduce((best, candidate) => (cost(candidate) < cost(best) ? candidate : best));
+
+    spots.push({ mark, x, y });
+  }
+
+  return spots;
+};
 
 export const toMapPosts = (entries: readonly CollectionEntry<"blog">[]): MapPost[] => {
   const ids = new Set(entries.map(({ id }) => id));
@@ -179,6 +272,12 @@ export const toMapMarks = (layers: readonly Layer[]): MapMark[] =>
     .map(({ id, kind }, index) => ({ id, kind, number: index + 1 }));
 
 export const createStrataMap = (posts: readonly MapPost[]): StrataMap => {
+  if (posts.length === 0) {
+    const empty = svg("");
+
+    return { base: empty, overlay: () => empty };
+  }
+
   const years = posts.map(({ publishedAt }) => publishedAt.getFullYear());
   const firstYear = Math.min(...years);
   const yearCount = Math.max(...years) - firstYear + 1;
@@ -205,8 +304,6 @@ export const createStrataMap = (posts: readonly MapPost[]): StrataMap => {
     breath: random() * TAU,
   }));
 
-  // Every ring bends with the same low waves, so the lines sway together and
-  // never cross.
   const reachAt = (angle: number, time: number) =>
     baseReach(time) *
     (1 +
@@ -223,7 +320,7 @@ export const createStrataMap = (posts: readonly MapPost[]): StrataMap => {
   const settle = (post: MapPost): Stone => {
     const time = post.publishedAt.getFullYear() - firstYear + yearProgress(post.publishedAt);
 
-    for (let shift = 0; ; shift += STONE_ANGLE_STEP) {
+    for (let shift = 0; shift < TAU; shift += STONE_ANGLE_STEP) {
       for (const offset of STONE_OFFSETS) {
         const angle = (time % 1) * TAU - Math.PI / 2 + shift;
         const reach = reachAt(angle, time) + offset;
@@ -236,6 +333,8 @@ export const createStrataMap = (posts: readonly MapPost[]): StrataMap => {
         }
       }
     }
+
+    throw new Error(`No room on the map for post "${post.id}"`);
   };
   for (const post of posts.toSorted((a, b) => sortKey(a).localeCompare(sortKey(b)))) {
     stones.push(settle(post));
@@ -250,74 +349,34 @@ export const createStrataMap = (posts: readonly MapPost[]): StrataMap => {
     return stone;
   };
 
-  // A burst of posts reads as one island that the grain flows around; lone
-  // stones only nudge the lines next to them.
-  const groups = stones.reduce<Stone[][]>((found, stone) => {
-    const touches = (group: Stone[]) =>
-      group.some((other) => distance(other, stone.x, stone.y) < ISLAND_LINK);
-
-    return [
-      ...found.filter((group) => !touches(group)),
-      [stone, ...found.filter((group) => touches(group)).flat()],
-    ];
-  }, []);
-  const islands = groups.flatMap((group): Island[] => {
-    if (group.length < ISLAND_MIN_STONES) {
-      return group.map(({ x, y, angle, reach, size }) => {
-        const push = size + 1.2;
-
-        return { x, y, angle, reach, push, fade: push * 2.6, spread: push * 4.2 };
-      });
-    }
-
-    const x = group.reduce((sum, stone) => sum + stone.x, 0) / group.length;
-    const y = group.reduce((sum, stone) => sum + stone.y, 0) / group.length;
-    const angle = Math.atan2(y - CENTER, x - CENTER);
-    const across = group.map((stone) =>
-      Math.abs((stone.x - x) * Math.cos(angle) + (stone.y - y) * Math.sin(angle)),
-    );
-    const along = group.map((stone) =>
-      Math.abs((stone.y - y) * Math.cos(angle) - (stone.x - x) * Math.sin(angle)),
-    );
-    const push = Math.max(...across) + 5;
-
-    return [
-      {
-        x,
-        y,
-        angle,
-        reach: Math.hypot(x - CENTER, y - CENTER),
-        push,
-        fade: push * 2.4,
-        spread: (Math.max(...along) + 5) * 1.15,
-      },
-    ];
-  });
+  const islands = groupNeighbours(stones).flatMap((group) =>
+    group.length < ISLAND_MIN_STONES ? group.map((stone) => nudgeOf(stone)) : [islandOf(group)],
+  );
 
   const ringPath = (time: number) => {
     const near = islands
       .map((island) => ({ island, gap: reachAt(island.angle, time) - island.reach }))
-      .filter(({ island, gap }) => Math.abs(gap) < island.fade * 6);
+      .filter(({ island, gap }) => Math.abs(gap) < island.fade * 6)
+      .map(({ island, gap }) => ({ island, side: Math.sign(gap) }));
     const steps = Math.round(110 + baseReach(time));
 
-    return `${toPath(
+    return `${toRelativePath(
       Array.from({ length: steps }, (_, index) => {
         const angle = (index / steps) * TAU;
         const [x, y] = pointAt(angle, reachAt(angle, time));
         const parted = near.reduce(
-          (reach, { island, gap }) => {
+          (reach, { island, side }) => {
             const dx = x - island.x;
             const dy = y - island.y;
             const across = Math.abs(dx * Math.cos(angle) + dy * Math.sin(angle));
-            const along = dy * Math.cos(angle) - dx * Math.sin(angle);
+            const along = Math.abs(dy * Math.cos(angle) - dx * Math.sin(angle));
 
-            // The side is fixed per line, so a line never jumps across a stone.
             return (
               reach +
               island.push *
-                Math.sign(gap) *
+                side *
                 Math.exp(-across / island.fade) *
-                Math.exp(-((along / island.spread) ** 2))
+                Math.exp(-((along / island.spread) ** island.shoulder))
             );
           },
           reachAt(angle, time),
@@ -331,22 +390,23 @@ export const createStrataMap = (posts: readonly MapPost[]): StrataMap => {
   const route = (from: Stone, to: Stone, lane: number): Point[] => {
     const turn = ((((to.angle - from.angle + 3 * Math.PI) % TAU) + TAU) % TAU) - Math.PI;
     const length = (Math.abs(turn) * (from.reach + to.reach)) / 2 + Math.abs(to.reach - from.reach);
-    const steps = Math.max(6, Math.ceil(length / 5));
-    const swell = lane * Math.min(1, steps / 14);
+    const steps = Math.max(ROUTE_MIN_STEPS, Math.ceil(length / ROUTE_STEP));
+    const swell = lane * Math.min(1, steps / LANE_FULL_STEPS);
 
-    // The line follows the rings while it turns and crosses them gently, so a
-    // link travels through the months between its two posts.
     return Array.from({ length: steps + 1 }, (_, index) => {
       const progress = index / steps;
-      const ease = progress * progress * (3 - 2 * progress);
+      const across = smoothstep(progress);
       const angle = from.angle + turn * progress;
       const reach =
-        reachAt(angle, from.time + (to.time - from.time) * ease) +
-        from.offset * (1 - ease) +
-        to.offset * ease;
-      const inside = Math.max(reach, reachAt(angle, yearCount) - 2.5);
+        reachAt(angle, from.time + (to.time - from.time) * across) +
+        from.offset * (1 - across) +
+        to.offset * across;
+      const underBark = Math.max(reach, reachAt(angle, yearCount) - BARK_INSET);
 
-      return pointAt(angle, Math.min(reach + swell * Math.sin(Math.PI * progress) ** 0.6, inside));
+      return pointAt(
+        angle,
+        Math.min(reach + swell * Math.sin(Math.PI * progress) ** LANE_SWELL_SHAPE, underBark),
+      );
     });
   };
 
@@ -357,7 +417,7 @@ export const createStrataMap = (posts: readonly MapPost[]): StrataMap => {
       return Array.from({ length: lines }, (__, line) =>
         line === 0
           ? `<path class="ring" d="${ringPath(year)}"/>`
-          : `<path class="grain" d="${ringPath(year + (line / lines) ** GRAIN_BUNCHING)}"/>`,
+          : `<path class="grain" d="${ringPath(year + towardYearEnd(line / lines))}"/>`,
       );
     })
     .join("");
@@ -399,52 +459,16 @@ export const createStrataMap = (posts: readonly MapPost[]): StrataMap => {
         const lane = (index - (linked.length - 1) / 2) * laneGap;
 
         return kind === "citedBy"
-          ? `<path class="edge in" d="${toPath(route(stone, current, lane))}"/>`
-          : `<path class="edge" d="${toPath(route(current, stone, lane))}"/>`;
+          ? `<path class="edge in" d="${toRelativePath(route(stone, current, lane))}"/>`
+          : `<path class="edge" d="${toRelativePath(route(current, stone, lane))}"/>`;
       })
       .join("");
 
-    type Marked = (typeof marked)[number];
-    const spots: { mark: Marked; x: number; y: number }[] = [];
-    const isFree = (stone: Stone, x: number, y: number) =>
-      spots.every((spot) => distance(spot, x, y) >= BADGE_GAP) &&
-      distance(current, x, y) >= BADGE_FROM_CURRENT &&
-      marked.every(
-        (other) => other.stone === stone || distance(other.stone, x, y) >= BADGE_FROM_STONE,
-      );
-    // A badge sits on its stone; only one that would overlap another moves
-    // out, to the nearest free place around the stone.
-    const findSpot = (stone: Stone): Point => {
-      const outward = Math.atan2(stone.y - CENTER, stone.x - CENTER);
-
-      for (let reach = BADGE_GAP; ; reach += BADGE_STEP) {
-        for (const turn of BADGE_TURNS) {
-          const x = stone.x + reach * Math.cos(outward + turn);
-          const y = stone.y + reach * Math.sin(outward + turn);
-
-          if (isFree(stone, x, y)) {
-            return [x, y];
-          }
-        }
-      }
-    };
-    for (const mark of marked) {
-      if (isFree(mark.stone, mark.stone.x, mark.stone.y)) {
-        spots.push({ mark, x: mark.stone.x, y: mark.stone.y });
-      }
-    }
-    for (const mark of marked.filter((candidate) =>
-      spots.every((spot) => spot.mark !== candidate),
-    )) {
-      const [x, y] = findSpot(mark.stone);
-      spots.push({ mark, x, y });
-    }
-
-    const badges = spots.map(({ mark: { kind, number, stone }, x, y }) => {
+    const badges = placeBadges(current, marked).map(({ mark: { kind, number, stone }, x, y }) => {
       const moved = distance(stone, x, y);
       const lead =
         moved > BADGE_RADIUS
-          ? `<path class="lead" d="${toPath([
+          ? `<path class="lead" d="${toRelativePath([
               [stone.x, stone.y],
               [
                 x - ((x - stone.x) / moved) * BADGE_RADIUS,

@@ -16,8 +16,6 @@ const post = (id: string, publishedAt: string, degree = 0): MapPost => ({
 
 const day = (date: number) => String(date).padStart(2, "0");
 
-// Ten posts on consecutive days: more stones than fit side by side, so they
-// stack into one island.
 const burst = Array.from({ length: 10 }, (_, index) =>
   post(`burst-${index}`, `2020-06-${day(index + 1)}`, 9),
 );
@@ -58,6 +56,35 @@ const entry = (id: string, body?: string) => ({
   data: { publishedAt: new Date("2025-01-01") },
 });
 
+const CENTER = 346;
+const TAU = 2 * Math.PI;
+
+const linesOf = (svg: string) =>
+  [...svg.matchAll(/class="(?:ring|grain|ring bark)" d="([^"]+)"/gu)].map((match) =>
+    pathPoints(match[1]!),
+  );
+
+const reachOf = ([x, y]: number[]) => Math.hypot(x! - CENTER, y! - CENTER);
+
+// A line's points are evenly spaced by angle, starting at angle 0.
+const reachAtAngle = (line: number[][], angle: number) => {
+  const position = (angle / TAU) * line.length;
+  const before = line[Math.floor(position) % line.length]!;
+  const after = line[Math.ceil(position) % line.length]!;
+
+  return reachOf(before) + (reachOf(after) - reachOf(before)) * (position % 1);
+};
+
+const read = (file: string) =>
+  readFileSync(new URL(`../../../../../../../packages/styles/${file}`, import.meta.url), "utf8");
+
+const paletteValue = (palette: string, name: string) => {
+  const raw = new RegExp(`--uchu-${name}-raw: ([^;]+);`, "u").exec(palette);
+  const direct = new RegExp(`--uchu-${name}: oklch\\(([^)]+)\\);`, "u").exec(palette);
+
+  return `oklch(${(raw ?? direct)![1]})`;
+};
+
 const mark = (id: string, number: number, kind: MapMark["kind"]): MapMark => ({ id, number, kind });
 
 describe("strata-map", () => {
@@ -86,9 +113,51 @@ describe("strata-map", () => {
 
     it("draws a larger pebble for a post with more links", async () => {
       const { createStrataMap } = await loadModule();
-      const sizes = pebblesOf(createStrataMap(posts).base).map(([, , size]) => size!);
+      const [linked, unlinked] = pebblesOf(
+        createStrataMap([post("linked", "2021-03-10", 9), post("unlinked", "2021-09-10")]).base,
+      );
 
-      expect(Math.max(...sizes)).toBeGreaterThan(Math.min(...sizes));
+      expect(linked![2]).toBeGreaterThan(unlinked![2]!);
+    });
+
+    it("never lets two lines cross", async () => {
+      const { createStrataMap } = await loadModule();
+      const lines = linesOf(createStrataMap(posts).base);
+
+      for (const [index, outer] of lines.slice(1).entries()) {
+        for (const [step, point] of outer.entries()) {
+          expect(reachOf(point)).toBeGreaterThan(
+            reachAtAngle(lines[index]!, (step / outer.length) * TAU),
+          );
+        }
+      }
+    });
+
+    it("runs no line over a stone, alone or in a burst", async () => {
+      const { createStrataMap } = await loadModule();
+      const { base } = createStrataMap(posts);
+      const pebbles = pebblesOf(base);
+
+      for (const [x, y] of linesOf(base).flat()) {
+        for (const [stoneX, stoneY, size] of pebbles) {
+          expect(Math.hypot(x! - stoneX!, y! - stoneY!)).toBeGreaterThan(size!);
+        }
+      }
+    });
+
+    it("draws nothing when there are no posts", async () => {
+      const { createStrataMap } = await loadModule();
+      const map = createStrataMap([]);
+
+      expect(map.base).not.toContain("<path");
+      expect(map.overlay("any", [])).toBe(map.base);
+    });
+
+    it("refuses more posts on one day than a ring has room for", async () => {
+      const { createStrataMap } = await loadModule();
+      const crowd = Array.from({ length: 400 }, (_, index) => post(`crowd-${index}`, "2021-01-05"));
+
+      expect(() => createStrataMap(crowd)).toThrow("No room on the map");
     });
 
     it("labels every year from the first post to the last, and the twelve months", async () => {
@@ -200,8 +269,22 @@ describe("strata-map", () => {
       expect(overlay.match(/class="lead"/gu)!.length).toBeGreaterThan(0);
       for (const [index, [x, y]] of badges.entries()) {
         for (const [otherX, otherY] of badges.slice(index + 1)) {
-          expect(Math.hypot(x! - otherX!, y! - otherY!)).toBeGreaterThanOrEqual(17);
+          expect(Math.hypot(x! - otherX!, y! - otherY!)).toBeGreaterThanOrEqual(27);
         }
+      }
+    });
+
+    it("keeps every badge inside the picture, even on the outermost ring", async () => {
+      const { createStrataMap, STRATA_MAP_SIZE } = await loadModule();
+      const late = Array.from({ length: 12 }, (_, index) => post(`late-${index}`, "2023-12-30"));
+      const overlay = createStrataMap([...posts, ...late]).overlay(
+        "late-0",
+        late.slice(1).map(({ id }, index) => mark(id, index + 1, "cites")),
+      );
+
+      for (const [x, y] of numbersIn(overlay, /<g transform="translate\(([\d.]+) ([\d.]+)\)">/gu)) {
+        expect(Math.min(x!, y!)).toBeGreaterThanOrEqual(14);
+        expect(Math.max(x!, y!)).toBeLessThanOrEqual(STRATA_MAP_SIZE - 14);
       }
     });
 
@@ -254,19 +337,18 @@ describe("strata-map", () => {
   });
 
   describe("STRATA_MAP_COLORS", () => {
-    it("carries values that exist in the palette", async () => {
-      const { STRATA_MAP_COLORS } = await loadModule();
-      const palette = readFileSync(
-        new URL("../../../../../../../packages/styles/uchu.css", import.meta.url),
-        "utf8",
-      );
+    it.each(["bg", "text", "sub", "surface", "link"] as const)(
+      "carries the light and dark values of --c-%s",
+      async (name) => {
+        const { STRATA_MAP_COLORS } = await loadModule();
+        const token = new RegExp(
+          `--c-${name}: light-dark\\(var\\(--uchu-([\\w-]+)\\), var\\(--uchu-([\\w-]+)\\)\\)`,
+          "u",
+        ).exec(read("tokens.css"))!;
 
-      for (const color of [
-        ...Object.values(STRATA_MAP_COLORS.light),
-        ...Object.values(STRATA_MAP_COLORS.dark),
-      ]) {
-        expect(palette).toContain(color.slice("oklch(".length, -1));
-      }
-    });
+        expect(STRATA_MAP_COLORS.light[name]).toBe(paletteValue(read("uchu.css"), token[1]!));
+        expect(STRATA_MAP_COLORS.dark[name]).toBe(paletteValue(read("uchu.css"), token[2]!));
+      },
+    );
   });
 });
