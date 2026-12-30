@@ -161,9 +161,6 @@ exports[`cited source lines > still say what they said when they were cited 1`] 
     "popovertarget={menuId}",
     "transition:",
   ],
-  "apps/me/src/features/blog/components/ui/rings-help.astro": [
-    ".rings-help-button {",
-  ],
   "apps/me/src/features/blog/components/ui/site-icon.astro": [
     ".site-icon {",
   ],
@@ -180,9 +177,6 @@ exports[`cited source lines > still say what they said when they were cited 1`] 
     "<nav class="toc" aria-label="目次">",
     "box-shadow:",
     "overscroll-behavior: contain;",
-  ],
-  "apps/me/src/features/blog/utils/rings.ts": [
-    "const BASE_STYLE = style(",
   ],
   "apps/me/src/features/notes/components/avatar.astro": [
     ".avatar {",

@@ -8,12 +8,13 @@ import EmojiEyeCatch from "#/components/ui/emoji-eye-catch.astro";
 import SiteBrand from "#/components/ui/site-brand.astro";
 import Separator from "#/components/ui/separator.astro";
 import { me } from "#/config/site";
-import PostConnections from "#/features/blog/components/ui/post-connections.astro";
+import EntryList from "#/features/blog/components/ui/entry-list.astro";
 import TagCloud from "#/features/blog/components/ui/tag-cloud.astro";
 import Toc from "#/features/blog/components/ui/toc.astro";
 import { getCategoryByTitle } from "#/features/blog/config/category";
 import { tags as allTags } from "#/features/blog/config/tag";
-import type { Connection } from "#/features/blog/utils/connections";
+import { toListEntries } from "#/features/blog/utils/entry";
+import { getRelatedPosts } from "#/features/blog/utils/related";
 import {
   buildBodyMeta,
   buildCategoryFilter,
@@ -29,7 +30,6 @@ interface Props extends InferEntrySchema<"blog"> {
   publishedAtString: string;
   updatedAtString?: string | undefined;
   headings: MarkdownHeading[];
-  connections: Connection[];
 }
 
 const {
@@ -45,7 +45,6 @@ const {
   description,
   status,
   headings,
-  connections,
 } = Astro.props;
 
 const updatedInfo =
@@ -68,6 +67,8 @@ const allTagCloudItems = await Promise.all(
 );
 
 const tagCloudItems = allTagCloudItems.filter(({ title: tagTitle }) => tags?.includes(tagTitle));
+
+const relatedPosts = await getRelatedPosts(id);
 
 const seoImage = `${BASE_URL}/api/og/${id}.png`;
 
@@ -151,10 +152,13 @@ const pagefindCategoryFilter = buildCategoryFilter(category);
       <slot />
     </article>
     {tagCloudItems.length > 0 && <TagCloud tags={tagCloudItems} class="post-tags" />}
-    {connections.length > 0 && (
+    {relatedPosts.length > 0 && (
       <Fragment>
         <Separator class="post-separator" />
-        <PostConnections connections={connections} class="post-connections" />
+        <div class="related-posts">
+          <div class="related-posts-title">こちらもおすすめ</div>
+          <EntryList entries={toListEntries(relatedPosts)} umamiEvent="related-post" />
+        </div>
       </Fragment>
     )}
   </section>
@@ -292,7 +296,21 @@ const pagefindCategoryFilter = buildCategoryFilter(category);
     margin-top: var(--space-8);
   }
 
-  .post-connections {
+  .related-posts {
     margin-top: var(--space-8);
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .related-posts-title {
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-medium);
+    line-height: 1.75;
   }
 </style>
+
+<script>
+  import { trackRelatedView } from "#/features/blog/utils/related-view";
+
+  trackRelatedView();
+</script>

@@ -29,35 +29,20 @@ export const getCardPostIds = (body: string): string[] => [
 // a deeper path.
 const INLINE_POST_LINK = /(?<=\]\(\/blog\/posts\/)[a-z0-9]+(?=\/?[)#\s])/gu;
 
-const getInlinePostIds = (text: string): string[] => text.match(INLINE_POST_LINK) ?? [];
-
-const INLINE_LINK_TARGET = "](/blog/posts/";
-
-export const getInlineLinkText = (text: string, id: string): string | undefined => {
-  for (const match of text.matchAll(INLINE_POST_LINK)) {
-    if (match[0] !== id) continue;
-
-    const close = match.index - INLINE_LINK_TARGET.length;
-    return text.slice(text.lastIndexOf("[", close) + 1, close);
-  }
-
-  return undefined;
-};
-
 const linkedPostIds = new Map<string, readonly string[]>();
 
 /**
  * Slugs of every own post an MDX body links to: its cards, plus its inline
  * Markdown links, which the posts write root-relative.
  *
- * Memoised per body, because the connections of a post ask for the links of every
+ * Memoised per body, because related-post ranking asks for the links of every
  * post once per post page: unmemoised, that scan of the whole collection took
  * about 40 ms a page.
  */
 export const getLinkedPostIds = (body: string): readonly string[] => {
   let ids = linkedPostIds.get(body);
   if (!ids) {
-    ids = [...new Set([...getCardPostIds(body), ...getInlinePostIds(body)])];
+    ids = [...new Set([...getCardPostIds(body), ...(body.match(INLINE_POST_LINK) ?? [])])];
     linkedPostIds.set(body, ids);
   }
   return ids;
