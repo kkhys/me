@@ -19,7 +19,7 @@ const description = "これまでに書いた記事と、記事どうしのつ�
       <p class="rings-page-lead">{description}</p>
     </Budoux>
     <figure class="rings-page">
-      <div class="rings-page-map" data-rings-all>
+      <div class="rings-page-map" data-rings>
         <a href="/blog" class="rings-page-link">
           <img
             src="/blog/graph.svg"
@@ -134,16 +134,24 @@ const description = "これまでに書いた記事と、記事どうしのつ�
       }
     };
 
-    // A post page links here with its own id as the fragment: start on it.
+    // A fragment that names a post starts the map on it.
     pinned = svg.querySelector<SVGElement>(`a[href$="/${CSS.escape(location.hash.slice(1))}"]`)
       ?.dataset.n;
     light(pinned);
 
-    svg.addEventListener("pointerover", (event) => show(numberOf(event)));
+    // A touch must not preview: the card would slide under the finger and take
+    // the press that was meant to pin it.
+    let touching = false;
+    svg.addEventListener("pointerdown", (event) => {
+      touching = event.pointerType !== "mouse";
+    });
+    svg.addEventListener("pointerover", (event) => {
+      if (event.pointerType === "mouse") show(numberOf(event));
+    });
     card.addEventListener("pointerover", () => window.clearTimeout(leaving));
     map.addEventListener("pointerleave", () => show(undefined));
     svg.addEventListener("click", (event) => {
-      if ((event as PointerEvent).pointerType === "mouse") return;
+      if (!touching) return;
 
       event.preventDefault();
       const number = numberOf(event);
@@ -159,7 +167,7 @@ const description = "これまでに書いた記事と、記事どうしのつ�
     });
   };
 
-  const map = document.querySelector<HTMLElement>("[data-rings-all]");
+  const map = document.querySelector<HTMLElement>("[data-rings]");
   const image = map?.querySelector("img");
 
   if (map && image) {
@@ -215,13 +223,15 @@ const description = "これまでに書いた記事と、記事どうしのつ�
     line-height: var(--lh-sm);
     color: var(--c-prose-text);
     text-decoration: none;
+    visibility: hidden;
     opacity: 0;
     translate: 1.25rem calc(-50% - 4px);
     pointer-events: none;
     user-select: none;
     transition:
       opacity 0.2s,
-      translate 0.2s;
+      translate 0.2s,
+      visibility 0.2s;
   }
 
   .rings-page-map :global(.rings-page-card.is-left) {
@@ -229,6 +239,7 @@ const description = "これまでに書いた記事と、記事どうしのつ�
   }
 
   .rings-page-map :global(.rings-page-card.is-shown) {
+    visibility: visible;
     opacity: 1;
     translate: 1.25rem -50%;
     pointer-events: auto;
@@ -245,7 +256,9 @@ const description = "これまでに書いた記事と、記事どうしのつ�
     color: var(--c-sub);
   }
 
-  @container (width < 30rem) {
+  /* Below this width a card beside its post would leave the screen: it sits
+     under the post, or over it in the lower half. */
+  @container (width < 40rem) {
     .rings-page-map :global(.rings-page-card),
     .rings-page-map :global(.rings-page-card.is-left) {
       inset-inline-start: 50%;
@@ -253,12 +266,14 @@ const description = "これまでに書いた記事と、記事どうしのつ�
       translate: -50% 0.5rem;
     }
 
-    .rings-page-map :global(.rings-page-card.is-shown) {
+    .rings-page-map :global(.rings-page-card.is-shown),
+    .rings-page-map :global(.rings-page-card.is-left.is-shown) {
       translate: -50% 1rem;
     }
 
     .rings-page-map :global(.rings-page-card.is-low),
-    .rings-page-map :global(.rings-page-card.is-low.is-shown) {
+    .rings-page-map :global(.rings-page-card.is-low.is-shown),
+    .rings-page-map :global(.rings-page-card.is-left.is-low.is-shown) {
       translate: -50% calc(-100% - 1rem);
     }
   }

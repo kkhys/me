@@ -41,8 +41,8 @@ type Island = {
 
 export const RINGS_SIZE = 692;
 
-// The two files are drawn as <img>, which cannot read the page's custom
-// properties, so they carry the values of the tokens they stand for
+// The picture is first shown as an <img>, which cannot read the page's custom
+// properties, so it carries the values of the tokens it stands for
 // (tokens.css: --c-bg, --c-text, --c-sub).
 export const RINGS_COLORS = {
   light: {
@@ -183,7 +183,7 @@ const svg = (content: string) =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${RINGS_SIZE} ${RINGS_SIZE}">${content}</svg>`;
 
 const BASE_STYLE = style(
-  `.ring,.grain{fill:none;stroke:var(--sub)}.ring{stroke-width:.6;stroke-opacity:.34}.grain{stroke-width:.4;stroke-opacity:.12}.bark{stroke-width:.8;stroke-opacity:.5}.web{fill:none;stroke:var(--sub);stroke-width:.4;stroke-opacity:.3;transition:stroke-opacity .2s}a{cursor:pointer}a,a *{outline:none}.hit{fill:transparent}a .pebble{transition:stroke .2s}.dim .web{stroke-opacity:.1}.dim .web.on{stroke:var(--text);stroke-opacity:.9;stroke-width:.8;stroke-linecap:round;stroke-dasharray:2.5 3.5;animation:march 1.2s linear infinite}.dim .web.on.ba{animation-direction:reverse}.dim .web.on.both{stroke-dasharray:none;animation:none}@keyframes march{to{stroke-dashoffset:-6}}a.on .pebble{stroke:var(--text);stroke-width:1}.pebble{fill:var(--bg);stroke:var(--sub);stroke-width:.6}.halo{transform-box:fill-box;transform-origin:center;animation:twinkle var(--time) ease-in-out var(--from) infinite}.halo.pop{animation-name:pop}@keyframes twinkle{50%{opacity:.5}}@keyframes pop{0%,78%{opacity:.5;transform:scale(1)}88%{opacity:1;transform:scale(1.3)}100%{opacity:.5;transform:scale(1)}}text{fill:var(--sub);fill-opacity:.8}.year{font-size:9px;stroke:var(--bg);stroke-width:4px;paint-order:stroke}@media(max-width:${NARROW_WIDTH}px){text{font-size:14px}.year{font-size:13px}}`,
+  `.ring,.grain{fill:none;stroke:var(--sub)}.ring{stroke-width:.6;stroke-opacity:.34}.grain{stroke-width:.4;stroke-opacity:.12}.bark{stroke-width:.8;stroke-opacity:.5}.web{fill:none;stroke:var(--sub);stroke-width:.4;stroke-opacity:.3;transition:stroke-opacity .2s}a{cursor:pointer}a,a *{outline:none}.hit{fill:transparent}a .pebble{transition:stroke .2s}.dim .web{stroke-opacity:.1}.dim .web.on{stroke:var(--text);stroke-opacity:.9;stroke-width:.8;stroke-linecap:round;stroke-dasharray:2.5 3.5;animation:march 1.2s linear infinite}.dim .web.on.ba{animation-direction:reverse}.dim .web.on.both{stroke-dasharray:none;animation:none}@keyframes march{to{stroke-dashoffset:-6}}a.on .pebble{stroke:var(--text);stroke-width:1}.pebble{fill:var(--bg);stroke:var(--sub);stroke-width:.6}.halo{transform-box:fill-box;transform-origin:center;animation:twinkle var(--time) ease-in-out var(--from) infinite}.halo.pop{animation-name:pop}@keyframes twinkle{50%{opacity:.5}}@keyframes pop{0%,78%{opacity:.5;transform:scale(1)}88%{opacity:1;transform:scale(1.3)}100%{opacity:.5;transform:scale(1)}}text{fill:var(--sub);fill-opacity:.8;pointer-events:none}.year{font-size:9px;stroke:var(--bg);stroke-width:4px;paint-order:stroke}@media(max-width:${NARROW_WIDTH}px){text{font-size:14px}.year{font-size:13px}}`,
 );
 
 const haloGradient = (category: string) =>

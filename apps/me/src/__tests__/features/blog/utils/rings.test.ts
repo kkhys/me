@@ -94,7 +94,7 @@ describe("rings-map", () => {
     vi.resetModules();
   });
 
-  describe("base", () => {
+  describe("createRings", () => {
     it("draws the same picture for the same posts, whatever their order", async () => {
       const { createRings } = await loadModule();
 
