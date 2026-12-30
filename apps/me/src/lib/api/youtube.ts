@@ -24,6 +24,21 @@ export const parseLatestVideo = (xml: string): Video | undefined => {
   };
 };
 
+/**
+ * The 1280x720 thumbnail where YouTube made one, else the small one every
+ * video has: cropped to a square, that one is stretched on a dense screen.
+ * A check that cannot be made is no reason to lose the video.
+ */
+const sharpThumbnail = async ({ id, thumbnail }: Video): Promise<string> => {
+  const sharp = `https://i.ytimg.com/vi/${id}/hq720.jpg`;
+  try {
+    const { ok } = await fetch(sharp, { method: "HEAD", signal: AbortSignal.timeout(10_000) });
+    return ok ? sharp : thumbnail;
+  } catch {
+    return thumbnail;
+  }
+};
+
 const fetchLatestVideo = async (channelId: string): Promise<Video | undefined> => {
   try {
     const response = await fetch(
@@ -39,11 +54,7 @@ const fetchLatestVideo = async (channelId: string): Promise<Video | undefined> =
     const video = parseLatestVideo(await response.text());
     if (!video) return undefined;
 
-    // The small file is all every video has; cropped to a square it is
-    // stretched on a dense screen.
-    const sharp = `https://i.ytimg.com/vi/${video.id}/hq720.jpg`;
-    const { ok } = await fetch(sharp, { method: "HEAD", signal: AbortSignal.timeout(10_000) });
-    return ok ? { ...video, thumbnail: sharp } : video;
+    return { ...video, thumbnail: await sharpThumbnail(video) };
   } catch (error) {
     console.warn(`Failed to fetch the videos of ${channelId}:`, error);
     return undefined;

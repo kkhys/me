@@ -69,6 +69,17 @@ describe("getLatestVideo", () => {
     );
   });
 
+  it("keeps the video, with the small thumbnail, when the check cannot be made", async () => {
+    vi.mocked(fetch)
+      .mockResolvedValueOnce(feedResponse as Response)
+      .mockRejectedValueOnce(new Error("timeout"));
+
+    expect(await (await load())("UC1")).toMatchObject({
+      id: "abc",
+      thumbnail: "https://i.ytimg.com/vi/abc/mqdefault.jpg",
+    });
+  });
+
   it("returns undefined for a channel without videos", async () => {
     vi.mocked(fetch).mockResolvedValueOnce({
       ok: true,

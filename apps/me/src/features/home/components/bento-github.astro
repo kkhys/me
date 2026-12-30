@@ -15,27 +15,28 @@ const contributions = await getContributions(me.github.id);
           {contributions.weeks.flatMap((days) =>
             days.map((level) => <span class={`day day--${level}`} />),
           )}
-          <span class="meta">
-            <GithubIcon class="glyph" aria-hidden="true" />
-            <span class="title">{me.github.id}</span>
-            {contributions && (
-              <span class="total">
-                {contributions.total.toLocaleString("en-US")} contributions in the last year
-              </span>
-            )}
-          </span>
         </span>
       </span>
     )}
+    <span class="meta">
+      <GithubIcon class="glyph" aria-hidden="true" />
+      <span class="title">{me.github.id}</span>
+      {contributions && (
+        <span class="total">
+          {contributions.total.toLocaleString("en-US")} contributions in the last year
+        </span>
+      )}
+    </span>
   </span>
 </BentoTile>
 
 <style>
+  /* No fixed gap: at the narrowest the calendar and the line under it only
+     just fit the tile, and what room there is goes between them. */
   .github {
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    gap: var(--space-2);
     width: 100%;
     min-width: 0;
   }
@@ -45,6 +46,7 @@ const contributions = await getContributions(me.github.id);
     align-items: center;
     gap: var(--space-2);
     min-width: 0;
+    margin-top: auto;
   }
 
   .glyph {
@@ -54,16 +56,21 @@ const contributions = await getContributions(me.github.id);
   }
 
   .title {
+    flex-shrink: 0;
     font-size: var(--fs-sm);
     line-height: var(--lh-sm);
   }
 
   .total {
+    display: -webkit-box;
     margin-left: auto;
+    overflow: hidden;
     color: var(--c-sub);
     font-size: var(--fs-xs);
     font-variant-numeric: tabular-nums;
     line-height: var(--lh-sm);
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 1;
   }
 
   .window {
