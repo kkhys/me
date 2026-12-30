@@ -1,14 +1,15 @@
 const IMAGE_PATTERN = /!\[[^\]]*\]\(\.\/([^\s)]+)/u;
 
 /**
- * Where the first image a post embeds lives, relative to the project root:
- * a post has no cover of its own, so its first image stands in for one.
+ * Where a post's cover lives, relative to the project root. A post has no
+ * cover of its own: the first image it embeds stands in for one, unless
+ * `file` names another image in the post's directory.
  */
 export const coverPath = (
   filePath: string | undefined,
   body: string | undefined,
+  file: string | undefined = body?.match(IMAGE_PATTERN)?.[1],
 ): string | undefined => {
-  const file = body?.match(IMAGE_PATTERN)?.[1];
   if (!filePath || !file) return undefined;
   return `${filePath.slice(0, filePath.lastIndexOf("/"))}/${file}`;
 };

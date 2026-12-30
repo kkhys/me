@@ -38,20 +38,45 @@ describe("getLatestVideo", () => {
     vi.restoreAllMocks();
   });
 
-  it("fetches the channel's feed once", async () => {
-    vi.mocked(fetch).mockResolvedValue({
-      ok: true,
-      text: () => Promise.resolve(feed(entry("abc", "Title"))),
-    } as Response);
+  const feedResponse = { ok: true, text: () => Promise.resolve(feed(entry("abc", "Title"))) };
+
+  it("fetches the channel's feed once, and takes the sharp thumbnail when there is one", async () => {
+    vi.mocked(fetch)
+      .mockResolvedValueOnce(feedResponse as Response)
+      .mockResolvedValueOnce({ ok: true } as Response);
     const getLatestVideo = await load();
 
-    expect((await getLatestVideo("UC1"))?.id).toBe("abc");
+    expect(await getLatestVideo("UC1")).toMatchObject({
+      id: "abc",
+      thumbnail: "https://i.ytimg.com/vi/abc/hq720.jpg",
+    });
     await getLatestVideo("UC1");
 
-    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(fetch).toHaveBeenCalledTimes(2);
     expect(String(vi.mocked(fetch).mock.calls[0]?.[0])).toBe(
       "https://www.youtube.com/feeds/videos.xml?channel_id=UC1",
     );
+    expect(vi.mocked(fetch).mock.calls[1]?.[1]).toMatchObject({ method: "HEAD" });
+  });
+
+  it("keeps the small thumbnail when YouTube has no sharp one", async () => {
+    vi.mocked(fetch)
+      .mockResolvedValueOnce(feedResponse as Response)
+      .mockResolvedValueOnce({ ok: false, status: 404 } as Response);
+
+    expect((await (await load())("UC1"))?.thumbnail).toBe(
+      "https://i.ytimg.com/vi/abc/mqdefault.jpg",
+    );
+  });
+
+  it("returns undefined for a channel without videos", async () => {
+    vi.mocked(fetch).mockResolvedValueOnce({
+      ok: true,
+      text: () => Promise.resolve(feed("")),
+    } as Response);
+
+    expect(await (await load())("UC1")).toBe(undefined);
+    expect(fetch).toHaveBeenCalledTimes(1);
   });
 
   it("returns undefined and warns on an HTTP error", async () => {

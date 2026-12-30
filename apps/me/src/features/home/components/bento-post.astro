@@ -4,6 +4,7 @@ import BlurImage from "@kkhys/ui/blur-image.astro";
 import Budoux from "@kkhys/ui/budoux.astro";
 import EmojiEyeCatch from "#/components/ui/emoji-eye-catch.astro";
 import BentoTile from "#/features/home/components/bento-tile.astro";
+import { coverSources } from "#/features/home/utils/image";
 import { convertDateToString } from "#/utils/date";
 
 interface Props {
@@ -11,13 +12,19 @@ interface Props {
   post: { id: string; title: string; emoji: string; publishedAt: Date };
   /** Beside the title on a `2x4`, under it on a `4x4`. A bar has room for neither it nor the date. */
   cover?: ImageMetadata | undefined;
-  /** A word at the far end of a bar, such as the post's rank. */
-  note?: string | undefined;
 }
 
-const { size, post, cover, note } = Astro.props;
+const { size, post, cover } = Astro.props;
 const bar = size === "1x4";
 const large = size === "4x4";
+// The cover's box: 3:2 across the inside of the large tile, or a square as
+// tall as the inside of the wide one.
+const coverRatio = large ? 3 / 2 : 1;
+const sources =
+  cover &&
+  (large
+    ? coverSources(cover, coverRatio, 19, "(100vw - 4rem)")
+    : coverSources(cover, coverRatio, 8, "9rem"));
 ---
 
 <BentoTile size={size} href={`/blog/posts/${post.id}`} track={`post:${post.id}`}>
@@ -39,17 +46,16 @@ const large = size === "4x4";
             {convertDateToString(post.publishedAt)}
           </time>
         )}
-        {bar && note && <span class="note">{note}</span>}
       </span>
     </span>
-    {cover && !bar && (
+    {cover && sources && !bar && (
       <span class="cover">
         <BlurImage
           src={cover}
           alt=""
-          widths={large ? [320, 640, 960] : [160, 320, 480]}
-          sizes={large ? "(width >= 640px) 18rem, calc(100vw - 4rem)" : "8rem"}
-          aspectRatio={large ? "3 / 2" : "1"}
+          widths={sources.widths}
+          sizes={sources.sizes}
+          aspectRatio={String(coverRatio)}
           radius="var(--radius-md)"
           framed
         />
@@ -106,6 +112,18 @@ const large = size === "4x4";
     aspect-ratio: 1;
   }
 
+  /* The cover lifts off the tile under the pointer. */
+  .cover {
+    transition:
+      translate 0.32s cubic-bezier(0.18, 0.82, 0.32, 1.13),
+      rotate 0.32s cubic-bezier(0.18, 0.82, 0.32, 1.13);
+  }
+
+  :global(a.tile:hover) .cover {
+    translate: 0 -3px;
+    rotate: 1.5deg;
+  }
+
   .post--4x4 {
     flex-direction: column;
   }
@@ -134,20 +152,7 @@ const large = size === "4x4";
   }
 
   .post--1x4 .text {
-    flex: 1;
-    flex-direction: row;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--space-3);
     margin-top: 0;
-  }
-
-  .note {
-    flex-shrink: 0;
-    color: var(--c-sub);
-    font-size: var(--fs-xs);
-    font-variant-numeric: tabular-nums;
-    line-height: var(--lh-sm);
   }
 
   .post--1x4 .title {

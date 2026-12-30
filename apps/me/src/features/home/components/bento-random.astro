@@ -11,7 +11,7 @@ const { ids } = Astro.props;
 ---
 
 {/* Without the script the tile leads to the index. */}
-<BentoLink href="/blog" track="random" title="Random post" sub={`1 of ${ids.length}`}>
+<BentoLink size="1x4" href="/blog" track="random" title="Random post" sub={`1 of ${ids.length}`}>
   <ShuffleIcon slot="icon" />
 </BentoLink>
 <script type="application/json" id="random-posts" set:html={JSON.stringify(ids)} />

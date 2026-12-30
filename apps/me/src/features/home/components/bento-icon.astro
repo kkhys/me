@@ -31,6 +31,19 @@ const { small = false } = Astro.props;
     height: 2rem;
   }
 
+  /* The icon of the tile under the pointer tips over, a little past where it
+     settles. */
+  .icon {
+    transition:
+      rotate 0.32s cubic-bezier(0.18, 0.82, 0.32, 1.13),
+      scale 0.32s cubic-bezier(0.18, 0.82, 0.32, 1.13);
+  }
+
+  :global(.tile:is(a, button):hover) .icon {
+    rotate: -8deg;
+    scale: 1.08;
+  }
+
   .icon :global(svg) {
     width: 1.125rem;
     height: 1.125rem;

@@ -90,6 +90,7 @@ const calendar = (weeks: string[][]) => ({
     user: {
       contributionsCollection: {
         contributionCalendar: {
+          totalContributions: 7,
           weeks: weeks.map((days) => ({
             contributionDays: days.map((contributionLevel) => ({ contributionLevel })),
           })),
@@ -102,10 +103,10 @@ const calendar = (weeks: string[][]) => ({
 const load = async (env: { GITHUB_ACCESS_TOKEN: string | undefined } = TOKEN) => {
   vi.resetModules();
   vi.doMock("astro:env/server", () => env);
-  return (await import("#/lib/api/github")).getContributionWeeks;
+  return (await import("#/lib/api/github")).getContributions;
 };
 
-describe("getContributionWeeks", () => {
+describe("getContributions", () => {
   beforeEach(() => {
     vi.stubGlobal("fetch", vi.fn());
   });
@@ -127,10 +128,13 @@ describe("getContributionWeeks", () => {
         ),
     } as Response);
 
-    expect(await (await load())("kkhys")).toEqual([
-      [0, 1, 2],
-      [3, 4],
-    ]);
+    expect(await (await load())("kkhys")).toEqual({
+      total: 7,
+      weeks: [
+        [0, 1, 2],
+        [3, 4],
+      ],
+    });
     expect(fetch).toHaveBeenCalledWith(
       "https://api.github.com/graphql",
       expect.objectContaining({ method: "POST" }),
@@ -174,10 +178,10 @@ describe("getContributionWeeks", () => {
       ok: true,
       json: () => Promise.resolve(calendar([["NONE"]])),
     } as Response);
-    const getContributionWeeks = await load();
+    const getContributions = await load();
 
-    await getContributionWeeks("kkhys");
-    await getContributionWeeks("kkhys");
+    await getContributions("kkhys");
+    await getContributions("kkhys");
 
     expect(fetch).toHaveBeenCalledTimes(1);
   });

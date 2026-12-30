@@ -69,6 +69,7 @@ const contributionsSchema = z.object({
     user: z.object({
       contributionsCollection: z.object({
         contributionCalendar: z.object({
+          totalContributions: z.number(),
           weeks: z.array(
             z.object({
               contributionDays: z.array(
@@ -94,6 +95,7 @@ const CONTRIBUTIONS_QUERY = `query ($login: String!) {
   user(login: $login) {
     contributionsCollection {
       contributionCalendar {
+        totalContributions
         weeks {
           contributionDays {
             contributionLevel
@@ -104,11 +106,16 @@ const CONTRIBUTIONS_QUERY = `query ($login: String!) {
   }
 }`;
 
-const contributionsCache = createCache<ContributionLevel[][] | undefined>();
+export interface Contributions {
+  /** How many there were in the year. */
+  total: number;
+  /** A week (Sunday first) per entry, oldest first; the last week ends today. */
+  weeks: ContributionLevel[][];
+}
 
-const fetchContributionWeeks = async (
-  login: string,
-): Promise<ContributionLevel[][] | undefined> => {
+const contributionsCache = createCache<Contributions | undefined>();
+
+const fetchContributions = async (login: string): Promise<Contributions | undefined> => {
   if (!GITHUB_ACCESS_TOKEN) {
     return undefined;
   }
@@ -132,10 +139,15 @@ const fetchContributionWeeks = async (
       return undefined;
     }
 
-    return parsed.data.data.user.contributionsCollection.contributionCalendar.weeks.map(
-      ({ contributionDays }) =>
+    const { totalContributions, weeks } =
+      parsed.data.data.user.contributionsCollection.contributionCalendar;
+
+    return {
+      total: totalContributions,
+      weeks: weeks.map(({ contributionDays }) =>
         contributionDays.map(({ contributionLevel }) => LEVELS[contributionLevel]),
-    );
+      ),
+    };
   } catch (error) {
     // A page that shows the graph must still build offline.
     console.warn(`Failed to fetch contributions of ${login}:`, error);
@@ -144,9 +156,8 @@ const fetchContributionWeeks = async (
 };
 
 /**
- * The past year of a user's contribution calendar, a week (Sunday first) per
- * entry, oldest first; the last week ends today. Undefined without a token
+ * The past year of a user's contribution calendar. Undefined without a token
  * or when GitHub cannot be reached, so the caller leaves the graph out.
  */
-export const getContributionWeeks = (login: string): Promise<ContributionLevel[][] | undefined> =>
-  contributionsCache(login, () => fetchContributionWeeks(login));
+export const getContributions = (login: string): Promise<Contributions | undefined> =>
+  contributionsCache(login, () => fetchContributions(login));

@@ -178,6 +178,9 @@ exports[`cited source lines > still say what they said when they were cited 1`] 
     "box-shadow:",
     "overscroll-behavior: contain;",
   ],
+  "apps/me/src/features/home/components/bento-icon.astro": [
+    "rotate 0.32s cubic-bezier(0.18, 0.82, 0.32, 1.13),",
+  ],
   "apps/me/src/features/home/components/bento-map.astro": [
     "animation: bento-map-ping 1.6s cubic-bezier(0, 0, 0.2, 1) infinite;",
   ],

@@ -1,0 +1,117 @@
+---
+import BentoLabel from "#/features/home/components/bento-label.astro";
+import BentoTile from "#/features/home/components/bento-tile.astro";
+
+interface Props {
+  href: string;
+  title: string;
+  /** The playlist's cover. Without one the tile paints a cover of its own. */
+  artwork?: string | undefined;
+}
+
+const { href, title, artwork } = Astro.props;
+---
+
+<BentoTile size="2x2" href={href} external track="playlist">
+  <span class="playlist">
+    {artwork && (
+      <img
+        src={artwork}
+        alt=""
+        width="600"
+        height="600"
+        loading="lazy"
+        decoding="async"
+        referrerpolicy="no-referrer"
+      />
+    )}
+    <BentoLabel>
+      <span class="bars" aria-hidden="true">
+        <i></i>
+        <i></i>
+        <i></i>
+        <i></i>
+      </span>
+      {title}
+    </BentoLabel>
+  </span>
+</BentoTile>
+
+<style>
+  /* The cover of its own: the tints laid over each other like stage lights. */
+  .playlist {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(circle at 20% 25%, var(--c-tint-orange), transparent 55%),
+      radial-gradient(circle at 85% 20%, var(--c-tint-red), transparent 50%),
+      radial-gradient(circle at 70% 90%, var(--c-tint-blue), transparent 60%), var(--c-tint-yellow);
+  }
+
+  .playlist img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .playlist :global(.label) {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    max-width: calc(100% - var(--space-6));
+    white-space: nowrap;
+  }
+
+  /* A level meter beside the name, each bar at a pace of its own. */
+  .bars {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: flex-end;
+    gap: 2px;
+    height: 0.625rem;
+  }
+
+  .bars i {
+    width: 2px;
+    height: 100%;
+    border-radius: var(--radius-xs);
+    background-color: currentColor;
+    transform-origin: bottom;
+    animation: bento-playlist-level 0.9s ease-in-out infinite alternate;
+  }
+
+  .bars i:nth-child(2) {
+    animation-duration: 1.2s;
+    animation-delay: -0.4s;
+  }
+
+  .bars i:nth-child(3) {
+    animation-duration: 0.7s;
+    animation-delay: -0.2s;
+  }
+
+  .bars i:nth-child(4) {
+    animation-duration: 1.05s;
+    animation-delay: -0.7s;
+  }
+
+  @keyframes bento-playlist-level {
+    from {
+      scale: 1 0.25;
+    }
+
+    to {
+      scale: 1 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bars i {
+      animation: none;
+    }
+
+    .bars i:nth-child(odd) {
+      scale: 1 0.5;
+    }
+  }
+</style>

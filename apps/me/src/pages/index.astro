@@ -9,16 +9,17 @@ import MailIcon from "#/components/icons/mail.svg";
 import RssIcon from "#/components/icons/rss.svg";
 import ThumbsUpIcon from "#/components/icons/thumbs-up.svg";
 import TrendingUpIcon from "#/components/icons/trending-up.svg";
-import YoutubeIcon from "#/components/icons/youtube.svg";
 import ZennIcon from "#/components/icons/zenn.svg";
 import JsonLd from "#/components/seo/json-ld.astro";
 import SEO from "#/components/seo/seo.astro";
 import { defaultOgImage } from "#/config/constant";
 import { me } from "#/config/site";
 import { sites } from "#/config/sites";
+import { useFixtureData } from "#/features/art/config/content-path";
 import { loadFashionSeries, loadWorks } from "#/features/art/lib/gallery";
 import { fashionPath, workPath } from "#/features/art/utils/routes";
 import { getPublicBlogEntries } from "#/features/blog/utils/entry";
+import BentoCopy from "#/features/home/components/bento-copy.astro";
 import BentoGithub from "#/features/home/components/bento-github.astro";
 import BentoGrid from "#/features/home/components/bento-grid.astro";
 import BentoHeading from "#/features/home/components/bento-heading.astro";
@@ -26,31 +27,26 @@ import BentoLink from "#/features/home/components/bento-link.astro";
 import BentoMap from "#/features/home/components/bento-map.astro";
 import BentoMedia from "#/features/home/components/bento-media.astro";
 import BentoNotes from "#/features/home/components/bento-notes.astro";
+import BentoPlaylist from "#/features/home/components/bento-playlist.astro";
 import BentoPost from "#/features/home/components/bento-post.astro";
 import BentoRandom from "#/features/home/components/bento-random.astro";
 import BentoSlides from "#/features/home/components/bento-slides.astro";
 import BentoVideo from "#/features/home/components/bento-video.astro";
 import { getLatestVideo } from "#/features/home/lib/youtube";
+import { featured } from "#/features/home/config/featured";
 import type { TileTint } from "#/features/home/config/tile";
+import { pickByKey } from "#/features/home/utils/featured";
 import { noteExcerpt, ownNotes, pickNotes } from "#/features/home/utils/notes";
-import { rankPosts } from "#/features/home/utils/popular";
 import { coverPath, findByPath, layoutPosts, NEWEST_COUNT } from "#/features/home/utils/posts";
 import { formatDate, formatTime } from "#/features/notes/utils/date";
 import { getPublishedNotes } from "#/features/notes/utils/note";
 import { buildEntries } from "#/features/photos/utils/entries";
 import BaseLayout from "#/layouts/base-layout.astro";
-import { getTopPages } from "#/lib/api/umami";
 import { websiteSchema } from "#/lib/json-ld";
 
 const NOTE_COUNT = 8;
 // The cross-fade in bento-slides.astro is timed for this many.
 const SLIDE_COUNT = 5;
-const SEWING_COUNT = 3;
-// Popular: the posts most visited in this many days. More pages are asked for
-// than posts are shown, since the top of the list is the feeds and this page.
-const POPULAR_DAYS = 365;
-const POPULAR_PAGES = 100;
-const POPULAR_COUNT = 4;
 
 // Lazy: only the covers of the newest posts are loaded. In a fixture build
 // the posts live elsewhere, nothing matches and the tiles go without covers.
@@ -58,8 +54,14 @@ const coverModules = import.meta.glob<{ default: ImageMetadata }>(
   "../../me-content/blog/*/*.{jpg,jpeg,png,webp}",
 );
 
-const toPost = async ({ id, data, filePath, body }: CollectionEntry<"blog">) => {
-  const loadCover = findByPath(coverModules, coverPath(filePath, body));
+const toPost = async ({ id, data, filePath, body }: CollectionEntry<"blog">, image?: string) => {
+  const loadCover = findByPath(coverModules, coverPath(filePath, body, image));
+  if (image && !loadCover) {
+    throw new Error(
+      `The home page shows "${image}" for the post "${id}", but the post has no such image.`,
+    );
+  }
+
   return {
     id,
     title: data.title,
@@ -74,26 +76,24 @@ const { feature, wide, thin } = layoutPosts(
   await Promise.all(blogEntries.slice(0, NEWEST_COUNT).map((entry) => toPost(entry))),
 );
 
-// Empty without the analytics' credentials (CI), and the block is left out.
-const popular = rankPosts(
-  await getTopPages(POPULAR_DAYS, POPULAR_PAGES),
-  blogEntries.map(({ id, data }) => ({
-    id,
-    title: data.title,
-    emoji: data.emoji,
-    publishedAt: data.publishedAt,
-  })),
-  POPULAR_COUNT,
-);
+// Works are chosen by hand (config/featured.ts). The fixtures have other
+// works and no sewing posts, so a fixture build takes the first of each.
+const fixtures = useFixtureData();
 
-// The clothes: these tiles are their photos, so a post without one is passed
-// over, and twice as many are looked at as are shown.
-const sewingEntries = blogEntries.filter(({ data }) => data.tags?.includes("Sewing"));
-const [leadSewing, ...moreSewing] = (
-  await Promise.all(sewingEntries.slice(0, SEWING_COUNT * 2).map((entry) => toPost(entry)))
-)
-  .flatMap(({ cover, ...post }) => (cover ? [{ ...post, cover }] : []))
-  .slice(0, SEWING_COUNT);
+const sewing: readonly { id: string; image?: string }[] = fixtures ? [] : featured.sewing;
+const [leadSewing, ...moreSewing] = await Promise.all(
+  pickByKey(
+    blogEntries,
+    sewing.map(({ id }) => id),
+    ({ id }) => id,
+    "post",
+  ).map((entry, i) => toPost(entry, sewing[i]?.image)),
+);
+if (leadSewing && !leadSewing.cover) {
+  throw new Error(
+    `The home page shows the picture of "${leadSewing.id}", but the post embeds none.`,
+  );
+}
 
 const publishedNotes = await getPublishedNotes();
 const notes = pickNotes(publishedNotes, NOTE_COUNT).map(({ data, body }) => ({
@@ -109,9 +109,24 @@ const photos = buildEntries(
   }),
 ).slice(0, SLIDE_COUNT);
 
-const [leadWork, ...moreWorks] = await loadWorks();
-const [fashion] = await loadFashionSeries();
-const sheet = fashion?.images[0];
+const works = await loadWorks();
+const [leadWork, ...moreWorks] = fixtures
+  ? works.slice(0, featured.art.length)
+  : pickByKey(works, featured.art, ({ slug }) => slug, "work");
+
+const series = await loadFashionSeries();
+const [fashion] = fixtures
+  ? series
+  : pickByKey(series, [featured.fashion.series], ({ slug }) => slug, "fashion series");
+const [sheet] =
+  fixtures || !fashion
+    ? (fashion?.images ?? [])
+    : pickByKey(
+        fashion.images,
+        [String(featured.fashion.sheet)],
+        ({ number }) => String(number),
+        `sheet of ${fashion.slug}`,
+      );
 
 const video = await getLatestVideo(me.youtubeChannelId);
 
@@ -139,35 +154,8 @@ const hostOf = (href: string) => new URL(href).host;
       </div>
     </Budoux>
     <BentoGrid>
-      <BentoHeading>Writing</BentoHeading>
-      {wide.map((post) => (
-        <BentoPost size="2x4" post={post} cover={post.cover} />
-      ))}
-      {feature && <BentoPost size="4x4" post={feature} cover={feature.cover} />}
-      {thin.map((post) => (
-        <BentoPost size="1x4" post={post} />
-      ))}
-      <BentoLink
-        size="1x4"
-        href="/blog"
-        track="blog"
-        title="All posts"
-        sub={String(blogEntries.length)}
-      >
-        <ArrowRightIcon slot="icon" />
-      </BentoLink>
-
-      {popular.length > 0 && (
-        <>
-          <BentoHeading>Popular</BentoHeading>
-          {popular.map((post, i) => (
-            <BentoPost size="1x4" post={post} note={String(i + 1)} />
-          ))}
-        </>
-      )}
-
-      <BentoHeading>Daily</BentoHeading>
-      <BentoNotes notes={notes} count={ownNotes(publishedNotes).length} />
+      <BentoHeading>Now</BentoHeading>
+      <BentoMap />
       {photos.length === SLIDE_COUNT && (
         <BentoSlides
           href="/photos"
@@ -176,10 +164,30 @@ const hostOf = (href: string) => new URL(href).host;
           track="photos"
         />
       )}
-      <BentoRandom ids={blogEntries.map(({ id }) => id)} />
-      <BentoMap />
+      <BentoNotes notes={notes} count={ownNotes(publishedNotes).length} />
+      <BentoPlaylist href={me.playlist.url} title={me.playlist.title} />
       <BentoLink href="/about" track="about" title="About" sub={me.name}>
         <Image src={profileImage} alt="" width={80} height={80} slot="icon" />
+      </BentoLink>
+      <BentoGithub />
+
+      <BentoHeading>Writing</BentoHeading>
+      {wide.map((post) => (
+        <BentoPost size="2x4" post={post} cover={post.cover} />
+      ))}
+      {feature && <BentoPost size="4x4" post={feature} cover={feature.cover} />}
+      {thin.slice(0, 2).map((post) => (
+        <BentoPost size="1x4" post={post} />
+      ))}
+      <BentoRandom ids={blogEntries.map(({ id }) => id)} />
+      <BentoLink
+        size="1x4"
+        href="/blog"
+        track="blog"
+        title="All posts"
+        sub={String(blogEntries.length)}
+      >
+        <ArrowRightIcon slot="icon" />
       </BentoLink>
 
       <BentoHeading>Works</BentoHeading>
@@ -201,9 +209,10 @@ const hostOf = (href: string) => new URL(href).host;
           alt={fashion.title}
           label="Fashion"
           track={`fashion:${fashion.slug}`}
+          sheet
         />
       )}
-      {moreWorks.slice(0, 2).map((work) => (
+      {moreWorks.map((work) => (
         <BentoMedia
           size="2x2"
           href={workPath(work.slug)}
@@ -212,11 +221,10 @@ const hostOf = (href: string) => new URL(href).host;
           track={`work:${work.slug}`}
         />
       ))}
-      {/* In this order the grid sets the large tile on the right, between the two. */}
       {moreSewing.slice(0, 1).map((post) => (
         <BentoPost size="2x4" post={post} cover={post.cover} />
       ))}
-      {leadSewing && (
+      {leadSewing?.cover && (
         <BentoMedia
           size="4x4"
           href={`/blog/posts/${leadSewing.id}`}
@@ -231,21 +239,7 @@ const hostOf = (href: string) => new URL(href).host;
       ))}
 
       <BentoHeading>Elsewhere</BentoHeading>
-      <BentoGithub />
-      {video ? (
-        <BentoVideo video={video} />
-      ) : (
-        <BentoLink
-          href={me.youtube}
-          external
-          tint="red"
-          track="youtube"
-          title="YouTube"
-          action="Subscribe"
-        >
-          <YoutubeIcon slot="icon" />
-        </BentoLink>
-      )}
+      {video && <BentoVideo video={video} />}
       <BentoLink
         href={me.zenn.url}
         external
@@ -271,11 +265,11 @@ const hostOf = (href: string) => new URL(href).host;
           </BentoLink>
         );
       })}
+      <BentoCopy text={me.email} sub="Email" track="mail">
+        <MailIcon slot="icon" />
+      </BentoCopy>
       <BentoLink href="/rss.xml" track="rss" title="RSS" sub="Blog feed">
         <RssIcon slot="icon" />
-      </BentoLink>
-      <BentoLink size="1x4" href={`mailto:${me.email}`} track="mail" title={me.email}>
-        <MailIcon slot="icon" />
       </BentoLink>
     </BentoGrid>
   </div>

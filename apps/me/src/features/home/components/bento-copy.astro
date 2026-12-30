@@ -1,0 +1,89 @@
+---
+import BentoIcon from "#/features/home/components/bento-icon.astro";
+import BentoTile from "#/features/home/components/bento-tile.astro";
+
+interface Props {
+  /** What a press puts on the clipboard, shown as the tile's title. */
+  text: string;
+  sub?: string | undefined;
+  track?: string | undefined;
+}
+
+const { text, sub, track } = Astro.props;
+---
+
+{/* A button, not a mailto link: a press should not open a mail program
+    nobody asked for. */}
+<BentoTile size="2x4" button track={track} data-copy={text}>
+  <span class="copy">
+    <BentoIcon>
+      <slot name="icon" />
+    </BentoIcon>
+    <span class="title">{text}</span>
+    {sub && <span class="sub">{sub}</span>}
+    <span class="action" aria-live="polite" data-copy-label>
+      Copy
+    </span>
+  </span>
+</BentoTile>
+
+<script>
+  const DONE_MS = 2000;
+
+  for (const button of document.querySelectorAll<HTMLElement>("[data-copy]")) {
+    const label = button.querySelector("[data-copy-label]");
+
+    button.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(button.dataset.copy ?? "");
+      } catch {
+        // No clipboard (an insecure page, a refused permission): the address
+        // is still there to read.
+        return;
+      }
+
+      if (!label || label.textContent === "Copied") return;
+      const before = label.textContent;
+      label.textContent = "Copied";
+      setTimeout(() => {
+        label.textContent = before;
+      }, DONE_MS);
+    });
+  }
+</script>
+
+<style>
+  .copy {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-width: 0;
+    padding: var(--space-4);
+  }
+
+  .title {
+    margin-top: var(--space-3);
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
+  }
+
+  .sub {
+    color: var(--c-sub);
+    font-size: var(--fs-xs);
+    line-height: var(--lh-sm);
+  }
+
+  .action {
+    position: absolute;
+    top: var(--space-4);
+    right: var(--space-4);
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius-full);
+    background-color: var(--c-primary);
+    color: var(--c-primary-text);
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-semibold);
+    line-height: var(--lh-sm);
+  }
+</style>

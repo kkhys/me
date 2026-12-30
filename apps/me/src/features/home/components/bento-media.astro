@@ -3,6 +3,7 @@ import type { ImageMetadata } from "astro";
 import BlurImage from "@kkhys/ui/blur-image.astro";
 import BentoLabel from "#/features/home/components/bento-label.astro";
 import BentoTile from "#/features/home/components/bento-tile.astro";
+import { coverSources } from "#/features/home/utils/image";
 
 interface Props {
   size: "2x2" | "4x2" | "4x4";
@@ -11,32 +12,51 @@ interface Props {
   alt: string;
   label?: string | undefined;
   track?: string | undefined;
+  /** For a drawing on paper: shown smaller than the tile, on a paper ground, clear of the label. */
+  sheet?: boolean | undefined;
 }
 
-const { size, href, src, alt, label, track } = Astro.props;
-const large = size === "4x4";
+const { size, href, src, alt, label, track, sheet = false } = Astro.props;
+// A `4x2` is cell x (2 cells + gap), no fixed ratio: its image is cropped a
+// little taller than any tile gets, and the overflow is clipped.
+const ratio = size === "4x2" ? 4 / 9 : 1;
+const { sizes, widths } =
+  size === "4x4"
+    ? coverSources(src, ratio, 21, "(100vw - 2rem)")
+    : coverSources(src, ratio, 10, "50vw");
 ---
 
 <BentoTile size={size} href={href} track={track}>
-  <span class="media">
-    <BlurImage
-      src={src}
-      alt={alt}
-      widths={large ? [320, 640, 960] : [160, 320, 480]}
-      sizes={large ? "(width >= 640px) 20rem, calc(100vw - 2rem)" : "(width >= 640px) 9rem, 50vw"}
-      aspectRatio={size === "4x2" ? "4 / 9" : "1"}
-    />
+  <span class:list={["media", sheet && "media--sheet"]}>
+    <BlurImage src={src} alt={alt} widths={widths} sizes={sizes} aspectRatio={String(ratio)} />
     {label && <BentoLabel>{label}</BentoLabel>}
   </span>
 </BentoTile>
 
 <style>
-  /* The image fills the tile. A `4x2` is cell x (2 cells + gap): no fixed
-     ratio, so its image is cropped a little taller than any tile gets and the
-     overflow is clipped here. */
+  /* The image fills the tile, and what overhangs it is clipped. */
   .media {
     position: absolute;
     inset: 0;
     overflow: clip;
+  }
+
+  .media :global(img) {
+    transition: scale 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .media--sheet {
+    background-color: var(--c-paper);
+  }
+
+  /* From the top, so the room it gives up is at the foot, where the label is. */
+  .media--sheet :global(.blur-image) {
+    transform-origin: top;
+    translate: 0 var(--space-3);
+    scale: 0.86;
+  }
+
+  :global(a.tile:hover) .media :global(img) {
+    scale: 1.04;
   }
 </style>

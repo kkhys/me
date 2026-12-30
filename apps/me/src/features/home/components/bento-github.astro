@@ -1,40 +1,44 @@
 ---
 import GithubIcon from "#/components/icons/github.svg";
-import BentoIcon from "#/features/home/components/bento-icon.astro";
 import BentoTile from "#/features/home/components/bento-tile.astro";
 import { me } from "#/config/site";
-import { getContributionWeeks } from "#/lib/api/github";
+import { getContributions } from "#/lib/api/github";
 
-/** As many weeks as fit beside the name at the narrowest tile. */
-const WEEKS = 13;
-
-const weeks = (await getContributionWeeks(me.github.id))?.slice(-WEEKS);
+const contributions = await getContributions(me.github.id);
 ---
 
-<BentoTile size="2x4" href={me.github.url} external track="github">
+<BentoTile size="2x8" href={me.github.url} external track="github">
   <span class="github">
     <span class="meta">
-      <BentoIcon>
-        <GithubIcon />
-      </BentoIcon>
+      <GithubIcon class="glyph" aria-hidden="true" />
       <span class="title">{me.github.id}</span>
-      <span class="action">Follow</span>
+      {contributions && (
+        <span class="total">
+          {contributions.total.toLocaleString("en-US")} contributions in the last year
+        </span>
+      )}
     </span>
     {/* Decoration: the days carry no labels, and the profile has the real one. */}
-    {weeks && (
-      <span class="graph" aria-hidden="true">
-        {weeks.flatMap((days) => days.map((level) => <span class={`day day--${level}`} />))}
+    {contributions && (
+      <span class="window">
+        <span class="graph" aria-hidden="true">
+          {contributions.weeks.flatMap((days) =>
+            days.map((level) => <span class={`day day--${level}`} />),
+          )}
+        </span>
       </span>
     )}
   </span>
 </BentoTile>
 
 <style>
+  /* The calendar on top, one line under it: the markup has the line first,
+     so it is what a screen reader meets. */
   .github {
     display: flex;
-    align-items: center;
+    flex-direction: column-reverse;
     justify-content: space-between;
-    gap: var(--space-4);
+    gap: var(--space-2);
     width: 100%;
     min-width: 0;
     padding: var(--space-4);
@@ -42,27 +46,37 @@ const weeks = (await getContributionWeeks(me.github.id))?.slice(-WEEKS);
 
   .meta {
     display: flex;
-    flex-direction: column;
-    align-self: stretch;
+    align-items: center;
+    gap: var(--space-2);
     min-width: 0;
   }
 
+  .glyph {
+    flex-shrink: 0;
+    width: 1rem;
+    height: 1rem;
+  }
+
   .title {
-    margin-top: var(--space-3);
     font-size: var(--fs-sm);
     line-height: var(--lh-sm);
   }
 
-  .action {
-    align-self: flex-start;
-    margin-top: auto;
-    padding: var(--space-1) var(--space-3);
-    border-radius: var(--radius-full);
-    background-color: var(--c-primary);
-    color: var(--c-primary-text);
+  .total {
+    margin-left: auto;
+    color: var(--c-sub);
     font-size: var(--fs-xs);
-    font-weight: var(--fw-semibold);
+    font-variant-numeric: tabular-nums;
     line-height: var(--lh-sm);
+  }
+
+  /* Shows the end of the calendar: on a narrow tile the oldest weeks fall
+     off its left edge. */
+  .window {
+    display: flex;
+    justify-content: flex-end;
+    max-width: 100%;
+    overflow: hidden;
   }
 
   /* A column a week, Sunday on top, like the profile's own calendar. */

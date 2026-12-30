@@ -152,11 +152,6 @@ export default defineConfig({
         access: "secret",
         optional: true,
       }),
-      // Reading the analytics for the home page's popular posts: an API key,
-      // or the login of a user who may view the website.
-      UMAMI_API_KEY: envField.string({ context: "server", access: "secret", optional: true }),
-      UMAMI_USERNAME: envField.string({ context: "server", access: "secret", optional: true }),
-      UMAMI_PASSWORD: envField.string({ context: "server", access: "secret", optional: true }),
       NODE_ENV: envField.enum({
         context: "client",
         access: "public",

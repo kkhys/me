@@ -5,7 +5,7 @@ export interface Video {
   id: string;
   title: string;
   url: string;
-  /** 320x180, the one size YouTube serves without letterbox bars for every video. */
+  /** 16:9, without the letterbox bars of the 4:3 sizes: 1280x720 where YouTube made one, else 320x180. */
   thumbnail: string;
 }
 
@@ -36,7 +36,14 @@ const fetchLatestVideo = async (channelId: string): Promise<Video | undefined> =
       return undefined;
     }
 
-    return parseLatestVideo(await response.text());
+    const video = parseLatestVideo(await response.text());
+    if (!video) return undefined;
+
+    // The small file is all every video has; cropped to a square it is
+    // stretched on a dense screen.
+    const sharp = `https://i.ytimg.com/vi/${video.id}/hq720.jpg`;
+    const { ok } = await fetch(sharp, { method: "HEAD", signal: AbortSignal.timeout(10_000) });
+    return ok ? { ...video, thumbnail: sharp } : video;
   } catch (error) {
     // The page that shows the video must still build offline.
     console.warn(`Failed to fetch the videos of ${channelId}:`, error);

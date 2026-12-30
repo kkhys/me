@@ -9,6 +9,15 @@ describe("coverPath", () => {
     );
   });
 
+  it("takes the named image instead when one is given", () => {
+    expect(coverPath("me-content/blog/a/index.mdx", "![x](./01.jpg)", "04.jpg")).toBe(
+      "me-content/blog/a/04.jpg",
+    );
+    expect(coverPath("me-content/blog/a/index.mdx", "no image", "04.jpg")).toBe(
+      "me-content/blog/a/04.jpg",
+    );
+  });
+
   it("ignores images that are not files of the post", () => {
     expect(coverPath("me-content/blog/a/index.mdx", "![x](https://example.com/a.jpg)")).toBe(
       undefined,

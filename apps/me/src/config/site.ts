@@ -15,13 +15,6 @@ export const resolveTitle = (title?: string | undefined): string =>
 export const resolveDescription = (description?: string | undefined): string =>
   description ?? siteConfig.description;
 
-// The self-hosted Umami instance. The website id is public: it ships in the
-// tracker tag of every page.
-export const analytics = {
-  host: "https://analytics.kkhys.me",
-  websiteId: "80a06017-d3fc-4362-ae8a-d5de251c3ef5",
-} as const;
-
 export const me = {
   name: "Keisuke Hayashi",
   email: "hi@kkhys.me",
@@ -32,6 +25,9 @@ export const me = {
   twitter: "@kkhys_",
   youtube: "https://www.youtube.com/@keisuke_life",
   youtubeChannelId: "UCr1mcI5fiXmfQFXeWbLN6Rw",
+  // A stand-in until there is a playlist to link: the name is made up, and
+  // the address is Apple Music itself.
+  playlist: { title: "Working Late", url: "https://music.apple.com/" },
   lgtm: "https://lgtm.kkhys.me",
   trends: "https://trends.kkhys.me",
   zenn: {

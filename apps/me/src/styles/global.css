@@ -24,6 +24,8 @@
     --c-tint-yellow: var(--uchu-yellow-9);
     --c-tint-green: var(--uchu-green-5);
     --c-tint-blue: var(--uchu-blue-5);
+    /* The white of a drawing's paper, on either scheme. */
+    --c-paper: var(--uchu-yang);
 
     --c-code-bg: light-dark(
       oklch(var(--uchu-gray-3-raw) / 0.2),
