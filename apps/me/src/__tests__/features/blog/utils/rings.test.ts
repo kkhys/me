@@ -433,7 +433,7 @@ describe("rings-map", () => {
 
       expect(map.base).toContain('fill="url(#halo-Tech)"');
       expect(map.base).toContain('fill="url(#halo-DIY)"');
-      expect(map.base).toContain(".tint-DIY{stop-color:color-mix(in oklch,");
+      expect(map.base).toContain(".tint-DIY{stop-color:color-mix(in oklab,");
       expect(map.overlay("diy", [])).toContain('fill="url(#halo-DIY)"');
     });
   });

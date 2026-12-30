@@ -1,0 +1,185 @@
+---
+interface Props {
+  id: string;
+}
+
+const { id } = Astro.props;
+---
+
+<button
+  type="button"
+  class="rings-help-button"
+  style={`anchor-name: --${id}`}
+  popovertarget={id}
+  aria-label="図の見方"
+>
+  ?
+</button>
+<div id={id} class="rings-help" style={`position-anchor: --${id}`} popover>
+  <p class="rings-help-title">図の見方</p>
+  <ul class="rings-help-list">
+    <slot />
+  </ul>
+</div>
+
+<style>
+  .rings-help-button {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    appearance: none;
+    padding: 0;
+    border: 1px solid var(--c-border);
+    border-radius: var(--radius-full);
+    background: var(--c-bg);
+    font-family: var(--font-mono);
+    font-size: var(--fs-2xs);
+    color: var(--c-sub);
+    cursor: pointer;
+    transition: color 0.2s;
+  }
+
+  .rings-help-button:hover,
+  .rings-help-button:has(+ .rings-help:popover-open) {
+    color: var(--c-text);
+  }
+
+  .rings-help-button::before {
+    position: absolute;
+    inset: -0.25rem;
+    content: "";
+  }
+
+  .rings-help {
+    position: fixed;
+    inset: auto;
+    top: anchor(bottom);
+    right: anchor(right);
+    margin: 0;
+    margin-top: var(--space-2);
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--c-border);
+    border-radius: var(--radius-lg);
+    background: var(--c-bg);
+    box-shadow: var(--shadow-sm);
+    font-size: var(--fs-xs);
+    line-height: var(--lh-sm);
+    color: var(--c-prose-text);
+    opacity: 1;
+    translate: 0 0;
+    transition:
+      opacity 0.2s,
+      translate 0.2s,
+      display 0.2s allow-discrete,
+      overlay 0.2s allow-discrete;
+    position-try-fallbacks: flip-block;
+  }
+
+  @supports not (anchor-name: --rings-help) {
+    .rings-help {
+      inset: auto var(--space-4) var(--space-4) auto;
+    }
+  }
+
+  @starting-style {
+    .rings-help:popover-open {
+      opacity: 0;
+      translate: 0 -4px;
+    }
+  }
+
+  .rings-help:not(:popover-open) {
+    opacity: 0;
+    translate: 0 -4px;
+  }
+
+  .rings-help-title {
+    margin-bottom: var(--space-2);
+    font-family: var(--font-mono);
+    font-size: var(--fs-2xs);
+    color: var(--c-sub);
+  }
+
+  .rings-help-list {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .rings-help-list > :global(li) {
+    display: grid;
+    grid-template-columns: 1.5rem auto;
+    gap: var(--space-3);
+    align-items: center;
+    margin: 0;
+    padding: 0;
+  }
+
+  .rings-help-list :global(.key) {
+    justify-self: center;
+  }
+
+  .rings-help-list :global(.key--here) {
+    inline-size: 0.375rem;
+    aspect-ratio: 1;
+    border-radius: var(--radius-full);
+    background-color: var(--c-text);
+    box-shadow:
+      0 0 0 0.1875rem var(--c-bg),
+      0 0 0 0.25rem var(--c-sub);
+  }
+
+  .rings-help-list :global(.key--mark) {
+    inline-size: 0.625rem;
+    aspect-ratio: 1;
+    border: 1px solid var(--c-text);
+    border-radius: var(--radius-full);
+  }
+
+  .rings-help-list :global(.key--similar) {
+    border-color: var(--c-sub);
+    border-style: dashed;
+    color: var(--c-sub);
+  }
+
+  .key--solid,
+  .rings-help-list :global(.key--dotted) {
+    inline-size: 1.5rem;
+    border-top: 1px solid var(--c-text);
+  }
+
+  .rings-help-list :global(.key--dotted) {
+    border-top: 2px dotted var(--c-text);
+  }
+
+  .rings-help-list :global(.key--ring) {
+    inline-size: 1rem;
+    aspect-ratio: 1;
+    border: 1px solid var(--c-sub);
+    border-radius: var(--radius-full);
+    box-shadow:
+      inset 0 0 0 0.1875rem var(--c-bg),
+      inset 0 0 0 0.25rem var(--c-sub);
+  }
+
+  .rings-help-list :global(.key--dot) {
+    inline-size: 0.375rem;
+    aspect-ratio: 1;
+    border: 1px solid var(--c-sub);
+    border-radius: var(--radius-full);
+  }
+
+  .rings-help-list :global(.key--web) {
+    inline-size: 1.5rem;
+    border-top: 1px solid var(--c-sub);
+  }
+
+  .rings-help-list :global(.key--tint) {
+    inline-size: 0.5rem;
+    aspect-ratio: 1;
+    border-radius: var(--radius-full);
+    background-color: color-mix(in oklab, var(--tint) var(--share), var(--c-sub));
+  }
+</style>

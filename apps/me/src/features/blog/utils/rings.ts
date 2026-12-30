@@ -195,7 +195,7 @@ const THEME_VARS = Object.entries(RINGS_COLORS.light)
 const TINT_RULES = Object.entries(RINGS_TINTS)
   .map(
     ([category, tint]) =>
-      `.tint-${category}{stop-color:color-mix(in oklch,${tint} ${RINGS_TINT_SHARE},var(--sub))}`,
+      `.tint-${category}{stop-color:color-mix(in oklab,${tint} ${RINGS_TINT_SHARE},var(--sub))}`,
   )
   .join("");
 

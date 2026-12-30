@@ -161,7 +161,7 @@ exports[`cited source lines > still say what they said when they were cited 1`] 
     "popovertarget={menuId}",
     "transition:",
   ],
-  "apps/me/src/features/blog/components/ui/post-rings.astro": [
+  "apps/me/src/features/blog/components/ui/rings-help.astro": [
     ".rings-help-button {",
   ],
   "apps/me/src/features/blog/components/ui/site-icon.astro": [

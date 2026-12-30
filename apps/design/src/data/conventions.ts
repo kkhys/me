@@ -166,7 +166,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         values: ["text-decoration-thickness: 1px", "text-underline-offset: 4px"],
         evidence: [
           at("apps/me/src/styles/prose.css", 103),
-          at("apps/me/src/pages/index.astro", 304),
+          at("apps/me/src/pages/index.astro", 308),
         ],
       },
       {
@@ -188,7 +188,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         evidence: [
           at("packages/styles/tokens.css", 55),
           at("apps/me/src/styles/prose.css", 114),
-          at("apps/me/src/pages/index.astro", 311),
+          at("apps/me/src/pages/index.astro", 315),
         ],
       },
       {
@@ -536,7 +536,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
           at("apps/me/src/features/search/components/search-button.astro", 28),
         ],
         deviation:
-          "me の年輪の地図の「?」は、chrome と同じ 1.5rem の丸ボタンを節の見出しに置く(apps/me/src/features/blog/components/ui/post-rings.astro:464)。",
+          "me の年輪の地図の「?」は、chrome と同じ 1.5rem の丸ボタンを節の見出しに置く(apps/me/src/features/blog/components/ui/rings-help.astro:26)。",
       },
       {
         rule: "無効状態は opacity + pointer-events: none",
