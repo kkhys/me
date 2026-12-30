@@ -1,0 +1,91 @@
+---
+import MessageSquareIcon from "#/components/icons/message-square.svg";
+import BentoIcon from "#/features/home/components/bento-icon.astro";
+import BentoTile from "#/features/home/components/bento-tile.astro";
+import { NOTES_PATH } from "#/features/notes/utils/routes";
+
+interface Props {
+  notes: { id: string; text: string; date: string }[];
+  /** How many notes there are in all. */
+  count: number;
+}
+
+const { notes, count } = Astro.props;
+---
+
+<BentoTile size="4x4" href={NOTES_PATH} tint="yellow" track="notes">
+  <span class="notes">
+    <BentoIcon>
+      <MessageSquareIcon />
+    </BentoIcon>
+    <span class="title">Notes</span>
+    <span class="sub">{count.toLocaleString("ja-JP")}件の短いメモ</span>
+    <span class="bubbles">
+      {notes.map(({ text, date }) => (
+        <span class="bubble">
+          <span class="text">{text}</span>
+          <span class="date">{date}</span>
+        </span>
+      ))}
+    </span>
+  </span>
+</BentoTile>
+
+<style>
+  .notes {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-width: 0;
+    padding: var(--space-4);
+  }
+
+  .title {
+    margin-top: var(--space-3);
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
+  }
+
+  .sub,
+  .date {
+    color: var(--c-sub);
+    font-size: var(--fs-xs);
+    line-height: var(--lh-sm);
+  }
+
+  /* As many notes as fit: the list runs off the foot of the tile and fades
+     out there. */
+  .bubbles {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-height: 0;
+    margin-top: var(--space-3);
+    overflow: hidden;
+    mask-image: linear-gradient(#000 75%, transparent);
+  }
+
+  .bubble {
+    display: flex;
+    flex-shrink: 0;
+    flex-direction: column;
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--c-border);
+    border-radius: var(--radius-md);
+    background-color: var(--c-bg);
+  }
+
+  .text {
+    display: -webkit-box;
+    overflow: hidden;
+    font-size: var(--fs-xs);
+    line-height: var(--lh-sm);
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+  }
+
+  .date {
+    font-variant-numeric: tabular-nums;
+  }
+</style>

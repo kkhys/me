@@ -18,6 +18,14 @@
     --c-strong: light-dark(var(--uchu-yellow-1), var(--uchu-orange-9));
     --c-hr: light-dark(var(--uchu-gray-1), var(--uchu-yin-9));
 
+    /* Home tiles: the hue a tile's ground is mixed from (bento-tile.astro). */
+    --c-tint-red: var(--uchu-red-5);
+    --c-tint-orange: var(--uchu-orange-5);
+    --c-tint-yellow: var(--uchu-yellow-9);
+    --c-tint-green: var(--uchu-green-5);
+    --c-tint-blue: var(--uchu-blue-5);
+    --c-tint-purple: var(--uchu-purple-5);
+
     --c-code-bg: light-dark(
       oklch(var(--uchu-gray-3-raw) / 0.2),
       oklch(var(--uchu-gray-2-raw) / 0.05)

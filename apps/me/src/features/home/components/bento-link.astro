@@ -1,0 +1,106 @@
+---
+import BentoIcon from "#/features/home/components/bento-icon.astro";
+import BentoTile from "#/features/home/components/bento-tile.astro";
+import type { TileTint } from "#/features/home/config/tile";
+
+interface Props {
+  /** `1x4` lays the same parts out as a bar. */
+  size?: "2x2" | "1x4" | undefined;
+  href: string;
+  external?: boolean | undefined;
+  tint?: TileTint | undefined;
+  track?: string | undefined;
+  title: string;
+  sub?: string | undefined;
+  /** A pill naming what the link is for (Follow, Subscribe). */
+  action?: string | undefined;
+}
+
+const { size = "2x2", href, external, tint, track, title, sub, action } = Astro.props;
+const bar = size === "1x4";
+---
+
+<BentoTile size={size} href={href} external={external} tint={tint} track={track}>
+  <span class:list={["link", bar && "link--bar"]}>
+    <BentoIcon small={bar}>
+      <slot name="icon" />
+    </BentoIcon>
+    <span class="text">
+      <span class="title">{title}</span>
+      {sub && <span class="sub">{sub}</span>}
+    </span>
+    {action && <span class="action">{action}</span>}
+  </span>
+</BentoTile>
+
+<style>
+  .link {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-width: 0;
+    padding: var(--space-4);
+  }
+
+  .text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    margin-top: var(--space-3);
+  }
+
+  .title {
+    display: -webkit-box;
+    overflow: hidden;
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .sub {
+    display: -webkit-box;
+    overflow: hidden;
+    color: var(--c-sub);
+    font-size: var(--fs-xs);
+    line-height: var(--lh-sm);
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 1;
+  }
+
+  .action {
+    align-self: flex-start;
+    margin-top: auto;
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius-full);
+    background-color: var(--c-primary);
+    color: var(--c-primary-text);
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-semibold);
+    line-height: var(--lh-sm);
+  }
+
+  .link--bar {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--space-3);
+    padding-block: 0;
+  }
+
+  .link--bar .text {
+    flex: 1;
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-top: 0;
+  }
+
+  .link--bar .title {
+    -webkit-line-clamp: 1;
+  }
+
+  .link--bar .sub {
+    flex-shrink: 0;
+  }
+</style>

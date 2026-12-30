@@ -1,0 +1,134 @@
+---
+import type { ImageMetadata } from "astro";
+import BlurImage from "@kkhys/ui/blur-image.astro";
+import Budoux from "@kkhys/ui/budoux.astro";
+import EmojiEyeCatch from "#/components/ui/emoji-eye-catch.astro";
+import BentoTile from "#/features/home/components/bento-tile.astro";
+import { convertDateToString } from "#/utils/date";
+
+interface Props {
+  size: "2x4" | "4x4" | "1x4";
+  post: { id: string; title: string; emoji: string; publishedAt: Date };
+  /** Beside the title on a `2x4`, under it on a `4x4`. A bar has room for neither it nor the date. */
+  cover?: ImageMetadata | undefined;
+}
+
+const { size, post, cover } = Astro.props;
+const bar = size === "1x4";
+const large = size === "4x4";
+---
+
+<BentoTile size={size} href={`/blog/posts/${post.id}`} track={`post:${post.id}`}>
+  <span class:list={["post", `post--${size}`]}>
+    <span class="meta">
+      <EmojiEyeCatch emoji={post.emoji} size={bar ? "sm" : "default"} isColored />
+      <span class="text">
+        <Budoux>
+          <span class="title palt">{post.title}</span>
+        </Budoux>
+        {!bar && (
+          <time class="date" datetime={post.publishedAt.toISOString()}>
+            {convertDateToString(post.publishedAt)}
+          </time>
+        )}
+      </span>
+    </span>
+    {cover && !bar && (
+      <span class="cover">
+        <BlurImage
+          src={cover}
+          alt=""
+          widths={large ? [320, 640, 960] : [160, 320, 480]}
+          sizes={large ? "(width >= 640px) 18rem, calc(100vw - 4rem)" : "8rem"}
+          aspectRatio={large ? "3 / 2" : "1"}
+          radius="var(--radius-md)"
+          framed
+        />
+      </span>
+    )}
+  </span>
+</BentoTile>
+
+<style>
+  .post {
+    display: flex;
+    gap: var(--space-4);
+    width: 100%;
+    min-width: 0;
+    padding: var(--space-4);
+  }
+
+  .meta {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    margin-top: var(--space-3);
+  }
+
+  .title {
+    display: -webkit-box;
+    overflow: hidden;
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .date {
+    flex-shrink: 0;
+    color: var(--c-sub);
+    font-size: var(--fs-xs);
+    font-variant-numeric: tabular-nums;
+    line-height: var(--lh-sm);
+  }
+
+  /* The cover takes the tile's inner height; its width follows from the ratio
+     BlurImage crops to. */
+  .post--2x4 .cover {
+    flex: none;
+    height: 100%;
+    aspect-ratio: 1;
+  }
+
+  .post--4x4 {
+    flex-direction: column;
+  }
+
+  .post--4x4 .meta {
+    flex: none;
+  }
+
+  .post--4x4 .title {
+    -webkit-line-clamp: 1;
+  }
+
+  .post--4x4 .cover {
+    margin-top: auto;
+  }
+
+  .post--1x4 {
+    align-items: center;
+    padding-block: 0;
+  }
+
+  .post--1x4 .meta {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .post--1x4 .text {
+    margin-top: 0;
+  }
+
+  .post--1x4 .title {
+    -webkit-line-clamp: 1;
+  }
+</style>

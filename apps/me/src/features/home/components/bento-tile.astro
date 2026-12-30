@@ -1,0 +1,118 @@
+---
+import type { TileSize, TileTint } from "#/features/home/config/tile";
+import { externalRel } from "#/features/home/utils/link";
+
+interface Props {
+  size: TileSize;
+  /** Without it the tile is not a link. */
+  href?: string | undefined;
+  /** Opens in a new tab. */
+  external?: boolean | undefined;
+  tint?: TileTint | undefined;
+  /** What the tile leads to, reported as the target of the `home-bento` Umami event. */
+  track?: string | undefined;
+}
+
+const { size, href, external = false, tint, track } = Astro.props;
+
+const classes = ["tile", `tile--${size}`, tint && `tile--tint tile--${tint}`];
+---
+
+{href ? (
+  <a
+    href={href}
+    class:list={classes}
+    {...(external ? { target: "_blank", rel: externalRel(href) } : {})}
+    data-umami-event="home-bento"
+    data-umami-event-target={track}
+  >
+    <slot />
+    {external && <span class="sr-only">(新しいタブで開く)</span>}
+  </a>
+) : (
+  <div class:list={classes}>
+    <slot />
+  </div>
+)}
+
+<style>
+  .tile {
+    position: relative;
+    display: flex;
+    min-width: 0;
+    overflow: clip;
+    border: 1px solid var(--c-border);
+    border-radius: var(--radius-lg);
+    background-color: var(--tile-bg, var(--c-bg));
+    box-shadow: var(--shadow-sm);
+    color: inherit;
+    text-decoration: none;
+  }
+
+  a.tile {
+    user-select: none;
+    transition:
+      background-color 0.2s,
+      transform 0.15s ease;
+  }
+
+  a.tile:hover {
+    background-color: var(--tile-bg-hover, oklch(from var(--c-surface) l c h / 50%));
+  }
+
+  a.tile:active {
+    transform: scale(0.98);
+  }
+
+  /* rows / columns, in the grid's half-cell rows and whole-cell columns */
+  .tile--2x2 {
+    grid-area: span 2 / span 1;
+  }
+
+  .tile--2x4 {
+    grid-area: span 2 / span 2;
+  }
+
+  .tile--4x2 {
+    grid-area: span 4 / span 1;
+  }
+
+  .tile--4x4 {
+    grid-area: span 4 / span 2;
+  }
+
+  .tile--1x4 {
+    grid-area: span 1 / span 2;
+  }
+
+  .tile--tint {
+    /* oklab: --c-bg is a grey whose hue is 0, and oklch would turn every
+       tint towards it. */
+    --tile-bg: color-mix(in oklab, var(--tint) 7%, var(--c-bg));
+    --tile-bg-hover: color-mix(in oklab, var(--tint) 12%, var(--c-bg));
+  }
+
+  .tile--red {
+    --tint: var(--c-tint-red);
+  }
+
+  .tile--orange {
+    --tint: var(--c-tint-orange);
+  }
+
+  .tile--yellow {
+    --tint: var(--c-tint-yellow);
+  }
+
+  .tile--green {
+    --tint: var(--c-tint-green);
+  }
+
+  .tile--blue {
+    --tint: var(--c-tint-blue);
+  }
+
+  .tile--purple {
+    --tint: var(--c-tint-purple);
+  }
+</style>

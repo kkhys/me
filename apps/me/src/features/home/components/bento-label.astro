@@ -1,0 +1,18 @@
+<span class="label">
+  <slot />
+</span>
+
+<style>
+  /* The caption of a tile that is all image, on its lower left corner. */
+  .label {
+    position: absolute;
+    bottom: var(--space-3);
+    left: var(--space-3);
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--radius-md);
+    background-color: oklch(from var(--c-bg) l c h / 90%);
+    box-shadow: 0 0 0 1px var(--c-border);
+    font-size: var(--fs-xs);
+    line-height: var(--lh-sm);
+  }
+</style>

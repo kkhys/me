@@ -1,0 +1,17 @@
+<h2 class="bento-heading palt">
+  <slot />
+</h2>
+
+<style>
+  /* Takes a row of its own and sits at its foot, pulled towards the tiles it
+     names: the gap below a heading is narrower than the one above it. */
+  .bento-heading {
+    grid-column: 1 / -1;
+    align-self: end;
+    margin: 0 0 calc(var(--space-3) - var(--gap));
+    padding-inline: var(--space-2);
+    font-size: var(--fs-md);
+    font-weight: var(--fw-semibold);
+    line-height: var(--lh-sm);
+  }
+</style>

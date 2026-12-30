@@ -1,0 +1,42 @@
+---
+import type { ImageMetadata } from "astro";
+import BlurImage from "@kkhys/ui/blur-image.astro";
+import BentoLabel from "#/features/home/components/bento-label.astro";
+import BentoTile from "#/features/home/components/bento-tile.astro";
+
+interface Props {
+  size: "2x2" | "4x2" | "4x4";
+  href: string;
+  src: ImageMetadata;
+  alt: string;
+  label?: string | undefined;
+  track?: string | undefined;
+}
+
+const { size, href, src, alt, label, track } = Astro.props;
+const large = size === "4x4";
+---
+
+<BentoTile size={size} href={href} track={track}>
+  <span class="media">
+    <BlurImage
+      src={src}
+      alt={alt}
+      widths={large ? [320, 640, 960] : [160, 320, 480]}
+      sizes={large ? "(width >= 640px) 20rem, calc(100vw - 2rem)" : "(width >= 640px) 9rem, 50vw"}
+      aspectRatio={size === "4x2" ? "4 / 9" : "1"}
+    />
+    {label && <BentoLabel>{label}</BentoLabel>}
+  </span>
+</BentoTile>
+
+<style>
+  /* The image fills the tile. A `4x2` is cell x (2 cells + gap): no fixed
+     ratio, so its image is cropped a little taller than any tile gets and the
+     overflow is clipped here. */
+  .media {
+    position: absolute;
+    inset: 0;
+    overflow: clip;
+  }
+</style>
