@@ -720,7 +720,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         values: ["oklch(var(--uchu-yang-raw) / 10%)"],
         evidence: [
           at("packages/styles/tokens.css", 46),
-          at("apps/me/src/styles/global.css", 42),
+          at("apps/me/src/styles/global.css", 41),
           at("apps/me/src/styles/prose.css", 235),
         ],
       },

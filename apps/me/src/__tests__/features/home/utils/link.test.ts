@@ -4,7 +4,7 @@ import { externalRel } from "#/features/home/utils/link";
 describe("externalRel", () => {
   it("keeps the referrer for the sister sites", () => {
     expect(externalRel("https://trends.kkhys.me")).toBe("noopener");
-    expect(externalRel("https://design.kkhys.me/tokens")).toBe("noopener");
+    expect(externalRel("https://lgtm.kkhys.me/2")).toBe("noopener");
   });
 
   it("drops it for every other site", () => {

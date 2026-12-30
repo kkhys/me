@@ -6,4 +6,4 @@
 export type TileSize = "2x2" | "2x4" | "4x2" | "4x4" | "1x4";
 
 /** Grounds a tile can take from the place it links to (`--c-tint-*`). */
-export type TileTint = "red" | "orange" | "yellow" | "green" | "blue" | "purple";
+export type TileTint = "red" | "orange" | "yellow" | "green" | "blue";

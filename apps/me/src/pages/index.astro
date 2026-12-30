@@ -5,12 +5,10 @@ import { Image } from "astro:assets";
 import Budoux from "@kkhys/ui/budoux.astro";
 import profileImage from "#/assets/images/profile.jpg";
 import ArrowRightIcon from "#/components/icons/arrow-right.svg";
-import LayoutGridIcon from "#/components/icons/layout-grid.svg";
 import MailIcon from "#/components/icons/mail.svg";
 import RssIcon from "#/components/icons/rss.svg";
 import ThumbsUpIcon from "#/components/icons/thumbs-up.svg";
 import TrendingUpIcon from "#/components/icons/trending-up.svg";
-import XIcon from "#/components/icons/x.svg";
 import YoutubeIcon from "#/components/icons/youtube.svg";
 import ZennIcon from "#/components/icons/zenn.svg";
 import JsonLd from "#/components/seo/json-ld.astro";
@@ -94,7 +92,6 @@ const sheet = fashion?.images[0];
 const siteTiles = {
   Trends: { icon: TrendingUpIcon, tint: "orange" },
   LGTM: { icon: ThumbsUpIcon, tint: "green" },
-  Design: { icon: LayoutGridIcon, tint: "purple" },
 } as const satisfies Record<
   (typeof sites)[number]["label"],
   { icon: typeof TrendingUpIcon; tint: TileTint }
@@ -128,8 +125,8 @@ const hostOf = (href: string) => new URL(href).host;
         size="1x4"
         href="/blog"
         track="blog"
-        title="すべての記事"
-        sub={`${blogEntries.length}本`}
+        title="All posts"
+        sub={String(blogEntries.length)}
       >
         <ArrowRightIcon slot="icon" />
       </BentoLink>
@@ -147,7 +144,7 @@ const hostOf = (href: string) => new URL(href).host;
         />
       ))}
       <BentoMap />
-      <BentoLink href="/about" track="about" title="自己紹介" sub="About">
+      <BentoLink href="/about" track="about" title="About" sub={me.name}>
         <Image src={profileImage} alt="" width={80} height={80} slot="icon" />
       </BentoLink>
 
@@ -202,15 +199,6 @@ const hostOf = (href: string) => new URL(href).host;
       <BentoHeading>Elsewhere</BentoHeading>
       <BentoGithub />
       <BentoLink
-        href={`https://x.com/${me.twitter.slice(1)}`}
-        external
-        track="x"
-        title={me.twitter}
-        action="Follow"
-      >
-        <XIcon slot="icon" />
-      </BentoLink>
-      <BentoLink
         href={me.youtube}
         external
         tint="red"
@@ -248,7 +236,7 @@ const hostOf = (href: string) => new URL(href).host;
       <BentoLink size="1x4" href={`mailto:${me.email}`} track="mail" title={me.email}>
         <MailIcon slot="icon" />
       </BentoLink>
-      <BentoLink size="1x4" href="/rss.xml" track="rss" title="RSS" sub="ブログの更新">
+      <BentoLink size="1x4" href="/rss.xml" track="rss" title="RSS" sub="Blog feed">
         <RssIcon slot="icon" />
       </BentoLink>
     </BentoGrid>

@@ -19,7 +19,7 @@ const { notes, count } = Astro.props;
       <MessageSquareIcon />
     </BentoIcon>
     <span class="title">Notes</span>
-    <span class="sub">{count.toLocaleString("ja-JP")}件の短いメモ</span>
+    <span class="sub">{count.toLocaleString("en-US")} short notes</span>
     <span class="bubbles">
       {notes.map(({ text, date }) => (
         <span class="bubble">
