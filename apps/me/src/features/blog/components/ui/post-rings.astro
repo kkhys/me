@@ -1,0 +1,606 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import Budoux from "@kkhys/ui/budoux.astro";
+import type { Connection } from "#/features/blog/utils/connections";
+import {
+  CURRENT_NUMBER,
+  type RingMark,
+  RINGS_SIZE,
+  toRingMarks,
+} from "#/features/blog/utils/rings";
+import { convertDateToString } from "#/utils/date";
+
+interface Props extends HTMLAttributes<"section"> {
+  connections: Connection[];
+}
+
+const { connections, class: className, ...rest } = Astro.props;
+
+const relations: Record<RingMark["kind"], { mark: string; label: string }> = {
+  cites: { mark: "→", label: "この記事が触れた" },
+  citedBy: { mark: "←", label: "この記事に触れている" },
+  mutual: { mark: "⇄", label: "互いに触れている" },
+  similar: { mark: "≈", label: "近い話題" },
+};
+
+const current = connections.find(({ kind }) => kind === "current");
+const marks = new Map(toRingMarks(connections).map((mark) => [mark.id, mark]));
+const rows = connections.flatMap((connection) => {
+  const mark = marks.get(connection.id);
+
+  return mark ? [{ connection, mark, relation: relations[mark.kind] }] : [];
+});
+---
+
+<section
+  class:list={["rings", className]}
+  aria-labelledby="rings-title"
+  data-related-view
+  data-rings
+  {...rest}
+>
+  <div class="rings-header">
+    <h2 id="rings-title" class="rings-title">
+      つながり
+    </h2>
+    <button
+      type="button"
+      class="rings-help-button"
+      popovertarget="rings-help"
+      aria-label="図の見方"
+    >
+      ?
+    </button>
+    <div id="rings-help" class="rings-help" popover>
+      <p class="rings-help-title">図の見方</p>
+      <ul class="rings-help-list">
+        <li>
+          <span class="key key--here" aria-hidden="true" />
+          いま読んでいる記事
+        </li>
+        <li>
+          <span class="key key--mark" aria-hidden="true" />
+          つながる記事。載せるか押すと題名が出る
+        </li>
+        <li>
+          <span class="key key--solid" aria-hidden="true" />
+          実線は、この記事からリンクした記事
+        </li>
+        <li>
+          <span class="key key--dotted" aria-hidden="true" />
+          点線は、この記事にリンクしている記事
+        </li>
+        <li>
+          <span class="key key--mark key--similar" aria-hidden="true" />
+          破線の丸は、リンクはないが話題の近い記事
+        </li>
+        <li>
+          <span class="key key--ring" aria-hidden="true" />
+          輪 1 本が 1 年。外側ほど新しく、1 周で 1 月から 12 月
+        </li>
+      </ul>
+    </div>
+  </div>
+  <div class="rings-map">
+    {current && (
+      <Fragment>
+        <img
+          src="/blog/rings.svg"
+          alt=""
+          width={RINGS_SIZE}
+          height={RINGS_SIZE}
+          loading="lazy"
+          decoding="async"
+        />
+        <img
+          src={`/blog/rings/${current.id}.svg`}
+          data-rings-overlay
+          alt="年輪の形の図。輪 1 本が 1 年で、外側ほど新しい。この記事と、つながる記事の位置を丸で示す。"
+          width={RINGS_SIZE}
+          height={RINGS_SIZE}
+          loading="lazy"
+          decoding="async"
+        />
+      </Fragment>
+    )}
+    <ol class="rings-list" data-current={CURRENT_NUMBER}>
+      {current && (
+        <li class="connection connection--current" data-n={CURRENT_NUMBER} aria-hidden="true">
+          <div class="connection-link">
+            <span class="connection-here" />
+            <span class="connection-text">
+              <Budoux>
+                <span class="connection-title palt">{current.title}</span>
+              </Budoux>
+              <span class="connection-quote">いま読んでいる記事</span>
+            </span>
+            <time class="connection-date" datetime={current.publishedAt.toISOString()}>
+              {convertDateToString(current.publishedAt)}
+            </time>
+          </div>
+        </li>
+      )}
+      {rows.map(({ connection, mark, relation }) => (
+        <li class:list={["connection", `connection--${mark.kind}`]} data-n={mark.number}>
+          <a
+            href={`/blog/posts/${connection.id}`}
+            class="connection-link"
+            data-umami-event="related-post"
+            data-umami-event-position={mark.number}
+            data-umami-event-target={connection.id}
+            data-umami-event-kind={mark.kind}
+          >
+            <span class="connection-mark" aria-hidden="true">
+              {relation.mark}
+            </span>
+            <span class="connection-text">
+              <span class="sr-only">{relation.label}: </span>
+              <Budoux>
+                <span class="connection-title palt">{connection.title}</span>
+              </Budoux>
+              {connection.citingSentence && (
+                <q class="connection-quote">{connection.citingSentence}</q>
+              )}
+            </span>
+            <time class="connection-date" datetime={connection.publishedAt.toISOString()}>
+              {convertDateToString(connection.publishedAt)}
+            </time>
+          </a>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<script>
+  import { trackRelatedView } from "#/features/blog/utils/related-view";
+
+  trackRelatedView();
+
+  // The map is an image so that the page's HTML stays the same when the map
+  // changes. Once it has loaded, the post's own connection is inlined, in a shadow
+  // root so its styles stay its own, and a row and its line light up together.
+  const numberOf = (event: Event) =>
+    event
+      .composedPath()
+      .find(
+        (target): target is HTMLElement | SVGElement =>
+          (target instanceof HTMLElement || target instanceof SVGElement) &&
+          target.dataset.n !== undefined,
+      )?.dataset.n;
+
+  const inline = async (connections: HTMLElement, overlay: HTMLImageElement) => {
+    const response = await fetch(overlay.src);
+    if (!response.ok) return;
+
+    const svg = new DOMParser().parseFromString(await response.text(), "image/svg+xml")
+      .documentElement as unknown as SVGSVGElement;
+    svg.style.cssText = "display:block;width:100%;height:auto";
+
+    const frame = document.createElement("div");
+    frame.setAttribute("role", "img");
+    frame.setAttribute("aria-label", overlay.alt);
+    frame.attachShadow({ mode: "open" }).append(svg);
+    overlay.replaceWith(frame);
+
+    const rows = connections.querySelectorAll<HTMLElement>(".connection");
+    for (const row of rows) {
+      const at = /translate\(([\d.]+) ([\d.]+)\)/u.exec(
+        svg.querySelector(`[transform][data-n="${row.dataset.n}"]`)?.getAttribute("transform") ??
+          "",
+      );
+      if (!at) continue;
+
+      const size = svg.viewBox.baseVal.width;
+      row.style.setProperty("--x", `${(Number(at[1]) / size) * 100}%`);
+      row.style.setProperty("--y", `${(Number(at[2]) / size) * 100}%`);
+      row.classList.toggle("is-left", Number(at[1]) > size / 2);
+      row.classList.toggle("is-low", Number(at[2]) > size / 2);
+    }
+    connections.classList.add("is-ready");
+
+    const current = connections.querySelector<HTMLElement>(".rings-list")?.dataset.current;
+    const light = (number: string | undefined) => {
+      svg.classList.toggle("dim", number !== undefined && number !== current);
+      for (const part of svg.querySelectorAll<SVGElement>("[data-n]")) {
+        part.classList.toggle("on", part.dataset.n === number);
+      }
+      for (const row of rows) {
+        row.classList.toggle("is-flowing", row.dataset.n === number);
+      }
+    };
+    // A touch pins a mark, since it cannot hover; a mouse only previews. The
+    // pointer crosses a gap on its way from a mark to its card, so leaving
+    // waits a moment.
+    let pinned: string | undefined;
+    let leaving: number | undefined;
+    const show = (number: string | undefined) => {
+      window.clearTimeout(leaving);
+      if (number === undefined) {
+        leaving = window.setTimeout(() => light(pinned), 180);
+      } else {
+        light(number);
+      }
+    };
+    const pin = (number: string | undefined) => {
+      pinned = number === pinned ? undefined : number;
+      window.clearTimeout(leaving);
+      light(pinned);
+    };
+
+    // An event whose two ends are both inside the shadow root never leaves it.
+    svg.addEventListener("pointerover", (event) => show(numberOf(event)));
+    connections.addEventListener("pointerover", (event) => show(numberOf(event)));
+    connections.addEventListener("focusin", (event) => show(numberOf(event)));
+    connections.addEventListener("pointerleave", () => show(undefined));
+    connections.addEventListener("focusout", () => show(undefined));
+    document.addEventListener("click", (event) => {
+      if (pinned !== undefined && !event.composedPath().includes(connections)) pin(pinned);
+    });
+
+    svg.addEventListener("click", (event) => {
+      const number = numberOf(event);
+      if ((event as PointerEvent).pointerType !== "mouse") {
+        event.preventDefault();
+        pin(number ?? pinned);
+        return;
+      }
+
+      // The tracker reads its attributes from the page, and a mark sits in the
+      // shadow root, so its press is reported with the attributes of its row.
+      const link = [...rows].find((row) => row.dataset.n === number)?.querySelector("a");
+      if (!link) return;
+
+      window.umami?.track("related-post", {
+        position: link.dataset.umamiEventPosition ?? "",
+        target: link.dataset.umamiEventTarget ?? "",
+        kind: link.dataset.umamiEventKind ?? "",
+      });
+    });
+  };
+
+  const section = document.querySelector<HTMLElement>("[data-rings]");
+  const image = section?.querySelector<HTMLImageElement>("[data-rings-overlay]");
+
+  if (section && image) {
+    const start = () => void inline(section, image).catch(() => {});
+    if (image.complete) start();
+    else image.addEventListener("load", start, { once: true });
+  }
+</script>
+
+<style>
+  .rings {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .rings-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .rings-title {
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-medium);
+    line-height: var(--lh-base);
+  }
+
+  .rings-map {
+    display: grid;
+  }
+
+  .rings-map > img,
+  .rings-map > :global([role="img"]) {
+    grid-area: 1 / 1;
+    width: 100%;
+    height: auto;
+  }
+
+  .rings-list {
+    grid-area: 2 / 1;
+  }
+
+  .connection:last-child .connection-link {
+    border-bottom-color: transparent;
+  }
+
+  .connection {
+    margin: 0;
+    padding: 0;
+  }
+
+  .connection-link {
+    display: grid;
+    grid-template-columns: 0.875rem minmax(0, 1fr) auto;
+    gap: var(--space-2);
+    align-items: baseline;
+    padding: var(--space-3) var(--space-2);
+    border-bottom: 1px solid var(--c-border);
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
+    color: var(--c-prose-text);
+    text-decoration: none;
+    transition: background-color 0.2s;
+  }
+
+  .connection--current {
+    display: none;
+  }
+
+  .connection-here {
+    align-self: center;
+    inline-size: 0.5rem;
+    aspect-ratio: 1;
+    border-radius: var(--radius-full);
+    background-color: var(--c-text);
+  }
+
+  .connection-link:hover,
+  .connection.is-flowing .connection-link {
+    background-color: oklch(from var(--c-surface) l c h / 50%);
+  }
+
+  .connection-link:focus-visible {
+    outline: var(--ring-width) solid var(--ring);
+    outline-offset: calc(-1 * var(--ring-width));
+  }
+
+  .connection-mark,
+  .connection-date,
+  .rings-legend {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    color: var(--c-sub);
+  }
+
+  .connection-mark,
+  .connection-date {
+    font-size: var(--fs-xs);
+  }
+
+  .connection-text {
+    display: grid;
+  }
+
+  .connection--similar .connection-title {
+    color: var(--c-sub);
+  }
+
+  .connection-quote {
+    overflow: hidden;
+    font-size: var(--fs-xs);
+    color: var(--c-sub);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .rings-map {
+    container-type: inline-size;
+  }
+
+  .rings.is-ready .rings-list {
+    position: relative;
+    grid-area: 1 / 1;
+    pointer-events: none;
+  }
+
+  .rings.is-ready .connection {
+    position: absolute;
+    inset-block-start: var(--y);
+    inset-inline-start: var(--x);
+    inline-size: min(18rem, 70%);
+    opacity: 0;
+    translate: 1.25rem calc(-50% - 4px);
+    transition:
+      opacity 0.2s,
+      translate 0.2s;
+  }
+
+  .rings.is-ready .connection--current {
+    display: block;
+  }
+
+  .rings.is-ready .connection.is-left {
+    translate: calc(-100% - 1.25rem) calc(-50% - 4px);
+  }
+
+  .rings.is-ready .connection.is-flowing,
+  .rings.is-ready .connection:focus-within {
+    z-index: 1;
+    opacity: 1;
+    translate: 1.25rem -50%;
+    pointer-events: auto;
+  }
+
+  .rings.is-ready .connection.is-left.is-flowing,
+  .rings.is-ready .connection.is-left:focus-within {
+    translate: calc(-100% - 1.25rem) -50%;
+  }
+
+  .rings.is-ready .connection-link {
+    grid-template-columns: 0.875rem minmax(0, 1fr);
+    border: 1px solid var(--c-border);
+    border-radius: var(--radius-lg);
+    background-color: var(--c-bg);
+    box-shadow: var(--shadow-sm);
+    user-select: none;
+  }
+
+  .rings.is-ready .connection-link:hover {
+    background-color: var(--c-bg);
+  }
+
+  .rings.is-ready .connection-quote {
+    white-space: normal;
+  }
+
+  .rings.is-ready .connection-date {
+    grid-column: 2;
+  }
+
+  @container (width < 30rem) {
+    .rings.is-ready .connection,
+    .rings.is-ready .connection.is-left {
+      inset-inline-start: 50%;
+      inline-size: min(18rem, 92%);
+      translate: -50% 0.5rem;
+    }
+
+    .rings.is-ready .connection.is-flowing,
+    .rings.is-ready .connection.is-left.is-flowing,
+    .rings.is-ready .connection:focus-within {
+      translate: -50% 1rem;
+    }
+
+    .rings.is-ready .connection.is-low,
+    .rings.is-ready .connection.is-low.is-flowing,
+    .rings.is-ready .connection.is-low:focus-within {
+      translate: -50% calc(-100% - 1rem);
+    }
+  }
+
+  .rings-help-button {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    appearance: none;
+    padding: 0;
+    border: 1px solid var(--c-border);
+    border-radius: var(--radius-full);
+    background: var(--c-bg);
+    font-family: var(--font-mono);
+    font-size: var(--fs-2xs);
+    color: var(--c-sub);
+    cursor: pointer;
+    transition: color 0.2s;
+    anchor-name: --rings-help;
+  }
+
+  .rings-help-button:hover,
+  .rings-help-button:has(+ .rings-help:popover-open) {
+    color: var(--c-text);
+  }
+
+  .rings-help-button::before {
+    position: absolute;
+    inset: -0.25rem;
+    content: "";
+  }
+
+  .rings-help {
+    position: fixed;
+    inset: auto;
+    top: anchor(bottom);
+    right: anchor(right);
+    margin: 0;
+    margin-top: var(--space-2);
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--c-border);
+    border-radius: var(--radius-lg);
+    background: var(--c-bg);
+    box-shadow: var(--shadow-sm);
+    font-size: var(--fs-xs);
+    line-height: var(--lh-sm);
+    color: var(--c-prose-text);
+    opacity: 1;
+    translate: 0 0;
+    transition:
+      opacity 0.2s,
+      translate 0.2s,
+      display 0.2s allow-discrete,
+      overlay 0.2s allow-discrete;
+    position-anchor: --rings-help;
+    position-try-fallbacks: flip-block;
+  }
+
+  @supports not (anchor-name: --rings-help) {
+    .rings-help {
+      inset: auto var(--space-4) var(--space-4) auto;
+    }
+  }
+
+  @starting-style {
+    .rings-help:popover-open {
+      opacity: 0;
+      translate: 0 -4px;
+    }
+  }
+
+  .rings-help:not(:popover-open) {
+    opacity: 0;
+    translate: 0 -4px;
+  }
+
+  .rings-help-title {
+    margin-bottom: var(--space-2);
+    font-family: var(--font-mono);
+    font-size: var(--fs-2xs);
+    color: var(--c-sub);
+  }
+
+  .rings-help-list {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .rings-help-list > li {
+    display: grid;
+    grid-template-columns: 1.5rem auto;
+    gap: var(--space-3);
+    align-items: center;
+    margin: 0;
+    padding: 0;
+  }
+
+  .key {
+    justify-self: center;
+  }
+
+  .key--here {
+    inline-size: 0.375rem;
+    aspect-ratio: 1;
+    border-radius: var(--radius-full);
+    background-color: var(--c-text);
+    box-shadow:
+      0 0 0 0.1875rem var(--c-bg),
+      0 0 0 0.25rem var(--c-sub);
+  }
+
+  .key--mark {
+    inline-size: 0.625rem;
+    aspect-ratio: 1;
+    border: 1px solid var(--c-text);
+    border-radius: var(--radius-full);
+  }
+
+  .key--similar {
+    border-color: var(--c-sub);
+    border-style: dashed;
+    color: var(--c-sub);
+  }
+
+  .key--solid,
+  .key--dotted {
+    inline-size: 1.5rem;
+    border-top: 1px solid var(--c-text);
+  }
+
+  .key--dotted {
+    border-top: 2px dotted var(--c-text);
+  }
+
+  .key--ring {
+    inline-size: 1rem;
+    aspect-ratio: 1;
+    border: 1px solid var(--c-sub);
+    border-radius: var(--radius-full);
+    box-shadow:
+      inset 0 0 0 0.1875rem var(--c-bg),
+      inset 0 0 0 0.25rem var(--c-sub);
+  }
+</style>

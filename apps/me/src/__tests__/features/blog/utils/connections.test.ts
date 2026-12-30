@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { Layer, LayerKind } from "#/features/blog/utils/strata";
+import type { Connection, ConnectionKind } from "#/features/blog/utils/connections";
 
 const SITE = "https://example.com";
 
@@ -8,7 +8,6 @@ type MockEntry = {
   body?: string;
   data: {
     title: string;
-    emoji: string;
     category: string;
     tags?: string[];
     status: "published" | "draft";
@@ -30,7 +29,6 @@ const createEntry = ({ id, category, tags, status, publishedAt, body }: EntryInp
   ...(body !== undefined && { body }),
   data: {
     title: `title-${id}`,
-    emoji: "📝",
     category: category ?? "Tech",
     status: status ?? "published",
     publishedAt: new Date(publishedAt ?? "2025-01-01"),
@@ -50,80 +48,74 @@ const candidates: MockEntry[] = [
 
 const loadModule = () => {
   vi.doMock("astro:content", () => ({ getCollection: vi.fn<() => Promise<never[]>>() }));
-  return import("#/features/blog/utils/strata");
+  return import("#/features/blog/utils/connections");
 };
 
-// selectStrata takes `CollectionEntry<"blog">`; the mock entries cover every
+// selectConnections takes `CollectionEntry<"blog">`; the mock entries cover every
 // field it reads, so the cast only bridges the generated content types.
-type Entries = Parameters<Awaited<ReturnType<typeof loadModule>>["selectStrata"]>[0];
+type Entries = Parameters<Awaited<ReturnType<typeof loadModule>>["selectConnections"]>[0];
 
-const strataOf = async (
+const connectionsOf = async (
   current: Omit<EntryInput, "id">,
   others: MockEntry[] = candidates,
-): Promise<Layer[]> => {
+): Promise<Connection[]> => {
   const collection = [createEntry({ id: "current", ...current }), ...others] as unknown as Entries;
-  const { selectStrata } = await loadModule();
+  const { selectConnections } = await loadModule();
 
-  return selectStrata(collection, collection[0]!);
+  return selectConnections(collection, collection[0]!);
 };
 
-const idsOf = (layers: Layer[], kind: LayerKind) =>
-  layers.filter((layer) => layer.kind === kind).map(({ id }) => id);
+const idsOf = (connections: Connection[], kind: ConnectionKind) =>
+  connections.filter((connection) => connection.kind === kind).map(({ id }) => id);
 
 const similarTo = async (current: Omit<EntryInput, "id">, others: MockEntry[] = candidates) =>
-  idsOf(await strataOf(current, others), "similar").toSorted();
+  idsOf(await connectionsOf(current, others), "similar").toSorted();
 
 const quoteFrom = async (body: string) => {
-  const layers = await strataOf({ category: "Life" }, [createEntry({ id: "other", body })]);
+  const connections = await connectionsOf({ category: "Life" }, [
+    createEntry({ id: "other", body }),
+  ]);
 
-  return layers.find(({ id }) => id === "other")?.citingSentence;
+  return connections.find(({ id }) => id === "other")?.citingSentence;
 };
 
 const linkTo = (...ids: string[]) => ids.map((id) => `${SITE}/blog/posts/${id}`).join("\n\n");
-
-const gap = async (newer: string, older: string) => {
-  const { formatGap } = await loadModule();
-
-  return formatGap(new Date(newer), new Date(older));
-};
 
 beforeEach(() => {
   vi.resetModules();
   vi.doMock("astro:env/client", () => ({ NODE_ENV: "production" }));
 });
 
-describe("selectStrata", () => {
-  it("holds the post itself as the one current layer", async () => {
-    const layers = await strataOf({ category: "Tech", tags: ["React"] });
+describe("selectConnections", () => {
+  it("holds the post itself as the one current connection", async () => {
+    const connections = await connectionsOf({ category: "Tech", tags: ["React"] });
 
-    expect(idsOf(layers, "current")).toEqual(["current"]);
+    expect(idsOf(connections, "current")).toEqual(["current"]);
   });
 
-  it("returns what a layer displays", async () => {
-    const [layer] = await strataOf({ category: "Tech", publishedAt: "2024-01-01" }, [
+  it("returns what a connection displays", async () => {
+    const [connection] = await connectionsOf({ category: "Tech", publishedAt: "2024-01-01" }, [
       createEntry({ id: "other", publishedAt: "2025-03-04" }),
     ]);
 
-    expect(layer).toEqual({
+    expect(connection).toEqual({
       id: "other",
       title: "title-other",
-      emoji: "📝",
       publishedAt: new Date("2025-03-04"),
       kind: "similar",
-      size: "sm",
       citingSentence: undefined,
     });
   });
 
-  it("orders the layers newest first, then by id", async () => {
-    const layers = await strataOf({ category: "Tech", publishedAt: "2025-06-10" }, [
+  it("orders the connections newest first, then by id", async () => {
+    const connections = await connectionsOf({ category: "Tech", publishedAt: "2025-06-10" }, [
       createEntry({ id: "old", publishedAt: "2024-06-10" }),
       createEntry({ id: "new", publishedAt: "2026-01-01" }),
       createEntry({ id: "z-same-day", publishedAt: "2025-06-10" }),
       createEntry({ id: "a-same-day", publishedAt: "2025-06-10" }),
     ]);
 
-    expect(layers.map(({ id }) => id)).toEqual([
+    expect(connections.map(({ id }) => id)).toEqual([
       "new",
       "a-same-day",
       "current",
@@ -133,10 +125,10 @@ describe("selectStrata", () => {
   });
 
   it("returns nothing for a post that would stand alone", async () => {
-    expect(await strataOf({ category: "DIY", tags: undefined })).toEqual([]);
+    expect(await connectionsOf({ category: "DIY", tags: undefined })).toEqual([]);
   });
 
-  describe("linked layers", () => {
+  describe("linked connections", () => {
     it("marks the posts the body links to, as a card or inline", async () => {
       const body = [
         "前回の記事です。",
@@ -146,32 +138,32 @@ describe("selectStrata", () => {
         "詳しくは[こちら](/blog/posts/g)と[この節](/blog/posts/b#heading)に書きました。",
       ].join("\n");
 
-      const layers = await strataOf({ category: "Tech", tags: ["React"], body });
+      const connections = await connectionsOf({ category: "Tech", tags: ["React"], body });
 
-      expect(idsOf(layers, "cites")).toEqual(["a", "b", "g"]);
+      expect(idsOf(connections, "cites")).toEqual(["a", "b", "g"]);
     });
 
     it("marks the posts that link here, and leaves alone a link to another post", async () => {
-      const layers = await strataOf({ category: "Life" }, [
+      const connections = await connectionsOf({ category: "Life" }, [
         createEntry({ id: "links-here", body: "続きは[前回の記事](/blog/posts/current)から。" }),
         createEntry({ id: "links-elsewhere", body: "[別の記事](/blog/posts/other)です。" }),
       ]);
 
-      expect(idsOf(layers, "citedBy")).toEqual(["links-here"]);
-      expect(layers.map(({ id }) => id)).not.toContain("links-elsewhere");
+      expect(idsOf(connections, "citedBy")).toEqual(["links-here"]);
+      expect(connections.map(({ id }) => id)).not.toContain("links-elsewhere");
     });
 
     it("marks a post linked in both directions as mutual", async () => {
-      const layers = await strataOf({ category: "Tech", body: linkTo("next") }, [
+      const connections = await connectionsOf({ category: "Tech", body: linkTo("next") }, [
         createEntry({ id: "next", body: linkTo("current") }),
       ]);
 
-      expect(idsOf(layers, "mutual")).toEqual(["next"]);
-      expect(idsOf(layers, "cites")).toEqual([]);
-      expect(idsOf(layers, "citedBy")).toEqual([]);
+      expect(idsOf(connections, "mutual")).toEqual(["next"]);
+      expect(idsOf(connections, "cites")).toEqual([]);
+      expect(idsOf(connections, "citedBy")).toEqual([]);
     });
 
-    it("keeps a linked post out of the similar layers", async () => {
+    it("keeps a linked post out of the similar connections", async () => {
       const body = linkTo("a");
 
       expect(await similarTo({ category: "Tech", tags: ["React", "TypeScript"], body })).toEqual([
@@ -188,7 +180,9 @@ describe("selectStrata", () => {
       );
       const body = linkTo(...others.map(({ id }) => id));
 
-      expect(idsOf(await strataOf({ category: "Tech", body }, others), "cites")).toHaveLength(8);
+      expect(idsOf(await connectionsOf({ category: "Tech", body }, others), "cites")).toHaveLength(
+        8,
+      );
     });
   });
 
@@ -281,36 +275,20 @@ describe("selectStrata", () => {
       expect(sentence).toHaveLength(91);
     });
 
-    it("is absent on a layer the post only links to", async () => {
-      const layers = await strataOf(
+    it("is absent on a connection the post only links to", async () => {
+      const connections = await connectionsOf(
         { category: "Life", body: "詳しくは[前の記事](/blog/posts/other)に書きました。" },
         [createEntry({ id: "other" })],
       );
 
-      expect(layers.find(({ id }) => id === "other")).toMatchObject({
+      expect(connections.find(({ id }) => id === "other")).toMatchObject({
         kind: "cites",
         citingSentence: undefined,
       });
     });
   });
 
-  describe("size", () => {
-    it.each([
-      [0, "sm"],
-      [2999, "sm"],
-      [3000, "md"],
-      [8999, "md"],
-      [9000, "lg"],
-    ])("a body of %i characters is %s", async (length, size) => {
-      const layers = await strataOf({ category: "Tech" }, [
-        createEntry({ id: "other", body: "あ".repeat(length) }),
-      ]);
-
-      expect(layers.find(({ id }) => id === "other")?.size).toBe(size);
-    });
-  });
-
-  describe("similar layers", () => {
+  describe("similar connections", () => {
     it("include cross-category posts that share tags, and no others", async () => {
       expect(await similarTo({ category: "Life", tags: ["React"] })).toEqual(["a", "b", "e", "g"]);
     });
@@ -351,10 +329,10 @@ describe("selectStrata", () => {
 
     it("are the same however the collection is ordered", async () => {
       const current = { category: "Tech", tags: ["React"] };
-      const layers = await strataOf(current);
+      const connections = await connectionsOf(current);
 
       vi.resetModules();
-      expect(await strataOf(current, candidates.toReversed())).toEqual(layers);
+      expect(await connectionsOf(current, candidates.toReversed())).toEqual(connections);
     });
 
     it("give way to linked posts, down to two", async () => {
@@ -365,22 +343,5 @@ describe("selectStrata", () => {
       vi.resetModules();
       expect(await similarTo({ ...current, body: linkTo("a", "b", "c", "d") })).toEqual(["f", "g"]);
     });
-  });
-});
-
-describe("formatGap", () => {
-  it("is absent between layers less than four months apart", async () => {
-    expect(await gap("2026-06-20T12:00", "2026-02-21T12:00")).toBeUndefined();
-    expect(await gap("2026-06-20T12:00", "2026-06-20T12:00")).toBeUndefined();
-  });
-
-  it("counts whole months", async () => {
-    expect(await gap("2026-06-20T12:00", "2026-02-20T12:00")).toBe("4か月");
-    expect(await gap("2026-12-22T12:00", "2026-06-20T12:00")).toBe("6か月");
-  });
-
-  it("counts years, with and without months left over", async () => {
-    expect(await gap("2024-02-16T12:00", "2021-05-09T12:00")).toBe("2年9か月");
-    expect(await gap("2026-06-20T12:00", "2025-06-20T12:00")).toBe("1年");
   });
 });

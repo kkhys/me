@@ -120,6 +120,8 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         detail: "1s linear infinite。装飾目的の無限アニメーションは持たない。",
         values: ["animation: spin 1s linear infinite"],
         evidence: [at("packages/ui/src/spinner.astro", 35)],
+        deviation:
+          "me の年輪の地図は、点の明滅と、線を流れる光を繰り返す。画像の中の animation で、動きを減らす設定では止める(apps/me/src/features/blog/utils/rings.ts:211)。",
       },
       {
         rule: "スクロール駆動アニメーションは端フェードのマスクにだけ使う",
@@ -164,7 +166,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         values: ["text-decoration-thickness: 1px", "text-underline-offset: 4px"],
         evidence: [
           at("apps/me/src/styles/prose.css", 103),
-          at("apps/me/src/pages/index.astro", 61),
+          at("apps/me/src/pages/index.astro", 304),
         ],
       },
       {
@@ -186,7 +188,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         evidence: [
           at("packages/styles/tokens.css", 55),
           at("apps/me/src/styles/prose.css", 114),
-          at("apps/me/src/pages/index.astro", 68),
+          at("apps/me/src/pages/index.astro", 311),
         ],
       },
       {
@@ -237,8 +239,6 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
           at("apps/me/src/features/photos/components/photo-image.astro", 88),
           at("apps/lgtm/src/components/legal-layout.astro", 104),
         ],
-        deviation:
-          "me の記事下の地層は年を左の列に 1 回だけ出すので、各行の日付は MM.DD。年は読み上げ用に sr-only で残す(apps/me/src/features/blog/components/ui/post-strata.astro:108)。",
       },
       {
         rule: "日付・キャプション・ページャの数値・トークン名は --font-mono",
@@ -459,7 +459,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
           at("apps/trends/src/pages/archive.astro", 77),
         ],
         deviation:
-          "lgtm の一覧は、内側に描いたリングが filter 付きの画像の下に隠れるので、リンクではなくタイルが外側に描く(apps/lgtm/src/pages/[...page].astro:154)。",
+          "lgtm の一覧は、内側に描いたリングが filter 付きの画像の下に隠れるので、リンクではなくタイルが外側に描く(apps/lgtm/src/pages/[...page].astro:154)。me の年輪の地図の丸は、共有の outline が画像の中まで届かないので、丸の外側に細い輪を 1 本描く(apps/me/src/features/blog/utils/rings.ts:215)。",
       },
       {
         rule: "スクロールバーはページ 8px、内側スクローラ 3px + --c-sub。Firefox は @supports で分岐",
@@ -535,6 +535,8 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
           at("packages/ui/src/site-header.astro", 101),
           at("apps/me/src/features/search/components/search-button.astro", 28),
         ],
+        deviation:
+          "me の年輪の地図の「?」は、chrome と同じ 1.5rem の丸ボタンを節の見出しに置く(apps/me/src/features/blog/components/ui/post-rings.astro:464)。",
       },
       {
         rule: "無効状態は opacity + pointer-events: none",

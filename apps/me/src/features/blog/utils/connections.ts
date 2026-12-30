@@ -3,21 +3,17 @@ import { getInlineLinkText, getLinkedPostIds } from "#/features/blog/utils/own-p
 
 type Post = CollectionEntry<"blog">;
 
-export type LayerKind = "current" | "cites" | "citedBy" | "mutual" | "similar";
+export type ConnectionKind = "current" | "cites" | "citedBy" | "mutual" | "similar";
 
-type LayerSize = "sm" | "md" | "lg";
-
-export type Layer = {
+export type Connection = {
   id: string;
   title: string;
-  emoji: string;
   publishedAt: Date;
-  kind: LayerKind;
-  size: LayerSize;
+  kind: ConnectionKind;
   citingSentence: string | undefined;
 };
 
-const LAYERS_TARGET = 5;
+const CONNECTIONS_TARGET = 5;
 const SIMILAR_MIN = 2;
 
 const SHARED_TAG_SCORE = 2;
@@ -34,16 +30,12 @@ const FOOTNOTE_REF = /\[\^[^\]]*\]/gu;
 const INLINE_MARKERS = /[`*]/gu;
 const HTML_TAG = /<[^>]+>/gu;
 
-const SIZE_MD_FROM = 3000;
-const SIZE_LG_FROM = 9000;
-
-const GAP_MIN_MONTHS = 4;
-
 const byId = (a: Post, b: Post) => (a.id < b.id ? -1 : 1);
 
 const bodyOf = (post: Post) => post.body ?? "";
 
-const similarLimit = (linkedCount: number) => Math.max(SIMILAR_MIN, LAYERS_TARGET - linkedCount);
+const similarLimit = (linkedCount: number) =>
+  Math.max(SIMILAR_MIN, CONNECTIONS_TARGET - linkedCount);
 
 const toPlainText = (markdown: string): string => {
   let text = markdown
@@ -94,24 +86,7 @@ const findInlineCitingSentence = (body: string, id: string): string | undefined 
   return undefined;
 };
 
-const toSize = ({ length }: string): LayerSize => {
-  if (length >= SIZE_LG_FROM) return "lg";
-  return length >= SIZE_MD_FROM ? "md" : "sm";
-};
-
-export const formatGap = (newer: Date, older: Date): string | undefined => {
-  const months =
-    (newer.getFullYear() - older.getFullYear()) * 12 +
-    (newer.getMonth() - older.getMonth()) -
-    (newer.getDate() < older.getDate() ? 1 : 0);
-  if (months < GAP_MIN_MONTHS) return undefined;
-
-  const years = Math.floor(months / 12);
-  const rest = months % 12;
-  return `${years > 0 ? `${years}年` : ""}${rest > 0 ? `${rest}か月` : ""}`;
-};
-
-export const selectStrata = (entries: Post[], entry: Post): Layer[] => {
+export const selectConnections = (entries: Post[], entry: Post): Connection[] => {
   const { category, tags, publishedAt } = entry.data;
   const cited = new Set(getLinkedPostIds(bodyOf(entry)));
   const distance = (post: Post) =>
@@ -123,7 +98,7 @@ export const selectStrata = (entries: Post[], entry: Post): Layer[] => {
     const citedBy = getLinkedPostIds(bodyOf(post)).includes(entry.id);
     if (!cites && !citedBy) return [];
 
-    const kind: LayerKind = cites && citedBy ? "mutual" : cites ? "cites" : "citedBy";
+    const kind: ConnectionKind = cites && citedBy ? "mutual" : cites ? "cites" : "citedBy";
     return [{ post, kind }];
   });
   const linkedIds = new Set(linked.map(({ post }) => post.id));
@@ -154,10 +129,8 @@ export const selectStrata = (entries: Post[], entry: Post): Layer[] => {
     .map(({ post, kind }) => ({
       id: post.id,
       title: post.data.title,
-      emoji: post.data.emoji,
       publishedAt: post.data.publishedAt,
       kind,
-      size: toSize(bodyOf(post)),
       citingSentence:
         kind === "citedBy" || kind === "mutual"
           ? findInlineCitingSentence(bodyOf(post), entry.id)

@@ -43,14 +43,14 @@ const loadModule = async () => {
   vi.doMock("astro:env/client", () => ({ NODE_ENV: "production" }));
   vi.doMock("astro:content", () => ({ getCollection: vi.fn<() => Promise<never[]>>() }));
   const cacheKey = await import("#/features/blog/utils/cache-key");
-  const { selectStrata } = await import("#/features/blog/utils/strata");
-  type Entries = Parameters<typeof selectStrata>[0];
+  const { selectConnections } = await import("#/features/blog/utils/connections");
+  type Entries = Parameters<typeof selectConnections>[0];
 
   return {
     ...cacheKey,
     // The key of a post page, put together the way the page does.
     keyOf: (entries: Entries, entry: Entries[number], linkedPosts: readonly unknown[]) =>
-      cacheKey.getPostCacheKey(entry, selectStrata(entries, entry), linkedPosts),
+      cacheKey.getPostCacheKey(entry, selectConnections(entries, entry), linkedPosts),
   };
 };
 
@@ -107,7 +107,6 @@ describe("the cache key of a post page", () => {
 
   const citing = (body: string) =>
     asEntries([target, createEntry("sibling", { digest: "d-sibling", tags: ["React"], body })]);
-  const sized = (length: number) => citing("あ".repeat(length));
 
   it("returns undefined when the entry has no digest", async () => {
     const { keyOf } = await loadModule();
@@ -123,7 +122,7 @@ describe("the cache key of a post page", () => {
     expect(keyOf(entries, entries[0]!, [])).toBe(keyOf(entries, entries[0]!, []));
   });
 
-  it("changes when the entry body or what a layer displays changes", async () => {
+  it("changes when the entry body or what a connection displays changes", async () => {
     const { keyOf } = await loadModule();
     const entries = asEntries([target, sibling, unrelated]);
     const base = keyOf(entries, entries[0]!, []);
@@ -143,7 +142,7 @@ describe("the cache key of a post page", () => {
     expect(keyOf(renamedSibling, renamedSibling[0]!, [])).not.toBe(base);
   });
 
-  it("changes when a new layer appears but not when an unrelated post changes", async () => {
+  it("changes when a new connection appears but not when an unrelated post changes", async () => {
     const { keyOf } = await loadModule();
     const entries = asEntries([target, sibling, unrelated]);
     const base = keyOf(entries, entries[0]!, []);
@@ -164,7 +163,7 @@ describe("the cache key of a post page", () => {
     expect(keyOf(unrelatedEdited, unrelatedEdited[0]!, [])).toBe(base);
   });
 
-  it("ignores body-only edits of a layer's post", async () => {
+  it("ignores body-only edits of a connection's post", async () => {
     const { keyOf } = await loadModule();
     const entries = asEntries([target, sibling]);
     const base = keyOf(entries, entries[0]!, []);
@@ -205,7 +204,7 @@ describe("the cache key of a post page", () => {
     expect(keyOf(siblingLinksElsewhere, siblingLinksElsewhere[0]!, [])).toBe(base);
   });
 
-  it("changes when the entry's body links to a similar post, which then becomes a cited layer", async () => {
+  it("changes when the entry's body links to a similar post, which then becomes a cited connection", async () => {
     const { keyOf } = await loadModule();
     const entries = asEntries([target, sibling]);
     const linking = asEntries([
@@ -259,14 +258,6 @@ describe("the cache key of a post page", () => {
       "続きは[前回の記事](/blog/posts/target)に書きました。\n\n別の段落を足しました。",
     );
     expect(keyOf(editedElsewhere, editedElsewhere[0]!, [])).toBe(base);
-  });
-
-  it("changes when a layer's post grows into another size", async () => {
-    const { keyOf } = await loadModule();
-    const base = keyOf(sized(100), sized(100)[0]!, []);
-
-    expect(keyOf(sized(200), sized(200)[0]!, [])).toBe(base);
-    expect(keyOf(sized(3000), sized(3000)[0]!, [])).not.toBe(base);
   });
 
   it("changes when what a link card to another own post renders changes", async () => {

@@ -1,17 +1,17 @@
 import type { APIRoute, GetStaticPaths } from "astro";
 import { getPublicBlogEntries } from "#/features/blog/utils/entry";
-import { selectStrata } from "#/features/blog/utils/strata";
-import { createStrataMap, toMapMarks, toMapPosts } from "#/features/blog/utils/strata-map";
+import { selectConnections } from "#/features/blog/utils/connections";
+import { createRings, toRingMarks, toRingPosts } from "#/features/blog/utils/rings";
 
 export const getStaticPaths = (async () => {
   const entries = await getPublicBlogEntries();
-  const map = createStrataMap(toMapPosts(entries));
+  const map = createRings(toRingPosts(entries));
 
   return entries.flatMap((entry) => {
-    const layers = selectStrata(entries, entry);
+    const layers = selectConnections(entries, entry);
 
     return layers.length > 0
-      ? [{ params: { id: entry.id }, props: { svg: map.overlay(entry.id, toMapMarks(layers)) } }]
+      ? [{ params: { id: entry.id }, props: { svg: map.overlay(entry.id, toRingMarks(layers)) } }]
       : [];
   });
 }) satisfies GetStaticPaths;

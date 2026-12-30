@@ -50,7 +50,7 @@ const linkedPostIds = new Map<string, readonly string[]>();
  * Slugs of every own post an MDX body links to: its cards, plus its inline
  * Markdown links, which the posts write root-relative.
  *
- * Memoised per body, because the strata of a post ask for the links of every
+ * Memoised per body, because the connections of a post ask for the links of every
  * post once per post page: unmemoised, that scan of the whole collection took
  * about 40 ms a page.
  */

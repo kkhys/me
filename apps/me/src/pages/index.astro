@@ -4,6 +4,8 @@ import JsonLd from "#/components/seo/json-ld.astro";
 import SEO from "#/components/seo/seo.astro";
 import { defaultOgImage } from "#/config/constant";
 import { me } from "#/config/site";
+import { categories } from "#/features/blog/config/category";
+import { RINGS_SIZE, RINGS_TINT_SHARE, RINGS_TINTS } from "#/features/blog/utils/rings";
 import BaseLayout from "#/layouts/base-layout.astro";
 import { websiteSchema } from "#/lib/json-ld";
 ---
@@ -38,8 +40,137 @@ import { websiteSchema } from "#/lib/json-ld";
         </p>
       </div>
     </Budoux>
+    <figure class="home-rings">
+      <div class="home-rings-map" data-rings-all>
+        <a href="/blog" class="home-rings-link">
+          <img
+            src="/blog/rings/all.svg"
+            alt="これまでに書いた記事を年輪の形に並べた図。輪 1 本が 1 年で、外側ほど新しい。点が記事、細い線が記事どうしのつながり。"
+            width={RINGS_SIZE}
+            height={RINGS_SIZE}
+            loading="lazy"
+            decoding="async"
+          />
+        </a>
+      </div>
+      <figcaption class="home-rings-legend">
+        <span>輪 1 本 = 1 年、外ほど新しい</span>
+        {categories.map(({ title, label }) => (
+          <span>
+            <span
+              class="home-rings-tint"
+              style={`--tint: ${RINGS_TINTS[title]}; --share: ${RINGS_TINT_SHARE}`}
+            />
+            {label}
+          </span>
+        ))}
+      </figcaption>
+    </figure>
   </div>
 </BaseLayout>
+
+<script>
+  // The map is one image that links to the blog. Once it has loaded it is
+  // inlined, in a shadow root so its styles stay its own; then every post on it
+  // is a link, and the pointer on one shows its card and the posts it touches.
+  const numberOf = (event: Event) =>
+    event
+      .composedPath()
+      .find(
+        (target): target is SVGElement =>
+          target instanceof SVGElement && target.dataset.n !== undefined,
+      )?.dataset.n;
+
+  const inline = async (map: HTMLElement, image: HTMLImageElement) => {
+    const response = await fetch(image.src);
+    if (!response.ok) return;
+
+    const svg = new DOMParser().parseFromString(await response.text(), "image/svg+xml")
+      .documentElement as unknown as SVGSVGElement;
+    svg.style.cssText = "display:block;width:100%;height:auto";
+
+    const frame = document.createElement("div");
+    frame.setAttribute("role", "img");
+    frame.setAttribute("aria-label", image.alt);
+    frame.attachShadow({ mode: "open" }).append(svg);
+
+    const card = document.createElement("a");
+    card.className = "home-rings-card";
+    const title = document.createElement("span");
+    const date = document.createElement("time");
+    title.className = "home-rings-card-title";
+    card.append(title, date);
+    map.replaceChildren(frame, card);
+
+    const size = svg.viewBox.baseVal.width;
+    const light = (number: string | undefined) => {
+      const stone = svg.querySelector<SVGAElement>(`a[data-n="${number}"]`);
+      const touched = new Set([number]);
+      for (const line of svg.querySelectorAll<SVGElement>(".web")) {
+        const on = number !== undefined && [line.dataset.a, line.dataset.b].includes(number);
+        line.classList.toggle("on", on);
+        if (on) touched.add(line.dataset.a).add(line.dataset.b);
+      }
+      for (const other of svg.querySelectorAll<SVGElement>("a[data-n]")) {
+        other.classList.toggle("on", stone !== null && touched.has(other.dataset.n));
+      }
+      svg.classList.toggle("dim", stone !== null);
+      card.classList.toggle("is-shown", stone !== null);
+      if (!stone) return;
+
+      const at = /translate\(([\d.]+) ([\d.]+)\)/u.exec(stone.getAttribute("transform") ?? "");
+      card.href = stone.getAttribute("href") ?? "";
+      title.textContent = stone.dataset.title ?? "";
+      date.textContent = stone.dataset.date ?? "";
+      card.style.setProperty("--x", `${(Number(at?.[1]) / size) * 100}%`);
+      card.style.setProperty("--y", `${(Number(at?.[2]) / size) * 100}%`);
+      card.classList.toggle("is-left", Number(at?.[1]) > size / 2);
+      card.classList.toggle("is-low", Number(at?.[2]) > size / 2);
+    };
+
+    // A touch pins a post, since it cannot hover; a mouse only previews. The
+    // pointer crosses a gap on its way from a post to its card, so leaving
+    // waits a moment.
+    let pinned: string | undefined;
+    let leaving: number | undefined;
+    const show = (number: string | undefined) => {
+      window.clearTimeout(leaving);
+      if (number === undefined) {
+        leaving = window.setTimeout(() => light(pinned), 180);
+      } else {
+        light(number);
+      }
+    };
+
+    svg.addEventListener("pointerover", (event) => show(numberOf(event)));
+    card.addEventListener("pointerover", () => window.clearTimeout(leaving));
+    map.addEventListener("pointerleave", () => show(undefined));
+    svg.addEventListener("click", (event) => {
+      if ((event as PointerEvent).pointerType === "mouse") return;
+
+      event.preventDefault();
+      const number = numberOf(event);
+      pinned = number === pinned ? undefined : number;
+      window.clearTimeout(leaving);
+      light(pinned);
+    });
+    document.addEventListener("click", (event) => {
+      if (pinned === undefined || event.composedPath().includes(map)) return;
+
+      pinned = undefined;
+      light(pinned);
+    });
+  };
+
+  const map = document.querySelector<HTMLElement>("[data-rings-all]");
+  const image = map?.querySelector("img");
+
+  if (map && image) {
+    const start = () => void inline(map, image).catch(() => {});
+    if (image.complete) start();
+    else image.addEventListener("load", start, { once: true });
+  }
+</script>
 
 <style>
   .home-title {
@@ -56,6 +187,118 @@ import { websiteSchema } from "#/lib/json-ld";
 
   .home-body > :global(* + *) {
     margin-top: 1.25rem;
+  }
+
+  .home-rings {
+    display: grid;
+    gap: var(--space-2);
+    margin-top: var(--space-8);
+  }
+
+  .home-rings-map {
+    position: relative;
+    container-type: inline-size;
+  }
+
+  .home-rings-map :global(.home-rings-card) {
+    position: absolute;
+    inset-block-start: var(--y);
+    inset-inline-start: var(--x);
+    z-index: 1;
+    display: grid;
+    gap: var(--space-1);
+    inline-size: max-content;
+    max-inline-size: min(18rem, 70%);
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--c-border);
+    border-radius: var(--radius-lg);
+    background-color: var(--c-bg);
+    box-shadow: var(--shadow-sm);
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
+    color: var(--c-prose-text);
+    text-decoration: none;
+    opacity: 0;
+    translate: 1.25rem calc(-50% - 4px);
+    pointer-events: none;
+    user-select: none;
+    transition:
+      opacity 0.2s,
+      translate 0.2s;
+  }
+
+  .home-rings-map :global(.home-rings-card.is-left) {
+    translate: calc(-100% - 1.25rem) calc(-50% - 4px);
+  }
+
+  .home-rings-map :global(.home-rings-card.is-shown) {
+    opacity: 1;
+    translate: 1.25rem -50%;
+    pointer-events: auto;
+  }
+
+  .home-rings-map :global(.home-rings-card.is-left.is-shown) {
+    translate: calc(-100% - 1.25rem) -50%;
+  }
+
+  .home-rings-map :global(.home-rings-card time) {
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    font-variant-numeric: tabular-nums;
+    color: var(--c-sub);
+  }
+
+  @container (width < 30rem) {
+    .home-rings-map :global(.home-rings-card),
+    .home-rings-map :global(.home-rings-card.is-left) {
+      inset-inline-start: 50%;
+      max-inline-size: 92%;
+      translate: -50% 0.5rem;
+    }
+
+    .home-rings-map :global(.home-rings-card.is-shown) {
+      translate: -50% 1rem;
+    }
+
+    .home-rings-map :global(.home-rings-card.is-low),
+    .home-rings-map :global(.home-rings-card.is-low.is-shown) {
+      translate: -50% calc(-100% - 1rem);
+    }
+  }
+
+  .home-rings-link {
+    display: block;
+    border-radius: var(--radius-full);
+  }
+
+  .home-rings-link:focus-visible {
+    outline: var(--ring-width) solid var(--ring);
+    outline-offset: var(--ring-width);
+  }
+
+  .home-rings-link img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .home-rings-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-4);
+    justify-content: center;
+    font-family: var(--font-mono);
+    font-size: var(--fs-2xs);
+    color: var(--c-sub);
+  }
+
+  .home-rings-tint {
+    display: inline-block;
+    inline-size: 0.6em;
+    aspect-ratio: 1;
+    margin-inline-end: 0.4em;
+    border-radius: var(--radius-full);
+    background-color: color-mix(in oklch, var(--tint) var(--share), var(--c-sub));
   }
 
   .home-link {

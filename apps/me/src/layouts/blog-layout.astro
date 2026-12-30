@@ -8,12 +8,12 @@ import EmojiEyeCatch from "#/components/ui/emoji-eye-catch.astro";
 import SiteBrand from "#/components/ui/site-brand.astro";
 import Separator from "#/components/ui/separator.astro";
 import { me } from "#/config/site";
-import PostStrata from "#/features/blog/components/ui/post-strata.astro";
+import PostRings from "#/features/blog/components/ui/post-rings.astro";
 import TagCloud from "#/features/blog/components/ui/tag-cloud.astro";
 import Toc from "#/features/blog/components/ui/toc.astro";
 import { getCategoryByTitle } from "#/features/blog/config/category";
 import { tags as allTags } from "#/features/blog/config/tag";
-import type { Layer } from "#/features/blog/utils/strata";
+import type { Connection } from "#/features/blog/utils/connections";
 import {
   buildBodyMeta,
   buildCategoryFilter,
@@ -29,7 +29,7 @@ interface Props extends InferEntrySchema<"blog"> {
   publishedAtString: string;
   updatedAtString?: string | undefined;
   headings: MarkdownHeading[];
-  strata: Layer[];
+  connections: Connection[];
 }
 
 const {
@@ -45,7 +45,7 @@ const {
   description,
   status,
   headings,
-  strata,
+  connections,
 } = Astro.props;
 
 const updatedInfo =
@@ -151,10 +151,10 @@ const pagefindCategoryFilter = buildCategoryFilter(category);
       <slot />
     </article>
     {tagCloudItems.length > 0 && <TagCloud tags={tagCloudItems} class="post-tags" />}
-    {strata.length > 0 && (
+    {connections.length > 0 && (
       <Fragment>
         <Separator class="post-separator" />
-        <PostStrata layers={strata} class="post-strata" />
+        <PostRings connections={connections} class="post-rings" />
       </Fragment>
     )}
   </section>
@@ -292,7 +292,7 @@ const pagefindCategoryFilter = buildCategoryFilter(category);
     margin-top: var(--space-8);
   }
 
-  .post-strata {
+  .post-rings {
     margin-top: var(--space-8);
   }
 </style>

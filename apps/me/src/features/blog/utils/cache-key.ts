@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import type { GetStaticPathsItem } from "astro";
 import type { CollectionEntry } from "astro:content";
-import type { Layer } from "#/features/blog/utils/strata";
+import type { Connection } from "#/features/blog/utils/connections";
 
 // Render inputs that every cached page reads outside of its props. The footer
 // prints the current year, so a page restored from the cache would keep last
@@ -24,14 +24,14 @@ export const toCacheKey = (value: unknown): string =>
 // cannot prove the page is unchanged, so it is left uncached.
 export const getPostCacheKey = (
   entry: CollectionEntry<"blog">,
-  strata: readonly Layer[],
+  connections: readonly Connection[],
   linkedPosts: readonly unknown[],
 ): string | undefined => {
   if (entry.digest === undefined) {
     return undefined;
   }
 
-  return toCacheKey([entry.digest, strata, linkedPosts]);
+  return toCacheKey([entry.digest, connections, linkedPosts]);
 };
 
 // `paginate()` has no cacheKey hook, so key each page on its full props. The
