@@ -30,7 +30,7 @@ import remarkYoutubeBlock from "./src/lib/remark-youtube-block";
 // Pages that exist but that nothing links to: noindex in their own head, and
 // kept out of the sitemap here, since a noindex page in the sitemap is
 // reported by Search Console as an indexing problem.
-const UNLISTED_PATHS = new Set(["/blog/rings"]);
+const UNLISTED_PATHS = new Set(["/blog/graph"]);
 
 const featureRoutes: AstroIntegration = {
   name: "feature-routes",
