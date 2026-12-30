@@ -1,0 +1,303 @@
+---
+import Budoux from "@kkhys/ui/budoux.astro";
+import SEO from "#/components/seo/seo.astro";
+import { defaultOgImage } from "#/config/constant";
+import RingsHelp from "#/features/blog/components/ui/rings-help.astro";
+import { categories } from "#/features/blog/config/category";
+import { RINGS_SIZE, RINGS_TINT_SHARE, RINGS_TINTS } from "#/features/blog/utils/rings";
+import BaseLayout from "#/layouts/base-layout.astro";
+
+const title = "Graph";
+const description = "これまでに書いた記事と、記事どうしのつながりを描いたグラフです。";
+---
+
+<BaseLayout>
+  <SEO title={title} description={description} image={defaultOgImage} noindex slot="seo" />
+  <div>
+    <h1 class="rings-page-title">{title}</h1>
+    <Budoux>
+      <p class="rings-page-lead">{description}</p>
+    </Budoux>
+    <figure class="rings-page">
+      <div class="rings-page-map" data-rings>
+        <a href="/blog" class="rings-page-link">
+          <img
+            src="/blog/graph.svg"
+            alt="これまでに書いた記事を年輪の形に並べた図。輪 1 本が 1 年で、外側ほど新しい。点が記事、細い線が記事どうしのつながり。"
+            width={RINGS_SIZE}
+            height={RINGS_SIZE}
+            loading="lazy"
+            decoding="async"
+          />
+        </a>
+      </div>
+      <div class="rings-page-help">
+        <RingsHelp id="rings-page-help">
+          <li>
+            <span class="key key--dot" aria-hidden="true" />
+            点が記事。載せるか押すと題名が出る
+          </li>
+          <li>
+            <span class="key key--web" aria-hidden="true" />
+            細い線は、記事どうしのリンク
+          </li>
+          <li>
+            <span class="key key--ring" aria-hidden="true" />
+            輪 1 本が 1 年。外側ほど新しく、1 周で 1 月から 12 月
+          </li>
+          {categories.map(({ title, label }) => (
+            <li>
+              <span
+                class="key key--tint"
+                style={`--tint: ${RINGS_TINTS[title]}; --share: ${RINGS_TINT_SHARE}`}
+                aria-hidden="true"
+              />
+              {label}
+            </li>
+          ))}
+        </RingsHelp>
+      </div>
+    </figure>
+  </div>
+</BaseLayout>
+
+<script>
+  // The map is one image that links to the blog. Once it has loaded it is
+  // inlined, in a shadow root so its styles stay its own; then every post on it
+  // is a link, and the pointer on one shows its card and the posts it touches.
+  const numberOf = (event: Event) =>
+    event
+      .composedPath()
+      .find(
+        (target): target is SVGElement =>
+          target instanceof SVGElement && target.dataset.n !== undefined,
+      )?.dataset.n;
+
+  const inline = async (map: HTMLElement, image: HTMLImageElement) => {
+    const response = await fetch(image.src);
+    if (!response.ok) return;
+
+    const svg = new DOMParser().parseFromString(await response.text(), "image/svg+xml")
+      .documentElement as unknown as SVGSVGElement;
+    svg.style.cssText = "display:block;width:100%;height:auto";
+
+    const frame = document.createElement("div");
+    frame.setAttribute("role", "img");
+    frame.setAttribute("aria-label", image.alt);
+    frame.attachShadow({ mode: "open" }).append(svg);
+
+    const card = document.createElement("a");
+    card.className = "rings-page-card";
+    const title = document.createElement("span");
+    const date = document.createElement("time");
+    title.className = "rings-page-card-title";
+    card.append(title, date);
+    map.replaceChildren(frame, card);
+
+    const size = svg.viewBox.baseVal.width;
+    const light = (number: string | undefined) => {
+      const stone = svg.querySelector<SVGAElement>(`a[data-n="${number}"]`);
+      const touched = new Set([number]);
+      for (const line of svg.querySelectorAll<SVGElement>(".web")) {
+        const on = number !== undefined && [line.dataset.a, line.dataset.b].includes(number);
+        line.classList.toggle("on", on);
+        if (on) touched.add(line.dataset.a).add(line.dataset.b);
+      }
+      for (const other of svg.querySelectorAll<SVGElement>("a[data-n]")) {
+        other.classList.toggle("on", stone !== null && touched.has(other.dataset.n));
+      }
+      svg.classList.toggle("dim", stone !== null);
+      card.classList.toggle("is-shown", stone !== null);
+      if (!stone) return;
+
+      const at = /translate\(([\d.]+) ([\d.]+)\)/u.exec(stone.getAttribute("transform") ?? "");
+      card.href = stone.getAttribute("href") ?? "";
+      title.textContent = stone.dataset.title ?? "";
+      date.textContent = stone.dataset.date ?? "";
+      card.style.setProperty("--x", `${(Number(at?.[1]) / size) * 100}%`);
+      card.style.setProperty("--y", `${(Number(at?.[2]) / size) * 100}%`);
+      card.classList.toggle("is-left", Number(at?.[1]) > size / 2);
+      card.classList.toggle("is-low", Number(at?.[2]) > size / 2);
+    };
+
+    // A touch pins a post, since it cannot hover; a mouse only previews. The
+    // pointer crosses a gap on its way from a post to its card, so leaving
+    // waits a moment.
+    let pinned: string | undefined;
+    let leaving: number | undefined;
+    const show = (number: string | undefined) => {
+      window.clearTimeout(leaving);
+      if (number === undefined) {
+        leaving = window.setTimeout(() => light(pinned), 180);
+      } else {
+        light(number);
+      }
+    };
+
+    // A fragment that names a post starts the map on it.
+    pinned = svg.querySelector<SVGElement>(`a[href$="/${CSS.escape(location.hash.slice(1))}"]`)
+      ?.dataset.n;
+    light(pinned);
+
+    // A touch must not preview: the card would slide under the finger and take
+    // the press that was meant to pin it.
+    let touching = false;
+    svg.addEventListener("pointerdown", (event) => {
+      touching = event.pointerType !== "mouse";
+    });
+    svg.addEventListener("pointerover", (event) => {
+      if (event.pointerType === "mouse") show(numberOf(event));
+    });
+    card.addEventListener("pointerover", () => window.clearTimeout(leaving));
+    map.addEventListener("pointerleave", () => show(undefined));
+    svg.addEventListener("click", (event) => {
+      if (!touching) return;
+
+      event.preventDefault();
+      const number = numberOf(event);
+      pinned = number === pinned ? undefined : number;
+      window.clearTimeout(leaving);
+      light(pinned);
+    });
+    document.addEventListener("click", (event) => {
+      if (pinned === undefined || event.composedPath().includes(map)) return;
+
+      pinned = undefined;
+      light(pinned);
+    });
+  };
+
+  const map = document.querySelector<HTMLElement>("[data-rings]");
+  const image = map?.querySelector("img");
+
+  if (map && image) {
+    const start = () => void inline(map, image).catch(() => {});
+    if (image.complete) start();
+    else image.addEventListener("load", start, { once: true });
+  }
+</script>
+
+<style>
+  .rings-page-title {
+    font-weight: var(--fw-medium);
+  }
+
+  .rings-page-lead {
+    margin-top: var(--space-2);
+    font-size: var(--fs-sm);
+    line-height: var(--lh-base);
+    color: var(--c-sub);
+  }
+
+  /* The map is the page: it leaves the text column and takes what the window
+     gives it, up to a square that still fits on one screen. */
+  .rings-page {
+    position: relative;
+    inset-inline-start: 50%;
+    display: grid;
+    inline-size: min(100vw - 2rem, max(22rem, 100dvh - 13.5rem), 64rem);
+    margin-top: var(--space-6);
+    translate: -50% 0;
+  }
+
+  .rings-page-map {
+    position: relative;
+    container-type: inline-size;
+  }
+
+  .rings-page-map :global(.rings-page-card) {
+    position: absolute;
+    inset-block-start: var(--y);
+    inset-inline-start: var(--x);
+    z-index: 1;
+    display: grid;
+    gap: var(--space-1);
+    inline-size: max-content;
+    max-inline-size: min(18rem, 70%);
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--c-border);
+    border-radius: var(--radius-lg);
+    background-color: var(--c-bg);
+    box-shadow: var(--shadow-sm);
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
+    color: var(--c-prose-text);
+    text-decoration: none;
+    visibility: hidden;
+    opacity: 0;
+    translate: 1.25rem calc(-50% - 4px);
+    pointer-events: none;
+    user-select: none;
+    transition:
+      opacity 0.2s,
+      translate 0.2s,
+      visibility 0.2s;
+  }
+
+  .rings-page-map :global(.rings-page-card.is-left) {
+    translate: calc(-100% - 1.25rem) calc(-50% - 4px);
+  }
+
+  .rings-page-map :global(.rings-page-card.is-shown) {
+    visibility: visible;
+    opacity: 1;
+    translate: 1.25rem -50%;
+    pointer-events: auto;
+  }
+
+  .rings-page-map :global(.rings-page-card.is-left.is-shown) {
+    translate: calc(-100% - 1.25rem) -50%;
+  }
+
+  .rings-page-map :global(.rings-page-card time) {
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    font-variant-numeric: tabular-nums;
+    color: var(--c-sub);
+  }
+
+  /* Below this width a card beside its post would leave the screen: it sits
+     under the post, or over it in the lower half. */
+  @container (width < 40rem) {
+    .rings-page-map :global(.rings-page-card),
+    .rings-page-map :global(.rings-page-card.is-left) {
+      inset-inline-start: 50%;
+      max-inline-size: 92%;
+      translate: -50% 0.5rem;
+    }
+
+    .rings-page-map :global(.rings-page-card.is-shown),
+    .rings-page-map :global(.rings-page-card.is-left.is-shown) {
+      translate: -50% 1rem;
+    }
+
+    .rings-page-map :global(.rings-page-card.is-low),
+    .rings-page-map :global(.rings-page-card.is-low.is-shown),
+    .rings-page-map :global(.rings-page-card.is-left.is-low.is-shown) {
+      translate: -50% calc(-100% - 1rem);
+    }
+  }
+
+  .rings-page-link {
+    display: block;
+    border-radius: var(--radius-full);
+  }
+
+  .rings-page-link:focus-visible {
+    outline: var(--ring-width) solid var(--ring);
+    outline-offset: var(--ring-width);
+  }
+
+  .rings-page-link img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .rings-page-help {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: 0;
+    z-index: 1;
+  }
+</style>
