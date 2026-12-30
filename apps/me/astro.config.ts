@@ -27,6 +27,11 @@ import remarkYoutubeBlock from "./src/lib/remark-youtube-block";
 // A flagged page is `_`-prefixed so file-based routing skips it, and its route
 // is injected only while the flag is on. A guard inside the page would still
 // leave the route in the sitemap and its script and styles in the build.
+// Pages that exist but that nothing links to: noindex in their own head, and
+// kept out of the sitemap here, since a noindex page in the sitemap is
+// reported by Search Console as an indexing problem.
+const UNLISTED_PATHS = new Set(["/blog/rings"]);
+
 const featureRoutes: AstroIntegration = {
   name: "feature-routes",
   hooks: {
@@ -57,7 +62,13 @@ export default defineConfig({
     expressiveCode(expressiveCodeOptions),
     react(),
     mdx(),
-    sitemap({ filter: (page) => !isLaterFeedPage(new URL(page).pathname) }),
+    sitemap({
+      filter: (page) => {
+        const { pathname } = new URL(page);
+
+        return !isLaterFeedPage(pathname) && !UNLISTED_PATHS.has(pathname.replace(/\/$/u, ""));
+      },
+    }),
     pagefind(),
     verifyPagefindIndex(),
     featureRoutes,

@@ -17,7 +17,6 @@ const relations: Record<Exclude<ConnectionKind, "current">, { mark: string; labe
   similar: { mark: "≈", label: "話題の近い記事" },
 };
 
-const current = connections.find(({ kind }) => kind === "current");
 const rows = connections.flatMap((connection) =>
   connection.kind === "current"
     ? []
@@ -31,16 +30,9 @@ const rows = connections.flatMap((connection) =>
   data-related-view
   {...rest}
 >
-  <div class="connections-header">
-    <h2 id="connections-title" class="connections-title">
-      つながり
-    </h2>
-    {current && (
-      <a href={`/blog/rings#${current.id}`} class="connections-map">
-        地図で見る
-      </a>
-    )}
-  </div>
+  <h2 id="connections-title" class="connections-title">
+    つながり
+  </h2>
   <ol class="connections-list">
     {rows.map(({ connection, kind, relation }, index) => (
       <li class:list={["connection", `connection--${kind}`]}>
@@ -85,34 +77,18 @@ const rows = connections.flatMap((connection) =>
     gap: var(--space-4);
   }
 
-  .connections-header {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-  }
-
   .connections-title {
     font-size: var(--fs-sm);
     font-weight: var(--fw-medium);
     line-height: var(--lh-base);
   }
 
-  .connections-map,
   .connection-mark,
   .connection-date {
     font-family: var(--font-mono);
     font-size: var(--fs-xs);
     font-variant-numeric: tabular-nums;
     color: var(--c-sub);
-  }
-
-  .connections-map {
-    text-decoration: none;
-    transition: color 0.2s;
-  }
-
-  .connections-map:hover {
-    color: var(--c-text);
   }
 
   .connections-list {
