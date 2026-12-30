@@ -25,9 +25,15 @@ const large = size === "4x4";
     <span class="meta">
       <EmojiEyeCatch emoji={post.emoji} size={bar ? "sm" : "default"} isColored />
       <span class="text">
-        <Budoux>
+        {/* A bar is one line: phrase breaks would end it early, at the last
+            phrase that fits. */}
+        {bar ? (
           <span class="title palt">{post.title}</span>
-        </Budoux>
+        ) : (
+          <Budoux>
+            <span class="title palt">{post.title}</span>
+          </Budoux>
+        )}
         {!bar && (
           <time class="date" datetime={post.publishedAt.toISOString()}>
             {convertDateToString(post.publishedAt)}
