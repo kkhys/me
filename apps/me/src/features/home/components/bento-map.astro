@@ -24,9 +24,47 @@ const [light, dark] = await Promise.all(
       <span class="ping"></span>
       <span class="dot"></span>
     </span>
-    <BentoLabel>Tokyo, Japan</BentoLabel>
+    {/* Filled in by the script: the weather only once it is known. */}
+    <BentoLabel top hidden data-tokyo-weather />
+    <BentoLabel>
+      Tokyo<span class="japan">, Japan</span>
+      <time class="time" data-tokyo-time></time>
+    </BentoLabel>
   </span>
 </BentoTile>
+
+<script>
+  import { describeWeather, formatTokyoTime, TOKYO_WEATHER_URL } from "#/features/home/utils/tokyo";
+
+  const time = document.querySelector("[data-tokyo-time]");
+  const weather = document.querySelector<HTMLElement>("[data-tokyo-weather]");
+
+  if (time) {
+    const tick = () => {
+      time.textContent = formatTokyoTime(new Date());
+    };
+
+    tick();
+    // The country gives its place to the clock.
+    time.parentElement?.querySelector(".japan")?.remove();
+    setInterval(tick, 10_000);
+  }
+
+  if (weather) {
+    // A reader's browser asks Open-Meteo itself; no answer leaves the label hidden.
+    try {
+      const response = await fetch(TOKYO_WEATHER_URL);
+      const text = response.ok ? describeWeather(await response.json()) : undefined;
+
+      if (text) {
+        weather.textContent = text;
+        weather.hidden = false;
+      }
+    } catch {
+      // Offline, or the request was blocked: the map goes without the weather.
+    }
+  }
+</script>
 
 <style>
   .map {
@@ -38,6 +76,15 @@ const [light, dark] = await Promise.all(
     width: 100%;
     height: 100%;
     object-fit: cover;
+  }
+
+  .time {
+    margin-left: var(--space-1);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .time:empty {
+    display: none;
   }
 
   .marker {

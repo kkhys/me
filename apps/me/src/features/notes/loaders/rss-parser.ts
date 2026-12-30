@@ -17,7 +17,7 @@ const decodeEntities = (text: string): string =>
     (_, name: keyof typeof XML_ENTITIES) => XML_ENTITIES[name],
   );
 
-const extractTag = (xml: string, tag: string): string | undefined => {
+export const extractTag = (xml: string, tag: string): string | undefined => {
   const match = xml.match(new RegExp(`<${tag}[^>]*>([\\s\\S]*?)<\\/${tag}>`, "u"));
   if (!match?.[1]) return undefined;
   return decodeEntities(stripCdata(match[1].trim()));
