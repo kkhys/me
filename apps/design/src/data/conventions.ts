@@ -50,6 +50,8 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
           at("apps/me/src/features/notes/components/note-header.astro", 52),
           at("apps/trends/src/components/source-toc.astro", 157),
         ],
+        deviation:
+          "me のトップページのタイルは、ページを開いたときに 0.5s の @keyframes で順に現れる。状態の変化ではなく登場の演出で、transition では書けない(apps/me/src/features/home/components/bento-tile.astro:70)。",
       },
       {
         rule: "blur-up の解除は例外なく filter 250ms ease-in-out",
@@ -99,7 +101,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
           at("apps/trends/src/pages/archive.astro", 72),
         ],
         deviation:
-          "me のトップページのタイルのうち地色を持つものは、hover で同じ色相を濃くする。無彩色の --c-surface を重ねると地色が濁るため(apps/me/src/features/home/components/bento-tile.astro:92)。",
+          "me のトップページのタイルのうち地色を持つものは、hover で同じ色相を濃くする。無彩色の --c-surface を重ねると地色が濁るため(apps/me/src/features/home/components/bento-tile.astro:119)。",
       },
       {
         rule: "popover / dialog の開閉は入り口と出口の両端を必ず対で宣言する",
@@ -122,6 +124,8 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         detail: "1s linear infinite。装飾目的の無限アニメーションは持たない。",
         values: ["animation: spin 1s linear infinite"],
         evidence: [at("packages/ui/src/spinner.astro", 35)],
+        deviation:
+          "me のトップページの地図は、現在地の印が 1.6s ごとに広がって消える。prefers-reduced-motion では止めて、印のまわりの輪として残す(apps/me/src/features/home/components/bento-map.astro:60)。",
       },
       {
         rule: "スクロール駆動アニメーションは端フェードのマスクにだけ使う",

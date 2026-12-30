@@ -1,7 +1,6 @@
 export const siteConfig = {
   title: "Keisuke Hayashi",
   description: "Keisuke Hayashiの個人サイト",
-  support: "https://coff.ee/kkhys",
   github: {
     me: "https://github.com/kkhys/me",
     content: "https://github.com/kkhys/content",

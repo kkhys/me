@@ -1,0 +1,100 @@
+---
+import GithubIcon from "#/components/icons/github.svg";
+import BentoIcon from "#/features/home/components/bento-icon.astro";
+import BentoTile from "#/features/home/components/bento-tile.astro";
+import { me } from "#/config/site";
+import { getContributionWeeks } from "#/lib/api/github";
+
+/** As many weeks as fit beside the name at the narrowest tile. */
+const WEEKS = 13;
+
+const weeks = (await getContributionWeeks(me.github.id))?.slice(-WEEKS);
+---
+
+<BentoTile size="2x4" href={me.github.url} external track="github">
+  <span class="github">
+    <span class="meta">
+      <BentoIcon>
+        <GithubIcon />
+      </BentoIcon>
+      <span class="title">{me.github.id}</span>
+      <span class="action">Follow</span>
+    </span>
+    {/* Decoration: the days carry no labels, and the profile has the real one. */}
+    {weeks && (
+      <span class="graph" aria-hidden="true">
+        {weeks.flatMap((days) => days.map((level) => <span class={`day day--${level}`} />))}
+      </span>
+    )}
+  </span>
+</BentoTile>
+
+<style>
+  .github {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    width: 100%;
+    min-width: 0;
+    padding: var(--space-4);
+  }
+
+  .meta {
+    display: flex;
+    flex-direction: column;
+    align-self: stretch;
+    min-width: 0;
+  }
+
+  .title {
+    margin-top: var(--space-3);
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
+  }
+
+  .action {
+    align-self: flex-start;
+    margin-top: auto;
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius-full);
+    background-color: var(--c-primary);
+    color: var(--c-primary-text);
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-semibold);
+    line-height: var(--lh-sm);
+  }
+
+  /* A column a week, Sunday on top, like the profile's own calendar. */
+  .graph {
+    --day: 0.5625rem;
+
+    display: grid;
+    flex-shrink: 0;
+    grid-template-rows: repeat(7, var(--day));
+    grid-auto-columns: var(--day);
+    grid-auto-flow: column;
+    gap: 3px;
+  }
+
+  .day {
+    border-radius: var(--radius-xs);
+    background-color: var(--c-surface);
+  }
+
+  .day--1 {
+    background-color: color-mix(in oklab, var(--c-tint-green) 35%, var(--c-bg));
+  }
+
+  .day--2 {
+    background-color: color-mix(in oklab, var(--c-tint-green) 60%, var(--c-bg));
+  }
+
+  .day--3 {
+    background-color: color-mix(in oklab, var(--c-tint-green) 80%, var(--c-bg));
+  }
+
+  .day--4 {
+    background-color: var(--c-tint-green);
+  }
+</style>

@@ -20,7 +20,10 @@ const [light, dark] = await Promise.all(
       <source srcset={dark?.src} media="(prefers-color-scheme: dark)" />
       <img src={light?.src} alt="" width={WIDTH} height={WIDTH} loading="lazy" decoding="async" />
     </picture>
-    <span class="marker"></span>
+    <span class="marker">
+      <span class="ping"></span>
+      <span class="dot"></span>
+    </span>
     <BentoLabel>Tokyo, Japan</BentoLabel>
   </span>
 </BentoTile>
@@ -37,17 +40,49 @@ const [light, dark] = await Promise.all(
     object-fit: cover;
   }
 
-  /* A dot in a halo of its own colour. */
   .marker {
     position: absolute;
     top: 45%;
     left: 50%;
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    translate: -50% -50%;
+  }
+
+  .ping {
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius-full);
+    background-color: var(--c-link);
+    opacity: 0.6;
+    animation: bento-map-ping 1.6s cubic-bezier(0, 0, 0.2, 1) infinite;
+  }
+
+  .dot {
+    position: relative;
     width: 1.25rem;
     height: 1.25rem;
     border: 3px solid var(--c-bg);
     border-radius: var(--radius-full);
     background-color: var(--c-link);
-    box-shadow: 0 0 0 0.625rem oklch(from var(--c-link) l c h / 20%);
-    translate: -50% -50%;
+    box-shadow: var(--shadow-sm);
+  }
+
+  @keyframes bento-map-ping {
+    75%,
+    100% {
+      opacity: 0;
+      scale: 2;
+    }
+  }
+
+  /* Still, the ping is a halo around the dot. */
+  @media (prefers-reduced-motion: reduce) {
+    .ping {
+      opacity: 0.2;
+      animation: none;
+    }
   }
 </style>
