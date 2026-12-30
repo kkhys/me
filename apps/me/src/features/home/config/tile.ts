@@ -22,7 +22,9 @@ export const IMAGE_TILES = {
 
 /** The box of a post's cover inside its tile, like `IMAGE_TILES`. */
 export const POST_COVERS = {
-  "2x4": { ratio: 1, desktop: 8, mobile: "9rem" },
+  // Below 640px the wide tile is as tall as a cell, half the column less half
+  // a gap, and its cover as tall as the inside of that: it grows with the screen.
+  "2x4": { ratio: 1, desktop: 8, mobile: "(50vw - 3.5rem)" },
   "4x4": { ratio: 3 / 2, desktop: 19, mobile: "(100vw - 4rem)" },
 } as const satisfies Partial<Record<TileSize, { ratio: number; desktop: number; mobile: string }>>;
 

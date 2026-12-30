@@ -3,7 +3,10 @@ interface Dimensions {
   height: number;
 }
 
-const DENSITIES = [1, 2, 3, 4];
+// Multiples of the desktop width to offer. Up to 4 serves a desktop screen of
+// any density; 6 is for a wide phone, where the box is half again as large
+// and the screen has 3 device pixels a pixel.
+const DENSITIES = [1, 2, 3, 4, 6];
 const REM = 16;
 
 const FLOAT_NOISE = 1e-9;
