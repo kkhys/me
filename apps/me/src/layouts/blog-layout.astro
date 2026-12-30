@@ -8,7 +8,7 @@ import EmojiEyeCatch from "#/components/ui/emoji-eye-catch.astro";
 import SiteBrand from "#/components/ui/site-brand.astro";
 import Separator from "#/components/ui/separator.astro";
 import { me } from "#/config/site";
-import PostRings from "#/features/blog/components/ui/post-rings.astro";
+import PostConnections from "#/features/blog/components/ui/post-connections.astro";
 import TagCloud from "#/features/blog/components/ui/tag-cloud.astro";
 import Toc from "#/features/blog/components/ui/toc.astro";
 import { getCategoryByTitle } from "#/features/blog/config/category";
@@ -154,7 +154,7 @@ const pagefindCategoryFilter = buildCategoryFilter(category);
     {connections.length > 0 && (
       <Fragment>
         <Separator class="post-separator" />
-        <PostRings connections={connections} class="post-rings" />
+        <PostConnections connections={connections} class="post-connections" />
       </Fragment>
     )}
   </section>
@@ -292,7 +292,7 @@ const pagefindCategoryFilter = buildCategoryFilter(category);
     margin-top: var(--space-8);
   }
 
-  .post-rings {
+  .post-connections {
     margin-top: var(--space-8);
   }
 </style>

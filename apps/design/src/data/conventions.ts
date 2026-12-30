@@ -121,7 +121,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         values: ["animation: spin 1s linear infinite"],
         evidence: [at("packages/ui/src/spinner.astro", 35)],
         deviation:
-          "me の年輪の地図は、点の明滅と、線を流れる光を繰り返す。画像の中の animation で、動きを減らす設定では止める(apps/me/src/features/blog/utils/rings.ts:211)。",
+          "me の年輪の地図は、点の明滅と、選んだ記事の線を流れる破線を繰り返す。画像の中の animation で、動きを減らす設定では止める(apps/me/src/features/blog/utils/rings.ts:185)。",
       },
       {
         rule: "スクロール駆動アニメーションは端フェードのマスクにだけ使う",
@@ -166,7 +166,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         values: ["text-decoration-thickness: 1px", "text-underline-offset: 4px"],
         evidence: [
           at("apps/me/src/styles/prose.css", 103),
-          at("apps/me/src/pages/index.astro", 308),
+          at("apps/me/src/pages/index.astro", 61),
         ],
       },
       {
@@ -188,7 +188,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         evidence: [
           at("packages/styles/tokens.css", 55),
           at("apps/me/src/styles/prose.css", 114),
-          at("apps/me/src/pages/index.astro", 315),
+          at("apps/me/src/pages/index.astro", 68),
         ],
       },
       {
@@ -459,7 +459,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
           at("apps/trends/src/pages/archive.astro", 77),
         ],
         deviation:
-          "lgtm の一覧は、内側に描いたリングが filter 付きの画像の下に隠れるので、リンクではなくタイルが外側に描く(apps/lgtm/src/pages/[...page].astro:154)。me の年輪の地図の丸は、共有の outline が画像の中まで届かないので、丸の外側に細い輪を 1 本描く(apps/me/src/features/blog/utils/rings.ts:215)。",
+          "lgtm の一覧は、内側に描いたリングが filter 付きの画像の下に隠れるので、リンクではなくタイルが外側に描く(apps/lgtm/src/pages/[...page].astro:154)。",
       },
       {
         rule: "スクロールバーはページ 8px、内側スクローラ 3px + --c-sub。Firefox は @supports で分岐",

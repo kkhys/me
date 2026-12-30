@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { RingMark, RingPost } from "#/features/blog/utils/rings";
+import type { RingPost } from "#/features/blog/utils/rings";
 
 const loadModule = () => {
   vi.doMock("astro:content", () => ({ getCollection: vi.fn<() => Promise<never[]>>() }));
@@ -54,8 +54,6 @@ const pathPoints = (path: string) => {
   });
 };
 
-const middle = (points: number[][]) => points[Math.floor(points.length / 2)]!;
-
 const entry = (id: string, body?: string) => ({
   id,
   body,
@@ -91,12 +89,6 @@ const paletteValue = (palette: string, name: string) => {
   return `oklch(${(raw ?? direct)![1]})`;
 };
 
-const mark = (id: string, number: number, kind: RingMark["kind"]): RingMark => ({
-  id,
-  number,
-  kind,
-});
-
 describe("rings-map", () => {
   beforeEach(() => {
     vi.resetModules();
@@ -106,12 +98,12 @@ describe("rings-map", () => {
     it("draws the same picture for the same posts, whatever their order", async () => {
       const { createRings } = await loadModule();
 
-      expect(createRings(posts.toReversed()).base).toBe(createRings(posts).base);
+      expect(createRings(posts.toReversed())).toBe(createRings(posts));
     });
 
     it("puts one pebble per post, and no two closer than a stone's width", async () => {
       const { createRings } = await loadModule();
-      const pebbles = pebblesOf(createRings(posts).base);
+      const pebbles = pebblesOf(createRings(posts));
 
       expect(pebbles).toHaveLength(posts.length);
       for (const [index, [x, y]] of pebbles.entries()) {
@@ -129,7 +121,7 @@ describe("rings-map", () => {
           post("one", "2021-04-10"),
           post("two", "2021-07-10"),
           post("lone", "2021-10-10"),
-        ]).base,
+        ]),
       );
 
       expect(hub![2]).toBeGreaterThan(lone![2]!);
@@ -137,7 +129,7 @@ describe("rings-map", () => {
 
     it("joins each linked pair with one faint line, whichever way the links run", async () => {
       const { createRings } = await loadModule();
-      const { base } = createRings([
+      const base = createRings([
         post("a", "2021-01-10", ["b", "a", "missing"]),
         post("b", "2021-04-10", ["a"]),
         post("c", "2021-07-10", ["a"]),
@@ -150,7 +142,7 @@ describe("rings-map", () => {
 
     it("makes each post a link that carries its title and date, for the page to show", async () => {
       const { createRings } = await loadModule();
-      const { base } = createRings([
+      const base = createRings([
         { ...post("plain", "2021-01-10", ["quoted"]), title: "Plain" },
         { ...post("quoted", "2021-04-10"), title: 'A & B <"c">' },
       ]);
@@ -164,7 +156,7 @@ describe("rings-map", () => {
 
     it("never lets two lines cross", async () => {
       const { createRings } = await loadModule();
-      const lines = linesOf(createRings(posts).base);
+      const lines = linesOf(createRings(posts));
 
       for (const [index, outer] of lines.slice(1).entries()) {
         for (const [step, point] of outer.entries()) {
@@ -177,7 +169,7 @@ describe("rings-map", () => {
 
     it("runs no line over a stone, alone or in a burst", async () => {
       const { createRings } = await loadModule();
-      const { base } = createRings(posts);
+      const base = createRings(posts);
       const pebbles = pebblesOf(base);
 
       for (const [x, y] of linesOf(base).flat()) {
@@ -187,22 +179,11 @@ describe("rings-map", () => {
       }
     });
 
-    it("keeps the rings and labels but no post in the ground a post page shows", async () => {
-      const { createRings } = await loadModule();
-      const { base, ground } = createRings(posts);
-
-      expect(linesOf(ground)).toStrictEqual(linesOf(base));
-      expect(ground.match(/class="(?:year|month)"/gu)).toHaveLength(16);
-      expect(ground).not.toMatch(/class="(?:pebble|web |halo)/u);
-    });
-
     it("draws nothing when there are no posts", async () => {
       const { createRings } = await loadModule();
       const map = createRings([]);
 
-      expect(map.base).not.toContain("<path");
-      expect(map.ground).toBe(map.base);
-      expect(map.overlay("any", [])).toBe(map.base);
+      expect(map).not.toContain("<path");
     });
 
     it("refuses more posts on one day than a ring has room for", async () => {
@@ -214,7 +195,7 @@ describe("rings-map", () => {
 
     it("labels every year from the first post to the last, and the twelve months", async () => {
       const { createRings } = await loadModule();
-      const { base } = createRings(posts);
+      const base = createRings(posts);
 
       expect(
         [...base.matchAll(/class="year"[^>]*>(\d+)</gu)].map((match) => match[1]),
@@ -239,7 +220,7 @@ describe("rings-map", () => {
 
     it("keeps every line inside the picture", async () => {
       const { createRings, RINGS_SIZE } = await loadModule();
-      const { base } = createRings(posts);
+      const base = createRings(posts);
       const points = [...base.matchAll(/ d="([^"]+)"/gu)].flatMap((match) => pathPoints(match[1]!));
 
       expect(points.length).toBeGreaterThan(1000);
@@ -253,130 +234,11 @@ describe("rings-map", () => {
 
     it("draws one ring per year plus the bark, with grain between them", async () => {
       const { createRings } = await loadModule();
-      const { base } = createRings(posts);
+      const base = createRings(posts);
 
       expect(base.match(/class="ring"/gu)).toHaveLength(4);
       expect(base.match(/class="ring bark"/gu)).toHaveLength(1);
       expect(base.match(/class="grain"/gu)!.length).toBeGreaterThan(20);
-    });
-  });
-
-  describe("overlay", () => {
-    it("rings the current post three times and marks each connected post on its stone", async () => {
-      const { createRings } = await loadModule();
-      const overlay = createRings(posts).overlay("recent", [
-        mark("newest", 1, "citedBy"),
-        mark("winter", 2, "cites"),
-        mark("lonely", 3, "similar"),
-      ]);
-
-      expect(overlay.match(/class="ripple"/gu)).toHaveLength(3);
-      expect(
-        [...overlay.matchAll(/<a href="[^"]+" tabindex="-1" data-n="(\d+)"/gu)].map(
-          (match) => match[1],
-        ),
-      ).toStrictEqual(["1", "2", "3"]);
-    });
-
-    it("draws a solid line to a post it cites and a dotted one from a post citing it", async () => {
-      const { createRings } = await loadModule();
-      const map = createRings(posts);
-
-      expect(map.overlay("recent", [mark("winter", 1, "cites")])).toContain('<path class="edge" ');
-      expect(map.overlay("recent", [mark("spring", 1, "mutual")])).toContain('<path class="edge" ');
-      expect(map.overlay("recent", [mark("newest", 1, "citedBy")])).toContain(
-        '<path class="edge in" ',
-      );
-    });
-
-    it("tags the line and the number of a marked post so a page can light them together", async () => {
-      const { createRings } = await loadModule();
-      const overlay = createRings(posts).overlay("recent", [
-        mark("newest", 1, "citedBy"),
-        mark("winter", 2, "cites"),
-      ]);
-
-      expect(overlay).toContain('<path class="edge in" data-n="1" ');
-      expect(overlay).toContain('<path class="flash" data-n="2" ');
-      expect(overlay).toContain('<a href="/blog/posts/winter" tabindex="-1" data-n="2" ');
-    });
-
-    it("answers each line at the current post: a ring closes in as a citing post's light arrives, and opens as its own leaves", async () => {
-      const { createRings } = await loadModule();
-      const overlay = createRings(posts).overlay("recent", [
-        mark("newest", 1, "citedBy"),
-        mark("winter", 2, "cites"),
-      ]);
-
-      expect(overlay).toContain('<circle class="pulse in" data-n="1" ');
-      expect(overlay).toContain('<circle class="pulse out" data-n="2" ');
-      expect(overlay.match(/class="flare"/gu)).toHaveLength(2);
-      expect(overlay).not.toContain('class="ping"');
-    });
-
-    it("keeps a slow ring going out from a post that has no line", async () => {
-      const { createRings } = await loadModule();
-      const overlay = createRings(posts).overlay("recent", [mark("lonely", 1, "similar")]);
-
-      expect(overlay.match(/class="ping"/gu)).toHaveLength(2);
-      expect(overlay).not.toContain('class="pulse');
-    });
-
-    it("marks the current post as number 0, so a page can show its card too", async () => {
-      const { createRings, CURRENT_NUMBER } = await loadModule();
-      const overlay = createRings(posts).overlay("recent", []);
-
-      expect(CURRENT_NUMBER).toBe(0);
-      expect(overlay).toMatch(
-        /<g class="here" data-n="0" transform="translate\([\d.]+ [\d.]+\)">/u,
-      );
-    });
-
-    it("draws no line to a post that is only similar, and a dashed mark", async () => {
-      const { createRings } = await loadModule();
-      const overlay = createRings(posts).overlay("recent", [mark("lonely", 1, "similar")]);
-
-      expect(overlay).not.toContain('class="edge');
-      expect(overlay).toContain('class="mark similar"');
-    });
-
-    it("starts and ends a line on the two stones it joins", async () => {
-      const { createRings } = await loadModule();
-      const map = createRings(posts);
-      const pebbles = pebblesOf(map.base);
-      const overlay = map.overlay("recent", [mark("winter", 1, "cites")]);
-      const points = pathPoints(/class="edge" data-n="\d+" d="([^"]+)"/u.exec(overlay)![1]!);
-      const ends = [points[0]!, points.at(-1)!];
-
-      for (const [x, y] of ends) {
-        expect(pebbles.some(([px, py]) => Math.hypot(px! - x!, py! - y!) < 0.2)).toBe(true);
-      }
-    });
-
-    it("keeps the lines apart where several run along the same ring", async () => {
-      const { createRings } = await loadModule();
-      const overlay = createRings(posts).overlay("newest", [
-        mark("recent", 1, "cites"),
-        mark("winter", 2, "cites"),
-      ]);
-      const [first, second] = [...overlay.matchAll(/class="edge" data-n="\d+" d="([^"]+)"/gu)].map(
-        (match) => pathPoints(match[1]!),
-      );
-
-      expect(
-        Math.hypot(
-          middle(first!)[0]! - middle(second!)[0]!,
-          middle(first!)[1]! - middle(second!)[1]!,
-        ),
-      ).toBeGreaterThan(2);
-    });
-
-    it("refuses a post that is not on the map", async () => {
-      const { createRings } = await loadModule();
-      const map = createRings(posts);
-
-      expect(() => map.overlay("missing", [])).toThrow('No stone for post "missing"');
-      expect(() => map.overlay("recent", [mark("missing", 1, "cites")])).toThrow("missing");
     });
   });
 
@@ -393,21 +255,6 @@ describe("rings-map", () => {
       ).toStrictEqual([
         ["a", "title of a", "Life", ["b", "c"]],
         ["b", "title of b", "Life", []],
-      ]);
-    });
-  });
-
-  describe("toRingMarks", () => {
-    it("numbers every layer but the current one, in order", async () => {
-      const { toRingMarks } = await loadModule();
-      const layer = (id: string, kind: string) =>
-        ({ id, kind }) as Parameters<typeof toRingMarks>[0][number];
-
-      expect(
-        toRingMarks([layer("new", "citedBy"), layer("here", "current"), layer("old", "similar")]),
-      ).toStrictEqual([
-        { id: "new", kind: "citedBy", number: 1 },
-        { id: "old", kind: "similar", number: 2 },
       ]);
     });
   });
@@ -431,10 +278,9 @@ describe("rings-map", () => {
         Object.assign(post("diy", "2021-06-10"), { category: "DIY" as const }),
       ]);
 
-      expect(map.base).toContain('fill="url(#halo-Tech)"');
-      expect(map.base).toContain('fill="url(#halo-DIY)"');
-      expect(map.base).toContain(".tint-DIY{stop-color:color-mix(in oklab,");
-      expect(map.overlay("diy", [])).toContain('fill="url(#halo-DIY)"');
+      expect(map).toContain('fill="url(#halo-Tech)"');
+      expect(map).toContain('fill="url(#halo-DIY)"');
+      expect(map).toContain(".tint-DIY{stop-color:color-mix(in oklab,");
     });
   });
 

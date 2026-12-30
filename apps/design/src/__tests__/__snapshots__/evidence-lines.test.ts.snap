@@ -183,7 +183,6 @@ exports[`cited source lines > still say what they said when they were cited 1`] 
   ],
   "apps/me/src/features/blog/utils/rings.ts": [
     "const BASE_STYLE = style(",
-    "const OVERLAY_STYLE = style(",
   ],
   "apps/me/src/features/notes/components/avatar.astro": [
     ".avatar {",
