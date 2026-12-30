@@ -178,6 +178,9 @@ exports[`cited source lines > still say what they said when they were cited 1`] 
     "box-shadow:",
     "overscroll-behavior: contain;",
   ],
+  "apps/me/src/features/home/components/bento-tile.astro": [
+    "--tile-bg-hover: color-mix(in oklab, var(--tint) 12%, var(--c-bg));",
+  ],
   "apps/me/src/features/notes/components/avatar.astro": [
     ".avatar {",
   ],
@@ -285,10 +288,6 @@ exports[`cited source lines > still say what they said when they were cited 1`] 
     "alt={work.title}",
     "scroll-margin-top: 7rem;",
   ],
-  "apps/me/src/pages/index.astro": [
-    ".home-link {",
-    ".home-link:visited {",
-  ],
   "apps/me/src/pages/photos/[...month].astro": [
     "alt={\`\${entry.date} / \${entry.number}\`}",
   ],
@@ -373,6 +372,7 @@ exports[`cited source lines > still say what they said when they were cited 1`] 
   ],
   "apps/trends/src/pages/about.astro": [
     "<a href="https://kkhys.me" target="_blank" rel="noopener">",
+    "text-underline-offset: 4px;",
   ],
   "apps/trends/src/pages/archive.astro": [
     ".entry-item:focus-visible {",

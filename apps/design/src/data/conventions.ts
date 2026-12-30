@@ -98,6 +98,8 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
           at("apps/me/src/features/notes/components/search-dialog.astro", 53),
           at("apps/trends/src/pages/archive.astro", 72),
         ],
+        deviation:
+          "me のトップページのタイルのうち地色を持つものは、hover で同じ色相を濃くする。無彩色の --c-surface を重ねると地色が濁るため(apps/me/src/features/home/components/bento-tile.astro:92)。",
       },
       {
         rule: "popover / dialog の開閉は入り口と出口の両端を必ず対で宣言する",
@@ -160,11 +162,11 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
       },
       {
         rule: "本文リンクは色付き + text-underline-offset。下線の太さは 1px",
-        detail: "prose は --c-link、トップページは本文色のまま下線色だけ --c-sub の 50% に落とす。",
+        detail: "prose は --c-link。",
         values: ["text-decoration-thickness: 1px", "text-underline-offset: 4px"],
         evidence: [
           at("apps/me/src/styles/prose.css", 103),
-          at("apps/me/src/pages/index.astro", 61),
+          at("apps/trends/src/pages/about.astro", 190),
         ],
       },
       {
@@ -183,11 +185,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         detail:
           "--c-link-visited の利用箇所は prose.css のみ。それ以外は visited でも色を据え置く。",
         values: ["--c-link-visited"],
-        evidence: [
-          at("packages/styles/tokens.css", 55),
-          at("apps/me/src/styles/prose.css", 114),
-          at("apps/me/src/pages/index.astro", 68),
-        ],
+        evidence: [at("packages/styles/tokens.css", 55), at("apps/me/src/styles/prose.css", 114)],
       },
       {
         rule: "外部リンクは末尾に move-up-right アイコンをインラインで添える",
@@ -718,7 +716,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         values: ["oklch(var(--uchu-yang-raw) / 10%)"],
         evidence: [
           at("packages/styles/tokens.css", 46),
-          at("apps/me/src/styles/global.css", 34),
+          at("apps/me/src/styles/global.css", 42),
           at("apps/me/src/styles/prose.css", 235),
         ],
       },

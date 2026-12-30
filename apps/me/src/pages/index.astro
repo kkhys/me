@@ -1,11 +1,95 @@
 ---
+import type { ImageMetadata } from "astro";
+import { Image } from "astro:assets";
 import Budoux from "@kkhys/ui/budoux.astro";
+import profileImage from "#/assets/images/profile.jpg";
+import ArrowRightIcon from "#/components/icons/arrow-right.svg";
+import CoffeeIcon from "#/components/icons/coffee.svg";
+import GithubIcon from "#/components/icons/github.svg";
+import LayoutGridIcon from "#/components/icons/layout-grid.svg";
+import MailIcon from "#/components/icons/mail.svg";
+import RssIcon from "#/components/icons/rss.svg";
+import ThumbsUpIcon from "#/components/icons/thumbs-up.svg";
+import TrendingUpIcon from "#/components/icons/trending-up.svg";
+import XIcon from "#/components/icons/x.svg";
+import YoutubeIcon from "#/components/icons/youtube.svg";
+import ZennIcon from "#/components/icons/zenn.svg";
 import JsonLd from "#/components/seo/json-ld.astro";
 import SEO from "#/components/seo/seo.astro";
 import { defaultOgImage } from "#/config/constant";
-import { me } from "#/config/site";
+import { me, siteConfig } from "#/config/site";
+import { sites } from "#/config/sites";
+import { loadFashionSeries, loadWorks } from "#/features/art/lib/gallery";
+import { fashionPath, workPath } from "#/features/art/utils/routes";
+import { getPublicBlogEntries } from "#/features/blog/utils/entry";
+import BentoGrid from "#/features/home/components/bento-grid.astro";
+import BentoHeading from "#/features/home/components/bento-heading.astro";
+import BentoLink from "#/features/home/components/bento-link.astro";
+import BentoMap from "#/features/home/components/bento-map.astro";
+import BentoMedia from "#/features/home/components/bento-media.astro";
+import BentoNotes from "#/features/home/components/bento-notes.astro";
+import BentoPost from "#/features/home/components/bento-post.astro";
+import type { TileTint } from "#/features/home/config/tile";
+import { noteExcerpt, ownNotes, pickNotes } from "#/features/home/utils/notes";
+import { coverPath, findByPath, layoutPosts, NEWEST_COUNT } from "#/features/home/utils/posts";
+import { formatDate, formatTime } from "#/features/notes/utils/date";
+import { getPublishedNotes } from "#/features/notes/utils/note";
+import { buildEntries } from "#/features/photos/utils/entries";
 import BaseLayout from "#/layouts/base-layout.astro";
 import { websiteSchema } from "#/lib/json-ld";
+
+const NOTE_COUNT = 4;
+const PHOTO_COUNT = 2;
+
+// Lazy: only the covers of the newest posts are loaded. In a fixture build
+// the posts live elsewhere, nothing matches and the tiles go without covers.
+const coverModules = import.meta.glob<{ default: ImageMetadata }>(
+  "../../me-content/blog/*/*.{jpg,jpeg,png,webp}",
+);
+
+const blogEntries = await getPublicBlogEntries();
+const posts = await Promise.all(
+  blogEntries.slice(0, NEWEST_COUNT).map(async ({ id, data, filePath, body }) => {
+    const loadCover = findByPath(coverModules, coverPath(filePath, body));
+    return {
+      id,
+      title: data.title,
+      emoji: data.emoji,
+      publishedAt: data.publishedAt,
+      cover: loadCover ? (await loadCover()).default : undefined,
+    };
+  }),
+);
+const { feature, wide, thin } = layoutPosts(posts);
+
+const publishedNotes = await getPublishedNotes();
+const notes = pickNotes(publishedNotes, NOTE_COUNT).map(({ data, body }) => ({
+  id: data.id,
+  text: noteExcerpt(body),
+  date: `${formatDate(data.createdAt)} ${formatTime(data.createdAt)}`,
+}));
+
+// Empty without the photos-content submodule (CI), like /photos itself.
+const photos = buildEntries(
+  import.meta.glob<{ default: ImageMetadata }>("../../photos-content/photos/**/*.jpg", {
+    eager: true,
+  }),
+).slice(0, PHOTO_COUNT);
+
+const [leadWork, ...moreWorks] = await loadWorks();
+const [fashion] = await loadFashionSeries();
+const sheet = fashion?.images[0];
+
+const siteTiles = {
+  Trends: { icon: TrendingUpIcon, tint: "orange" },
+  LGTM: { icon: ThumbsUpIcon, tint: "green" },
+  Design: { icon: LayoutGridIcon, tint: "purple" },
+} as const satisfies Record<
+  (typeof sites)[number]["label"],
+  { icon: typeof TrendingUpIcon; tint: TileTint }
+>;
+
+const hostOf = (href: string) => new URL(href).host;
 ---
 
 <BaseLayout showFooter={false}>
@@ -18,26 +102,140 @@ import { websiteSchema } from "#/lib/json-ld";
         <p>
           AIにコードを書かせて暮らしています。色々なものを作ることが好きです。プログラミングのことから手縫いの服づくりまで、日々のことや手に馴染む道具の話をブログに残しています。
         </p>
-        <p>
-          私のことは
-          <a href="/about" class="home-link">
-            自己紹介
-          </a>
-          に、書いた文章は
-          <a href="/blog" class="home-link">
-            ブログ
-          </a>
-          に置いています。
-        </p>
-        <p>
-          何かあれば
-          <a href={`mailto:${me.email}`} class="home-link">
-            {me.email}
-          </a>
-          までご連絡ください。
-        </p>
       </div>
     </Budoux>
+    <BentoGrid>
+      <BentoHeading>書いたもの</BentoHeading>
+      {wide.map((post) => (
+        <BentoPost size="2x4" post={post} cover={post.cover} />
+      ))}
+      {feature && <BentoPost size="4x4" post={feature} cover={feature.cover} />}
+      {thin.map((post) => (
+        <BentoPost size="1x4" post={post} />
+      ))}
+      <BentoLink
+        size="1x4"
+        href="/blog"
+        track="blog"
+        title="すべての記事"
+        sub={`${blogEntries.length}本`}
+      >
+        <ArrowRightIcon slot="icon" />
+      </BentoLink>
+
+      <BentoHeading>日々のこと</BentoHeading>
+      <BentoNotes notes={notes} count={ownNotes(publishedNotes).length} />
+      {photos.map(({ src, date, number }, i) => (
+        <BentoMedia
+          size="2x2"
+          href={`/photos/${date.slice(0, 7)}#${number}`}
+          src={src}
+          alt={`${date} / ${number}`}
+          label={i === 0 ? "Photos" : undefined}
+          track="photo"
+        />
+      ))}
+      <BentoMap />
+      <BentoLink href="/about" track="about" title="自己紹介" sub="About">
+        <Image src={profileImage} alt="" width={80} height={80} slot="icon" />
+      </BentoLink>
+
+      <BentoHeading>つくったもの</BentoHeading>
+      {leadWork && (
+        <BentoMedia
+          size="4x4"
+          href={workPath(leadWork.slug)}
+          src={leadWork.src}
+          alt={leadWork.title}
+          label="Art"
+          track={`work:${leadWork.slug}`}
+        />
+      )}
+      {fashion && sheet && (
+        <BentoMedia
+          size="4x2"
+          href={fashionPath(fashion.slug, sheet.number)}
+          src={sheet.src}
+          alt={fashion.title}
+          label="Fashion"
+          track={`fashion:${fashion.slug}`}
+        />
+      )}
+      {moreWorks.slice(0, 2).map((work) => (
+        <BentoMedia
+          size="2x2"
+          href={workPath(work.slug)}
+          src={work.src}
+          alt={work.title}
+          track={`work:${work.slug}`}
+        />
+      ))}
+
+      <BentoHeading>ほかの場所</BentoHeading>
+      <BentoLink href={me.github.url} external track="github" title={me.github.id} action="Follow">
+        <GithubIcon slot="icon" />
+      </BentoLink>
+      <BentoLink
+        href={`https://x.com/${me.twitter.slice(1)}`}
+        external
+        track="x"
+        title={me.twitter}
+        action="Follow"
+      >
+        <XIcon slot="icon" />
+      </BentoLink>
+      <BentoLink
+        href={me.youtube}
+        external
+        tint="red"
+        track="youtube"
+        title="YouTube"
+        action="Subscribe"
+      >
+        <YoutubeIcon slot="icon" />
+      </BentoLink>
+      <BentoLink
+        href={me.zenn.url}
+        external
+        tint="blue"
+        track="zenn"
+        title="Zenn"
+        sub={hostOf(me.zenn.url)}
+      >
+        <ZennIcon slot="icon" />
+      </BentoLink>
+      {sites.map(({ label, href }) => {
+        const { icon: Icon, tint } = siteTiles[label];
+        return (
+          <BentoLink
+            href={href}
+            external
+            tint={tint}
+            track={label.toLowerCase()}
+            title={label}
+            sub={hostOf(href)}
+          >
+            <Icon slot="icon" />
+          </BentoLink>
+        );
+      })}
+      <BentoLink href="/rss.xml" track="rss" title="RSS" sub="ブログの更新">
+        <RssIcon slot="icon" />
+      </BentoLink>
+      <BentoLink size="1x4" href={`mailto:${me.email}`} track="mail" title={me.email}>
+        <MailIcon slot="icon" />
+      </BentoLink>
+      <BentoLink
+        size="1x4"
+        href={siteConfig.support}
+        external
+        tint="yellow"
+        track="support"
+        title="Buy Me a Coffee"
+      >
+        <CoffeeIcon slot="icon" />
+      </BentoLink>
+    </BentoGrid>
   </div>
 </BaseLayout>
 
@@ -52,24 +250,5 @@ import { websiteSchema } from "#/lib/json-ld";
 
   .home-body > :global(*) {
     margin-block: 0;
-  }
-
-  .home-body > :global(* + *) {
-    margin-top: 1.25rem;
-  }
-
-  .home-link {
-    color: var(--c-prose-text);
-    text-decoration: underline 1px;
-    text-underline-offset: 4px;
-    text-decoration-color: oklch(from var(--c-sub) l c h / 50%);
-  }
-
-  .home-link:visited {
-    color: var(--c-prose-text);
-  }
-
-  .home-link:hover {
-    text-decoration-color: var(--c-prose-text);
   }
 </style>
