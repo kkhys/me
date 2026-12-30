@@ -37,9 +37,6 @@ const { href, slides, label, track } = Astro.props;
     content-visibility: auto;
   }
 
-  /* Five slides share a 20s loop: each fades in over a second, stays for
-     three, and fades out while the next fades in. The first starts a second
-     into its turn, so the tile opens on a whole picture. */
   .slide {
     position: absolute;
     inset: 0;
@@ -62,7 +59,6 @@ const { href, slides, label, track } = Astro.props;
     }
   }
 
-  /* Still, the tile is its newest picture. */
   @media (prefers-reduced-motion: reduce) {
     .slide {
       animation: none;

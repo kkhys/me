@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { formatTokyoTime, isWeatherKind, readWeather } from "#/features/home/utils/tokyo";
+import {
+  formatTokyoTime,
+  isWeatherKind,
+  msUntilNextMinute,
+  readWeather,
+} from "#/features/home/utils/tokyo";
 
 const forecast = (temperature: unknown, code: unknown, isDay: unknown = 1) => ({
   current: { temperature_2m: temperature, weather_code: code, is_day: isDay },
@@ -9,6 +14,17 @@ describe("formatTokyoTime", () => {
   it("prints the time in Tokyo on a 24-hour clock", () => {
     expect(formatTokyoTime(new Date("2026-12-30T13:41:00Z"))).toBe("22:41");
     expect(formatTokyoTime(new Date("2026-12-30T15:05:00Z"))).toBe("00:05");
+  });
+});
+
+describe("msUntilNextMinute", () => {
+  it("counts down to the turn of the minute", () => {
+    expect(msUntilNextMinute(Date.parse("2026-12-30T13:41:20.000Z"))).toBe(40_000);
+    expect(msUntilNextMinute(Date.parse("2026-12-30T13:41:59.999Z"))).toBe(1);
+  });
+
+  it("waits a whole minute on the turn itself", () => {
+    expect(msUntilNextMinute(Date.parse("2026-12-30T13:41:00.000Z"))).toBe(60_000);
   });
 });
 

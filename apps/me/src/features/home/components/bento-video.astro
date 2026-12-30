@@ -5,7 +5,6 @@ import BentoTile from "#/features/home/components/bento-tile.astro";
 import { me } from "#/config/site";
 import { getLatestVideo } from "#/lib/api/youtube";
 
-// Nothing without a video: a channel with none, or a feed that did not answer.
 const video = await getLatestVideo(me.youtubeChannelId);
 ---
 
@@ -15,7 +14,6 @@ const video = await getLatestVideo(me.youtubeChannelId);
       <BentoCaption title={video.title} sub="YouTube">
         <YoutubeIcon slot="icon" />
       </BentoCaption>
-      {/* Hotlinked: the file is YouTube's, and a build must not depend on it. */}
       <img
         class="thumbnail"
         src={video.thumbnail}
@@ -38,7 +36,6 @@ const video = await getLatestVideo(me.youtubeChannelId);
     min-width: 0;
   }
 
-  /* Cropped to the tile's inner height, like a post's cover. */
   .thumbnail {
     flex: none;
     width: auto;

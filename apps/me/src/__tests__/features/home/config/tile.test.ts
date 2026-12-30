@@ -1,9 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { IMAGE_TILES } from "#/features/home/config/tile";
+import { IMAGE_TILES, POST_COVERS, SLIDE_COUNT } from "#/features/home/config/tile";
 
-describe("IMAGE_TILES", () => {
-  it("gives every image tile a box coverSources can size by", () => {
-    for (const { ratio, desktop, mobile } of Object.values(IMAGE_TILES)) {
+describe("IMAGE_TILES and POST_COVERS", () => {
+  it("give every image a box coverSources can size by", () => {
+    for (const { ratio, desktop, mobile } of [
+      ...Object.values(IMAGE_TILES),
+      ...Object.values(POST_COVERS),
+    ]) {
       expect(ratio).toBeGreaterThan(0);
       expect(desktop).toBeGreaterThan(0);
       expect(mobile).not.toBe("");
@@ -14,5 +17,11 @@ describe("IMAGE_TILES", () => {
     expect(IMAGE_TILES["4x2"].ratio).toBeLessThan(1);
     expect(IMAGE_TILES["2x2"].ratio).toBe(1);
     expect(IMAGE_TILES["4x4"].ratio).toBe(1);
+  });
+});
+
+describe("SLIDE_COUNT", () => {
+  it("is the five slides the cross-fade in bento-slides.astro is timed for", () => {
+    expect(SLIDE_COUNT).toBe(5);
   });
 });

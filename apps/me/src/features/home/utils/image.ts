@@ -3,12 +3,12 @@ interface Dimensions {
   height: number;
 }
 
-/** Multiples of the laid-out width to offer, for screens up to 4 device pixels a pixel. */
 const DENSITIES = [1, 2, 3, 4];
 const REM = 16;
 
-/** Up to two decimals; 1.8000000000000003 is 1.8, not 1.81. */
-const ceil = (value: number): number => Math.ceil(value * 100 - 1e-9) / 100;
+const FLOAT_NOISE = 1e-9;
+
+const ceilToHundredth = (value: number): number => Math.ceil(value * 100 - FLOAT_NOISE) / 100;
 
 /**
  * `sizes` and candidate widths for an image cropped to cover a box.
@@ -27,10 +27,10 @@ export const coverSources = (
 ): { sizes: string; widths: number[] } => {
   const { ratio, desktop, mobile } = box;
   const factor = Math.max(1, image.width / image.height / ratio);
-  const width = ceil(desktop * factor);
+  const width = ceilToHundredth(desktop * factor);
 
   return {
-    sizes: `(width >= 640px) ${width}rem, calc(${mobile} * ${ceil(factor)})`,
+    sizes: `(width >= 640px) ${width}rem, calc(${mobile} * ${ceilToHundredth(factor)})`,
     widths: DENSITIES.map((density) => Math.ceil(width * REM * density)),
   };
 };

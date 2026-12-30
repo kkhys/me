@@ -29,7 +29,6 @@ const box = IMAGE_TILES[size];
 </BentoTile>
 
 <style>
-  /* The image fills the tile, and what overhangs it is clipped. */
   .media {
     position: absolute;
     inset: 0;
@@ -44,7 +43,6 @@ const box = IMAGE_TILES[size];
     background-color: var(--c-paper);
   }
 
-  /* From the top, so the room it gives up is at the foot, where the label is. */
   .media--sheet :global(.blur-image) {
     transform-origin: top;
     translate: 0 var(--space-3);

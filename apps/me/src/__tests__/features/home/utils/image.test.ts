@@ -21,7 +21,6 @@ describe("coverSources", () => {
   });
 
   it("does the same for a portrait image in a taller box", () => {
-    // 4:5 in a 4:9 box: 0.8 / 0.444… = 1.8 boxes wide.
     expect(
       coverSources({ width: 800, height: 1000 }, { ratio: 4 / 9, desktop: 10, mobile: "50vw" })
         .sizes,

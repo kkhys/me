@@ -25,9 +25,7 @@ const { href, title } = Astro.props;
 </BentoTile>
 
 <style>
-  /* A cover of its own, until there is a playlist with one: the tints laid
-     over each other like stage lights. Off screen it is not rendered, and
-     the meter rests. */
+  /* Off screen it is not rendered, and the meter rests. */
   .playlist {
     position: absolute;
     inset: 0;
@@ -46,7 +44,6 @@ const { href, title } = Astro.props;
     white-space: nowrap;
   }
 
-  /* A level meter beside the name, each bar at a pace of its own. */
   .bars {
     display: inline-flex;
     flex-shrink: 0;

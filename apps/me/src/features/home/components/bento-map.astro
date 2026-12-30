@@ -14,8 +14,6 @@ const [light, dark] = await Promise.all(
 
 <BentoTile size="2x2">
   <span class="map">
-    {/* A map is a picture of each scheme, not a colour a token could switch:
-        the one place the scheme is chosen by a media query. */}
     <picture>
       <source srcset={dark?.src} media="(prefers-color-scheme: dark)" />
       <img src={light?.src} alt="" width={WIDTH} height={WIDTH} loading="lazy" decoding="async" />
@@ -35,17 +33,15 @@ const [light, dark] = await Promise.all(
 </BentoTile>
 
 <script>
-  import { formatTokyoTime } from "#/features/home/utils/tokyo";
+  import { formatTokyoTime, msUntilNextMinute } from "#/features/home/utils/tokyo";
 
   const time = document.querySelector("[data-tokyo-time]");
 
   if (time) {
-    // Again when the minute turns, not on a fixed beat: the figures change on
-    // time and nothing is written in between.
     const tick = () => {
       const now = Date.now();
       time.textContent = formatTokyoTime(new Date(now));
-      setTimeout(tick, 60_000 - (now % 60_000));
+      setTimeout(tick, msUntilNextMinute(now));
     };
 
     tick();
@@ -66,8 +62,6 @@ const [light, dark] = await Promise.all(
     object-fit: cover;
   }
 
-  /* The page's ground rises over the foot of the map, so the figures read on
-     either scheme's picture. */
   .clock {
     position: absolute;
     inset: auto 0 0;
@@ -128,7 +122,6 @@ const [light, dark] = await Promise.all(
     }
   }
 
-  /* Still, the ping is a halo around the dot. */
   @media (prefers-reduced-motion: reduce) {
     .ping {
       opacity: 0.2;

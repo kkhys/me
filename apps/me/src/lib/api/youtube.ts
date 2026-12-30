@@ -45,7 +45,6 @@ const fetchLatestVideo = async (channelId: string): Promise<Video | undefined> =
     const { ok } = await fetch(sharp, { method: "HEAD", signal: AbortSignal.timeout(10_000) });
     return ok ? { ...video, thumbnail: sharp } : video;
   } catch (error) {
-    // The page that shows the video must still build offline.
     console.warn(`Failed to fetch the videos of ${channelId}:`, error);
     return undefined;
   }

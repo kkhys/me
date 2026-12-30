@@ -25,8 +25,6 @@ export const me = {
   twitter: "@kkhys_",
   youtube: "https://www.youtube.com/@keisuke_life",
   youtubeChannelId: "UCr1mcI5fiXmfQFXeWbLN6Rw",
-  // A stand-in until there is a playlist to link: the name is made up, and
-  // the address is Apple Music itself.
   playlist: { title: "Working Late", url: "https://music.apple.com/" },
   lgtm: "https://lgtm.kkhys.me",
   trends: "https://trends.kkhys.me",

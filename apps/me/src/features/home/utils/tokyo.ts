@@ -8,6 +8,11 @@ const timeFormat = new Intl.DateTimeFormat("en-GB", {
 /** The time of day in Tokyo, `HH:MM`, wherever the reader is. */
 export const formatTokyoTime = (date: Date): string => timeFormat.format(date);
 
+const MINUTE_MS = 60_000;
+
+/** How long until the clock shows another minute, from an epoch time in ms. */
+export const msUntilNextMinute = (now: number): number => MINUTE_MS - (now % MINUTE_MS);
+
 /** Open-Meteo's forecast for Tokyo, asked for what the map tile shows. */
 export const TOKYO_WEATHER_URL =
   "https://api.open-meteo.com/v1/forecast?latitude=35.68&longitude=139.8&current=temperature_2m,weather_code,is_day";
@@ -66,7 +71,6 @@ export const readWeather = (response: unknown): Weather | undefined => {
   if (!kind) return undefined;
 
   return {
-    // A clear sky is the sun by day and the moon by night.
     kind: kind === "clear" ? (isDay === 0 ? "moon" : "sun") : kind,
     temperature: Math.round(temperature),
   };

@@ -2,7 +2,6 @@
 import BentoLabel from "#/features/home/components/bento-label.astro";
 ---
 
-{/* Hidden until the script knows the weather; no answer leaves it hidden. */}
 <BentoLabel top hidden data-tokyo-weather>
   <span class="now">
     <svg class="weather" viewBox="0 0 24 24" aria-hidden="true" data-tokyo-weather-picture>
@@ -65,11 +64,9 @@ import BentoLabel from "#/features/home/components/bento-label.astro";
   const name = label?.querySelector("[data-tokyo-weather-name]");
 
   if (label && picture && temperature && name) {
-    // The reader's browser asks Open-Meteo itself.
     try {
       const response = await fetch(TOKYO_WEATHER_URL);
       const now = response.ok ? readWeather(await response.json()) : undefined;
-      // In development `?weather=rain` draws that picture whatever the sky does.
       const preview = import.meta.env.DEV
         ? new URLSearchParams(location.search).get("weather")
         : undefined;
@@ -88,8 +85,6 @@ import BentoLabel from "#/features/home/components/bento-label.astro";
 </script>
 
 <style>
-  /* One picture per kind in the same svg, and the script names the one to
-     show. Each moves a little, the way its weather does. */
   /* flex, not inline-flex: on a line of text the picture would sit on the
      baseline and leave the descender's room under it. */
   .now {
@@ -146,32 +141,17 @@ import BentoLabel from "#/features/home/components/bento-label.astro";
     stroke: var(--c-tint-yellow);
   }
 
-  .rays {
-    animation: tokyo-turn 16s linear infinite;
-  }
-
-  .kind--moon {
-    animation: tokyo-rock 5s ease-in-out infinite alternate;
-  }
-
-  .kind--cloud .cloud,
-  .mist {
-    animation: tokyo-drift 4s ease-in-out infinite alternate;
-  }
-
   .mist:last-of-type {
     animation-direction: alternate-reverse;
   }
 
   .drop {
     stroke: var(--c-tint-blue);
-    animation: tokyo-fall 1s linear infinite;
   }
 
   .flake {
     fill: var(--c-sub);
     stroke: none;
-    animation: tokyo-fall 2.4s linear infinite;
   }
 
   .drop:nth-of-type(2),
@@ -186,7 +166,33 @@ import BentoLabel from "#/features/home/components/bento-label.astro";
 
   .bolt {
     stroke: var(--c-tint-orange);
-    animation: tokyo-flash 2.4s linear infinite;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .rays {
+      animation: tokyo-turn 16s linear infinite;
+    }
+
+    .kind--moon {
+      animation: tokyo-rock 5s ease-in-out infinite alternate;
+    }
+
+    .kind--cloud .cloud,
+    .mist {
+      animation: tokyo-drift 4s ease-in-out infinite alternate;
+    }
+
+    .drop {
+      animation: tokyo-fall 1s linear infinite;
+    }
+
+    .flake {
+      animation: tokyo-fall 2.4s linear infinite;
+    }
+
+    .bolt {
+      animation: tokyo-flash 2.4s linear infinite;
+    }
   }
 
   @keyframes tokyo-turn {
@@ -243,13 +249,6 @@ import BentoLabel from "#/features/home/components/bento-label.astro";
     75%,
     85% {
       opacity: 0.15;
-    }
-  }
-
-  /* Last, and as specific as the rules that start the loops, so it stops them all. */
-  @media (prefers-reduced-motion: reduce) {
-    .weather[data-kind] * {
-      animation: none;
     }
   }
 </style>

@@ -37,18 +37,14 @@ import BaseLayout from "#/layouts/base-layout.astro";
 import { websiteSchema } from "#/lib/json-ld";
 import { useFixtureData } from "#/features/art/config/content-path";
 import { featured, fixtureFeatured } from "#/features/home/config/featured";
-import type { TileTint } from "#/features/home/config/tile";
+import { SLIDE_COUNT, type TileTint } from "#/features/home/config/tile";
 import { pick } from "#/features/home/utils/featured";
 import { excerpts, ownNotes } from "#/features/home/utils/notes";
 import { getMainNotes } from "#/features/notes/utils/note";
 import { hostOf } from "#/utils/host";
 
 const NOTE_COUNT = 8;
-// The cross-fade in bento-slides.astro is timed for this many.
-const SLIDE_COUNT = 5;
 
-// Lazy: only the covers of the newest posts are loaded. In a fixture build
-// the posts live elsewhere, nothing matches and the tiles go without covers.
 const coverModules = import.meta.glob<{ default: ImageMetadata }>(
   "../../me-content/blog/*/*.{jpg,jpeg,png,webp}",
 );
@@ -75,8 +71,6 @@ const { feature, wide, thin } = layoutPosts(
   await Promise.all(blogEntries.slice(0, NEWEST_COUNT).map((entry) => toPost(entry))),
 );
 
-// Works are chosen by hand. A fixture build (CI) has other works, so it goes
-// by its own choice, through the same checks.
 const chosen = useFixtureData() ? fixtureFeatured : featured;
 
 const [leadSewing, ...moreSewing] = await Promise.all(
@@ -99,7 +93,6 @@ const notes = excerpts(ownMainNotes, NOTE_COUNT).map(({ note, text }) => ({
   date: `${formatDate(note.data.createdAt)} ${formatTime(note.data.createdAt)}`,
 }));
 
-// Empty without the photos-content submodule (CI), like /photos itself.
 const photos = buildEntries(
   import.meta.glob<{ default: ImageMetadata }>("../../photos-content/photos/**/*.jpg", {
     eager: true,
@@ -256,7 +249,6 @@ const siteTiles = {
         );
       })}
       <BentoCopy />
-      {/* A feed is no page to have ready before it is asked for. */}
       <BentoLink
         href="/rss.xml"
         track="rss"

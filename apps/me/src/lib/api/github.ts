@@ -148,7 +148,6 @@ const fetchContributions = async (login: string): Promise<Contributions | undefi
       ),
     };
   } catch (error) {
-    // A page that shows the graph must still build offline.
     console.warn(`Failed to fetch contributions of ${login}:`, error);
     return undefined;
   }

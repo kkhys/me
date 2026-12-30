@@ -9,22 +9,21 @@ const contributions = await getContributions(me.github.id);
 
 <BentoTile size="2x8" href={me.github.url} external track="github">
   <span class="github">
-    <span class="meta">
-      <GithubIcon class="glyph" aria-hidden="true" />
-      <span class="title">{me.github.id}</span>
-      {contributions && (
-        <span class="total">
-          {contributions.total.toLocaleString("en-US")} contributions in the last year
-        </span>
-      )}
-    </span>
-    {/* Decoration: the days carry no labels, and the profile has the real one. */}
     {contributions && (
       <span class="window">
         <span class="graph" aria-hidden="true">
           {contributions.weeks.flatMap((days) =>
             days.map((level) => <span class={`day day--${level}`} />),
           )}
+          <span class="meta">
+            <GithubIcon class="glyph" aria-hidden="true" />
+            <span class="title">{me.github.id}</span>
+            {contributions && (
+              <span class="total">
+                {contributions.total.toLocaleString("en-US")} contributions in the last year
+              </span>
+            )}
+          </span>
         </span>
       </span>
     )}
@@ -32,11 +31,9 @@ const contributions = await getContributions(me.github.id);
 </BentoTile>
 
 <style>
-  /* The calendar on top, one line under it: the markup has the line first,
-     so it is what a screen reader meets. */
   .github {
     display: flex;
-    flex-direction: column-reverse;
+    flex-direction: column;
     justify-content: space-between;
     gap: var(--space-2);
     width: 100%;
@@ -69,8 +66,6 @@ const contributions = await getContributions(me.github.id);
     line-height: var(--lh-sm);
   }
 
-  /* Shows the end of the calendar: on a narrow tile the oldest weeks fall
-     off its left edge. */
   .window {
     display: flex;
     justify-content: flex-end;
@@ -78,7 +73,6 @@ const contributions = await getContributions(me.github.id);
     overflow: hidden;
   }
 
-  /* A column a week, Sunday on top, like the profile's own calendar. */
   .graph {
     --day: 0.5625rem;
 

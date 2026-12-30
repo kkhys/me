@@ -16,8 +16,15 @@ export type TileTint = "red" | "orange" | "yellow" | "green" | "blue";
  */
 export const IMAGE_TILES = {
   "2x2": { ratio: 1, desktop: 10, mobile: "50vw" },
-  // cell x (2 cells + gap) has no fixed shape: a little taller than any tile
-  // gets, and the tile clips the rest.
   "4x2": { ratio: 4 / 9, desktop: 10, mobile: "50vw" },
   "4x4": { ratio: 1, desktop: 21, mobile: "(100vw - 2rem)" },
 } as const satisfies Partial<Record<TileSize, { ratio: number; desktop: number; mobile: string }>>;
+
+/** The box of a post's cover inside its tile, like `IMAGE_TILES`. */
+export const POST_COVERS = {
+  "2x4": { ratio: 1, desktop: 8, mobile: "9rem" },
+  "4x4": { ratio: 3 / 2, desktop: 19, mobile: "(100vw - 4rem)" },
+} as const satisfies Partial<Record<TileSize, { ratio: number; desktop: number; mobile: string }>>;
+
+/** How many photos the Photos tile turns over: its cross-fade is timed for exactly this many. */
+export const SLIDE_COUNT = 5;

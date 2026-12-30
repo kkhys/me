@@ -21,8 +21,6 @@ const { size, href, button = false, external = false, tint, track, ...rest } = A
 
 const Tag = href ? "a" : button ? "button" : "div";
 
-// The site prefetches every link it shows. A page of tiles would fetch a dozen
-// pages nobody asked for, so the ones that stay on the site wait for the pointer.
 const link = href
   ? external
     ? { href, target: "_blank", rel: externalRel(href) }
@@ -80,13 +78,10 @@ const tracked =
     transform: scale(0.98);
   }
 
-  /* The tiles rise in as the page opens. The fill is `backwards` only: one
-     that outlasts the animation would pin the tile and beat the press scale. */
   .tile {
     animation: bento-tile-in 0.5s cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
   }
 
-  /* One after another where the browser can count siblings; together elsewhere. */
   @supports (animation-delay: calc(sibling-index() * 1ms)) {
     .tile {
       animation-delay: calc(sibling-index() * 30ms);
@@ -107,7 +102,6 @@ const tracked =
     }
   }
 
-  /* rows / columns, in the grid's half-cell rows and whole-cell columns */
   .tile--2x2 {
     grid-area: span 2 / span 1;
   }
@@ -134,10 +128,9 @@ const tracked =
     grid-column: 1 / -1;
   }
 
-  /* `--tint` is set inline, to one of the `--c-tint-*` tokens. */
   .tile--tint {
-    /* oklab: --c-bg is a grey whose hue is 0, and oklch would turn every
-       tint towards it. */
+    /* oklab: the light --c-bg is a grey whose hue is 0, and oklch would turn
+       every tint towards it. */
     --tile-bg: color-mix(in oklab, var(--tint) 7%, var(--c-bg));
     --tile-bg-hover: color-mix(in oklab, var(--tint) 12%, var(--c-bg));
   }

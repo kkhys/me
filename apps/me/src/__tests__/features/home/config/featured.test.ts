@@ -19,7 +19,6 @@ describe.each([
 
 describe("featured", () => {
   it("fills the tiles the Works section lays out", () => {
-    // One large and two small works; one large and two wide posts.
     expect(featured.art).toHaveLength(3);
     expect(featured.sewing).toHaveLength(3);
   });

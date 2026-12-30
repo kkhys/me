@@ -4,6 +4,7 @@ import BlurImage from "@kkhys/ui/blur-image.astro";
 import Budoux from "@kkhys/ui/budoux.astro";
 import EmojiEyeCatch from "#/components/ui/emoji-eye-catch.astro";
 import BentoTile from "#/features/home/components/bento-tile.astro";
+import { POST_COVERS } from "#/features/home/config/tile";
 import { coverSources } from "#/features/home/utils/image";
 import { convertDateToString } from "#/utils/date";
 
@@ -22,18 +23,8 @@ interface Props {
 const { size, post } = Astro.props;
 const { cover } = post;
 const bar = size === "1x4";
-const large = size === "4x4";
-// The cover's box: 3:2 across the inside of the large tile, or a square as
-// tall as the inside of the wide one.
-const coverRatio = large ? 3 / 2 : 1;
-const sources =
-  cover &&
-  coverSources(
-    cover,
-    large
-      ? { ratio: coverRatio, desktop: 19, mobile: "(100vw - 4rem)" }
-      : { ratio: coverRatio, desktop: 8, mobile: "9rem" },
-  );
+const box = bar ? undefined : POST_COVERS[size];
+const sources = cover && box && coverSources(cover, box);
 ---
 
 <BentoTile size={size} href={`/blog/posts/${post.id}`} track={`post:${post.id}`}>
@@ -41,8 +32,6 @@ const sources =
     <span class="meta">
       <EmojiEyeCatch emoji={post.emoji} size={bar ? "sm" : "default"} isColored />
       <span class="text">
-        {/* A bar is one line: phrase breaks would end it early, at the last
-            phrase that fits. */}
         {bar ? (
           <span class="title palt">{post.title}</span>
         ) : (
@@ -57,14 +46,14 @@ const sources =
         )}
       </span>
     </span>
-    {cover && sources && !bar && (
+    {cover && box && sources && (
       <span class="cover">
         <BlurImage
           src={cover}
           alt=""
           widths={sources.widths}
           sizes={sources.sizes}
-          aspectRatio={String(coverRatio)}
+          aspectRatio={String(box.ratio)}
           radius="var(--radius-md)"
           framed
         />
@@ -112,15 +101,12 @@ const sources =
     line-height: var(--lh-sm);
   }
 
-  /* The cover takes the tile's inner height; its width follows from the ratio
-     BlurImage crops to. */
   .post--2x4 .cover {
     flex: none;
     height: 100%;
     aspect-ratio: 1;
   }
 
-  /* The cover lifts off the tile under the pointer. */
   .cover {
     transition:
       translate 0.32s cubic-bezier(0.18, 0.82, 0.32, 1.13),

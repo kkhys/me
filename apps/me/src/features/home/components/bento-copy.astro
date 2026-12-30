@@ -5,8 +5,6 @@ import BentoTile from "#/features/home/components/bento-tile.astro";
 import { me } from "#/config/site";
 ---
 
-{/* A button, not a mailto link: a press should not open a mail program
-    nobody asked for. */}
 <BentoTile size="2x4" button track="mail" data-copy={me.email}>
   <BentoCaption title={me.email} sub="Email">
     <MailIcon slot="icon" />
