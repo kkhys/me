@@ -1,11 +1,11 @@
 ---
 import MessageSquareIcon from "#/components/icons/message-square.svg";
-import BentoIcon from "#/features/home/components/bento-icon.astro";
+import BentoCaption from "#/features/home/components/bento-caption.astro";
 import BentoTile from "#/features/home/components/bento-tile.astro";
 import { NOTES_PATH } from "#/features/notes/utils/routes";
 
 interface Props {
-  notes: { id: string; text: string; date: string }[];
+  notes: { text: string; date: string }[];
   /** How many notes there are in all. */
   count: number;
 }
@@ -15,11 +15,9 @@ const { notes, count } = Astro.props;
 
 <BentoTile size="4x4" href={NOTES_PATH} tint="yellow" track="notes">
   <span class="notes">
-    <BentoIcon>
-      <MessageSquareIcon />
-    </BentoIcon>
-    <span class="title">Notes</span>
-    <span class="sub">{count.toLocaleString("en-US")} short notes</span>
+    <BentoCaption title="Notes" sub={`${count.toLocaleString("en-US")} short notes`}>
+      <MessageSquareIcon slot="icon" />
+    </BentoCaption>
     <span class="bubbles">
       {/* Twice over, so the loop can start again where it began. */}
       <span class="track">
@@ -41,23 +39,9 @@ const { notes, count } = Astro.props;
 <style>
   .notes {
     display: flex;
+    flex: 1;
     flex-direction: column;
-    width: 100%;
     min-width: 0;
-    padding: var(--space-4);
-  }
-
-  .title {
-    margin-top: var(--space-3);
-    font-size: var(--fs-sm);
-    line-height: var(--lh-sm);
-  }
-
-  .sub,
-  .date {
-    color: var(--c-sub);
-    font-size: var(--fs-xs);
-    line-height: var(--lh-sm);
   }
 
   /* A window on the notes, which drift up through it and fade at both edges. */
@@ -66,6 +50,8 @@ const { notes, count } = Astro.props;
     min-height: 0;
     margin-top: var(--space-3);
     overflow: hidden;
+    /* Off screen, the notes are not rendered and stop drifting. */
+    content-visibility: auto;
     mask-image: linear-gradient(transparent, #000 12%, #000 80%, transparent);
   }
 
@@ -121,6 +107,9 @@ const { notes, count } = Astro.props;
   }
 
   .date {
+    color: var(--c-sub);
+    font-size: var(--fs-2xs);
     font-variant-numeric: tabular-nums;
+    line-height: var(--lh-sm);
   }
 </style>

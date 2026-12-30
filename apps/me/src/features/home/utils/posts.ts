@@ -31,15 +31,15 @@ export interface PostLayout<T> {
 }
 
 const WIDE_COUNT = 2;
-const THIN_COUNT = 3;
+const THIN_COUNT = 2;
 
 /** How many of the newest posts the tiles draw from. */
 export const NEWEST_COUNT = WIDE_COUNT + THIN_COUNT + 1;
 
 /**
- * Split the newest posts over the tile sizes. With a feature the bars fill
- * the two cells beside it (three posts and the link to the index); without
- * one a post fewer is taken, so the bars still come out even.
+ * Split the newest posts over the tile sizes. Beside a feature stand four
+ * bars: two posts, the random post and the link to the index. Without a
+ * feature a post fewer is taken, so the same bars still fill their rows.
  */
 export const layoutPosts = <T extends { cover: unknown }>(posts: readonly T[]): PostLayout<T> => {
   const newest = posts.slice(0, NEWEST_COUNT);

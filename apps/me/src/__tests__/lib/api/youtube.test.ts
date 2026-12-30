@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { parseLatestVideo } from "#/features/home/lib/youtube";
+import { parseLatestVideo } from "#/lib/api/youtube";
 
 const feed = (entries: string) => `<feed><title>Channel</title>${entries}</feed>`;
 const entry = (id: string, title: string) =>
@@ -7,7 +7,7 @@ const entry = (id: string, title: string) =>
 
 const load = async () => {
   vi.resetModules();
-  return (await import("#/features/home/lib/youtube")).getLatestVideo;
+  return (await import("#/lib/api/youtube")).getLatestVideo;
 };
 
 describe("parseLatestVideo", () => {

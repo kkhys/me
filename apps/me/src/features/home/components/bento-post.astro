@@ -9,12 +9,18 @@ import { convertDateToString } from "#/utils/date";
 
 interface Props {
   size: "2x4" | "4x4" | "1x4";
-  post: { id: string; title: string; emoji: string; publishedAt: Date };
-  /** Beside the title on a `2x4`, under it on a `4x4`. A bar has room for neither it nor the date. */
-  cover?: ImageMetadata | undefined;
+  /** `cover` goes beside the title on a `2x4` and under it on a `4x4`. A bar has room for neither it nor the date. */
+  post: {
+    id: string;
+    title: string;
+    emoji: string;
+    publishedAt: Date;
+    cover?: ImageMetadata | undefined;
+  };
 }
 
-const { size, post, cover } = Astro.props;
+const { size, post } = Astro.props;
+const { cover } = post;
 const bar = size === "1x4";
 const large = size === "4x4";
 // The cover's box: 3:2 across the inside of the large tile, or a square as
@@ -22,9 +28,12 @@ const large = size === "4x4";
 const coverRatio = large ? 3 / 2 : 1;
 const sources =
   cover &&
-  (large
-    ? coverSources(cover, coverRatio, 19, "(100vw - 4rem)")
-    : coverSources(cover, coverRatio, 8, "9rem"));
+  coverSources(
+    cover,
+    large
+      ? { ratio: coverRatio, desktop: 19, mobile: "(100vw - 4rem)" }
+      : { ratio: coverRatio, desktop: 8, mobile: "9rem" },
+  );
 ---
 
 <BentoTile size={size} href={`/blog/posts/${post.id}`} track={`post:${post.id}`}>
@@ -67,10 +76,9 @@ const sources =
 <style>
   .post {
     display: flex;
+    flex: 1;
     gap: var(--space-4);
-    width: 100%;
     min-width: 0;
-    padding: var(--space-4);
   }
 
   .meta {
@@ -142,7 +150,6 @@ const sources =
 
   .post--1x4 {
     align-items: center;
-    padding-block: 0;
   }
 
   .post--1x4 .meta {

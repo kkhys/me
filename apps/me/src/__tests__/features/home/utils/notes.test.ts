@@ -1,10 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { noteExcerpt, ownNotes, pickNotes } from "#/features/home/utils/notes";
+import { excerpts, noteExcerpt, ownNotes } from "#/features/home/utils/notes";
 
-const note = (body: string | undefined, data: { isBot?: boolean; comment?: string } = {}) => ({
-  body,
-  data: { isBot: false, ...data },
-});
+const note = (body: string | undefined, isBot = false) => ({ body, data: { isBot } });
 
 describe("noteExcerpt", () => {
   it("joins the lines and drops addresses", () => {
@@ -20,23 +17,16 @@ describe("noteExcerpt", () => {
 });
 
 describe("ownNotes", () => {
-  it("drops bot entries and replies", () => {
+  it("drops the entries the loader adds", () => {
     const own = note("a");
-    expect(
-      ownNotes([note("bot", { isBot: true }), own, note("reply", { comment: "01x" })]),
-    ).toEqual([own]);
+    expect(ownNotes([note("bot", true), own])).toEqual([own]);
   });
 });
 
-describe("pickNotes", () => {
-  it("keeps the order and skips notes with nothing to show", () => {
-    const notes = [
-      note("https://example.com"),
-      note("first"),
-      note("bot", { isBot: true }),
-      note("second"),
-      note("third"),
-    ];
-    expect(pickNotes(notes, 2).map(({ body }) => body)).toEqual(["first", "second"]);
+describe("excerpts", () => {
+  it("keeps the order, skips notes with nothing to show, and stops at the count", () => {
+    const notes = [note("https://example.com"), note("first"), note("second\nline"), note("third")];
+    expect(excerpts(notes, 2).map(({ text }) => text)).toEqual(["first", "second line"]);
+    expect(excerpts(notes, 2)[0]?.note).toBe(notes[1]);
   });
 });

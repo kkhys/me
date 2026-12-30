@@ -5,7 +5,6 @@ import { Image } from "astro:assets";
 import Budoux from "@kkhys/ui/budoux.astro";
 import profileImage from "#/assets/images/profile.jpg";
 import ArrowRightIcon from "#/components/icons/arrow-right.svg";
-import MailIcon from "#/components/icons/mail.svg";
 import RssIcon from "#/components/icons/rss.svg";
 import ThumbsUpIcon from "#/components/icons/thumbs-up.svg";
 import TrendingUpIcon from "#/components/icons/trending-up.svg";
@@ -15,7 +14,6 @@ import SEO from "#/components/seo/seo.astro";
 import { defaultOgImage } from "#/config/constant";
 import { me } from "#/config/site";
 import { sites } from "#/config/sites";
-import { useFixtureData } from "#/features/art/config/content-path";
 import { loadFashionSeries, loadWorks } from "#/features/art/lib/gallery";
 import { fashionPath, workPath } from "#/features/art/utils/routes";
 import { getPublicBlogEntries } from "#/features/blog/utils/entry";
@@ -32,17 +30,18 @@ import BentoPost from "#/features/home/components/bento-post.astro";
 import BentoRandom from "#/features/home/components/bento-random.astro";
 import BentoSlides from "#/features/home/components/bento-slides.astro";
 import BentoVideo from "#/features/home/components/bento-video.astro";
-import { getLatestVideo } from "#/features/home/lib/youtube";
-import { featured } from "#/features/home/config/featured";
-import type { TileTint } from "#/features/home/config/tile";
-import { pickByKey } from "#/features/home/utils/featured";
-import { noteExcerpt, ownNotes, pickNotes } from "#/features/home/utils/notes";
 import { coverPath, findByPath, layoutPosts, NEWEST_COUNT } from "#/features/home/utils/posts";
 import { formatDate, formatTime } from "#/features/notes/utils/date";
-import { getPublishedNotes } from "#/features/notes/utils/note";
 import { buildEntries } from "#/features/photos/utils/entries";
 import BaseLayout from "#/layouts/base-layout.astro";
 import { websiteSchema } from "#/lib/json-ld";
+import { useFixtureData } from "#/features/art/config/content-path";
+import { featured, fixtureFeatured } from "#/features/home/config/featured";
+import type { TileTint } from "#/features/home/config/tile";
+import { pick } from "#/features/home/utils/featured";
+import { excerpts, ownNotes } from "#/features/home/utils/notes";
+import { getMainNotes } from "#/features/notes/utils/note";
+import { hostOf } from "#/utils/host";
 
 const NOTE_COUNT = 8;
 // The cross-fade in bento-slides.astro is timed for this many.
@@ -76,18 +75,17 @@ const { feature, wide, thin } = layoutPosts(
   await Promise.all(blogEntries.slice(0, NEWEST_COUNT).map((entry) => toPost(entry))),
 );
 
-// Works are chosen by hand (config/featured.ts). The fixtures have other
-// works and no sewing posts, so a fixture build takes the first of each.
-const fixtures = useFixtureData();
+// Works are chosen by hand. A fixture build (CI) has other works, so it goes
+// by its own choice, through the same checks.
+const chosen = useFixtureData() ? fixtureFeatured : featured;
 
-const sewing: readonly { id: string; image?: string }[] = fixtures ? [] : featured.sewing;
 const [leadSewing, ...moreSewing] = await Promise.all(
-  pickByKey(
-    blogEntries,
-    sewing.map(({ id }) => id),
-    ({ id }) => id,
-    "post",
-  ).map((entry, i) => toPost(entry, sewing[i]?.image)),
+  chosen.sewing.map(({ id, image }) =>
+    toPost(
+      pick(blogEntries, id, (entry) => entry.id, "post"),
+      image,
+    ),
+  ),
 );
 if (leadSewing && !leadSewing.cover) {
   throw new Error(
@@ -95,11 +93,10 @@ if (leadSewing && !leadSewing.cover) {
   );
 }
 
-const publishedNotes = await getPublishedNotes();
-const notes = pickNotes(publishedNotes, NOTE_COUNT).map(({ data, body }) => ({
-  id: data.id,
-  text: noteExcerpt(body),
-  date: `${formatDate(data.createdAt)} ${formatTime(data.createdAt)}`,
+const ownMainNotes = ownNotes(await getMainNotes());
+const notes = excerpts(ownMainNotes, NOTE_COUNT).map(({ note, text }) => ({
+  text,
+  date: `${formatDate(note.data.createdAt)} ${formatTime(note.data.createdAt)}`,
 }));
 
 // Empty without the photos-content submodule (CI), like /photos itself.
@@ -110,25 +107,22 @@ const photos = buildEntries(
 ).slice(0, SLIDE_COUNT);
 
 const works = await loadWorks();
-const [leadWork, ...moreWorks] = fixtures
-  ? works.slice(0, featured.art.length)
-  : pickByKey(works, featured.art, ({ slug }) => slug, "work");
+const [leadWork, ...moreWorks] = chosen.art.map((slug) =>
+  pick(works, slug, (work) => work.slug, "work"),
+);
 
-const series = await loadFashionSeries();
-const [fashion] = fixtures
-  ? series
-  : pickByKey(series, [featured.fashion.series], ({ slug }) => slug, "fashion series");
-const [sheet] =
-  fixtures || !fashion
-    ? (fashion?.images ?? [])
-    : pickByKey(
-        fashion.images,
-        [String(featured.fashion.sheet)],
-        ({ number }) => String(number),
-        `sheet of ${fashion.slug}`,
-      );
-
-const video = await getLatestVideo(me.youtubeChannelId);
+const fashion = pick(
+  await loadFashionSeries(),
+  chosen.fashion.series,
+  (series) => series.slug,
+  "fashion series",
+);
+const sheet = pick(
+  fashion.images,
+  String(chosen.fashion.sheet),
+  ({ number }) => String(number),
+  `sheet of ${fashion.slug}`,
+);
 
 const siteTiles = {
   Trends: { icon: TrendingUpIcon, tint: "orange" },
@@ -137,8 +131,6 @@ const siteTiles = {
   (typeof sites)[number]["label"],
   { icon: typeof TrendingUpIcon; tint: TileTint }
 >;
-
-const hostOf = (href: string) => new URL(href).host;
 ---
 
 <BaseLayout showFooter={false}>
@@ -164,7 +156,7 @@ const hostOf = (href: string) => new URL(href).host;
           track="photos"
         />
       )}
-      <BentoNotes notes={notes} count={ownNotes(publishedNotes).length} />
+      <BentoNotes notes={notes} count={ownMainNotes.length} />
       <BentoPlaylist href={me.playlist.url} title={me.playlist.title} />
       <BentoLink href="/about" track="about" title="About" sub={me.name}>
         <Image src={profileImage} alt="" width={80} height={80} slot="icon" />
@@ -173,10 +165,10 @@ const hostOf = (href: string) => new URL(href).host;
 
       <BentoHeading>Writing</BentoHeading>
       {wide.map((post) => (
-        <BentoPost size="2x4" post={post} cover={post.cover} />
+        <BentoPost size="2x4" post={post} />
       ))}
-      {feature && <BentoPost size="4x4" post={feature} cover={feature.cover} />}
-      {thin.slice(0, 2).map((post) => (
+      {feature && <BentoPost size="4x4" post={feature} />}
+      {thin.map((post) => (
         <BentoPost size="1x4" post={post} />
       ))}
       <BentoRandom ids={blogEntries.map(({ id }) => id)} />
@@ -201,17 +193,15 @@ const hostOf = (href: string) => new URL(href).host;
           track={`work:${leadWork.slug}`}
         />
       )}
-      {fashion && sheet && (
-        <BentoMedia
-          size="4x2"
-          href={fashionPath(fashion.slug, sheet.number)}
-          src={sheet.src}
-          alt={fashion.title}
-          label="Fashion"
-          track={`fashion:${fashion.slug}`}
-          sheet
-        />
-      )}
+      <BentoMedia
+        size="4x2"
+        href={fashionPath(fashion.slug, sheet.number)}
+        src={sheet.src}
+        alt={fashion.title}
+        label="Fashion"
+        track={`fashion:${fashion.slug}`}
+        sheet
+      />
       {moreWorks.map((work) => (
         <BentoMedia
           size="2x2"
@@ -222,7 +212,7 @@ const hostOf = (href: string) => new URL(href).host;
         />
       ))}
       {moreSewing.slice(0, 1).map((post) => (
-        <BentoPost size="2x4" post={post} cover={post.cover} />
+        <BentoPost size="2x4" post={post} />
       ))}
       {leadSewing?.cover && (
         <BentoMedia
@@ -235,11 +225,11 @@ const hostOf = (href: string) => new URL(href).host;
         />
       )}
       {moreSewing.slice(1).map((post) => (
-        <BentoPost size="2x4" post={post} cover={post.cover} />
+        <BentoPost size="2x4" post={post} />
       ))}
 
       <BentoHeading>Elsewhere</BentoHeading>
-      {video && <BentoVideo video={video} />}
+      <BentoVideo />
       <BentoLink
         href={me.zenn.url}
         external
@@ -265,10 +255,15 @@ const hostOf = (href: string) => new URL(href).host;
           </BentoLink>
         );
       })}
-      <BentoCopy text={me.email} sub="Email" track="mail">
-        <MailIcon slot="icon" />
-      </BentoCopy>
-      <BentoLink href="/rss.xml" track="rss" title="RSS" sub="Blog feed">
+      <BentoCopy />
+      {/* A feed is no page to have ready before it is asked for. */}
+      <BentoLink
+        href="/rss.xml"
+        track="rss"
+        title="RSS"
+        sub="Blog feed"
+        data-astro-prefetch="false"
+      >
         <RssIcon slot="icon" />
       </BentoLink>
     </BentoGrid>

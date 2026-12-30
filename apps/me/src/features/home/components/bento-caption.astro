@@ -1,0 +1,82 @@
+---
+import BentoIcon from "#/features/home/components/bento-icon.astro";
+
+interface Props {
+  title: string;
+  sub?: string | undefined;
+  /** Laid out along a bar: the icon, the title, and the line at the far end. */
+  bar?: boolean | undefined;
+}
+
+const { title, sub, bar = false } = Astro.props;
+---
+
+<span class:list={["caption", bar && "caption--bar"]}>
+  <BentoIcon small={bar}>
+    <slot name="icon" />
+  </BentoIcon>
+  <span class="text">
+    <span class="title">{title}</span>
+    {sub && <span class="sub">{sub}</span>}
+  </span>
+</span>
+
+<style>
+  /* As wide as its tile lets it be, and no taller than its parts: beside a
+     thumbnail it gives way, and above the notes it does not push them down. */
+  .caption {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    margin-top: var(--space-3);
+  }
+
+  .title {
+    display: -webkit-box;
+    overflow: hidden;
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .sub {
+    display: -webkit-box;
+    overflow: hidden;
+    color: var(--c-sub);
+    font-size: var(--fs-xs);
+    line-height: var(--lh-sm);
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 1;
+  }
+
+  .caption--bar {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .caption--bar .text {
+    flex: 1;
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-top: 0;
+  }
+
+  .caption--bar .title {
+    -webkit-line-clamp: 1;
+  }
+
+  .caption--bar .sub {
+    flex-shrink: 0;
+  }
+</style>

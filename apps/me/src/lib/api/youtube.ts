@@ -1,5 +1,5 @@
-import { extractTag } from "#/features/notes/loaders/rss-parser";
 import { createCache } from "#/lib/api/cache";
+import { extractTag } from "#/utils/xml";
 
 export interface Video {
   id: string;

@@ -57,18 +57,18 @@ describe("layoutPosts", () => {
     const layout = layoutPosts([post(1), post(2, "b"), post(3, "c"), post(4), post(5), post(6)]);
     expect(layout.feature?.id).toBe(2);
     expect(ids(layout.wide)).toEqual([1, 3]);
-    expect(ids(layout.thin)).toEqual([4, 5, 6]);
+    expect(ids(layout.thin)).toEqual([4, 5]);
   });
 
   it("takes one post fewer when none has a cover", () => {
     const layout = layoutPosts([1, 2, 3, 4, 5, 6, 7].map((id) => post(id)));
     expect(layout.feature).toBe(undefined);
     expect(ids(layout.wide)).toEqual([1, 2]);
-    expect(ids(layout.thin)).toEqual([3, 4, 5]);
+    expect(ids(layout.thin)).toEqual([3, 4]);
   });
 
-  it("does not look for a cover past the newest six", () => {
-    const layout = layoutPosts([...[1, 2, 3, 4, 5, 6].map((id) => post(id)), post(7, "g")]);
+  it("does not look for a cover past the newest five", () => {
+    const layout = layoutPosts([...[1, 2, 3, 4, 5].map((id) => post(id)), post(6, "f")]);
     expect(layout.feature).toBe(undefined);
   });
 

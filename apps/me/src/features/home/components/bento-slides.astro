@@ -3,6 +3,7 @@ import type { ImageMetadata } from "astro";
 import BlurImage from "@kkhys/ui/blur-image.astro";
 import BentoLabel from "#/features/home/components/bento-label.astro";
 import BentoTile from "#/features/home/components/bento-tile.astro";
+import { IMAGE_TILES } from "#/features/home/config/tile";
 import { coverSources } from "#/features/home/utils/image";
 
 interface Props {
@@ -20,7 +21,7 @@ const { href, slides, label, track } = Astro.props;
   <span class="slides">
     {slides.map(({ src, alt }, i) => (
       <span class="slide" style={`--i: ${i}`}>
-        <BlurImage src={src} alt={alt} {...coverSources(src, 1, 10, "50vw")} aspectRatio="1" />
+        <BlurImage src={src} alt={alt} {...coverSources(src, IMAGE_TILES["2x2"])} aspectRatio="1" />
       </span>
     ))}
     {label && <BentoLabel>{label}</BentoLabel>}
@@ -28,10 +29,12 @@ const { href, slides, label, track } = Astro.props;
 </BentoTile>
 
 <style>
+  /* Off screen, the pictures are not rendered and stop turning over. */
   .slides {
     position: absolute;
     inset: 0;
     overflow: clip;
+    content-visibility: auto;
   }
 
   /* Five slides share a 20s loop: each fades in over a second, stays for

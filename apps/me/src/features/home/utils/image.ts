@@ -18,17 +18,15 @@ const ceil = (value: number): number => Math.ceil(value * 100 - 1e-9) / 100;
  * by the box alone, the browser would fetch a file a third too small and
  * stretch it.
  *
- * @param boxRatio width / height of the box
- * @param desktop the box's width in rem from 640px up
- * @param mobile the box's width below that, as a CSS length
+ * @param box `ratio`: width / height. `desktop`: the width in rem from
+ *   640px up. `mobile`: the width below that, as a CSS length.
  */
 export const coverSources = (
   image: Dimensions,
-  boxRatio: number,
-  desktop: number,
-  mobile: string,
+  box: { ratio: number; desktop: number; mobile: string },
 ): { sizes: string; widths: number[] } => {
-  const factor = Math.max(1, image.width / image.height / boxRatio);
+  const { ratio, desktop, mobile } = box;
+  const factor = Math.max(1, image.width / image.height / ratio);
   const width = ceil(desktop * factor);
 
   return {

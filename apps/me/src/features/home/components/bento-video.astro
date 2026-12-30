@@ -1,69 +1,41 @@
 ---
 import YoutubeIcon from "#/components/icons/youtube.svg";
-import BentoIcon from "#/features/home/components/bento-icon.astro";
+import BentoCaption from "#/features/home/components/bento-caption.astro";
 import BentoTile from "#/features/home/components/bento-tile.astro";
-import type { Video } from "#/features/home/lib/youtube";
+import { me } from "#/config/site";
+import { getLatestVideo } from "#/lib/api/youtube";
 
-interface Props {
-  video: Video;
-}
-
-const { video } = Astro.props;
+// Nothing without a video: a channel with none, or a feed that did not answer.
+const video = await getLatestVideo(me.youtubeChannelId);
 ---
 
-<BentoTile size="2x4" href={video.url} external tint="red" track="youtube">
-  <span class="video">
-    <span class="meta">
-      <BentoIcon>
-        <YoutubeIcon />
-      </BentoIcon>
-      <span class="title">{video.title}</span>
-      <span class="sub">YouTube</span>
+{video && (
+  <BentoTile size="2x4" href={video.url} external tint="red" track="youtube">
+    <span class="video">
+      <BentoCaption title={video.title} sub="YouTube">
+        <YoutubeIcon slot="icon" />
+      </BentoCaption>
+      {/* Hotlinked: the file is YouTube's, and a build must not depend on it. */}
+      <img
+        class="thumbnail"
+        src={video.thumbnail}
+        alt=""
+        width="1280"
+        height="720"
+        loading="lazy"
+        decoding="async"
+        referrerpolicy="no-referrer"
+      />
     </span>
-    {/* Hotlinked: the file is YouTube's, and a build must not depend on it. */}
-    <img
-      class="thumbnail"
-      src={video.thumbnail}
-      alt=""
-      width="1280"
-      height="720"
-      loading="lazy"
-      decoding="async"
-      referrerpolicy="no-referrer"
-    />
-  </span>
-</BentoTile>
+  </BentoTile>
+)}
 
 <style>
   .video {
     display: flex;
-    gap: var(--space-4);
-    width: 100%;
-    min-width: 0;
-    padding: var(--space-4);
-  }
-
-  .meta {
-    display: flex;
     flex: 1;
-    flex-direction: column;
+    gap: var(--space-4);
     min-width: 0;
-  }
-
-  .title {
-    display: -webkit-box;
-    margin-top: var(--space-3);
-    overflow: hidden;
-    font-size: var(--fs-sm);
-    line-height: var(--lh-sm);
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-  }
-
-  .sub {
-    color: var(--c-sub);
-    font-size: var(--fs-xs);
-    line-height: var(--lh-sm);
   }
 
   /* Cropped to the tile's inner height, like a post's cover. */

@@ -5,26 +5,13 @@ import BentoTile from "#/features/home/components/bento-tile.astro";
 interface Props {
   href: string;
   title: string;
-  /** The playlist's cover. Without one the tile paints a cover of its own. */
-  artwork?: string | undefined;
 }
 
-const { href, title, artwork } = Astro.props;
+const { href, title } = Astro.props;
 ---
 
 <BentoTile size="2x2" href={href} external track="playlist">
   <span class="playlist">
-    {artwork && (
-      <img
-        src={artwork}
-        alt=""
-        width="600"
-        height="600"
-        loading="lazy"
-        decoding="async"
-        referrerpolicy="no-referrer"
-      />
-    )}
     <BentoLabel>
       <span class="bars" aria-hidden="true">
         <i></i>
@@ -38,20 +25,17 @@ const { href, title, artwork } = Astro.props;
 </BentoTile>
 
 <style>
-  /* The cover of its own: the tints laid over each other like stage lights. */
+  /* A cover of its own, until there is a playlist with one: the tints laid
+     over each other like stage lights. Off screen it is not rendered, and
+     the meter rests. */
   .playlist {
     position: absolute;
     inset: 0;
+    content-visibility: auto;
     background:
       radial-gradient(circle at 20% 25%, var(--c-tint-orange), transparent 55%),
       radial-gradient(circle at 85% 20%, var(--c-tint-red), transparent 50%),
       radial-gradient(circle at 70% 90%, var(--c-tint-blue), transparent 60%), var(--c-tint-yellow);
-  }
-
-  .playlist img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
   }
 
   .playlist :global(.label) {

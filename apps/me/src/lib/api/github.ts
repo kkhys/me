@@ -53,16 +53,17 @@ const fetchLastUpdatedTime = async (filePath: string): Promise<LastUpdatedTimeDa
 export const getLastUpdatedTimeByFile = (filePath: string): Promise<LastUpdatedTimeData> =>
   cache(filePath, () => fetchLastUpdatedTime(filePath));
 
-const LEVELS = {
-  NONE: 0,
-  FIRST_QUARTILE: 1,
-  SECOND_QUARTILE: 2,
-  THIRD_QUARTILE: 3,
-  FOURTH_QUARTILE: 4,
-} as const;
+// GitHub's names for how busy a day was, from nothing to the busiest quarter.
+const LEVELS = [
+  "NONE",
+  "FIRST_QUARTILE",
+  "SECOND_QUARTILE",
+  "THIRD_QUARTILE",
+  "FOURTH_QUARTILE",
+] as const;
 
-/** How busy a day was, from 0 (nothing) to 4, as GitHub buckets it. */
-export type ContributionLevel = (typeof LEVELS)[keyof typeof LEVELS];
+/** A day's place in `LEVELS`: 0 (nothing) to 4. */
+export type ContributionLevel = 0 | 1 | 2 | 3 | 4;
 
 const contributionsSchema = z.object({
   data: z.object({
@@ -74,13 +75,7 @@ const contributionsSchema = z.object({
             z.object({
               contributionDays: z.array(
                 z.object({
-                  contributionLevel: z.enum([
-                    "NONE",
-                    "FIRST_QUARTILE",
-                    "SECOND_QUARTILE",
-                    "THIRD_QUARTILE",
-                    "FOURTH_QUARTILE",
-                  ]),
+                  contributionLevel: z.enum(LEVELS),
                 }),
               ),
             }),
@@ -125,6 +120,8 @@ const fetchContributions = async (login: string): Promise<Contributions | undefi
       method: "POST",
       headers: { Authorization: `Bearer ${GITHUB_ACCESS_TOKEN}` },
       body: JSON.stringify({ query: CONTRIBUTIONS_QUERY, variables: { login } }),
+      // Without it a silent GitHub holds the build for minutes, for one tile.
+      signal: AbortSignal.timeout(10_000),
     });
 
     if (!response.ok) {
@@ -145,7 +142,9 @@ const fetchContributions = async (login: string): Promise<Contributions | undefi
     return {
       total: totalContributions,
       weeks: weeks.map(({ contributionDays }) =>
-        contributionDays.map(({ contributionLevel }) => LEVELS[contributionLevel]),
+        contributionDays.map(
+          ({ contributionLevel }) => LEVELS.indexOf(contributionLevel) as ContributionLevel,
+        ),
       ),
     };
   } catch (error) {

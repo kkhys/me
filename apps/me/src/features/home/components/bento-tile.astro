@@ -13,41 +13,36 @@ interface Props {
   tint?: TileTint | undefined;
   /** What the tile leads to, reported as the target of the `home-bento` Umami event. */
   track?: string | undefined;
-  /** Any `data-*` attribute, passed on to a button tile. */
+  /** Any `data-*` attribute, for a script to find the tile by or to turn prefetching off. */
   [data: `data-${string}`]: string | undefined;
 }
 
 const { size, href, button = false, external = false, tint, track, ...rest } = Astro.props;
 
-const classes = ["tile", `tile--${size}`, tint && `tile--tint tile--${tint}`];
+const Tag = href ? "a" : button ? "button" : "div";
+
+// The site prefetches every link it shows. A page of tiles would fetch a dozen
+// pages nobody asked for, so the ones that stay on the site wait for the pointer.
+const link = href
+  ? external
+    ? { href, target: "_blank", rel: externalRel(href) }
+    : { href, "data-astro-prefetch": "hover" }
+  : {};
+const tracked =
+  Tag === "div" ? {} : { "data-umami-event": "home-bento", "data-umami-event-target": track };
 ---
 
-{href ? (
-  <a
-    href={href}
-    class:list={classes}
-    {...(external ? { target: "_blank", rel: externalRel(href) } : {})}
-    data-umami-event="home-bento"
-    data-umami-event-target={track}
-  >
-    <slot />
-    {external && <span class="sr-only">(新しいタブで開く)</span>}
-  </a>
-) : button ? (
-  <button
-    type="button"
-    class:list={classes}
-    data-umami-event="home-bento"
-    data-umami-event-target={track}
-    {...rest}
-  >
-    <slot />
-  </button>
-) : (
-  <div class:list={classes}>
-    <slot />
-  </div>
-)}
+<Tag
+  class:list={["tile", `tile--${size}`, tint && "tile--tint"]}
+  style={tint && `--tint: var(--c-tint-${tint})`}
+  type={button ? "button" : undefined}
+  {...link}
+  {...tracked}
+  {...rest}
+>
+  <slot />
+  {external && <span class="sr-only">(新しいタブで開く)</span>}
+</Tag>
 
 <style>
   .tile {
@@ -56,6 +51,7 @@ const classes = ["tile", `tile--${size}`, tint && `tile--tint tile--${tint}`];
     min-width: 0;
     overflow: clip;
     border: 1px solid var(--c-border);
+    padding: var(--space-4);
     border-radius: var(--radius-lg);
     background-color: var(--tile-bg, var(--c-bg));
     box-shadow: var(--shadow-sm);
@@ -71,7 +67,6 @@ const classes = ["tile", `tile--${size}`, tint && `tile--tint tile--${tint}`];
   }
 
   button.tile {
-    padding: 0;
     font: inherit;
     text-align: start;
     cursor: pointer;
@@ -131,6 +126,7 @@ const classes = ["tile", `tile--${size}`, tint && `tile--tint tile--${tint}`];
 
   .tile--1x4 {
     grid-area: span 1 / span 2;
+    padding-block: 0;
   }
 
   .tile--2x8 {
@@ -138,30 +134,11 @@ const classes = ["tile", `tile--${size}`, tint && `tile--tint tile--${tint}`];
     grid-column: 1 / -1;
   }
 
+  /* `--tint` is set inline, to one of the `--c-tint-*` tokens. */
   .tile--tint {
     /* oklab: --c-bg is a grey whose hue is 0, and oklch would turn every
        tint towards it. */
     --tile-bg: color-mix(in oklab, var(--tint) 7%, var(--c-bg));
     --tile-bg-hover: color-mix(in oklab, var(--tint) 12%, var(--c-bg));
-  }
-
-  .tile--red {
-    --tint: var(--c-tint-red);
-  }
-
-  .tile--orange {
-    --tint: var(--c-tint-orange);
-  }
-
-  .tile--yellow {
-    --tint: var(--c-tint-yellow);
-  }
-
-  .tile--green {
-    --tint: var(--c-tint-green);
-  }
-
-  .tile--blue {
-    --tint: var(--c-tint-blue);
   }
 </style>

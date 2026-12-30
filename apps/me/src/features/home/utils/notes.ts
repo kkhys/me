@@ -5,17 +5,16 @@ export const noteExcerpt = (body: string | undefined): string =>
     .replaceAll(/\s+/gu, " ")
     .trim();
 
-interface NoteLike {
-  body?: string | undefined;
-  data: { isBot: boolean; comment?: string | undefined };
-}
+/** Notes written by hand, without the entries the loader adds from feeds. */
+export const ownNotes = <T extends { data: { isBot: boolean } }>(notes: readonly T[]): T[] =>
+  notes.filter(({ data }) => !data.isBot);
 
-/** Notes written by hand that start a thread: no bot entries, no replies. */
-export const ownNotes = <T extends NoteLike>(notes: readonly T[]): T[] =>
-  notes.filter(({ data }) => !data.isBot && !data.comment);
-
-/** The newest notes that have text left to show once their links are gone. */
-export const pickNotes = <T extends NoteLike>(notes: readonly T[], count: number): T[] =>
-  ownNotes(notes)
-    .filter(({ body }) => noteExcerpt(body) !== "")
+/** The first `count` notes that have text left once their links are gone, each with that text. */
+export const excerpts = <T extends { body?: string | undefined }>(
+  notes: readonly T[],
+  count: number,
+): { note: T; text: string }[] =>
+  notes
+    .map((note) => ({ note, text: noteExcerpt(note.body) }))
+    .filter(({ text }) => text !== "")
     .slice(0, count);
