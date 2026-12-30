@@ -11,9 +11,11 @@ interface Props {
   post: { id: string; title: string; emoji: string; publishedAt: Date };
   /** Beside the title on a `2x4`, under it on a `4x4`. A bar has room for neither it nor the date. */
   cover?: ImageMetadata | undefined;
+  /** A word at the far end of a bar, such as the post's rank. */
+  note?: string | undefined;
 }
 
-const { size, post, cover } = Astro.props;
+const { size, post, cover, note } = Astro.props;
 const bar = size === "1x4";
 const large = size === "4x4";
 ---
@@ -31,6 +33,7 @@ const large = size === "4x4";
             {convertDateToString(post.publishedAt)}
           </time>
         )}
+        {bar && note && <span class="note">{note}</span>}
       </span>
     </span>
     {cover && !bar && (
@@ -125,7 +128,20 @@ const large = size === "4x4";
   }
 
   .post--1x4 .text {
+    flex: 1;
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-3);
     margin-top: 0;
+  }
+
+  .note {
+    flex-shrink: 0;
+    color: var(--c-sub);
+    font-size: var(--fs-xs);
+    font-variant-numeric: tabular-nums;
+    line-height: var(--lh-sm);
   }
 
   .post--1x4 .title {

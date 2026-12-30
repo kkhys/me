@@ -48,7 +48,7 @@ const SLIDE_COUNT = 5;
 const SEWING_COUNT = 3;
 // Popular: the posts most visited in this many days. More pages are asked for
 // than posts are shown, since the top of the list is the feeds and this page.
-const POPULAR_DAYS = 30;
+const POPULAR_DAYS = 365;
 const POPULAR_PAGES = 100;
 const POPULAR_COUNT = 4;
 
@@ -160,8 +160,8 @@ const hostOf = (href: string) => new URL(href).host;
       {popular.length > 0 && (
         <>
           <BentoHeading>Popular</BentoHeading>
-          {popular.map((post) => (
-            <BentoPost size="1x4" post={post} />
+          {popular.map((post, i) => (
+            <BentoPost size="1x4" post={post} note={String(i + 1)} />
           ))}
         </>
       )}

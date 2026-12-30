@@ -25,7 +25,51 @@ const [light, dark] = await Promise.all(
       <span class="dot"></span>
     </span>
     {/* Filled in by the script: the weather only once it is known. */}
-    <BentoLabel top hidden data-tokyo-weather />
+    <BentoLabel top hidden data-tokyo-weather>
+      <svg class="weather" viewBox="0 0 24 24" aria-hidden="true">
+        <defs>
+          <path
+            id="tokyo-cloud"
+            d="M7 14a4 4 0 0 1-.5-7.97A5.5 5.5 0 0 1 17.1 7.6 3.25 3.25 0 0 1 17 14z"
+          ></path>
+        </defs>
+        <g class="kind kind--sun">
+          <g class="rays">
+            <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"></path>
+          </g>
+          <circle class="disc" cx="12" cy="12" r="4"></circle>
+        </g>
+        <g class="kind kind--moon">
+          <path class="disc" d="M19.5 14.2A8 8 0 1 1 9.8 4.5a6.3 6.3 0 0 0 9.7 9.7z"></path>
+        </g>
+        <g class="kind kind--cloud">
+          <use class="cloud" href="#tokyo-cloud" y="3"></use>
+        </g>
+        <g class="kind kind--fog">
+          <use class="cloud" href="#tokyo-cloud"></use>
+          <path class="mist" d="M6 17.5h10"></path>
+          <path class="mist" d="M8 20.5h10"></path>
+        </g>
+        <g class="kind kind--rain">
+          <use class="cloud" href="#tokyo-cloud"></use>
+          <path class="drop" d="M8.5 16.5l-.8 2"></path>
+          <path class="drop" d="M12.5 16.5l-.8 2"></path>
+          <path class="drop" d="M16.5 16.5l-.8 2"></path>
+        </g>
+        <g class="kind kind--snow">
+          <use class="cloud" href="#tokyo-cloud"></use>
+          <circle class="flake" cx="8" cy="17" r="0.9"></circle>
+          <circle class="flake" cx="12" cy="17" r="0.9"></circle>
+          <circle class="flake" cx="16" cy="17" r="0.9"></circle>
+        </g>
+        <g class="kind kind--thunder">
+          <use class="cloud" href="#tokyo-cloud"></use>
+          <path class="bolt" d="M12.8 14.5l-2.3 3.5h3l-2.3 3.5"></path>
+        </g>
+      </svg>
+      <span data-tokyo-temperature></span>
+      <span class="sr-only" data-tokyo-weather-name></span>
+    </BentoLabel>
     <BentoLabel>
       Tokyo<span class="japan">, Japan</span>
       <time class="time" data-tokyo-time></time>
@@ -34,7 +78,13 @@ const [light, dark] = await Promise.all(
 </BentoTile>
 
 <script>
-  import { describeWeather, formatTokyoTime, TOKYO_WEATHER_URL } from "#/features/home/utils/tokyo";
+  import {
+    formatTokyoTime,
+    isWeatherKind,
+    readWeather,
+    TOKYO_WEATHER_URL,
+    WEATHER_NAMES,
+  } from "#/features/home/utils/tokyo";
 
   const time = document.querySelector("[data-tokyo-time]");
   const weather = document.querySelector<HTMLElement>("[data-tokyo-weather]");
@@ -54,10 +104,19 @@ const [light, dark] = await Promise.all(
     // A reader's browser asks Open-Meteo itself; no answer leaves the label hidden.
     try {
       const response = await fetch(TOKYO_WEATHER_URL);
-      const text = response.ok ? describeWeather(await response.json()) : undefined;
+      const now = response.ok ? readWeather(await response.json()) : undefined;
+      // In development `?weather=rain` draws that picture whatever the sky does.
+      const preview = import.meta.env.DEV
+        ? new URLSearchParams(location.search).get("weather")
+        : undefined;
+      const kind = isWeatherKind(preview) ? preview : now?.kind;
+      const temperature = weather.querySelector("[data-tokyo-temperature]");
+      const name = weather.querySelector("[data-tokyo-weather-name]");
 
-      if (text) {
-        weather.textContent = text;
+      if (now && kind && temperature && name) {
+        weather.dataset.kind = kind;
+        temperature.textContent = `${now.temperature}°`;
+        name.textContent = WEATHER_NAMES[kind];
         weather.hidden = false;
       }
     } catch {
@@ -76,6 +135,162 @@ const [light, dark] = await Promise.all(
     width: 100%;
     height: 100%;
     object-fit: cover;
+  }
+
+  /* The weather: one picture per kind in the same svg, and the script names
+     the one to show on the label. Each moves a little, the way its weather does. */
+  .map :global([data-tokyo-weather]:not([hidden])) {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .weather {
+    width: 1.125rem;
+    height: 1.125rem;
+    overflow: visible;
+    fill: none;
+    stroke: var(--c-sub);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.75;
+  }
+
+  .kind {
+    display: none;
+  }
+
+  .map :global([data-kind="sun"]) .kind--sun,
+  .map :global([data-kind="moon"]) .kind--moon,
+  .map :global([data-kind="cloud"]) .kind--cloud,
+  .map :global([data-kind="fog"]) .kind--fog,
+  .map :global([data-kind="rain"]) .kind--rain,
+  .map :global([data-kind="snow"]) .kind--snow,
+  .map :global([data-kind="thunder"]) .kind--thunder {
+    display: inline;
+  }
+
+  .weather * {
+    transform-box: view-box;
+    transform-origin: 12px 12px;
+  }
+
+  .cloud {
+    fill: var(--c-bg);
+  }
+
+  .kind--sun {
+    stroke: var(--c-tint-orange);
+  }
+
+  .kind--sun .disc {
+    fill: var(--c-tint-orange);
+  }
+
+  .kind--moon .disc {
+    fill: var(--c-tint-yellow);
+    stroke: var(--c-tint-yellow);
+  }
+
+  .rays {
+    animation: tokyo-turn 16s linear infinite;
+  }
+
+  .kind--moon {
+    animation: tokyo-rock 5s ease-in-out infinite alternate;
+  }
+
+  .kind--cloud .cloud,
+  .mist {
+    animation: tokyo-drift 4s ease-in-out infinite alternate;
+  }
+
+  .mist:last-of-type {
+    animation-direction: alternate-reverse;
+  }
+
+  .drop {
+    stroke: var(--c-tint-blue);
+    animation: tokyo-fall 1s linear infinite;
+  }
+
+  .flake {
+    fill: var(--c-sub);
+    stroke: none;
+    animation: tokyo-fall 2.4s linear infinite;
+  }
+
+  .drop:nth-of-type(2),
+  .flake:nth-of-type(2) {
+    animation-delay: -0.6s;
+  }
+
+  .drop:nth-of-type(3),
+  .flake:nth-of-type(3) {
+    animation-delay: -0.3s;
+  }
+
+  .bolt {
+    stroke: var(--c-tint-orange);
+    animation: tokyo-flash 2.4s linear infinite;
+  }
+
+  @keyframes tokyo-turn {
+    to {
+      rotate: 1turn;
+    }
+  }
+
+  @keyframes tokyo-rock {
+    from {
+      rotate: -8deg;
+    }
+
+    to {
+      rotate: 8deg;
+    }
+  }
+
+  @keyframes tokyo-drift {
+    from {
+      translate: -1.25px 0;
+    }
+
+    to {
+      translate: 1.25px 0;
+    }
+  }
+
+  @keyframes tokyo-fall {
+    from {
+      opacity: 0;
+      translate: 0.6px -1.5px;
+    }
+
+    30% {
+      opacity: 1;
+    }
+
+    to {
+      opacity: 0;
+      translate: -0.8px 3px;
+    }
+  }
+
+  @keyframes tokyo-flash {
+    0%,
+    70%,
+    80%,
+    90%,
+    100% {
+      opacity: 1;
+    }
+
+    75%,
+    85% {
+      opacity: 0.15;
+    }
   }
 
   .time {
@@ -129,6 +344,10 @@ const [light, dark] = await Promise.all(
   @media (prefers-reduced-motion: reduce) {
     .ping {
       opacity: 0.2;
+      animation: none;
+    }
+
+    .weather * {
       animation: none;
     }
   }

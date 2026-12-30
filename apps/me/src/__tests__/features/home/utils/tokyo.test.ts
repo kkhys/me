@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { describeWeather, formatTokyoTime } from "#/features/home/utils/tokyo";
+import { formatTokyoTime, isWeatherKind, readWeather } from "#/features/home/utils/tokyo";
 
-const forecast = (temperature: unknown, code: unknown) => ({
-  current: { temperature_2m: temperature, weather_code: code },
+const forecast = (temperature: unknown, code: unknown, isDay: unknown = 1) => ({
+  current: { temperature_2m: temperature, weather_code: code, is_day: isDay },
 });
 
 describe("formatTokyoTime", () => {
@@ -12,35 +12,49 @@ describe("formatTokyoTime", () => {
   });
 });
 
-describe("describeWeather", () => {
+describe("readWeather", () => {
   it.each([
-    [0, "Clear"],
-    [1, "Clear"],
-    [2, "Cloudy"],
-    [3, "Cloudy"],
-    [45, "Fog"],
-    [51, "Rain"],
-    [67, "Rain"],
-    [71, "Snow"],
-    [80, "Rain"],
-    [85, "Snow"],
-    [95, "Thunder"],
-    [99, "Thunder"],
-  ])("names code %i %s", (code, label) => {
-    expect(describeWeather(forecast(5.6, code))).toBe(`6° ${label}`);
+    [0, "sun"],
+    [1, "sun"],
+    [2, "cloud"],
+    [3, "cloud"],
+    [45, "fog"],
+    [51, "rain"],
+    [67, "rain"],
+    [71, "snow"],
+    [80, "rain"],
+    [85, "snow"],
+    [95, "thunder"],
+    [99, "thunder"],
+  ])("draws code %i as %s", (code, kind) => {
+    expect(readWeather(forecast(5.6, code))).toEqual({ kind, temperature: 6 });
+  });
+
+  it("draws a clear sky as the moon at night, and leaves other weather alone", () => {
+    expect(readWeather(forecast(5, 0, 0))?.kind).toBe("moon");
+    expect(readWeather(forecast(5, 61, 0))?.kind).toBe("rain");
+    expect(readWeather(forecast(5, 0, undefined))?.kind).toBe("sun");
   });
 
   it("rounds the temperature", () => {
-    expect(describeWeather(forecast(-0.4, 0))).toBe("0° Clear");
-    expect(describeWeather(forecast(31.5, 0))).toBe("32° Clear");
+    expect(readWeather(forecast(-0.4, 0))?.temperature).toBe(-0);
+    expect(readWeather(forecast(31.5, 0))?.temperature).toBe(32);
   });
 
   it("returns undefined for anything that is not a forecast", () => {
-    expect(describeWeather(null)).toBe(undefined);
-    expect(describeWeather({})).toBe(undefined);
-    expect(describeWeather({ current: null })).toBe(undefined);
-    expect(describeWeather(forecast("5", 0))).toBe(undefined);
-    expect(describeWeather(forecast(5, undefined))).toBe(undefined);
-    expect(describeWeather(forecast(5, 120))).toBe(undefined);
+    expect(readWeather(null)).toBe(undefined);
+    expect(readWeather({})).toBe(undefined);
+    expect(readWeather({ current: null })).toBe(undefined);
+    expect(readWeather(forecast("5", 0))).toBe(undefined);
+    expect(readWeather(forecast(5, undefined))).toBe(undefined);
+    expect(readWeather(forecast(5, 120))).toBe(undefined);
+  });
+});
+
+describe("isWeatherKind", () => {
+  it("accepts the kinds the tile can draw and nothing else", () => {
+    expect(isWeatherKind("rain")).toBe(true);
+    expect(isWeatherKind("toString")).toBe(false);
+    expect(isWeatherKind(null)).toBe(false);
   });
 });
