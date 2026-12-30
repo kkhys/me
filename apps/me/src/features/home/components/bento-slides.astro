@@ -1,0 +1,77 @@
+---
+import type { ImageMetadata } from "astro";
+import BlurImage from "@kkhys/ui/blur-image.astro";
+import BentoLabel from "#/features/home/components/bento-label.astro";
+import BentoTile from "#/features/home/components/bento-tile.astro";
+
+interface Props {
+  href: string;
+  /** Exactly as many as the cross-fade is timed for (`SLIDE_COUNT`). */
+  slides: { src: ImageMetadata; alt: string }[];
+  label?: string | undefined;
+  track?: string | undefined;
+}
+
+const { href, slides, label, track } = Astro.props;
+---
+
+<BentoTile size="2x2" href={href} track={track}>
+  <span class="slides">
+    {slides.map(({ src, alt }, i) => (
+      <span class="slide" style={`--i: ${i}`}>
+        <BlurImage
+          src={src}
+          alt={alt}
+          widths={[160, 320, 480]}
+          sizes="(width >= 640px) 9rem, 50vw"
+          aspectRatio="1"
+        />
+      </span>
+    ))}
+    {label && <BentoLabel>{label}</BentoLabel>}
+  </span>
+</BentoTile>
+
+<style>
+  .slides {
+    position: absolute;
+    inset: 0;
+    overflow: clip;
+  }
+
+  /* Five slides share a 20s loop: each fades in over a second, stays for
+     three, and fades out while the next fades in. The first starts a second
+     into its turn, so the tile opens on a whole picture. */
+  .slide {
+    position: absolute;
+    inset: 0;
+    animation: bento-slide 20s calc(var(--i) * 4s - 1s) infinite backwards;
+  }
+
+  @keyframes bento-slide {
+    0% {
+      opacity: 0;
+    }
+
+    5%,
+    20% {
+      opacity: 1;
+    }
+
+    25%,
+    100% {
+      opacity: 0;
+    }
+  }
+
+  /* Still, the tile is its newest picture. */
+  @media (prefers-reduced-motion: reduce) {
+    .slide {
+      animation: none;
+    }
+
+    .slide:not(:first-child) {
+      display: none;
+    }
+  }
+</style>

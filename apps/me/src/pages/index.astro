@@ -20,6 +20,7 @@ import { loadFashionSeries, loadWorks } from "#/features/art/lib/gallery";
 import { fashionPath, workPath } from "#/features/art/utils/routes";
 import { getPublicBlogEntries } from "#/features/blog/utils/entry";
 import BentoGithub from "#/features/home/components/bento-github.astro";
+import BentoGraph from "#/features/home/components/bento-graph.astro";
 import BentoGrid from "#/features/home/components/bento-grid.astro";
 import BentoHeading from "#/features/home/components/bento-heading.astro";
 import BentoLink from "#/features/home/components/bento-link.astro";
@@ -27,6 +28,8 @@ import BentoMap from "#/features/home/components/bento-map.astro";
 import BentoMedia from "#/features/home/components/bento-media.astro";
 import BentoNotes from "#/features/home/components/bento-notes.astro";
 import BentoPost from "#/features/home/components/bento-post.astro";
+import BentoRandom from "#/features/home/components/bento-random.astro";
+import BentoSlides from "#/features/home/components/bento-slides.astro";
 import type { TileTint } from "#/features/home/config/tile";
 import { noteExcerpt, ownNotes, pickNotes } from "#/features/home/utils/notes";
 import { coverPath, findByPath, layoutPosts, NEWEST_COUNT } from "#/features/home/utils/posts";
@@ -36,8 +39,9 @@ import { buildEntries } from "#/features/photos/utils/entries";
 import BaseLayout from "#/layouts/base-layout.astro";
 import { websiteSchema } from "#/lib/json-ld";
 
-const NOTE_COUNT = 4;
-const PHOTO_COUNT = 2;
+const NOTE_COUNT = 8;
+// The cross-fade in bento-slides.astro is timed for this many.
+const SLIDE_COUNT = 5;
 const SEWING_COUNT = 3;
 
 // Lazy: only the covers of the newest posts are loaded. In a fixture build
@@ -83,7 +87,7 @@ const photos = buildEntries(
   import.meta.glob<{ default: ImageMetadata }>("../../photos-content/photos/**/*.jpg", {
     eager: true,
   }),
-).slice(0, PHOTO_COUNT);
+).slice(0, SLIDE_COUNT);
 
 const [leadWork, ...moreWorks] = await loadWorks();
 const [fashion] = await loadFashionSeries();
@@ -118,6 +122,7 @@ const hostOf = (href: string) => new URL(href).host;
         <BentoPost size="2x4" post={post} cover={post.cover} />
       ))}
       {feature && <BentoPost size="4x4" post={feature} cover={feature.cover} />}
+      <BentoGraph />
       {thin.map((post) => (
         <BentoPost size="1x4" post={post} />
       ))}
@@ -133,16 +138,15 @@ const hostOf = (href: string) => new URL(href).host;
 
       <BentoHeading>Daily</BentoHeading>
       <BentoNotes notes={notes} count={ownNotes(publishedNotes).length} />
-      {photos.map(({ src, date, number }, i) => (
-        <BentoMedia
-          size="2x2"
-          href={`/photos/${date.slice(0, 7)}#${number}`}
-          src={src}
-          alt={`${date} / ${number}`}
-          label={i === 0 ? "Photos" : undefined}
-          track="photo"
+      {photos.length === SLIDE_COUNT && (
+        <BentoSlides
+          href="/photos"
+          slides={photos.map(({ src, date, number }) => ({ src, alt: `${date} / ${number}` }))}
+          label="Photos"
+          track="photos"
         />
-      ))}
+      )}
+      <BentoRandom ids={blogEntries.map(({ id }) => id)} />
       <BentoMap />
       <BentoLink href="/about" track="about" title="About" sub={me.name}>
         <Image src={profileImage} alt="" width={80} height={80} slot="icon" />

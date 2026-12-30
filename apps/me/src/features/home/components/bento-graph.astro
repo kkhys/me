@@ -1,0 +1,25 @@
+---
+import BentoLabel from "#/features/home/components/bento-label.astro";
+import BentoTile from "#/features/home/components/bento-tile.astro";
+---
+
+<BentoTile size="4x4" href="/blog/graph" track="graph">
+  <span class="graph">
+    {/* The page's own picture: it carries both schemes' colours itself. */}
+    <img src="/blog/graph.svg" alt="" width="692" height="692" loading="lazy" decoding="async" />
+    <BentoLabel>Graph</BentoLabel>
+  </span>
+</BentoTile>
+
+<style>
+  .graph {
+    position: absolute;
+    inset: 0;
+  }
+
+  .graph img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+</style>
