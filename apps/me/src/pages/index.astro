@@ -20,7 +20,6 @@ import { loadFashionSeries, loadWorks } from "#/features/art/lib/gallery";
 import { fashionPath, workPath } from "#/features/art/utils/routes";
 import { getPublicBlogEntries } from "#/features/blog/utils/entry";
 import BentoGithub from "#/features/home/components/bento-github.astro";
-import BentoGraph from "#/features/home/components/bento-graph.astro";
 import BentoGrid from "#/features/home/components/bento-grid.astro";
 import BentoHeading from "#/features/home/components/bento-heading.astro";
 import BentoLink from "#/features/home/components/bento-link.astro";
@@ -122,7 +121,6 @@ const hostOf = (href: string) => new URL(href).host;
         <BentoPost size="2x4" post={post} cover={post.cover} />
       ))}
       {feature && <BentoPost size="4x4" post={feature} cover={feature.cover} />}
-      <BentoGraph />
       {thin.map((post) => (
         <BentoPost size="1x4" post={post} />
       ))}
