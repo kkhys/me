@@ -238,7 +238,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
           at("apps/lgtm/src/components/legal-layout.astro", 104),
         ],
         deviation:
-          "me の記事下の地層は年を左の列に 1 回だけ出すので、各行の日付は MM.DD。年は読み上げ用に sr-only で残す(apps/me/src/features/blog/components/ui/post-strata.astro:74)。",
+          "me の記事下の地層は年を左の列に 1 回だけ出すので、各行の日付は MM.DD。年は読み上げ用に sr-only で残す(apps/me/src/features/blog/components/ui/post-strata.astro:108)。",
       },
       {
         rule: "日付・キャプション・ページャの数値・トークン名は --font-mono",

@@ -3,6 +3,7 @@ import type { HTMLAttributes } from "astro/types";
 import Budoux from "@kkhys/ui/budoux.astro";
 import EmojiEyeCatch from "#/components/ui/emoji-eye-catch.astro";
 import { formatGap, type Layer, type LayerKind } from "#/features/blog/utils/strata";
+import { STRATA_MAP_SIZE, toMapMarks } from "#/features/blog/utils/strata-map";
 import { convertDateToString } from "#/utils/date";
 
 interface Props extends HTMLAttributes<"section"> {
@@ -21,7 +22,9 @@ const relations: Record<LayerKind, { mark: string; label: string }> = {
 
 const count = (...kinds: LayerKind[]) => layers.filter(({ kind }) => kinds.includes(kind)).length;
 
-let position = 0;
+const current = layers.find(({ kind }) => kind === "current");
+const numbers = new Map(toMapMarks(layers).map(({ id, number }) => [id, number]));
+
 const rows = layers.map((layer, index) => {
   const newer = layers[index - 1];
   const [year, month, day] = convertDateToString(layer.publishedAt).split(".");
@@ -33,7 +36,7 @@ const rows = layers.map((layer, index) => {
     year,
     monthDay: `${month}.${day}`,
     startsYear: newer?.publishedAt.getFullYear() !== layer.publishedAt.getFullYear(),
-    position: layer.kind === "current" ? undefined : (position += 1),
+    position: numbers.get(layer.id),
   };
 });
 ---
@@ -52,6 +55,32 @@ const rows = layers.map((layer, index) => {
       → {count("cites", "mutual")}　← {count("citedBy", "mutual")}
     </span>
   </div>
+  {current && (
+    <div class="strata-map">
+      <img
+        src="/blog/strata.svg"
+        alt=""
+        width={STRATA_MAP_SIZE}
+        height={STRATA_MAP_SIZE}
+        loading="lazy"
+        decoding="async"
+      />
+      <img
+        src={`/blog/strata/${current.id}.svg`}
+        alt="すべての記事を年輪の形に並べた図。輪 1 本が 1 年で、外側ほど新しい。この記事と、下の層の記事の位置を番号で示す。"
+        width={STRATA_MAP_SIZE}
+        height={STRATA_MAP_SIZE}
+        loading="lazy"
+        decoding="async"
+      />
+    </div>
+    <p class="strata-legend" aria-hidden="true">
+      <span>輪 1 本 = 1 年、外ほど新しい</span>
+      <span>番号 = 下の層</span>
+      <span>実線 → この記事が触れた</span>
+      <span>点線 ← この記事に触れている</span>
+    </p>
+  )}
   <ol class="strata-list">
     <li aria-hidden="true">
       <span class="strata-edge-label">↑ 新しい層</span>
@@ -65,6 +94,11 @@ const rows = layers.map((layer, index) => {
               <span class="layer-title palt">{layer.title}</span>
             </Budoux>
             <span class="layer-relation">
+              {position && (
+                <span class="layer-number" aria-hidden="true">
+                  {position}
+                </span>
+              )}
               {relation.mark && <span aria-hidden="true">{relation.mark} </span>}
               {relation.label}
             </span>
@@ -140,7 +174,24 @@ const rows = layers.map((layer, index) => {
     line-height: var(--lh-base);
   }
 
+  .strata-map {
+    display: grid;
+  }
+
+  .strata-map > img {
+    grid-area: 1 / 1;
+    width: 100%;
+    height: auto;
+  }
+
+  .strata-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-4);
+  }
+
   .strata-count,
+  .strata-legend,
   .strata-edge-label,
   .strata-gap-label,
   .layer-year,
@@ -156,6 +207,7 @@ const rows = layers.map((layer, index) => {
     font-size: var(--fs-xs);
   }
 
+  .strata-legend,
   .strata-edge-label,
   .strata-gap-label,
   .layer-year,
@@ -266,6 +318,25 @@ const rows = layers.map((layer, index) => {
   .layer--current .layer-body {
     border-bottom-color: transparent;
     font-weight: var(--fw-semibold);
+  }
+
+  .layer-number {
+    display: inline-grid;
+    place-items: center;
+    inline-size: 1.5em;
+    aspect-ratio: 1;
+    margin-inline-end: var(--space-1);
+    border-radius: var(--radius-full);
+    background-color: var(--c-text);
+    font-weight: var(--fw-semibold);
+    color: var(--c-bg);
+  }
+
+  .layer--similar .layer-number {
+    outline: 1px solid var(--c-sub);
+    outline-offset: -1px;
+    background-color: transparent;
+    color: var(--c-sub);
   }
 
   .layer--current .layer-relation {
