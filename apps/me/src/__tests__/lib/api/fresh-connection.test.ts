@@ -7,15 +7,12 @@ vi.mock("node:https", () => ({ get: vi.fn<typeof get>() }));
 
 type Listener = (response: PassThrough & { statusCode: number | undefined }) => void;
 
-/** Stands in for `https.get`: hands back the request, and the response once `answer` is called. */
 const stubGet = () => {
-  // A stream stands in for the request: it emits, and it can be destroyed.
-  const request = new PassThrough();
-  vi.spyOn(request, "destroy").mockReturnThis();
+  const requestStandIn = new PassThrough();
   let listener: Listener | undefined;
   vi.mocked(get).mockImplementation(((_url: unknown, _options: unknown, callback: Listener) => {
     listener = callback;
-    return request;
+    return requestStandIn;
   }) as never);
 
   const answer = (statusCode: number | undefined) => {
@@ -23,7 +20,7 @@ const stubGet = () => {
     listener?.(response);
     return response;
   };
-  return { request, answer };
+  return { requestStandIn, answer };
 };
 
 describe("getOnNewConnection", () => {
@@ -31,7 +28,7 @@ describe("getOnNewConnection", () => {
     vi.mocked(get).mockReset();
   });
 
-  it("asks without an agent, so no connection is kept for the next call", async () => {
+  it("asks without an agent, so no connection is kept for the next call, and with a deadline", async () => {
     const { answer } = stubGet();
     const pending = getOnNewConnection("https://example.com/feed", 5000);
     answer(200).end("<feed>ok</feed>");
@@ -39,7 +36,7 @@ describe("getOnNewConnection", () => {
     expect(await pending).toEqual({ status: 200, body: "<feed>ok</feed>" });
     expect(get).toHaveBeenCalledExactlyOnceWith(
       "https://example.com/feed",
-      { agent: false, timeout: 5000 },
+      { agent: false, signal: expect.any(AbortSignal) },
       expect.any(Function),
     );
   });
@@ -57,21 +54,13 @@ describe("getOnNewConnection", () => {
   it("rejects when the connection fails, before or during the answer", async () => {
     const before = stubGet();
     const refused = getOnNewConnection("https://example.com/feed", 5000);
-    before.request.emit("error", new Error("ECONNREFUSED"));
+    before.requestStandIn.emit("error", new Error("ECONNREFUSED"));
     await expect(refused).rejects.toThrow("ECONNREFUSED");
 
     const during = stubGet();
     const cut = getOnNewConnection("https://example.com/feed", 5000);
-    during.answer(200).emit("error", new Error("ECONNRESET"));
+    during.answer(200).destroy(new Error("ECONNRESET"));
     await expect(cut).rejects.toThrow("ECONNRESET");
-  });
-
-  it("gives up on a request that gets no answer in time", () => {
-    const { request } = stubGet();
-    void getOnNewConnection("https://example.com/feed", 5000).catch(() => {});
-    request.emit("timeout");
-
-    expect(request.destroy).toHaveBeenCalledExactlyOnceWith(new Error("No answer in 5000ms"));
   });
 
   it("reports a status of 0 for an answer without one", async () => {

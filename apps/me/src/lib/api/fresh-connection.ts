@@ -1,9 +1,5 @@
 import { get } from "node:https";
-
-export interface Answer {
-  status: number;
-  body: string;
-}
+import { text } from "node:stream/consumers";
 
 /**
  * A GET on a connection of its own. A host that hands each connection to one
@@ -11,17 +7,12 @@ export interface Answer {
  * connections: asking again through it reaches the same server and gets the
  * same answer. Each call here is a new draw.
  */
-export const getOnNewConnection = (url: string, timeoutMs: number): Promise<Answer> =>
+export const getOnNewConnection = (
+  url: string,
+  timeoutMs: number,
+): Promise<{ status: number; body: string }> =>
   new Promise((resolve, reject) => {
-    const request = get(url, { agent: false, timeout: timeoutMs }, (response) => {
-      let body = "";
-      response.setEncoding("utf8");
-      response.on("data", (chunk: string) => {
-        body += chunk;
-      });
-      response.on("end", () => resolve({ status: response.statusCode ?? 0, body }));
-      response.on("error", reject);
-    });
-    request.on("timeout", () => request.destroy(new Error(`No answer in ${timeoutMs}ms`)));
-    request.on("error", reject);
+    get(url, { agent: false, signal: AbortSignal.timeout(timeoutMs) }, (response) => {
+      text(response).then((body) => resolve({ status: response.statusCode ?? 0, body }), reject);
+    }).on("error", reject);
   });
