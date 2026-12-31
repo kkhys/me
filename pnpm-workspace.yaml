@@ -1,6 +1,6 @@
 # `vp migrate` appends a `minimumReleaseAgeExclude` list for vite-plus, vitest,
-# oxlint and oxfmt on every run. Drop it from the diff: the one-day age is meant
-# to cover those packages too, and installs pass without the list.
+# oxlint, oxfmt, tsrs and their scopes on every run. Drop it from the diff: the
+# one-day age is meant to cover those packages too, and installs pass without it.
 minimumReleaseAge: 1440
 
 # Content submodules (apps/*/*-content) are intentionally NOT workspace members.
@@ -64,7 +64,7 @@ allowBuilds:
   sharp: true
   workerd: true
 
-# Vite+ ships its own Vite build and pins the Vitest it was tested with. Astro
+# Vite+ ships its own Vite build and pins the Vitest it bundles. Astro
 # and the Vite plugins declare plain `vite`, so without these overrides a second
 # Vite would sit beside the one `vp` drives. `vp migrate` maintains both keys.
 overrides:
