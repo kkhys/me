@@ -45,26 +45,26 @@ const FEED_ATTEMPTS = 5;
 const RETRY_DELAY_MS = 1000;
 
 /**
- * The channel's feed. Some of YouTube's servers answer it with a 503 for
- * minutes at a time, so each attempt asks on a new connection, which reaches
- * another of them.
+ * The channel's feed, or an empty string when it cannot be read. Some of
+ * YouTube's servers answer it with a 503 for minutes at a time, so each
+ * attempt asks on a new connection, which may reach another of them.
  */
-const fetchFeed = async (channelId: string): Promise<string | undefined> => {
+const fetchFeed = async (channelId: string): Promise<string> => {
   for (let attempt = 1; ; attempt++) {
     try {
       const { status, body } = await getOnNewConnection(
         `https://www.youtube.com/feeds/videos.xml?channel_id=${channelId}`,
-        10_000,
+        5000,
       );
       if (status === 200) return body;
 
       console.warn(`Failed to fetch the videos of ${channelId}: ${status}`);
-      if (status < 500) return undefined;
+      if (status < 500) return "";
     } catch (error) {
       console.warn(`Failed to fetch the videos of ${channelId}:`, error);
     }
 
-    if (attempt === FEED_ATTEMPTS) return undefined;
+    if (attempt === FEED_ATTEMPTS) return "";
     await new Promise((resolve) => {
       setTimeout(resolve, RETRY_DELAY_MS);
     });
@@ -83,23 +83,18 @@ const keepFeed = (channelId: string, xml: string): void => {
 
 const keptVideo = (channelId: string): Video | undefined => {
   const kept = readFeedCache(cacheKey(channelId));
-  const video = kept ? parseLatestVideo(kept.xml) : undefined;
-  if (kept && video) {
-    console.warn(
-      `Using the videos of ${channelId} kept on ${new Date(kept.fetchedAt).toISOString()}`,
-    );
-  }
-  return video;
+  if (!kept) return undefined;
+
+  console.warn(
+    `Using the videos of ${channelId} kept on ${new Date(kept.fetchedAt).toISOString()}`,
+  );
+  return parseLatestVideo(kept.xml);
 };
 
-/**
- * A feed that names a video is kept on disk, for the build that cannot read
- * one: the channel gains a video rarely, so the one kept is seldom stale.
- */
 const fetchLatestVideo = async (channelId: string): Promise<Video | undefined> => {
   const xml = await fetchFeed(channelId);
-  const fresh = xml === undefined ? undefined : parseLatestVideo(xml);
-  if (xml !== undefined && fresh) keepFeed(channelId, xml);
+  const fresh = parseLatestVideo(xml);
+  if (fresh) keepFeed(channelId, xml);
 
   const video = fresh ?? keptVideo(channelId);
   return video && { ...video, thumbnail: await sharpThumbnail(video) };
@@ -107,6 +102,6 @@ const fetchLatestVideo = async (channelId: string): Promise<Video | undefined> =
 
 const cache = createCache<Video | undefined>();
 
-/** The channel's newest video, or undefined when the feed cannot be read and none was kept. */
+/** The channel's newest video, or undefined when neither the feed nor the one kept names a video. */
 export const getLatestVideo = (channelId: string): Promise<Video | undefined> =>
   cache(channelId, () => fetchLatestVideo(channelId));

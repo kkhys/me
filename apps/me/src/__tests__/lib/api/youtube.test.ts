@@ -8,7 +8,7 @@ vi.mock("#/lib/api/fresh-connection", () => ({
 }));
 
 vi.mock("#/lib/api/feed-cache", () => ({
-  readFeedCache: vi.fn<typeof readFeedCache>(() => null),
+  readFeedCache: vi.fn<typeof readFeedCache>(),
   writeFeedCache: vi.fn<typeof writeFeedCache>(),
 }));
 
@@ -21,7 +21,6 @@ const load = async () => {
   return (await import("#/lib/api/youtube")).getLatestVideo;
 };
 
-/** The channel's video, with every wait between attempts skipped. */
 const latest = async () => {
   const video = (await load())("UC1");
   await vi.runAllTimersAsync();
@@ -51,16 +50,16 @@ describe("getLatestVideo", () => {
   const answered = { status: 200, body: xml };
   const unavailable = { status: 503, body: "" };
   const kept = { fetchedAt: 0, xml: feed(entry("old", "Kept")) };
+  const sharpThumbnailExists = { ok: true } as Response;
 
   beforeEach(() => {
     vi.useFakeTimers();
-    // The one request left to `fetch` is the check for the sharp thumbnail.
     vi.stubGlobal(
       "fetch",
-      vi.fn(() => Promise.resolve({ ok: true } as Response)),
+      vi.fn(() => Promise.resolve(sharpThumbnailExists)),
     );
     vi.spyOn(console, "warn").mockImplementation(() => {});
-    vi.mocked(getOnNewConnection).mockReset();
+    vi.mocked(getOnNewConnection).mockReset().mockResolvedValue(answered);
     vi.mocked(readFeedCache).mockReset().mockReturnValue(null);
     vi.mocked(writeFeedCache).mockReset();
   });
@@ -72,7 +71,6 @@ describe("getLatestVideo", () => {
   });
 
   it("reads the channel's feed once, and takes the sharp thumbnail when there is one", async () => {
-    vi.mocked(getOnNewConnection).mockResolvedValue(answered);
     const getLatestVideo = await load();
 
     expect(await getLatestVideo("UC1")).toMatchObject({
@@ -83,7 +81,7 @@ describe("getLatestVideo", () => {
 
     expect(getOnNewConnection).toHaveBeenCalledExactlyOnceWith(
       "https://www.youtube.com/feeds/videos.xml?channel_id=UC1",
-      10_000,
+      5000,
     );
     expect(fetch).toHaveBeenCalledExactlyOnceWith(
       "https://i.ytimg.com/vi/abc/hq720.jpg",
@@ -92,14 +90,12 @@ describe("getLatestVideo", () => {
   });
 
   it("keeps the small thumbnail when YouTube has no sharp one", async () => {
-    vi.mocked(getOnNewConnection).mockResolvedValue(answered);
     vi.mocked(fetch).mockResolvedValue({ ok: false, status: 404 } as Response);
 
     expect((await latest())?.thumbnail).toBe("https://i.ytimg.com/vi/abc/mqdefault.jpg");
   });
 
   it("keeps the video, with the small thumbnail, when the check cannot be made", async () => {
-    vi.mocked(getOnNewConnection).mockResolvedValue(answered);
     vi.mocked(fetch).mockRejectedValue(new Error("timeout"));
 
     expect(await latest()).toMatchObject({
@@ -111,7 +107,7 @@ describe("getLatestVideo", () => {
   it("asks again, on a new connection, while YouTube answers with a server error", async () => {
     vi.mocked(getOnNewConnection)
       .mockResolvedValueOnce(unavailable)
-      .mockRejectedValueOnce(new Error("No answer in 10000ms"))
+      .mockRejectedValueOnce(new Error("The operation was aborted due to timeout"))
       .mockResolvedValueOnce(answered);
 
     expect(await latest()).toMatchObject({ id: "abc" });
@@ -119,8 +115,6 @@ describe("getLatestVideo", () => {
   });
 
   it("keeps the feed it read for a build that cannot read one", async () => {
-    vi.mocked(getOnNewConnection).mockResolvedValue(answered);
-
     await latest();
 
     expect(writeFeedCache).toHaveBeenCalledExactlyOnceWith("youtube-UC1", {
@@ -176,7 +170,6 @@ describe("getLatestVideo", () => {
   });
 
   it("keeps the video when the feed cannot be written down", async () => {
-    vi.mocked(getOnNewConnection).mockResolvedValue(answered);
     vi.mocked(writeFeedCache).mockImplementation(() => {
       throw new Error("EACCES");
     });
