@@ -12,23 +12,6 @@ const { href, title } = Astro.props;
 
 <BentoTile size="2x2" href={href} external track="playlist">
   <span class="playlist">
-    <svg
-      class="cover"
-      viewBox="0 0 100 100"
-      preserveAspectRatio="xMidYMid slice"
-      aria-hidden="true"
-    >
-      <circle class="halo" cx="50" cy="46" r="36"></circle>
-      <path class="ink" d="M10 100c0-18 16-28 40-28s40 10 40 28z"></path>
-      <g class="head">
-        <circle class="face" cx="50" cy="47" r="20"></circle>
-        <path class="ink" d="M30 48a20 20 0 0 1 40 0c-5-6-12-9-20-9s-15 3-20 9z"></path>
-        <path class="eye" d="M40.5 56q3 2.4 6 0M53.5 56q3 2.4 6 0"></path>
-        <path class="band" d="M27 46a23 23 0 0 1 46 0"></path>
-        <rect class="cup" x="22.5" y="41" width="9" height="16" rx="4.5"></rect>
-        <rect class="cup" x="68.5" y="41" width="9" height="16" rx="4.5"></rect>
-      </g>
-    </svg>
     <BentoLabel>
       <span class="bars" aria-hidden="true">
         <i></i>
@@ -47,48 +30,10 @@ const { href, title } = Astro.props;
     position: absolute;
     inset: 0;
     content-visibility: auto;
-    background-color: color-mix(in oklab, var(--c-tint-orange) 16%, var(--c-paper));
-  }
-
-  .cover {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-  }
-
-  .halo {
-    fill: color-mix(in oklab, var(--c-tint-orange) 45%, var(--c-paper));
-  }
-
-  .ink {
-    fill: var(--c-tint-blue);
-  }
-
-  .face {
-    fill: var(--c-paper);
-  }
-
-  .eye {
-    fill: none;
-    stroke: var(--c-tint-blue);
-    stroke-width: 1.6;
-    stroke-linecap: round;
-  }
-
-  .band {
-    fill: none;
-    stroke: var(--c-tint-red);
-    stroke-width: 4;
-    stroke-linecap: round;
-  }
-
-  .cup {
-    fill: var(--c-tint-red);
-  }
-
-  .head {
-    animation: bento-playlist-nod 0.9s ease-in-out infinite alternate;
+    background:
+      radial-gradient(circle at 20% 25%, var(--c-tint-orange), transparent 55%),
+      radial-gradient(circle at 85% 20%, var(--c-tint-red), transparent 50%),
+      radial-gradient(circle at 70% 90%, var(--c-tint-blue), transparent 60%), var(--c-tint-yellow);
   }
 
   .playlist :global(.label) {
@@ -131,12 +76,6 @@ const { href, title } = Astro.props;
     animation-delay: -0.7s;
   }
 
-  @keyframes bento-playlist-nod {
-    to {
-      translate: 0 2px;
-    }
-  }
-
   @keyframes bento-playlist-level {
     from {
       scale: 1 0.25;
@@ -148,8 +87,7 @@ const { href, title } = Astro.props;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .bars i,
-    .head {
+    .bars i {
       animation: none;
     }
 

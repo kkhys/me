@@ -125,7 +125,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         values: ["animation: spin 1s linear infinite"],
         evidence: [at("packages/ui/src/spinner.astro", 35)],
         deviation:
-          "me のトップページは、動き続けるタイルを持つ。地図の現在地の印と天気の絵、写真が入れ替わる Photos、流れ続ける Notes、Playlist の cover の頷きと level meter。どれも prefers-reduced-motion では止まる(apps/me/src/features/home/components/bento-map.astro:104)。",
+          "me のトップページは、動き続けるタイルを持つ。地図の現在地の印と天気の絵、写真が入れ替わる Photos、流れ続ける Notes、Playlist の level meter。どれも prefers-reduced-motion では止まる(apps/me/src/features/home/components/bento-map.astro:104)。",
       },
       {
         rule: "スクロール駆動アニメーションは端フェードのマスクにだけ使う",
