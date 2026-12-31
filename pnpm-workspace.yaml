@@ -29,7 +29,7 @@ catalog:
   kiso.css: 1.2.5
   linkedom: 0.18.15
   mdast-util-to-string: 4.0.0
-  oxfmt: 0.84.0
+  oxfmt: 0.85.0
   oxlint: 1.100.0
   react: 19.3.1
   react-dom: 19.3.1
