@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { readFeedCache, writeFeedCache } from "#/features/notes/loaders/feed-cache";
+import { readFeedCache, writeFeedCache } from "#/lib/api/feed-cache";
 import { getOnNewConnection } from "#/lib/api/fresh-connection";
 import { parseLatestVideo } from "#/lib/api/youtube";
 
@@ -7,7 +7,7 @@ vi.mock("#/lib/api/fresh-connection", () => ({
   getOnNewConnection: vi.fn<typeof getOnNewConnection>(),
 }));
 
-vi.mock("#/features/notes/loaders/feed-cache", () => ({
+vi.mock("#/lib/api/feed-cache", () => ({
   readFeedCache: vi.fn<typeof readFeedCache>(() => null),
   writeFeedCache: vi.fn<typeof writeFeedCache>(),
 }));

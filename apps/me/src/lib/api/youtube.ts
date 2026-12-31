@@ -1,4 +1,4 @@
-import { readFeedCache, writeFeedCache } from "#/features/notes/loaders/feed-cache";
+import { readFeedCache, writeFeedCache } from "#/lib/api/feed-cache";
 import { createCache } from "#/lib/api/cache";
 import { getOnNewConnection } from "#/lib/api/fresh-connection";
 import { extractTag } from "#/utils/xml";
