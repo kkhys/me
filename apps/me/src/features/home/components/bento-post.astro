@@ -130,8 +130,19 @@ const sources = cover && box && coverSources(cover, box);
     -webkit-line-clamp: 1;
   }
 
+  /* The cover is 3:2 where the tile has the height for it, and as tall as
+     what is left under the title where it has not: a narrow tile is too short. */
   .post--4x4 .cover {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
     margin-top: auto;
+  }
+
+  .post--4x4 .cover :global(.blur-image) {
+    display: grid;
+    align-content: center;
+    min-height: 0;
   }
 
   .post--1x4 {
