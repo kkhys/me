@@ -1,3 +1,6 @@
+# `vp migrate` appends a `minimumReleaseAgeExclude` list for vite-plus, vitest,
+# oxlint and oxfmt on every run. Drop it from the diff: the one-day age is meant
+# to cover those packages too, and installs pass without the list.
 minimumReleaseAge: 1440
 
 # Content submodules (apps/*/*-content) are intentionally NOT workspace members.

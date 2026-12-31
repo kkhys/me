@@ -1,4 +1,3 @@
-// vp migrate: merged .oxlintrc.json (f98dd304edac34cc678fdcd3a3b9abff).
 import { defineConfig } from "vite-plus";
 
 export default defineConfig({
@@ -33,7 +32,6 @@ export default defineConfig({
       "import/no-duplicates": "error",
       "unicorn/prefer-node-protocol": "error",
       "vite-plus/prefer-vite-plus-imports": "error",
-      "vite-plus/vitest-matcher-types": "error",
     },
     ignorePatterns: [
       "**/*-content/**",

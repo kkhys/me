@@ -60,8 +60,7 @@
             shellHook = ''
               [ ! -d node_modules ] && pnpm install
               # Vite+ (`vp`) is not in nixpkgs (`pkgs.vp` is an unrelated image
-              # viewer); it is the workspace's own devDependency, pinned by
-              # pnpm-lock.yaml, and runs on the Node.js and pnpm above.
+              # viewer), so the shell exposes the workspace's own devDependency.
               export PATH="$PWD/node_modules/.bin:$PATH"
             '';
           };
