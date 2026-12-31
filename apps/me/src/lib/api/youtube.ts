@@ -47,7 +47,8 @@ const RETRY_DELAY_MS = 1000;
 /**
  * The channel's feed, or an empty string when it cannot be read. Some of
  * YouTube's servers answer it with a 503 for minutes at a time, so each
- * attempt asks on a new connection, which may reach another of them.
+ * attempt asks on a new connection, which may reach another of them. A 200
+ * whose body is no feed is one more answer of a failing server.
  */
 const fetchFeed = async (channelId: string): Promise<string> => {
   for (let attempt = 1; ; attempt++) {
@@ -56,10 +57,13 @@ const fetchFeed = async (channelId: string): Promise<string> => {
         `https://www.youtube.com/feeds/videos.xml?channel_id=${channelId}`,
         5000,
       );
-      if (status === 200) return body;
+      const answered = status === 200;
+      if (answered && body.includes("<feed")) return body;
 
-      console.warn(`Failed to fetch the videos of ${channelId}: ${status}`);
-      if (status < 500) return "";
+      console.warn(
+        `Failed to fetch the videos of ${channelId}: ${status}${answered ? ", but no feed" : ""}`,
+      );
+      if (!answered && status < 500) return "";
     } catch (error) {
       console.warn(`Failed to fetch the videos of ${channelId}:`, error);
     }
@@ -91,17 +95,21 @@ const keptVideo = (channelId: string): Video | undefined => {
   return parseLatestVideo(kept.xml);
 };
 
+/**
+ * A feed that was read is taken at its word, even when it names no video:
+ * the one kept stands in only for a feed that could not be read. Otherwise a
+ * video the channel took down would stay on the tile.
+ */
 const fetchLatestVideo = async (channelId: string): Promise<Video | undefined> => {
   const xml = await fetchFeed(channelId);
-  const fresh = parseLatestVideo(xml);
-  if (fresh) keepFeed(channelId, xml);
+  if (xml) keepFeed(channelId, xml);
 
-  const video = fresh ?? keptVideo(channelId);
+  const video = xml ? parseLatestVideo(xml) : keptVideo(channelId);
   return video && { ...video, thumbnail: await sharpThumbnail(video) };
 };
 
 const cache = createCache<Video | undefined>();
 
-/** The channel's newest video, or undefined when neither the feed nor the one kept names a video. */
+/** The channel's newest video, or undefined when the feed names none, or cannot be read and the one kept names none. */
 export const getLatestVideo = (channelId: string): Promise<Video | undefined> =>
   cache(channelId, () => fetchLatestVideo(channelId));

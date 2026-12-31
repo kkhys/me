@@ -153,12 +153,70 @@ describe("getLatestVideo", () => {
     expect(console.warn).toHaveBeenCalled();
   });
 
-  it("does not replace the feed it kept with one that has no video", async () => {
+  it("asks again when the answer is no feed, and does not keep it", async () => {
+    vi.mocked(getOnNewConnection).mockResolvedValueOnce({
+      status: 200,
+      body: "<html>Sorry</html>",
+    });
+
+    expect(await latest()).toMatchObject({ id: "abc" });
+    expect(getOnNewConnection).toHaveBeenCalledTimes(2);
+    expect(writeFeedCache).toHaveBeenCalledExactlyOnceWith("youtube-UC1", {
+      fetchedAt: expect.any(Number),
+      xml,
+    });
+    expect(console.warn).toHaveBeenCalledWith(
+      "Failed to fetch the videos of UC1: 200, but no feed",
+    );
+  });
+
+  it("takes a feed without videos at its word, whatever was kept", async () => {
     vi.mocked(getOnNewConnection).mockResolvedValue({ status: 200, body: feed("") });
     vi.mocked(readFeedCache).mockReturnValue(kept);
 
+    expect(await latest()).toBe(undefined);
+    expect(readFeedCache).not.toHaveBeenCalled();
+    expect(writeFeedCache).toHaveBeenCalledExactlyOnceWith("youtube-UC1", {
+      fetchedAt: expect.any(Number),
+      xml: feed(""),
+    });
+  });
+
+  it("prefers the feed it read to the one it kept", async () => {
+    vi.mocked(readFeedCache).mockReturnValue(kept);
+
+    expect(await latest()).toMatchObject({ id: "abc" });
+    expect(readFeedCache).not.toHaveBeenCalled();
+  });
+
+  it("shows the video of the feed it kept when no attempt gets through", async () => {
+    vi.mocked(getOnNewConnection).mockRejectedValue(new Error("ECONNRESET"));
+    vi.mocked(readFeedCache).mockReturnValue(kept);
+
     expect(await latest()).toMatchObject({ id: "old" });
-    expect(writeFeedCache).not.toHaveBeenCalled();
+    expect(getOnNewConnection).toHaveBeenCalledTimes(5);
+  });
+
+  it("asks again for any server error", async () => {
+    vi.mocked(getOnNewConnection)
+      .mockResolvedValueOnce({ status: 500, body: "" })
+      .mockResolvedValueOnce({ status: 502, body: "" });
+
+    expect(await latest()).toMatchObject({ id: "abc" });
+    expect(getOnNewConnection).toHaveBeenCalledTimes(3);
+  });
+
+  it("waits a second between attempts", async () => {
+    vi.mocked(getOnNewConnection).mockResolvedValue(unavailable);
+    const video = (await load())("UC1");
+
+    await vi.advanceTimersByTimeAsync(999);
+    expect(getOnNewConnection).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(getOnNewConnection).toHaveBeenCalledTimes(2);
+
+    await vi.runAllTimersAsync();
+    await video;
   });
 
   it("returns undefined for a channel without videos", async () => {
