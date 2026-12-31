@@ -31,12 +31,10 @@ const contributions = await getContributions(me.github.id);
 </BentoTile>
 
 <style>
-  /* A size container, so the calendar can read the height it has to fit. */
   .github {
-    container-type: size;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
+    gap: var(--space-2);
     width: 100%;
     min-width: 0;
   }
@@ -74,24 +72,25 @@ const contributions = await getContributions(me.github.id);
   }
 
   .window {
+    container-type: size;
     display: flex;
+    flex: 1;
     justify-content: flex-end;
-    max-width: 100%;
+    min-height: 0;
     overflow: hidden;
   }
 
-  /* A day shrinks on a narrow phone, where seven of the full size and the line
-     under them are taller than the tile: what the tile has, less that line, a
-     gap above it and the six gaps between the days. */
   .graph {
-    --day: min(0.5625rem, (100cqb - var(--fs-sm) * var(--lh-sm) - var(--space-2) - 6 * 3px) / 7);
+    --rows: 7;
+    --day-gap: 3px;
+    --day: min(0.5625rem, (100cqb - (var(--rows) - 1) * var(--day-gap)) / var(--rows));
 
     display: grid;
     flex-shrink: 0;
-    grid-template-rows: repeat(7, var(--day));
+    grid-template-rows: repeat(var(--rows), var(--day));
     grid-auto-columns: var(--day);
     grid-auto-flow: column;
-    gap: 3px;
+    gap: var(--day-gap);
   }
 
   .day {
