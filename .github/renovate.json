@@ -38,6 +38,11 @@
       "groupName": "Expressive Code",
       "matchPackageNames": ["astro-expressive-code", "@expressive-code/**"],
       "automerge": true
+    },
+    {
+      "description": "Vite+ pins the Vite and Vitest it bundles, and CI only catches @vitest/coverage-v8 drifting from that pin: vitest or the vite alias can drift and still pass. These bumps wait for a manual merge so a person checks them against the Vite+ release.",
+      "extends": ["packages:vitePlus"],
+      "automerge": false
     }
   ],
   "customManagers": [
