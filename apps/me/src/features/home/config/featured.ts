@@ -17,7 +17,7 @@ interface Featured {
  * leave a hole.
  */
 export const featured: Featured = {
-  art: ["peace-of-hell", "landscape", "landscape-2"],
+  art: ["peace-of-hell", "landscape", "self-portrait"],
   fashion: { series: "series-4", sheet: 9 },
   sewing: [{ id: "b1mdrmc" }, { id: "b1ppzqs" }, { id: "b1xyhak", image: "04.jpg" }],
 };
