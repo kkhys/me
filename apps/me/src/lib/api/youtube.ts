@@ -1,4 +1,6 @@
+import { readFeedCache, writeFeedCache } from "#/lib/api/feed-cache";
 import { createCache } from "#/lib/api/cache";
+import { getOnNewConnection } from "#/lib/api/fresh-connection";
 import { extractTag } from "#/utils/xml";
 
 export interface Video {
@@ -39,30 +41,75 @@ const sharpThumbnail = async ({ id, thumbnail }: Video): Promise<string> => {
   }
 };
 
-const fetchLatestVideo = async (channelId: string): Promise<Video | undefined> => {
-  try {
-    const response = await fetch(
-      `https://www.youtube.com/feeds/videos.xml?channel_id=${channelId}`,
-      { signal: AbortSignal.timeout(10_000) },
-    );
+const FEED_ATTEMPTS = 5;
+const RETRY_DELAY_MS = 1000;
 
-    if (!response.ok) {
-      console.warn(`Failed to fetch the videos of ${channelId}: ${response.status}`);
-      return undefined;
+/**
+ * The channel's feed, or an empty string when it cannot be read. Some of
+ * YouTube's servers answer it with a 503 for minutes at a time, so each
+ * attempt asks on a new connection, which may reach another of them. A 200
+ * whose body is no feed is one more answer of a failing server.
+ */
+const fetchFeed = async (channelId: string): Promise<string> => {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      const { status, body } = await getOnNewConnection(
+        `https://www.youtube.com/feeds/videos.xml?channel_id=${channelId}`,
+        5000,
+      );
+      const answered = status === 200;
+      if (answered && body.includes("<feed")) return body;
+
+      console.warn(
+        `Failed to fetch the videos of ${channelId}: ${status}${answered ? ", but no feed" : ""}`,
+      );
+      if (!answered && status < 500) return "";
+    } catch (error) {
+      console.warn(`Failed to fetch the videos of ${channelId}:`, error);
     }
 
-    const video = parseLatestVideo(await response.text());
-    if (!video) return undefined;
-
-    return { ...video, thumbnail: await sharpThumbnail(video) };
-  } catch (error) {
-    console.warn(`Failed to fetch the videos of ${channelId}:`, error);
-    return undefined;
+    if (attempt === FEED_ATTEMPTS) return "";
+    await new Promise((resolve) => {
+      setTimeout(resolve, RETRY_DELAY_MS);
+    });
   }
+};
+
+const cacheKey = (channelId: string): string => `youtube-${channelId}`;
+
+const keepFeed = (channelId: string, xml: string): void => {
+  try {
+    writeFeedCache(cacheKey(channelId), { fetchedAt: Date.now(), xml });
+  } catch (error) {
+    console.warn(`Failed to keep the videos of ${channelId}:`, error);
+  }
+};
+
+const keptVideo = (channelId: string): Video | undefined => {
+  const kept = readFeedCache(cacheKey(channelId));
+  if (!kept) return undefined;
+
+  console.warn(
+    `Using the videos of ${channelId} kept on ${new Date(kept.fetchedAt).toISOString()}`,
+  );
+  return parseLatestVideo(kept.xml);
+};
+
+/**
+ * A feed that was read is taken at its word, even when it names no video:
+ * the one kept stands in only for a feed that could not be read. Otherwise a
+ * video the channel took down would stay on the tile.
+ */
+const fetchLatestVideo = async (channelId: string): Promise<Video | undefined> => {
+  const xml = await fetchFeed(channelId);
+  if (xml) keepFeed(channelId, xml);
+
+  const video = xml ? parseLatestVideo(xml) : keptVideo(channelId);
+  return video && { ...video, thumbnail: await sharpThumbnail(video) };
 };
 
 const cache = createCache<Video | undefined>();
 
-/** The channel's newest video, or undefined when the feed cannot be read. */
+/** The channel's newest video, or undefined when the feed names none, or cannot be read and the one kept names none. */
 export const getLatestVideo = (channelId: string): Promise<Video | undefined> =>
   cache(channelId, () => fetchLatestVideo(channelId));

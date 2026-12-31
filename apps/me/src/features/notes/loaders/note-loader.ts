@@ -7,7 +7,7 @@ import { me } from "#/config/site";
 import { BLOG_RSS_FEED_URL } from "../config/constants";
 import { resolveNoteContentBase } from "../config/content-path";
 import { noteMarkdownProcessor } from "../lib/markdown";
-import { readFeedCache, writeFeedCache } from "./feed-cache";
+import { readFeedCache, writeFeedCache } from "#/lib/api/feed-cache";
 import { generateRssEntryId, parseRssItems } from "./rss-parser";
 
 const RSS_FETCH_TIMEOUT_MS = 10_000;
