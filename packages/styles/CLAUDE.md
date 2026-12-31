@@ -26,7 +26,7 @@ its own `color-scheme` and may override any token in its
 local tokens layer; app-specific tokens (me's prose/code colors, trends'
 `--c-star`) stay app-local.
 
-`vitest run` checks token reference integrity (every `var()` in
+`vp test run` checks token reference integrity (every `var()` in
 tokens.css / base.css / components.css resolves; `uchuHex` keys exist in the
 palette).
 Changing these files affects all apps.

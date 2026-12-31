@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-pnpm monorepo for kkhys's personal sites: five apps (four Astro static sites deployed on Cloudflare Pages, plus studio, which is local-only) and shared packages. TypeScript strictest mode throughout. Dev tools are managed by a Nix Flake (`flake.nix`) — run `direnv allow` to autoload Node.js, pnpm, and Bun.
+pnpm monorepo for kkhys's personal sites: five apps (four Astro static sites deployed on Cloudflare Pages, plus studio, which is local-only) and shared packages. TypeScript strictest mode throughout. Dev tools are managed by a Nix Flake (`flake.nix`) — run `direnv allow` to autoload Node.js, pnpm, and Bun. Lint, format, and tests run through Vite+ (`vp`), a devDependency the flake puts on `PATH`.
 
 ## Workspace
 
@@ -30,7 +30,7 @@ Run from the repo root:
 
 - `pnpm build` / `pnpm test` / `pnpm check` — workspace-wide via `pnpm -r`
 - `pnpm coverage` — the test suite with coverage thresholds enforced; this is what CI runs instead of `pnpm test`
-- `pnpm lint` / `pnpm lint:fix` — oxlint + oxfmt over the whole repo
+- `pnpm lint` / `pnpm lint:fix` — `vp lint` + `vp fmt` (oxlint + oxfmt) over the whole repo, configured in the `lint` / `fmt` blocks of the root `vite.config.ts`
 - `pnpm dev:me` / `pnpm build:me` / `pnpm deploy:me` — me shortcuts (`:lgtm` / `:trends` / `:design` variants too)
 - `pnpm dev:studio` — start studio at 127.0.0.1:5757; it has no build or deploy shortcut
 - `pnpm --filter @kkhys/lgtm <script>` — target a single app
@@ -51,6 +51,8 @@ Run from the repo root:
 
 - `exactOptionalPropertyTypes: true` — optional props need `| undefined`, not just `?:`
 - `.astro` files can't be imported from `.ts` (tsc doesn't resolve them)
+- Vite+ owns the versions of Vite, Vitest, oxlint, and oxfmt: bump `vite-plus` (and `vite` beside it in the catalog), never those tools on their own. Tests import from `vite-plus/test` and configs from `vite-plus`, not from `vitest`; the `vite-plus/prefer-vite-plus-imports` lint rule enforces it. `@vitest/coverage-v8` must stay on the exact Vitest version Vite+ bundles.
+- `vp dev` / `vp build` start plain Vite, not Astro: keep using the `pnpm dev:*` / `pnpm build:*` scripts. Type checking is still `astro check && tsc --noEmit`; `typeAware` / `typeCheck` are off in `vite.config.ts` because the type-aware rules were never part of this repo's lint.
 - Coverage thresholds in every `vitest.config.ts` ratchet: `autoUpdate` rewrites them when coverage improves, so commit the bumped values with the change; a drop fails `pnpm coverage` and therefore CI. Lower a threshold by hand only when the drop is deliberate.
 - A worktree needs `scripts/setup-worktree.sh` before a dev server shows anything: it installs dependencies and fills the content submodule directories. Orca runs it on creation through `orca.yaml`; in any other worktree run it by hand. The content it puts there is a copy of the primary checkout's files, not a submodule checkout — author and commit content in the primary checkout.
 - `sed` in the dev shell is GNU sed (the Nix flake's), not macOS's: `sed -i ''` fails there. Edit in place with `sed -i` alone or `perl -pi -e`.

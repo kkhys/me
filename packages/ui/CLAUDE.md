@@ -161,7 +161,7 @@ step).
 
 `.astro` exports can only be imported from `.astro` files (tsc doesn't
 resolve them); `./budoux` is the plain-TS entry for `.ts` / `.tsx`
-consumers. `vitest run` covers `src/__tests__/`: `blur-load` (selector
+consumers. `vp test run` covers `src/__tests__/`: `blur-load` (selector
 targeting, reveal on error), `blur-placeholder` (20px WebP data URI, EXIF
 orientation applied, per-path cache, undecodable source rejected, `fsPath`
 lookup), `picture-sources` (avif widths on the source, a single fallback
