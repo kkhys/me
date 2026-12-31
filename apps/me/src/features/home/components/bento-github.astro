@@ -31,9 +31,9 @@ const contributions = await getContributions(me.github.id);
 </BentoTile>
 
 <style>
-  /* No fixed gap: at the narrowest the calendar and the line under it only
-     just fit the tile, and what room there is goes between them. */
+  /* A size container, so the calendar can read the height it has to fit. */
   .github {
+    container-type: size;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -80,8 +80,11 @@ const contributions = await getContributions(me.github.id);
     overflow: hidden;
   }
 
+  /* A day shrinks on a narrow phone, where seven of the full size and the line
+     under them are taller than the tile: what the tile has, less that line, a
+     gap above it and the six gaps between the days. */
   .graph {
-    --day: 0.5625rem;
+    --day: min(0.5625rem, (100cqb - var(--fs-sm) * var(--lh-sm) - var(--space-2) - 6 * 3px) / 7);
 
     display: grid;
     flex-shrink: 0;
