@@ -25,7 +25,10 @@ export const me = {
   twitter: "@kkhys_",
   youtube: "https://www.youtube.com/@keisuke_life",
   youtubeChannelId: "UCr1mcI5fiXmfQFXeWbLN6Rw",
-  playlist: { title: "Heads Down", url: "https://music.apple.com/" },
+  playlist: {
+    title: "Heads Down",
+    url: "https://music.apple.com/jp/playlist/heads-down-build/pl.u-vxy697MIWx0lGdG",
+  },
   lgtm: "https://lgtm.kkhys.me",
   trends: "https://trends.kkhys.me",
   zenn: {
