@@ -1,5 +1,5 @@
 import type { APIContext } from "astro";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import { createFaviconRoutes, createOgResponse } from "./handlers";
 
 const GRADIENT = "linear-gradient(to bottom, #000000 0%, #ffffff 100%)";

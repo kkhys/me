@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import { isAllowedRequest } from "../request-guard";
 
 const ALLOWED = new Set(["127.0.0.1:5757", "localhost:5757"]);

@@ -21,29 +21,31 @@ export const selectRelatedPosts = (
   const distance = (post: CollectionEntry<"blog">) =>
     Math.abs(post.data.publishedAt.getTime() - publishedAt.getTime());
 
-  return entries
-    .filter((post) => post.id !== entry.id && !linked.has(post.id))
-    // Shared tags weigh double so a cross-category post on the same topic can
-    // outrank a same-category post that merely shares the category.
-    .map((post) => ({
-      post,
-      score:
-        (tags?.filter((tag) => post.data.tags?.includes(tag)).length ?? 0) * 2 +
-        (post.data.category === category ? 1 : 0) +
-        (getLinkedPostIds(post.body ?? "").includes(entry.id) ? BACKLINK_SCORE : 0),
-    }))
-    .filter(({ score }) => score > 0)
-    // Ties go to the post published closest in time, where the other parts
-    // of a series sit. The id makes the order total, so it never depends on
-    // the order the collection arrives in.
-    .toSorted(
-      (a, b) =>
-        b.score - a.score ||
-        distance(a.post) - distance(b.post) ||
-        (a.post.id < b.post.id ? -1 : 1),
-    )
-    .slice(0, relatedEntriesCount)
-    .map(({ post }) => post);
+  return (
+    entries
+      .filter((post) => post.id !== entry.id && !linked.has(post.id))
+      // Shared tags weigh double so a cross-category post on the same topic can
+      // outrank a same-category post that merely shares the category.
+      .map((post) => ({
+        post,
+        score:
+          (tags?.filter((tag) => post.data.tags?.includes(tag)).length ?? 0) * 2 +
+          (post.data.category === category ? 1 : 0) +
+          (getLinkedPostIds(post.body ?? "").includes(entry.id) ? BACKLINK_SCORE : 0),
+      }))
+      .filter(({ score }) => score > 0)
+      // Ties go to the post published closest in time, where the other parts
+      // of a series sit. The id makes the order total, so it never depends on
+      // the order the collection arrives in.
+      .toSorted(
+        (a, b) =>
+          b.score - a.score ||
+          distance(a.post) - distance(b.post) ||
+          (a.post.id < b.post.id ? -1 : 1),
+      )
+      .slice(0, relatedEntriesCount)
+      .map(({ post }) => post)
+  );
 };
 
 export const getRelatedPosts = async (id: string) => {

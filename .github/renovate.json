@@ -1,6 +1,11 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["config:recommended", ":prHourlyLimitNone", ":timezone(Asia/Tokyo)"],
+  "extends": [
+    "config:recommended",
+    ":prHourlyLimitNone",
+    ":timezone(Asia/Tokyo)",
+    "group:vitePlus"
+  ],
   "schedule": ["after 1am and before 6am"],
   "dependencyDashboard": true,
   "assignees": ["kkhys"],

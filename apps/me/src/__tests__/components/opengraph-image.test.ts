@@ -1,5 +1,5 @@
 import sharp from "sharp";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import { opengraphImage } from "#/components/opengraph-image";
 import { siteOpengraphImage } from "#/components/site-opengraph-image";
 

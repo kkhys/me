@@ -1,5 +1,5 @@
 import type { ImageMetadata } from "astro";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { pictureSources } from "../picture-sources";
 
 type Options = Record<string, unknown> & { format: string; widths?: number[] };

@@ -1,5 +1,5 @@
 import type { Heading, Image, Paragraph, Root, Text } from "mdast";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import remarkUnwrapImages from "#/lib/remark-unwrap-images";
 
 const makeImage = (url: string, alt = ""): Image => ({

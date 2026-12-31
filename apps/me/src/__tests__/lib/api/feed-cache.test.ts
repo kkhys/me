@@ -1,5 +1,5 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 import { type FeedCache, readFeedCache, writeFeedCache } from "#/lib/api/feed-cache";
 
 vi.mock("node:fs", () => ({

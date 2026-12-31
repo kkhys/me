@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import { IMAGE_TILES, POST_COVERS, SLIDE_COUNT } from "#/features/home/config/tile";
 
 describe("IMAGE_TILES and POST_COVERS", () => {

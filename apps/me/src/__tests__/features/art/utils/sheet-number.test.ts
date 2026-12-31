@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import { padNumber, parseSheetNumber } from "#/features/art/utils/sheet-number";
 
 describe("padNumber", () => {

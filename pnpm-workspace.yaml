@@ -29,8 +29,6 @@ catalog:
   kiso.css: 1.2.5
   linkedom: 0.18.15
   mdast-util-to-string: 4.0.0
-  oxfmt: 0.85.0
-  oxlint: 1.100.0
   react: 19.3.1
   react-dom: 19.3.1
   remark: 15.0.1
@@ -39,6 +37,8 @@ catalog:
   typescript: 6.0.3
   ulid: 3.0.2
   unist-util-visit: 5.2.0
+  vite: npm:@voidzero-dev/vite-plus-core@8.4.5000
+  vite-plus: 1.12.0
   vitest: 5.1.2
   wrangler: 4.177.0
   yaml: 2.9.1
@@ -60,3 +60,10 @@ allowBuilds:
   esbuild: true
   sharp: true
   workerd: true
+
+# Vite+ ships its own Vite build and pins the Vitest it was tested with. Astro
+# and the Vite plugins declare plain `vite`, so without these overrides a second
+# Vite would sit beside the one `vp` drives. `vp migrate` maintains both keys.
+overrides:
+  vite@*: "catalog:"
+  vitest@*: "catalog:"

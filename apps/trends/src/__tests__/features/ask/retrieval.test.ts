@@ -4,7 +4,7 @@ import type {
   PagefindSearchFragment,
   PagefindSearchResult,
 } from "@kkhys/search/types";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vite-plus/test";
 
 import { createRetriever, type RetrieverDeps } from "#/features/ask/retrieval";
 import type { AskDay, AskDigest, AskItem, AskMonth } from "#/features/ask/types";

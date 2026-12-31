@@ -3,7 +3,7 @@
 
 import type { CollectionEntry } from "astro:content";
 import sharp from "sharp";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vite-plus/test";
 import { formatForEntry, LgtmImage } from "#/components/lgtm-image";
 
 vi.stubEnv("USE_FIXTURE_DATA", "true");

@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vite-plus/test";
 import { createCache, createResolvedCache } from "#/lib/api/cache";
 
 describe("createCache", () => {

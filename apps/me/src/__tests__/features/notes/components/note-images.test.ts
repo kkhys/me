@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 
 // note-images.astro sizes the gallery through :global() selectors that reach
 // into BlurImage's markup. Those rules die silently when the package renames a

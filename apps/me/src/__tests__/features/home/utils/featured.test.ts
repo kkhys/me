@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import { pick } from "#/features/home/utils/featured";
 
 const works = [{ slug: "a" }, { slug: "b" }];

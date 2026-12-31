@@ -1,5 +1,5 @@
 import type { Blockquote, Break, Emphasis, Paragraph, Root, Text } from "mdast";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import remarkBlockQuoteAlert from "#/lib/remark-blockquote-alert";
 
 interface AlertBlockquote extends Blockquote {

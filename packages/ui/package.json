@@ -32,8 +32,8 @@
   },
   "scripts": {
     "check": "tsc --noEmit",
-    "test": "vitest run",
-    "coverage": "vitest run --coverage"
+    "test": "vp test run",
+    "coverage": "vp test run --coverage"
   },
   "dependencies": {
     "budoux": "catalog:",
@@ -46,6 +46,7 @@
     "@vitest/coverage-v8": "catalog:",
     "astro": "catalog:",
     "typescript": "catalog:",
+    "vite-plus": "catalog:",
     "vitest": "catalog:"
   },
   "peerDependencies": {

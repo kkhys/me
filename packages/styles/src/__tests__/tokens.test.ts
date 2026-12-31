@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import { uchuHex } from "../colors";
 
 const read = (file: string) => readFile(new URL(`../../${file}`, import.meta.url), "utf8");
