@@ -1,0 +1,52 @@
+---
+import YoutubeIcon from "#/components/icons/youtube.svg";
+import BentoCaption from "#/features/home/components/bento-caption.astro";
+import BentoTile from "#/features/home/components/bento-tile.astro";
+import { videoTile } from "#/features/home/utils/video";
+import { me } from "#/config/site";
+import { getLatestVideo } from "#/lib/api/youtube";
+
+const { href, title, sub, thumbnail } = videoTile(
+  await getLatestVideo(me.youtubeChannelId),
+  me.youtube,
+);
+---
+
+<BentoTile size="2x4" href={href} external tint="red" track="youtube">
+  <span class="video">
+    <BentoCaption title={title} sub={sub}>
+      <YoutubeIcon slot="icon" />
+    </BentoCaption>
+    {thumbnail && (
+      <img
+        class="thumbnail"
+        src={thumbnail}
+        alt=""
+        width="1280"
+        height="720"
+        loading="lazy"
+        decoding="async"
+        referrerpolicy="no-referrer"
+      />
+    )}
+  </span>
+</BentoTile>
+
+<style>
+  .video {
+    display: flex;
+    flex: 1;
+    gap: var(--space-4);
+    min-width: 0;
+  }
+
+  .thumbnail {
+    flex: none;
+    width: auto;
+    height: 100%;
+    aspect-ratio: 1;
+    border-radius: var(--radius-md);
+    box-shadow: 0 0 0 1px var(--c-border);
+    object-fit: cover;
+  }
+</style>

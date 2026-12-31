@@ -1,0 +1,25 @@
+---
+import BentoCaption from "#/features/home/components/bento-caption.astro";
+import BentoTile from "#/features/home/components/bento-tile.astro";
+import type { TileTint } from "#/features/home/config/tile";
+
+interface Props {
+  /** `1x4` lays the same parts out as a bar. */
+  size?: "2x2" | "1x4" | undefined;
+  href: string;
+  external?: boolean | undefined;
+  tint?: TileTint | undefined;
+  track?: string | undefined;
+  title: string;
+  sub?: string | undefined;
+  [data: `data-${string}`]: string | undefined;
+}
+
+const { size = "2x2", href, external, tint, track, title, sub, ...rest } = Astro.props;
+---
+
+<BentoTile size={size} href={href} external={external} tint={tint} track={track} {...rest}>
+  <BentoCaption title={title} sub={sub} bar={size === "1x4"}>
+    <slot name="icon" slot="icon" />
+  </BentoCaption>
+</BentoTile>

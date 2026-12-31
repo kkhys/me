@@ -1,0 +1,30 @@
+const stripCdata = (text: string): string => text.replace(/^<!\[CDATA\[([\s\S]*?)\]\]>$/u, "$1");
+
+const XML_ENTITIES = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" } as const;
+
+// One pass over the text: sequential replaceAll calls would turn `&amp;lt;`
+// into `<` by decoding the `&` first and then the `&lt;` it produced.
+// Character references too: feeds write an apostrophe as `&#39;` as often
+// as `&apos;`.
+const decodeEntities = (text: string): string =>
+  text.replaceAll(
+    /&(?:(amp|lt|gt|quot|apos)|#(\d+)|#[xX]([\da-fA-F]+));/gu,
+    // The pattern leaves exactly one of name, decimal and hex set.
+    (
+      reference: string,
+      name: keyof typeof XML_ENTITIES | undefined,
+      decimal: string | undefined,
+      hex: string,
+    ) => {
+      if (name) return XML_ENTITIES[name];
+      const code = decimal === undefined ? Number.parseInt(hex, 16) : Number(decimal);
+      // A number that is no character stays as it was written.
+      return code <= 0x10ffff ? String.fromCodePoint(code) : reference;
+    },
+  );
+
+export const extractTag = (xml: string, tag: string): string | undefined => {
+  const match = xml.match(new RegExp(`<${tag}[^>]*>([\\s\\S]*?)<\\/${tag}>`, "u"));
+  if (!match?.[1]) return undefined;
+  return decodeEntities(stripCdata(match[1].trim()));
+};

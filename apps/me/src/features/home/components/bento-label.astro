@@ -1,0 +1,33 @@
+---
+import type { HTMLAttributes } from "astro/types";
+
+interface Props extends HTMLAttributes<"span"> {
+  /** On the upper left corner instead of the lower. */
+  top?: boolean | undefined;
+}
+
+const { top = false, ...rest } = Astro.props;
+---
+
+<span class:list={["label", top && "label--top"]} {...rest}>
+  <slot />
+</span>
+
+<style>
+  .label {
+    position: absolute;
+    bottom: var(--space-3);
+    left: var(--space-3);
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--radius-md);
+    background-color: oklch(from var(--c-bg) l c h / 90%);
+    box-shadow: 0 0 0 1px var(--c-border);
+    font-size: var(--fs-xs);
+    line-height: var(--lh-sm);
+  }
+
+  .label--top {
+    top: var(--space-3);
+    bottom: auto;
+  }
+</style>

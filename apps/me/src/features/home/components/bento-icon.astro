@@ -1,0 +1,59 @@
+---
+interface Props {
+  small?: boolean | undefined;
+}
+
+const { small = false } = Astro.props;
+---
+
+<span class:list={["icon", small && "icon--sm"]} aria-hidden="true">
+  <slot />
+</span>
+
+<style>
+  .icon {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    overflow: clip;
+    border-radius: var(--radius-md);
+    background-color: var(--c-surface);
+    color: var(--tint, var(--c-surface-text));
+    box-shadow: var(--shadow-sm);
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+
+  .icon--sm {
+    width: 2rem;
+    height: 2rem;
+  }
+
+  .icon {
+    transition:
+      rotate 0.32s cubic-bezier(0.18, 0.82, 0.32, 1.13),
+      scale 0.32s cubic-bezier(0.18, 0.82, 0.32, 1.13);
+  }
+
+  :global(.tile:is(a, button):hover) .icon {
+    rotate: -8deg;
+    scale: 1.08;
+  }
+
+  .icon :global(svg) {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+
+  .icon--sm :global(svg) {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .icon :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+</style>

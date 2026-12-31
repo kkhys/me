@@ -1,0 +1,55 @@
+---
+import MailIcon from "#/components/icons/mail.svg";
+import BentoCaption from "#/features/home/components/bento-caption.astro";
+import BentoTile from "#/features/home/components/bento-tile.astro";
+import { me } from "#/config/site";
+---
+
+<BentoTile size="2x4" button track="mail" data-copy={me.email}>
+  <BentoCaption title={me.email} sub="Email">
+    <MailIcon slot="icon" />
+  </BentoCaption>
+  <span class="action" aria-live="polite" data-copy-label>
+    Copy
+  </span>
+</BentoTile>
+
+<script>
+  const DONE_MS = 2000;
+
+  for (const button of document.querySelectorAll<HTMLElement>("[data-copy]")) {
+    const label = button.querySelector("[data-copy-label]");
+
+    button.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(button.dataset.copy ?? "");
+      } catch {
+        // No clipboard (an insecure page, a refused permission): the address
+        // is still there to read.
+        return;
+      }
+
+      if (!label || label.textContent === "Copied") return;
+      const before = label.textContent;
+      label.textContent = "Copied";
+      setTimeout(() => {
+        label.textContent = before;
+      }, DONE_MS);
+    });
+  }
+</script>
+
+<style>
+  .action {
+    position: absolute;
+    top: var(--space-4);
+    right: var(--space-4);
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius-full);
+    background-color: var(--c-primary);
+    color: var(--c-primary-text);
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-semibold);
+    line-height: var(--lh-sm);
+  }
+</style>

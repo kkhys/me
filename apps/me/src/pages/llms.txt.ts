@@ -32,7 +32,6 @@ ${sites.map(({ label, href, description }) => `- [${label}](${href}): ${descript
 - **GitHub**: ${me.github.url}
 - **YouTube**: ${me.youtube}
 - **Website**: ${BASE_URL}
-- **Support**: ${siteConfig.support}
 `;
 
 export const GET: APIRoute = () => new Response(getLlmsTxt());

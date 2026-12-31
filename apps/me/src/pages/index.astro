@@ -1,11 +1,129 @@
 ---
+import type { ImageMetadata } from "astro";
+import type { CollectionEntry } from "astro:content";
+import { Image } from "astro:assets";
 import Budoux from "@kkhys/ui/budoux.astro";
+import profileImage from "#/assets/images/profile.jpg";
+import ArrowRightIcon from "#/components/icons/arrow-right.svg";
+import RssIcon from "#/components/icons/rss.svg";
+import ThumbsUpIcon from "#/components/icons/thumbs-up.svg";
+import TrendingUpIcon from "#/components/icons/trending-up.svg";
+import ZennIcon from "#/components/icons/zenn.svg";
 import JsonLd from "#/components/seo/json-ld.astro";
 import SEO from "#/components/seo/seo.astro";
 import { defaultOgImage } from "#/config/constant";
 import { me } from "#/config/site";
+import { sites } from "#/config/sites";
+import { loadFashionSeries, loadWorks } from "#/features/art/lib/gallery";
+import { fashionPath, workPath } from "#/features/art/utils/routes";
+import { getPublicBlogEntries } from "#/features/blog/utils/entry";
+import BentoCopy from "#/features/home/components/bento-copy.astro";
+import BentoGithub from "#/features/home/components/bento-github.astro";
+import BentoGrid from "#/features/home/components/bento-grid.astro";
+import BentoHeading from "#/features/home/components/bento-heading.astro";
+import BentoLink from "#/features/home/components/bento-link.astro";
+import BentoMap from "#/features/home/components/bento-map.astro";
+import BentoMedia from "#/features/home/components/bento-media.astro";
+import BentoNotes from "#/features/home/components/bento-notes.astro";
+import BentoPlaylist from "#/features/home/components/bento-playlist.astro";
+import BentoPost from "#/features/home/components/bento-post.astro";
+import BentoRandom from "#/features/home/components/bento-random.astro";
+import BentoSlides from "#/features/home/components/bento-slides.astro";
+import BentoVideo from "#/features/home/components/bento-video.astro";
+import { coverPath, findByPath, layoutPosts, NEWEST_COUNT } from "#/features/home/utils/posts";
+import { formatDate, formatTime } from "#/features/notes/utils/date";
+import { buildEntries } from "#/features/photos/utils/entries";
 import BaseLayout from "#/layouts/base-layout.astro";
 import { websiteSchema } from "#/lib/json-ld";
+import { useFixtureData } from "#/features/art/config/content-path";
+import { featured, fixtureFeatured } from "#/features/home/config/featured";
+import { SLIDE_COUNT, type TileTint } from "#/features/home/config/tile";
+import { pick } from "#/features/home/utils/featured";
+import { excerpts, ownNotes } from "#/features/home/utils/notes";
+import { getMainNotes } from "#/features/notes/utils/note";
+import { hostOf } from "#/utils/host";
+
+const NOTE_COUNT = 8;
+
+const coverModules = import.meta.glob<{ default: ImageMetadata }>(
+  "../../me-content/blog/*/*.{jpg,jpeg,png,webp}",
+);
+
+const toPost = async ({ id, data, filePath, body }: CollectionEntry<"blog">, image?: string) => {
+  const loadCover = findByPath(coverModules, coverPath(filePath, body, image));
+  if (image && !loadCover) {
+    throw new Error(
+      `The home page shows "${image}" for the post "${id}", but the post has no such image.`,
+    );
+  }
+
+  return {
+    id,
+    title: data.title,
+    emoji: data.emoji,
+    publishedAt: data.publishedAt,
+    cover: loadCover ? (await loadCover()).default : undefined,
+  };
+};
+
+const blogEntries = await getPublicBlogEntries();
+const { feature, wide, thin } = layoutPosts(
+  await Promise.all(blogEntries.slice(0, NEWEST_COUNT).map((entry) => toPost(entry))),
+);
+
+const chosen = useFixtureData() ? fixtureFeatured : featured;
+
+const [leadSewing, ...moreSewing] = await Promise.all(
+  chosen.sewing.map(({ id, image }) =>
+    toPost(
+      pick(blogEntries, id, (entry) => entry.id, "post"),
+      image,
+    ),
+  ),
+);
+if (leadSewing && !leadSewing.cover) {
+  throw new Error(
+    `The home page shows the picture of "${leadSewing.id}", but the post embeds none.`,
+  );
+}
+
+const ownMainNotes = ownNotes(await getMainNotes());
+const notes = excerpts(ownMainNotes, NOTE_COUNT).map(({ note, text }) => ({
+  text,
+  date: `${formatDate(note.data.createdAt)} ${formatTime(note.data.createdAt)}`,
+}));
+
+const photos = buildEntries(
+  import.meta.glob<{ default: ImageMetadata }>("../../photos-content/photos/**/*.jpg", {
+    eager: true,
+  }),
+).slice(0, SLIDE_COUNT);
+
+const works = await loadWorks();
+const [leadWork, ...moreWorks] = chosen.art.map((slug) =>
+  pick(works, slug, (work) => work.slug, "work"),
+);
+
+const fashion = pick(
+  await loadFashionSeries(),
+  chosen.fashion.series,
+  (series) => series.slug,
+  "fashion series",
+);
+const sheet = pick(
+  fashion.images,
+  String(chosen.fashion.sheet),
+  ({ number }) => String(number),
+  `sheet of ${fashion.slug}`,
+);
+
+const siteTiles = {
+  Trends: { icon: TrendingUpIcon, tint: "orange" },
+  LGTM: { icon: ThumbsUpIcon, tint: "green" },
+} as const satisfies Record<
+  (typeof sites)[number]["label"],
+  { icon: typeof TrendingUpIcon; tint: TileTint }
+>;
 ---
 
 <BaseLayout showFooter={false}>
@@ -18,26 +136,129 @@ import { websiteSchema } from "#/lib/json-ld";
         <p>
           AIにコードを書かせて暮らしています。色々なものを作ることが好きです。プログラミングのことから手縫いの服づくりまで、日々のことや手に馴染む道具の話をブログに残しています。
         </p>
-        <p>
-          私のことは
-          <a href="/about" class="home-link">
-            自己紹介
-          </a>
-          に、書いた文章は
-          <a href="/blog" class="home-link">
-            ブログ
-          </a>
-          に置いています。
-        </p>
-        <p>
-          何かあれば
-          <a href={`mailto:${me.email}`} class="home-link">
-            {me.email}
-          </a>
-          までご連絡ください。
-        </p>
       </div>
     </Budoux>
+    <BentoGrid>
+      <BentoHeading>Now</BentoHeading>
+      <BentoMap />
+      {photos.length === SLIDE_COUNT && (
+        <BentoSlides
+          href="/photos"
+          slides={photos.map(({ src, date, number }) => ({ src, alt: `${date} / ${number}` }))}
+          label="Photos"
+          track="photos"
+        />
+      )}
+      <BentoNotes notes={notes} count={ownMainNotes.length} />
+      <BentoPlaylist href={me.playlist.url} title={me.playlist.title} />
+      <BentoLink href="/about" track="about" title="About" sub={me.name}>
+        <Image src={profileImage} alt="" width={80} height={80} slot="icon" />
+      </BentoLink>
+      <BentoGithub />
+
+      <BentoHeading>Writing</BentoHeading>
+      {wide.map((post) => (
+        <BentoPost size="2x4" post={post} />
+      ))}
+      {feature && <BentoPost size="4x4" post={feature} />}
+      {thin.map((post) => (
+        <BentoPost size="1x4" post={post} />
+      ))}
+      <BentoRandom ids={blogEntries.map(({ id }) => id)} />
+      <BentoLink
+        size="1x4"
+        href="/blog"
+        track="blog"
+        title="All posts"
+        sub={String(blogEntries.length)}
+      >
+        <ArrowRightIcon slot="icon" />
+      </BentoLink>
+
+      <BentoHeading>Works</BentoHeading>
+      {leadWork && (
+        <BentoMedia
+          size="4x4"
+          href={workPath(leadWork.slug)}
+          src={leadWork.src}
+          alt={leadWork.title}
+          label="Art"
+          track={`work:${leadWork.slug}`}
+        />
+      )}
+      <BentoMedia
+        size="4x2"
+        href={fashionPath(fashion.slug, sheet.number)}
+        src={sheet.src}
+        alt={fashion.title}
+        label="Fashion"
+        track={`fashion:${fashion.slug}`}
+        sheet
+      />
+      {moreWorks.map((work) => (
+        <BentoMedia
+          size="2x2"
+          href={workPath(work.slug)}
+          src={work.src}
+          alt={work.title}
+          track={`work:${work.slug}`}
+        />
+      ))}
+      {moreSewing.slice(0, 1).map((post) => (
+        <BentoPost size="2x4" post={post} />
+      ))}
+      {leadSewing?.cover && (
+        <BentoMedia
+          size="4x4"
+          href={`/blog/posts/${leadSewing.id}`}
+          src={leadSewing.cover}
+          alt={leadSewing.title}
+          label="Sewing"
+          track={`post:${leadSewing.id}`}
+        />
+      )}
+      {moreSewing.slice(1).map((post) => (
+        <BentoPost size="2x4" post={post} />
+      ))}
+
+      <BentoHeading>Elsewhere</BentoHeading>
+      <BentoVideo />
+      <BentoLink
+        href={me.zenn.url}
+        external
+        tint="blue"
+        track="zenn"
+        title="Zenn"
+        sub={hostOf(me.zenn.url)}
+      >
+        <ZennIcon slot="icon" />
+      </BentoLink>
+      {sites.map(({ label, href }) => {
+        const { icon: Icon, tint } = siteTiles[label];
+        return (
+          <BentoLink
+            href={href}
+            external
+            tint={tint}
+            track={label.toLowerCase()}
+            title={label}
+            sub={hostOf(href)}
+          >
+            <Icon slot="icon" />
+          </BentoLink>
+        );
+      })}
+      <BentoCopy />
+      <BentoLink
+        href="/rss.xml"
+        track="rss"
+        title="RSS"
+        sub="Blog feed"
+        data-astro-prefetch="false"
+      >
+        <RssIcon slot="icon" />
+      </BentoLink>
+    </BentoGrid>
   </div>
 </BaseLayout>
 
@@ -52,24 +273,5 @@ import { websiteSchema } from "#/lib/json-ld";
 
   .home-body > :global(*) {
     margin-block: 0;
-  }
-
-  .home-body > :global(* + *) {
-    margin-top: 1.25rem;
-  }
-
-  .home-link {
-    color: var(--c-prose-text);
-    text-decoration: underline 1px;
-    text-underline-offset: 4px;
-    text-decoration-color: oklch(from var(--c-sub) l c h / 50%);
-  }
-
-  .home-link:visited {
-    color: var(--c-prose-text);
-  }
-
-  .home-link:hover {
-    text-decoration-color: var(--c-prose-text);
   }
 </style>

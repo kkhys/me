@@ -1,0 +1,15 @@
+<h2 class="bento-heading palt">
+  <slot />
+</h2>
+
+<style>
+  .bento-heading {
+    grid-column: 1 / -1;
+    align-self: end;
+    margin: 0 0 calc(var(--heading-gap) - var(--gap));
+    padding-inline: var(--space-2);
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-medium);
+    line-height: var(--lh-sm);
+  }
+</style>

@@ -52,3 +52,110 @@ const fetchLastUpdatedTime = async (filePath: string): Promise<LastUpdatedTimeDa
 
 export const getLastUpdatedTimeByFile = (filePath: string): Promise<LastUpdatedTimeData> =>
   cache(filePath, () => fetchLastUpdatedTime(filePath));
+
+// GitHub's names for how busy a day was, from nothing to the busiest quarter.
+const LEVELS = [
+  "NONE",
+  "FIRST_QUARTILE",
+  "SECOND_QUARTILE",
+  "THIRD_QUARTILE",
+  "FOURTH_QUARTILE",
+] as const;
+
+/** A day's place in `LEVELS`: 0 (nothing) to 4. */
+export type ContributionLevel = 0 | 1 | 2 | 3 | 4;
+
+const contributionsSchema = z.object({
+  data: z.object({
+    user: z.object({
+      contributionsCollection: z.object({
+        contributionCalendar: z.object({
+          totalContributions: z.number(),
+          weeks: z.array(
+            z.object({
+              contributionDays: z.array(
+                z.object({
+                  contributionLevel: z.enum(LEVELS),
+                }),
+              ),
+            }),
+          ),
+        }),
+      }),
+    }),
+  }),
+});
+
+const CONTRIBUTIONS_QUERY = `query ($login: String!) {
+  user(login: $login) {
+    contributionsCollection {
+      contributionCalendar {
+        totalContributions
+        weeks {
+          contributionDays {
+            contributionLevel
+          }
+        }
+      }
+    }
+  }
+}`;
+
+export interface Contributions {
+  /** How many there were in the year. */
+  total: number;
+  /** A week (Sunday first) per entry, oldest first; the last week ends today. */
+  weeks: ContributionLevel[][];
+}
+
+const contributionsCache = createCache<Contributions | undefined>();
+
+const fetchContributions = async (login: string): Promise<Contributions | undefined> => {
+  if (!GITHUB_ACCESS_TOKEN) {
+    return undefined;
+  }
+
+  try {
+    const response = await fetch("https://api.github.com/graphql", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${GITHUB_ACCESS_TOKEN}` },
+      body: JSON.stringify({ query: CONTRIBUTIONS_QUERY, variables: { login } }),
+      // Without it a silent GitHub holds the build for minutes, for one tile.
+      signal: AbortSignal.timeout(10_000),
+    });
+
+    if (!response.ok) {
+      console.warn(`Failed to fetch contributions of ${login}: ${response.status}`);
+      return undefined;
+    }
+
+    const parsed = contributionsSchema.safeParse(await response.json());
+
+    if (!parsed.success) {
+      console.warn(`No contribution data found for ${login}`);
+      return undefined;
+    }
+
+    const { totalContributions, weeks } =
+      parsed.data.data.user.contributionsCollection.contributionCalendar;
+
+    return {
+      total: totalContributions,
+      weeks: weeks.map(({ contributionDays }) =>
+        contributionDays.map(
+          ({ contributionLevel }) => LEVELS.indexOf(contributionLevel) as ContributionLevel,
+        ),
+      ),
+    };
+  } catch (error) {
+    console.warn(`Failed to fetch contributions of ${login}:`, error);
+    return undefined;
+  }
+};
+
+/**
+ * The past year of a user's contribution calendar. Undefined without a token
+ * or when GitHub cannot be reached, so the caller leaves the graph out.
+ */
+export const getContributions = (login: string): Promise<Contributions | undefined> =>
+  contributionsCache(login, () => fetchContributions(login));

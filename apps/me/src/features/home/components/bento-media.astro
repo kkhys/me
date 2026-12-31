@@ -1,0 +1,55 @@
+---
+import type { ImageMetadata } from "astro";
+import BlurImage from "@kkhys/ui/blur-image.astro";
+import BentoLabel from "#/features/home/components/bento-label.astro";
+import BentoTile from "#/features/home/components/bento-tile.astro";
+import { IMAGE_TILES } from "#/features/home/config/tile";
+import { coverSources } from "#/features/home/utils/image";
+
+interface Props {
+  size: "2x2" | "4x2" | "4x4";
+  href: string;
+  src: ImageMetadata;
+  alt: string;
+  label?: string | undefined;
+  track?: string | undefined;
+  /** For a drawing on paper: shown smaller than the tile, on a paper ground, clear of the label. */
+  sheet?: boolean | undefined;
+}
+
+const { size, href, src, alt, label, track, sheet = false } = Astro.props;
+const box = IMAGE_TILES[size];
+---
+
+<BentoTile size={size} href={href} track={track}>
+  <span class:list={["media", sheet && "media--sheet"]}>
+    <BlurImage src={src} alt={alt} {...coverSources(src, box)} aspectRatio={String(box.ratio)} />
+    {label && <BentoLabel>{label}</BentoLabel>}
+  </span>
+</BentoTile>
+
+<style>
+  .media {
+    position: absolute;
+    inset: 0;
+    overflow: clip;
+  }
+
+  .media :global(img) {
+    transition: scale 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .media--sheet {
+    background-color: var(--c-paper);
+  }
+
+  .media--sheet :global(.blur-image) {
+    transform-origin: top;
+    translate: 0 var(--space-3);
+    scale: 0.86;
+  }
+
+  :global(a.tile:hover) .media :global(img) {
+    scale: 1.04;
+  }
+</style>

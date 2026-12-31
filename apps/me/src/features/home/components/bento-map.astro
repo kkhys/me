@@ -1,0 +1,131 @@
+---
+import { getImage } from "astro:assets";
+import mapDark from "#/assets/images/map-dark.png";
+import mapLight from "#/assets/images/map-light.png";
+import BentoTile from "#/features/home/components/bento-tile.astro";
+import BentoWeather from "#/features/home/components/bento-weather.astro";
+
+const WIDTH = 640;
+
+const [light, dark] = await Promise.all(
+  [mapLight, mapDark].map((src) => getImage({ src, width: WIDTH })),
+);
+---
+
+<BentoTile size="2x2">
+  <span class="map">
+    <picture>
+      <source srcset={dark?.src} media="(prefers-color-scheme: dark)" />
+      <img src={light?.src} alt="" width={WIDTH} height={WIDTH} loading="lazy" decoding="async" />
+    </picture>
+    <span class="marker">
+      <span class="ping"></span>
+      <span class="dot"></span>
+    </span>
+    <BentoWeather />
+    <span class="clock">
+      <span class="city">Tokyo</span>
+      <time class="digits" data-tokyo-time>
+        --:--
+      </time>
+    </span>
+  </span>
+</BentoTile>
+
+<script>
+  import { formatTokyoTime, msUntilNextMinute } from "#/features/home/utils/tokyo";
+
+  const time = document.querySelector("[data-tokyo-time]");
+
+  if (time) {
+    const tick = () => {
+      const now = Date.now();
+      time.textContent = formatTokyoTime(new Date(now));
+      setTimeout(tick, msUntilNextMinute(now));
+    };
+
+    tick();
+  }
+</script>
+
+<style>
+  /* Off screen, the tile's pictures and loops are not rendered. */
+  .map {
+    position: absolute;
+    inset: 0;
+    content-visibility: auto;
+  }
+
+  .map img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .clock {
+    position: absolute;
+    inset: auto 0 0;
+    display: flex;
+    flex-direction: column;
+    padding: var(--space-8) var(--space-3) var(--space-2);
+    background: linear-gradient(transparent, var(--c-bg) 70%);
+  }
+
+  .city {
+    color: var(--c-sub);
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
+  }
+
+  .digits {
+    font-size: var(--fs-xl);
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--fw-medium);
+    line-height: var(--lh-xs);
+  }
+
+  .marker {
+    position: absolute;
+    top: 45%;
+    left: 50%;
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    translate: -50% -50%;
+  }
+
+  .ping {
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius-full);
+    background-color: var(--c-link);
+    opacity: 0.6;
+    animation: bento-map-ping 1.6s cubic-bezier(0, 0, 0.2, 1) infinite;
+  }
+
+  .dot {
+    position: relative;
+    width: 1.25rem;
+    height: 1.25rem;
+    border: 3px solid var(--c-bg);
+    border-radius: var(--radius-full);
+    background-color: var(--c-link);
+    box-shadow: var(--shadow-sm);
+  }
+
+  @keyframes bento-map-ping {
+    75%,
+    100% {
+      opacity: 0;
+      scale: 2;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ping {
+      opacity: 0.2;
+      animation: none;
+    }
+  }
+</style>

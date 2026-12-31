@@ -50,6 +50,8 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
           at("apps/me/src/features/notes/components/note-header.astro", 52),
           at("apps/trends/src/components/source-toc.astro", 157),
         ],
+        deviation:
+          "me のトップページのタイルは、ページを開いたときに 0.5s の @keyframes で順に現れる。状態の変化ではなく登場の演出で、transition では書けない(apps/me/src/features/home/components/bento-tile.astro:82)。pointer を乗せたタイルの icon と cover は 0.32s、行き過ぎて戻る easing で動き、画像だけのタイルの写真は 0.6s かけて拡大する(apps/me/src/features/home/components/bento-icon.astro:35)。",
       },
       {
         rule: "blur-up の解除は例外なく filter 250ms ease-in-out",
@@ -98,6 +100,8 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
           at("apps/me/src/features/notes/components/search-dialog.astro", 53),
           at("apps/trends/src/pages/archive.astro", 72),
         ],
+        deviation:
+          "me のトップページのタイルのうち地色を持つものは、hover で同じ色相を濃くする。無彩色の --c-surface を重ねると地色が濁るため(apps/me/src/features/home/components/bento-tile.astro:135)。",
       },
       {
         rule: "popover / dialog の開閉は入り口と出口の両端を必ず対で宣言する",
@@ -120,6 +124,8 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         detail: "1s linear infinite。装飾目的の無限アニメーションは持たない。",
         values: ["animation: spin 1s linear infinite"],
         evidence: [at("packages/ui/src/spinner.astro", 35)],
+        deviation:
+          "me のトップページは、動き続けるタイルを持つ。地図の現在地の印と天気の絵、写真が入れ替わる Photos、流れ続ける Notes、Playlist の level meter。どれも prefers-reduced-motion では止まる(apps/me/src/features/home/components/bento-map.astro:104)。",
       },
       {
         rule: "スクロール駆動アニメーションは端フェードのマスクにだけ使う",
@@ -160,11 +166,11 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
       },
       {
         rule: "本文リンクは色付き + text-underline-offset。下線の太さは 1px",
-        detail: "prose は --c-link、トップページは本文色のまま下線色だけ --c-sub の 50% に落とす。",
+        detail: "prose は --c-link。",
         values: ["text-decoration-thickness: 1px", "text-underline-offset: 4px"],
         evidence: [
           at("apps/me/src/styles/prose.css", 103),
-          at("apps/me/src/pages/index.astro", 61),
+          at("apps/trends/src/pages/about.astro", 190),
         ],
       },
       {
@@ -176,18 +182,14 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
           at("apps/trends/src/components/item-row.astro", 38),
         ],
         deviation:
-          "自分のサイトどうし(kkhys.me と *.kkhys.me)のリンクは rel=noopener。noreferrer だと referrer が空になり、着地側の Umami に流入元が残らない(packages/ui/src/site-footer.astro:28、apps/me/src/features/pages/components/site-list.astro:24、apps/trends/src/pages/about.astro:78)。",
+          "自分のサイトどうし(kkhys.me と *.kkhys.me)のリンクは rel=noopener。noreferrer だと referrer が空になり、着地側の Umami に流入元が残らない(packages/ui/src/site-footer.astro:28、apps/me/src/features/pages/components/site-list.astro:23、apps/trends/src/pages/about.astro:78)。",
       },
       {
         rule: "visited 色を変えるのは prose 本文だけ",
         detail:
           "--c-link-visited の利用箇所は prose.css のみ。それ以外は visited でも色を据え置く。",
         values: ["--c-link-visited"],
-        evidence: [
-          at("packages/styles/tokens.css", 55),
-          at("apps/me/src/styles/prose.css", 114),
-          at("apps/me/src/pages/index.astro", 68),
-        ],
+        evidence: [at("packages/styles/tokens.css", 55), at("apps/me/src/styles/prose.css", 114)],
       },
       {
         rule: "外部リンクは末尾に move-up-right アイコンをインラインで添える",
@@ -718,7 +720,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         values: ["oklch(var(--uchu-yang-raw) / 10%)"],
         evidence: [
           at("packages/styles/tokens.css", 46),
-          at("apps/me/src/styles/global.css", 34),
+          at("apps/me/src/styles/global.css", 41),
           at("apps/me/src/styles/prose.css", 235),
         ],
       },

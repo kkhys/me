@@ -1,0 +1,38 @@
+---
+import ShuffleIcon from "#/components/icons/shuffle.svg";
+import BentoLink from "#/features/home/components/bento-link.astro";
+
+interface Props {
+  /** Ids of the posts to draw from. */
+  ids: string[];
+}
+
+const { ids } = Astro.props;
+---
+
+<BentoLink
+  size="1x4"
+  href="/blog"
+  track="random"
+  title="Random post"
+  sub={`1 of ${ids.length}`}
+  data-random-post=""
+>
+  <ShuffleIcon slot="icon" />
+</BentoLink>
+<script type="application/json" id="random-posts" set:html={JSON.stringify(ids)} />
+
+<script>
+  const link = document.querySelector<HTMLAnchorElement>("a[data-random-post]");
+  const ids: unknown = JSON.parse(document.querySelector("#random-posts")?.textContent ?? "[]");
+
+  if (link && Array.isArray(ids) && ids.length > 0) {
+    const draw = () => {
+      link.href = `/blog/posts/${ids[Math.floor(Math.random() * ids.length)]}`;
+    };
+
+    // A real href, so opening in a new tab works too. pageshow also fires on a
+    // return from the back/forward cache, so the next press is another post.
+    window.addEventListener("pageshow", draw);
+  }
+</script>
