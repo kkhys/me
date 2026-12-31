@@ -28,7 +28,7 @@ describe("getOnNewConnection", () => {
     vi.mocked(get).mockReset();
   });
 
-  it("asks without an agent, so no connection is kept for the next call, and with a deadline", async () => {
+  it("asks without an agent, so no connection is kept for the next call", async () => {
     const { answer } = stubGet();
     const pending = getOnNewConnection("https://example.com/feed", 5000);
     answer(200).end("<feed>ok</feed>");
@@ -36,9 +36,21 @@ describe("getOnNewConnection", () => {
     expect(await pending).toEqual({ status: 200, body: "<feed>ok</feed>" });
     expect(get).toHaveBeenCalledExactlyOnceWith(
       "https://example.com/feed",
-      { agent: false, signal: expect.any(AbortSignal) },
+      expect.objectContaining({ agent: false }),
       expect.any(Function),
     );
+  });
+
+  it("gives the whole request the time it was told, and no more", () => {
+    const timeout = vi.spyOn(AbortSignal, "timeout");
+    stubGet();
+    void getOnNewConnection("https://example.com/feed", 5000);
+
+    expect(timeout).toHaveBeenCalledExactlyOnceWith(5000);
+    expect(vi.mocked(get).mock.calls[0]?.[1]).toMatchObject({
+      signal: timeout.mock.results[0]?.value,
+    });
+    timeout.mockRestore();
   });
 
   it("puts a body that arrives in pieces back together", async () => {
