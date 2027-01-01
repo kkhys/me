@@ -20,7 +20,7 @@ const items = headings.filter(({ depth }) => depth === 2 || depth === 3);
         </span>
       ))}
     </div>
-    <div class="toc-panel scroller-thin">
+    <div class="toc-panel scroller-thin glass glass--dense">
       <ul class="toc-list">
         {items.map(({ depth, slug, text }) => (
           <li class:list={["toc-item", `toc-item--depth-${depth}`]}>
@@ -108,12 +108,7 @@ const items = headings.filter(({ depth }) => depth === 2 || depth === 3);
       padding: 8px;
       overflow-y: auto;
       overscroll-behavior: contain;
-      background: var(--c-bg);
       border-radius: 14px;
-      box-shadow:
-        0 0 0 1px var(--c-border),
-        0 14px 28px -6px oklch(var(--uchu-yin-raw) / 20%),
-        0 2px 4px -1px oklch(var(--uchu-yin-raw) / 12%);
       opacity: 0;
       pointer-events: none;
       translate: 12px 0;
