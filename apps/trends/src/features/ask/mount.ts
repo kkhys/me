@@ -32,10 +32,11 @@ const requireElement = <T extends Element>(
   return element;
 };
 
-const fetchJson = async <T>(url: string): Promise<T> => {
+const fetchJson = async (url: string): Promise<unknown> => {
   const response = await fetch(url);
   if (!response.ok) throw new Error(`ask-dialog: ${url} answered ${response.status}`);
-  return (await response.json()) as T;
+  const body: unknown = await response.json();
+  return body;
 };
 
 // Techmeme rows are titled with the whole headline; keep the list a line.
@@ -49,7 +50,9 @@ export const mountAskDialog = (
   availability: Exclude<LanguageModelAvailability, "unavailable">,
 ): void => {
   const { date, firstDate } = dialog.dataset;
-  if (!date || !firstDate) throw new Error("ask-dialog: missing data-date / data-first-date");
+  if (date === undefined || date === "" || firstDate === undefined || firstDate === "") {
+    throw new Error("ask-dialog: missing data-date / data-first-date");
+  }
 
   const setup = requireElement(dialog, ".ask-setup", HTMLElement);
   const download = requireElement(dialog, ".ask-download", HTMLButtonElement);
@@ -141,7 +144,7 @@ export const mountAskDialog = (
   };
 
   const renderTurn = (question: string) => {
-    const node = template.content.cloneNode(true) as DocumentFragment;
+    const node = document.importNode(template.content, true);
     requireElement(node, ".ask-q", HTMLElement).textContent = question;
     const answer = requireElement(node, ".ask-a", HTMLElement);
     const refs = requireElement(node, ".ask-refs", HTMLElement);
@@ -296,7 +299,7 @@ export const mountAskDialog = (
   dialog.addEventListener("click", (event) => {
     const button = event.target instanceof Element ? event.target.closest(".ask-suggestion") : null;
     if (!button || inFlight) return;
-    input.value = button.textContent?.trim() ?? "";
+    input.value = button.textContent.trim();
     form.requestSubmit();
   });
 

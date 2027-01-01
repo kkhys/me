@@ -49,7 +49,7 @@ const createFake = (config: FakeConfig = {}) => {
           ? undefined
           : config.contextUsage + session.prompts.reduce((n, p) => n + estimateTokens(p), 0);
       },
-      ...(config.measure
+      ...(config.measure === true
         ? { measureContextUsage: (input: string) => Promise.resolve(estimateTokens(input)) }
         : {}),
       promptStreaming(input, options) {
@@ -59,7 +59,7 @@ const createFake = (config: FakeConfig = {}) => {
         }
         return new ReadableStream<string>({
           start(controller) {
-            if (options?.signal?.aborted) {
+            if (options?.signal?.aborted === true) {
               controller.error(new DOMException("aborted", "AbortError"));
               return;
             }
@@ -154,8 +154,7 @@ const refusingOnce = (languageModel: LanguageModelStatic) => {
     ...languageModel,
     create(options) {
       attempts += 1;
-      const attempt = attempts === 1 ? refused : languageModel.create;
-      return attempt(options);
+      return attempts === 1 ? refused() : languageModel.create(options);
     },
   };
   return { languageModel: once, attempts: () => attempts };
@@ -163,7 +162,12 @@ const refusingOnce = (languageModel: LanguageModelStatic) => {
 
 const collect = () => {
   const chunks: string[] = [];
-  return { chunks, onChunk: (chunk: string) => chunks.push(chunk) };
+  return {
+    chunks,
+    onChunk: (chunk: string) => {
+      chunks.push(chunk);
+    },
+  };
 };
 
 describe("createAskClient", () => {
@@ -174,7 +178,9 @@ describe("createAskClient", () => {
       languageModel: fake.languageModel,
       retriever,
       dates,
-      onDownloadProgress: (loaded) => seen.push(loaded),
+      onDownloadProgress: (loaded) => {
+        seen.push(loaded);
+      },
     });
 
     await client.prepare();

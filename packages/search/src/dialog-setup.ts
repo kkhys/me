@@ -190,7 +190,7 @@ export const setupSearchDialog = (
   const focusableItems = () => [
     input,
     ...list.querySelectorAll<HTMLAnchorElement>(".search-result"),
-    ...(more.hidden ? [] : [more]),
+    ...(more.hidden === false ? [more] : []),
   ];
 
   const onOpened = () => {
@@ -317,7 +317,9 @@ export const setupSearchDialog = (
       event.target instanceof Element
         ? event.target.closest<HTMLAnchorElement>("a.search-result")
         : null;
-    if (row?.hash && withoutHash(row.href) === withoutHash(location.href)) dialog.close();
+    if (row && row.hash !== "" && withoutHash(row.href) === withoutHash(location.href)) {
+      dialog.close();
+    }
   });
 
   return { input, runSearch, openDialog };

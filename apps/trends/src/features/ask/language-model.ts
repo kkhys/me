@@ -9,17 +9,15 @@ export const LANGUAGE_MODEL_EXPECTATIONS: LanguageModelExpectations = {
   expectedOutputs: [{ type: "text", languages: ["ja"] }],
 };
 
+const isLanguageModel = (candidate: unknown): candidate is LanguageModelStatic =>
+  (typeof candidate === "function" || typeof candidate === "object") &&
+  candidate !== null &&
+  typeof Reflect.get(candidate, "availability") === "function" &&
+  typeof Reflect.get(candidate, "create") === "function";
+
 /* Reads the Prompt API off the global scope without an ambient declaration,
    so every caller goes through this one feature check. */
 export const getLanguageModel = (scope: object = globalThis): LanguageModelStatic | undefined => {
   const candidate: unknown = Reflect.get(scope, "LanguageModel");
-  if (
-    (typeof candidate === "function" || typeof candidate === "object") &&
-    candidate !== null &&
-    typeof Reflect.get(candidate, "availability") === "function" &&
-    typeof Reflect.get(candidate, "create") === "function"
-  ) {
-    return candidate as LanguageModelStatic;
-  }
-  return undefined;
+  return isLanguageModel(candidate) ? candidate : undefined;
 };

@@ -6,7 +6,7 @@ import type {
 } from "@kkhys/search/types";
 import { describe, expect, it, vi } from "vite-plus/test";
 
-import { createRetriever, type RetrieverDeps } from "#/features/ask/retrieval";
+import { createRetriever } from "#/features/ask/retrieval";
 import type { AskDay, AskDigest, AskItem, AskMonth } from "#/features/ask/types";
 import { shiftDate } from "#/features/ask/utils/scope";
 
@@ -102,7 +102,7 @@ const harness = (
   const retriever = createRetriever({
     date,
     firstDate: FIRST,
-    fetchJson: fetchJson as RetrieverDeps["fetchJson"],
+    fetchJson,
     loadPagefind,
   });
   return { retriever, fetchJson, search, loadPagefind };
@@ -151,10 +151,32 @@ describe("createRetriever: この日", () => {
 
     expect(fetchJson).toHaveBeenCalledTimes(2);
   });
+
+  it("refuses a day JSON of another shape and fetches it again", async () => {
+    const files: Record<string, unknown> = { "/ask/2026-10-24.json": { date: DATE } };
+    const { retriever, fetchJson } = harness(files);
+
+    await expect(retriever.retrieve("Rust", "day")).rejects.toThrow(
+      "/ask/2026-10-24.json has an unexpected shape",
+    );
+    files["/ask/2026-10-24.json"] = today;
+    const material = await retriever.retrieve("Rust", "day");
+
+    expect(material.blocks).toHaveLength(2);
+    expect(fetchJson).toHaveBeenCalledTimes(2);
+  });
 });
 
 describe("createRetriever: 7 / 30 日間 without a topic", () => {
   const files = { "/ask/months/2026-10.json": month("2026-10", DATE, 10, 50) };
+
+  it("refuses a month JSON of another shape", async () => {
+    const { retriever } = harness({ "/ask/months/2026-10.json": { month: "2026-10" } });
+
+    await expect(retriever.retrieve("この 7 日間のまとめ", "week")).rejects.toThrow(
+      "/ask/months/2026-10.json has an unexpected shape",
+    );
+  });
 
   it("summarises from the days of the range, newest packing first, with the top highlights", async () => {
     const { retriever, fetchJson } = harness(files);

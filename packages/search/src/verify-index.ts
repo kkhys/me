@@ -1,9 +1,25 @@
 import { readdir, readFile } from "node:fs/promises";
-import type { AstroIntegration } from "astro";
+import type { AstroIntegration, AstroIntegrationLogger } from "astro";
 
 export interface PagefindEntry {
   languages: Record<string, { page_count: number }>;
 }
+
+const isPagefindEntry = (entry: unknown): entry is PagefindEntry => {
+  if (typeof entry !== "object" || entry === null || !("languages" in entry)) return false;
+  const { languages } = entry;
+  return (
+    typeof languages === "object" &&
+    languages !== null &&
+    Object.values(languages).every(
+      (language: unknown) =>
+        typeof language === "object" &&
+        language !== null &&
+        "page_count" in language &&
+        typeof language.page_count === "number",
+    )
+  );
+};
 
 export const countIndexedPages = (entry: PagefindEntry): number =>
   Object.values(entry.languages).reduce((sum, language) => sum + language.page_count, 0);
@@ -37,31 +53,43 @@ export interface VerifyIndexOptions {
   countPages: (dir: URL) => Promise<number>;
 }
 
+// What the hook reads of Astro's `astro:build:done` options. Declared this
+// narrowly so a test can call the hook with a logger of its own: Astro
+// exports the logger class as a type only.
+interface BuildDoneOptions {
+  dir: URL;
+  logger: Pick<AstroIntegrationLogger, "info">;
+}
+
 // astro-pagefind logs an indexing failure and returns, so `astro build` still
 // exits 0 and a `dist` with no `/pagefind/` would deploy. Registered after it
 // in `integrations`, this hook turns that into a failed build. The bundle path
 // is fixed by astro-pagefind (`<outDir>/pagefind`).
-export const verifyPagefindIndex = ({
-  noun,
-  countPages,
-}: VerifyIndexOptions): AstroIntegration => ({
-  name: "verify-pagefind-index",
-  hooks: {
-    "astro:build:done": async ({ dir, logger }) => {
-      const entryUrl = new URL("./pagefind/pagefind-entry.json", dir);
-      let raw: string;
-      try {
-        raw = await readFile(entryUrl, "utf8");
-      } catch (error) {
-        throw new Error(
-          `Pagefind index check: ${entryUrl.pathname} is missing; did astro-pagefind fail?`,
-          { cause: error },
-        );
-      }
-      const indexed = countIndexedPages(JSON.parse(raw) as PagefindEntry);
-      const pages = await countPages(dir);
-      assertIndexCoversPages({ indexed, pages, noun });
-      logger.info(`Pagefind index covers all ${pages} ${noun}`);
+export const verifyPagefindIndex = ({ noun, countPages }: VerifyIndexOptions) =>
+  ({
+    name: "verify-pagefind-index",
+    hooks: {
+      "astro:build:done": async ({ dir, logger }: BuildDoneOptions) => {
+        const entryUrl = new URL("./pagefind/pagefind-entry.json", dir);
+        let raw: string;
+        try {
+          raw = await readFile(entryUrl, "utf8");
+        } catch (error) {
+          throw new Error(
+            `Pagefind index check: ${entryUrl.pathname} is missing; did astro-pagefind fail?`,
+            { cause: error },
+          );
+        }
+        const entry: unknown = JSON.parse(raw);
+        if (!isPagefindEntry(entry)) {
+          throw new Error(
+            `Pagefind index check: ${entryUrl.pathname} is not a Pagefind entry file`,
+          );
+        }
+        const indexed = countIndexedPages(entry);
+        const pages = await countPages(dir);
+        assertIndexCoversPages({ indexed, pages, noun });
+        logger.info(`Pagefind index covers all ${pages} ${noun}`);
+      },
     },
-  },
-});
+  }) satisfies AstroIntegration;
