@@ -212,7 +212,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         evidence: [
           at("packages/styles/base.css", 47),
           at("packages/styles/base.css", 76),
-          at("apps/me/src/layouts/blog-layout.astro", 129),
+          at("apps/me/src/layouts/blog-layout.astro", 136),
           at("apps/trends/src/components/item-row.astro", 37),
         ],
       },
@@ -320,7 +320,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         rule: "右サイドバー(目次)は 1280px 以上でのみ fixed で出す",
         values: ["position: fixed", "top: 13rem", "right: 2rem"],
         evidence: [
-          at("apps/me/src/layouts/blog-layout.astro", 201),
+          at("apps/me/src/layouts/blog-layout.astro", 208),
           at("apps/trends/src/components/digest-view.astro", 88),
           at("apps/me/src/features/blog/components/ui/toc.astro", 41),
         ],
@@ -331,7 +331,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
           "margin / padding / gap でトークンと一致する値は var(--space-*) で書く。0.125rem や 2.5rem のようにトークンのない値だけ生 rem。",
         values: ["--space-1: 0.25rem", "--space-3: 0.75rem", "--space-8: 2rem", "--space-12: 3rem"],
         evidence: [
-          at("apps/me/src/layouts/blog-layout.astro", 344),
+          at("apps/me/src/layouts/blog-layout.astro", 351),
           at("apps/me/src/features/notes/components/thread-post.astro", 265),
         ],
       },
@@ -502,7 +502,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         evidence: [
           at("apps/me/src/components/ui/site-nav.astro", 139),
           at("apps/me/src/features/blog/components/ui/pagination.astro", 202),
-          at("apps/me/src/layouts/blog-layout.astro", 273),
+          at("apps/me/src/layouts/blog-layout.astro", 280),
         ],
       },
       {
