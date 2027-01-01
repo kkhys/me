@@ -31,7 +31,6 @@ export const navItems = [
   },
 ] as const satisfies NavItem[];
 
-// Only the pages that exist in English.
 const englishNavItems = [
   {
     label: "About",
@@ -44,8 +43,7 @@ export const navItemsByLocale = {
   en: englishNavItems,
 } as const satisfies Record<Locale, readonly NavItem[]>;
 
-// Where the site name leads. English has no home page of its own.
-export const homePaths = {
+export const siteNameHrefs = {
   ja: "/",
   en: "/en/about",
 } as const satisfies Record<Locale, string>;

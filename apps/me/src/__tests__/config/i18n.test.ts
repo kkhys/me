@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { languageNames, locales, localizePath, ogLocales, t, toLocale } from "#/config/i18n";
+import { nativeLanguageNames, locales, localizePath, ogLocales, t, toLocale } from "#/config/i18n";
 import { resolveDescription, resolveTitle, siteConfig } from "#/config/site";
 
 describe("toLocale", () => {
@@ -42,7 +42,7 @@ describe("ui strings", () => {
   it("has a non-empty string for every key in every language", () => {
     for (const locale of locales) {
       expect(Object.values(t(locale)).every((value) => value.length > 0)).toBe(true);
-      expect(languageNames[locale].length).toBeGreaterThan(0);
+      expect(nativeLanguageNames[locale].length).toBeGreaterThan(0);
       expect(ogLocales[locale]).toMatch(/^[a-z]{2}_[A-Z]{2}$/u);
     }
   });

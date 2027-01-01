@@ -125,10 +125,10 @@ A deployed build serves its raster images (avif / jpg / png / webp under `_astro
 
 ## English
 
-The site is Japanese with English pages under `/en` (`i18n` in `astro.config.ts`; Japanese addresses carry no prefix). An English page is not a second file: `featureRoutes` injects `/en/<path>` with the Japanese page's own file as the entrypoint, and the page picks its content by `Astro.currentLocale` (`toLocale`, `src/config/i18n.ts`). That file also holds the UI strings (`t(locale)`), `localizePath`, and the `og:locale` values. So far `/en/about` alone exists, its text in `src/content/pages/en/about.mdx`.
+The site is Japanese with English pages under `/en` (`i18n` in `astro.config.ts`; Japanese addresses carry no prefix). An English page is not a second file: `featureRoutes` injects `/en/<path>` for every entry of `bilingualPages` (`astro.config.ts`) with the Japanese page's own file as the entrypoint, and the page picks its content by `Astro.currentLocale` (`toLocale`, `src/config/i18n.ts`). That file also holds the UI strings (`t(locale)`), `localizePath`, and the `og:locale` values. So far `/en/about` alone exists, its text in `src/content/pages/en/about.mdx`.
 
 - A page that exists in both languages passes `translated` to `base-layout.astro`, which then emits the `hreflang` alternates and hands the footer the link to the other language. `@astrojs/sitemap`'s `i18n` option pairs the same pages in the sitemap.
-- The English chrome lists only the pages that exist in English (`navItemsByLocale`, `homePaths` in `src/config/navigation.ts`) and has no search: Pagefind keeps one index per `<html lang>`, and no English page is indexed yet.
+- The English chrome lists only the pages that exist in English (`navItemsByLocale`, `siteNameHrefs` in `src/config/navigation.ts`) and has no search: Pagefind keeps one index per `<html lang>`, and no English page is indexed yet.
 - All of it is behind the `english` flag, so a build has no `/en` page and no link to one: `featureRoutes` injects the routes and `base-layout.astro` emits the alternates only while it is on.
 
 ## How to Work

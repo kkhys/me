@@ -20,9 +20,7 @@ export const localizePath = (pathname: string, locale: Locale): string => {
   return base === "/" ? "/en" : `/en${base}`;
 };
 
-// Each language is named in itself: the link to it is read by someone who may
-// not read the language of the page it sits on.
-export const languageNames = {
+export const nativeLanguageNames = {
   ja: "日本語",
   en: "English",
 } as const satisfies Record<Locale, string>;

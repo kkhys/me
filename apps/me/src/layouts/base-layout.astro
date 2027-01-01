@@ -28,7 +28,6 @@ const { class: className, showFooter = true, searchLabel, translated = false } =
 
 const locale = toLocale(Astro.currentLocale);
 const pathname = normalizePathname(Astro.url.pathname);
-// Until the English pages are released, no page points at one.
 const alternates =
   translated && getFeatures(import.meta.env.DEV).english
     ? locales.map((alternate) => ({

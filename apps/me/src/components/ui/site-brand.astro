@@ -1,11 +1,11 @@
 ---
 import { toLocale } from "#/config/i18n";
-import { homePaths } from "#/config/navigation";
+import { siteNameHrefs } from "#/config/navigation";
 import { siteConfig } from "#/config/site";
 ---
 
 <div class="site-brand">
-  <a href={homePaths[toLocale(Astro.currentLocale)]} class="site-brand-name palt">
+  <a href={siteNameHrefs[toLocale(Astro.currentLocale)]} class="site-brand-name palt">
     {siteConfig.title}
   </a>
 </div>

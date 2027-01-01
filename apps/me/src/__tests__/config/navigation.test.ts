@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { locales } from "#/config/i18n";
-import { homePaths, navItems, navItemsByLocale } from "#/config/navigation";
+import { siteNameHrefs, navItems, navItemsByLocale } from "#/config/navigation";
 
 describe("navItems", () => {
   it("has a unique label and href for every item", () => {
@@ -32,11 +32,11 @@ describe("navItemsByLocale", () => {
   });
 });
 
-describe("homePaths", () => {
+describe("siteNameHrefs", () => {
   it("leads to an in-site path in every language", () => {
     for (const locale of locales) {
-      expect(homePaths[locale].startsWith("/")).toBe(true);
+      expect(siteNameHrefs[locale].startsWith("/")).toBe(true);
     }
-    expect(homePaths.en.startsWith("/en/")).toBe(true);
+    expect(siteNameHrefs.en.startsWith("/en/")).toBe(true);
   });
 });
