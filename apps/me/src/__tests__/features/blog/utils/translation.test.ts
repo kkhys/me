@@ -1,0 +1,121 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+type Post = {
+  id: string;
+  body?: string;
+  data: {
+    title: string;
+    emoji: string;
+    category: string;
+    tags?: string[];
+    status: "published" | "draft";
+    publishedAt: Date;
+  };
+};
+
+type Translation = { id: string; filePath?: string; data: { title: string } };
+
+const post = (id: string, overrides: Partial<Post["data"]> = {}): Post => ({
+  id,
+  body: "",
+  data: {
+    title: `記事 ${id}`,
+    emoji: "🧪",
+    category: "Tech",
+    tags: ["Astro"],
+    status: "published",
+    publishedAt: new Date("2024-01-01T00:00:00Z"),
+    ...overrides,
+  },
+});
+
+const translation = (id: string): Translation => ({
+  id,
+  filePath: `blog/${id}/index.en.mdx`,
+  data: { title: `Post ${id}` },
+});
+
+const load = (posts: Post[], translations: Translation[]) => {
+  vi.doMock("astro:content", () => ({
+    getCollection: vi.fn<(name: string) => Promise<unknown[]>>((name) =>
+      Promise.resolve(name === "blogEn" ? translations : posts),
+    ),
+  }));
+  return import("#/features/blog/utils/translation");
+};
+
+describe("translations", () => {
+  beforeEach(() => {
+    vi.resetModules();
+    vi.doMock("astro:env/client", () => ({ NODE_ENV: "production" }));
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it("pairs each translation with its post, in the order of the posts", async () => {
+    const posts = [post("b"), post("a"), post("c")];
+    const { pairTranslations } = await load(posts, []);
+
+    const pairs = pairTranslations(posts as never, [translation("a"), translation("b")] as never);
+
+    expect(pairs.map((pair) => [pair.post.id, pair.translation.data.title])).toEqual([
+      ["b", "Post b"],
+      ["a", "Post a"],
+    ]);
+  });
+
+  it("names the file of a translation that matches no post", async () => {
+    const posts = [post("a")];
+    const { assertEveryTranslationHasPost } = await load(posts, []);
+
+    expect(() =>
+      assertEveryTranslationHasPost(posts as never, [translation("zzz")] as never),
+    ).toThrow("blog/zzz/index.en.mdx");
+  });
+
+  it("names a translation by its id when it has no file path", async () => {
+    const posts = [post("a")];
+    const { assertEveryTranslationHasPost } = await load(posts, []);
+
+    expect(() =>
+      assertEveryTranslationHasPost(
+        posts as never,
+        [{ id: "zzz", data: { title: "Post zzz" } }] as never,
+      ),
+    ).toThrow("Translations without a post: zzz.");
+  });
+
+  it("fails the build over a translation whose slug matches no post", async () => {
+    const { getTranslatedPosts } = await load([post("a")], [translation("zzz")]);
+
+    await expect(getTranslatedPosts()).rejects.toThrow("Translations without a post");
+  });
+
+  it("passes over the translation of a draft without failing the build", async () => {
+    const posts = [post("a"), post("d", { status: "draft" })];
+    const { getTranslatedPosts } = await load(posts, [translation("a"), translation("d")]);
+
+    expect((await getTranslatedPosts()).map((pair) => pair.post.id)).toEqual(["a"]);
+  });
+
+  it("puts a post under its English title and keeps the rest of its data", async () => {
+    const posts = [post("a"), post("b", { category: "Life" })];
+    const { getTranslatedPosts, withEnglishTitle } = await load(posts, [translation("b")]);
+
+    const english = (await getTranslatedPosts()).map((pair) => withEnglishTitle(pair));
+
+    expect(english.map(({ id, data }) => [id, data.title, data.category])).toEqual([
+      ["b", "Post b", "Life"],
+    ]);
+    expect(posts[1]?.data.title).toBe("記事 b");
+  });
+
+  it("counts no post as translated while the English pages are unreleased", async () => {
+    vi.stubEnv("DEV", false);
+    const { getTranslatedPosts } = await load([post("a")], [translation("a")]);
+
+    expect(await getTranslatedPosts()).toEqual([]);
+  });
+});

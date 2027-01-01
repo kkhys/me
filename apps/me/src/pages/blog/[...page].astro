@@ -1,16 +1,28 @@
 ---
-import type { PaginateFunction } from "astro";
+import type { GetStaticPathsOptions } from "astro";
 import { countPerPage } from "#/config/constant";
+import { hasTaxonomyPages, localeOf, t } from "#/config/i18n";
 import BlogIndex from "#/features/blog/components/ui/blog-index.astro";
 import { withCacheKey } from "#/features/blog/utils/cache-key";
-import { getPublicListEntries } from "#/features/blog/utils/entry";
+import { getPublicListEntries, toListEntries } from "#/features/blog/utils/entry";
+import { getTranslatedPosts, withEnglishTitle } from "#/features/blog/utils/translation";
 
-export const getStaticPaths = async ({ paginate }: { paginate: PaginateFunction }) => {
-  const entries = await getPublicListEntries();
+export const getStaticPaths = async ({ paginate, routePattern }: GetStaticPathsOptions) => {
+  const entries =
+    localeOf(routePattern) === "en"
+      ? toListEntries((await getTranslatedPosts()).map((pair) => withEnglishTitle(pair)))
+      : await getPublicListEntries();
   return withCacheKey(paginate(entries, { pageSize: countPerPage }));
 };
 
 const { page } = Astro.props;
+const locale = localeOf(Astro.url.pathname);
 ---
 
-<BlogIndex page={page} title="Blog" description="Keisuke Hayashiのブログ" />
+<BlogIndex
+  page={page}
+  title="Blog"
+  description={t(locale).blogDescription}
+  showCategoryNav={hasTaxonomyPages(locale)}
+  translated={page.currentPage === 1}
+/>
