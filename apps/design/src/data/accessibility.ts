@@ -303,7 +303,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
         detail:
           "link-card はカード全体が a。me の /notes のフィードはカード全体クリックを持たない。本文は一覧で読み切れるうえ、誤タップで無限スクロールの位置を失うので、投稿への入口は日時のリンクに絞る。",
         evidence: [
-          at("packages/ui/src/link-card.astro", 69),
+          at("packages/ui/src/link-card.astro", 75),
           at("apps/me/src/features/notes/components/post-header.astro", 51),
           at("apps/me/src/features/notes/components/quote-embed.astro", 35),
         ],
@@ -355,7 +355,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
         evidence: [
           at("apps/me/src/features/blog/components/link-handler.astro", 25),
           at("apps/me/src/features/blog/components/ui/entry-list.astro", 46),
-          at("packages/ui/src/link-card.astro", 78),
+          at("packages/ui/src/link-card.astro", 84),
           at("apps/trends/src/components/item-row.astro", 40),
           at("apps/me/src/features/notes/lib/markdown.ts", 29),
         ],

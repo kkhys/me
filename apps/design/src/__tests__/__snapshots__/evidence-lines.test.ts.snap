@@ -535,7 +535,7 @@ exports[`cited source lines > still say what they said when they were cited 1`] 
     "transition: filter 250ms ease-in-out;",
     "user-select: none;",
     "widths={[168, 336, 504]}",
-    "{external && <span class="sr-only">(新しいタブで開く)</span>}",
+    "{external && <span class="sr-only">({newTabLabel})</span>}",
   ],
   "packages/ui/src/picture-sources.ts": [
     "getImage({ ...options, format: "avif", widths }),",
