@@ -14,7 +14,7 @@ search icon in `src/dialog.astro`).
   it does so through four custom properties, each falling back to the shared
   look (`--search-dialog-bg`, `--search-dialog-backdrop`,
   `--search-dialog-border`, and `--search-dialog-rim`, shadows laid over the
-  dialog's own: me's `.glass--dialog` sets them, trends and design pass no
+  dialog's own: me's `.glass--panel` sets them, trends and design pass no
   class); the field / close button /
   results / more labels are hardcoded Japanese (検索キーワード / 閉じる /
   検索結果 / さらに表示). Slots: `filters`

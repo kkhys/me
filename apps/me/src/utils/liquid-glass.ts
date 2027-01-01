@@ -10,7 +10,10 @@ const BEZEL = 22;
 const ABERRATION = 0.1;
 const SVG = "http://www.w3.org/2000/svg";
 
-const GLASS = ".glass";
+// A panel is nearly opaque and as tall as what it holds: a bent rim would
+// not show, and would be drawn again with every line it gains.
+const GLASS = ".glass:not(.glass--panel)";
+const SETTLE_MS = 150;
 const REFRACTIVE_INDEX = 1.5;
 const BASE_THICKNESS = 0.35;
 
@@ -96,7 +99,16 @@ const channel = (name: string, scale: number, matrix: string): string => `
   <feDisplacementMap in="src" in2="map" scale="${scale}" xChannelSelector="R" yChannelSelector="G" result="d${name}"/>
   <feColorMatrix in="d${name}" type="matrix" values="${matrix}" result="${name}"/>`;
 
-const filters = new Map<string, string>();
+interface Filter {
+  key: string;
+  node: SVGFilterElement;
+  users: number;
+}
+
+const filters = new Map<string, Filter>();
+const held = new WeakMap<HTMLElement, Filter>();
+const settling = new WeakMap<HTMLElement, ReturnType<typeof setTimeout>>();
+let made = 0;
 let defs: SVGSVGElement | undefined;
 
 const filterHost = (): SVGSVGElement => {
@@ -129,18 +141,21 @@ const refract = (element: HTMLElement) => {
   const strength = Math.min(REFRACTION, shortHalf);
   const blur = Number(style.getPropertyValue("--glass-refraction-blur").replace("px", "")) || 0;
   const key = [width, height, radius, blur].join("|");
-  let id = filters.get(key);
-  if (!id) {
-    id = `liquid-glass-${filters.size}`;
-    const filter = document.createElementNS(SVG, "filter");
-    filter.id = id;
-    filter.setAttribute("x", "0");
-    filter.setAttribute("y", "0");
-    filter.setAttribute("width", "100%");
-    filter.setAttribute("height", "100%");
+  const before = held.get(element);
+  if (before?.key === key) return;
+
+  let filter = filters.get(key);
+  if (!filter) {
+    const node = document.createElementNS(SVG, "filter");
+    node.id = `liquid-glass-${made}`;
+    made += 1;
+    node.setAttribute("x", "0");
+    node.setAttribute("y", "0");
+    node.setAttribute("width", "100%");
+    node.setAttribute("height", "100%");
     // The map's bytes are offsets, not colours to be linearised.
-    filter.setAttribute("color-interpolation-filters", "sRGB");
-    filter.innerHTML = `
+    node.setAttribute("color-interpolation-filters", "sRGB");
+    node.innerHTML = `
       <feImage href="${mapUrl(width, height, radius)}" x="0" y="0" width="${width}" height="${height}" preserveAspectRatio="none" result="map"/>
       <feGaussianBlur in="SourceGraphic" stdDeviation="${blur}" result="src"/>
       ${channel("r", strength * 2 * (1 + ABERRATION), "1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0")}
@@ -149,11 +164,21 @@ const refract = (element: HTMLElement) => {
       <feBlend in="r" in2="g" mode="screen" result="rg"/>
       <feBlend in="rg" in2="b" mode="screen" result="rgb"/>
       <feColorMatrix in="rgb" type="saturate" values="1.5"/>`;
-    filterHost().append(filter);
-    filters.set(key, id);
+    filterHost().append(node);
+    filter = { key, node, users: 0 };
+    filters.set(key, filter);
   }
-  element.style.setProperty("--lg-filter", `url(#${id})`);
+  filter.users += 1;
+  held.set(element, filter);
+  element.style.setProperty("--lg-filter", `url(#${filter.node.id})`);
   element.dataset.refract = "";
+
+  // The filter of the size the piece has left goes with its last user.
+  if (!before) return;
+  before.users -= 1;
+  if (before.users > 0) return;
+  before.node.remove();
+  filters.delete(before.key);
 };
 
 /**
@@ -166,7 +191,18 @@ export const initLiquidGlass = (): void => {
 
   const sizes = new ResizeObserver((entries) => {
     for (const { target } of entries) {
-      if (target instanceof HTMLElement) refract(target);
+      if (!(target instanceof HTMLElement)) continue;
+      // A piece gets its first filter at once, and the next only when its
+      // size has settled: a map per frame of a resize would stall the page.
+      if (!held.has(target)) {
+        refract(target);
+        continue;
+      }
+      clearTimeout(settling.get(target));
+      settling.set(
+        target,
+        setTimeout(() => refract(target), SETTLE_MS),
+      );
     }
   });
   const watch = (root: ParentNode) => {

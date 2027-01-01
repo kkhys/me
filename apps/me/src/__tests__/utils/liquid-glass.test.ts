@@ -45,7 +45,7 @@ describe("initLiquidGlass", () => {
     children: FakeElement[] = [];
 
     constructor(
-      readonly offsetWidth: number,
+      public offsetWidth: number,
       readonly offsetHeight: number,
       readonly radius = "8px",
       readonly blur = "2px",
@@ -65,12 +65,14 @@ describe("initLiquidGlass", () => {
   let mutate: (nodes: unknown[]) => void;
   let observed: unknown[];
   let appended: { id: string; innerHTML: string }[];
+  let removed: string[];
   let initial: FakeElement[];
   let init: () => void;
 
   const load = async (chromium: boolean) => {
     observed = [];
     appended = [];
+    removed = [];
     vi.resetModules();
     vi.stubGlobal("HTMLElement", FakeElement);
     vi.stubGlobal(
@@ -102,6 +104,9 @@ describe("initLiquidGlass", () => {
       style: {},
       setAttribute: () => {},
       append: (filter: { id: string; innerHTML: string }) => appended.push(filter),
+      remove(this: { id: string }) {
+        removed.push(this.id);
+      },
     });
     vi.stubGlobal("document", {
       body: { append: () => {} },
@@ -161,6 +166,51 @@ describe("initLiquidGlass", () => {
     expect(rounder.style.setProperty).toHaveBeenCalledWith("--lg-filter", "url(#liquid-glass-1)");
     expect(denser.style.setProperty).toHaveBeenCalledWith("--lg-filter", "url(#liquid-glass-2)");
     expect(appended).toHaveLength(3);
+  });
+
+  it("waits for a resized piece to settle, then gives up the filter it left", async () => {
+    vi.useFakeTimers();
+    const piece = new FakeElement(100, 26);
+    await load(true);
+    init();
+    resize([piece]);
+
+    piece.offsetWidth = 120;
+    resize([piece]);
+    piece.offsetWidth = 140;
+    resize([piece]);
+    expect(appended).toHaveLength(1);
+
+    vi.advanceTimersByTime(150);
+    expect(appended.map(({ innerHTML }) => /width="(\d+)"/u.exec(innerHTML)?.[1])).toEqual([
+      "100",
+      "140",
+    ]);
+    expect(piece.style.setProperty).toHaveBeenLastCalledWith("--lg-filter", "url(#liquid-glass-1)");
+    expect(removed).toEqual(["liquid-glass-0"]);
+
+    resize([piece]);
+    vi.advanceTimersByTime(150);
+    expect(appended).toHaveLength(2);
+    vi.useRealTimers();
+  });
+
+  it("keeps a filter while another piece of that size uses it", async () => {
+    vi.useFakeTimers();
+    const [first, second] = [new FakeElement(100, 26), new FakeElement(100, 26)];
+    await load(true);
+    init();
+    resize([first, second]);
+
+    first.offsetWidth = 140;
+    resize([first]);
+    vi.advanceTimersByTime(150);
+    expect(removed).toEqual([]);
+    expect(second.style.setProperty).toHaveBeenLastCalledWith(
+      "--lg-filter",
+      "url(#liquid-glass-0)",
+    );
+    vi.useRealTimers();
   });
 
   it("reads a percentage corner as a part of the box", async () => {
