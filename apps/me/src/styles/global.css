@@ -48,6 +48,11 @@
        from the viewport edge up to an 80rem frame, then pinned to that frame
        so the chrome stops drifting away from the content on wide screens. */
     --chrome-inset: max(2rem, calc(50% - 38rem));
+
+    --c-glass-rim: light-dark(oklch(var(--uchu-yang-raw) / 55%), oklch(var(--uchu-yang-raw) / 20%));
+    --c-glass-edge: light-dark(oklch(var(--uchu-yin-raw) / 12%), oklch(var(--uchu-yang-raw) / 12%));
+    --shadow-glass:
+      0 1px 3px oklch(var(--uchu-yin-raw) / 10%), 0 4px 12px oklch(var(--uchu-yin-raw) / 12%);
   }
 }
 
@@ -193,5 +198,76 @@
 @layer layout {
   .page-title {
     font-weight: var(--fw-medium);
+  }
+}
+
+/* ===== Glass ===== */
+
+@layer utilities {
+  .glass {
+    --glass-fill: 62%;
+    --glass-fill-refracted: 32%;
+    --glass-refraction-blur: 2px;
+
+    --glass-ground: oklch(from var(--c-bg) l c h / var(--glass-fill));
+    --glass-backdrop: var(--lg-filter, blur(12px) saturate(170%));
+    --glass-rim: inset 0 1px 1px var(--c-glass-rim), inset 0 0 0 0.5px var(--c-glass-edge);
+
+    border: 0;
+    background: var(--glass-ground);
+    backdrop-filter: var(--glass-backdrop);
+    box-shadow: var(--glass-rim), var(--shadow-glass);
+  }
+
+  .glass[data-refract] {
+    --glass-ground: oklch(from var(--c-bg) l c h / var(--glass-fill-refracted));
+  }
+
+  /* WCAG 1.4.3 asks 4.5:1 of small text. 62% is what holds it over a white
+     picture under the dark scheme, the worst ground a piece can meet. */
+  .glass--dense {
+    --glass-fill: 76%;
+    --glass-fill-refracted: 62%;
+    --glass-refraction-blur: 6px;
+  }
+
+  .glass--dialog {
+    --glass-fill: 82%;
+    --glass-fill-refracted: 64%;
+    --glass-refraction-blur: 10px;
+    --search-dialog-bg: var(--glass-ground);
+    --search-dialog-backdrop: var(--glass-backdrop);
+    --search-dialog-border: 0;
+    --search-dialog-rim: var(--glass-rim);
+  }
+
+  :is(button, a).glass:hover {
+    --glass-fill: 90%;
+    --glass-fill-refracted: 74%;
+  }
+
+  .glass[data-tone="light"] {
+    color-scheme: light;
+  }
+
+  .glass[data-tone="dark"] {
+    color-scheme: dark;
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .glass,
+    .glass[data-refract] {
+      --glass-ground: oklch(from var(--c-bg) l c h / 92%);
+      --glass-backdrop: blur(24px);
+    }
+  }
+
+  @media (prefers-contrast: more) {
+    .glass,
+    .glass[data-refract] {
+      --glass-ground: var(--c-bg);
+      --glass-backdrop: none;
+      --glass-rim: 0 0 0 1.5px var(--c-text);
+    }
   }
 }
