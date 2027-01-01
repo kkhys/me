@@ -34,17 +34,23 @@ nothing named, ask which posts.
 
 ## Where things live
 
+- Work in the primary checkout of the repository
+  (`dirname "$(git rev-parse --path-format=absolute --git-common-dir)"`), with
+  `main` pulled. A worktree holds a copy of the content without its git
+  history: a file written there is lost, and every command below would read
+  the copy. `apps/me/me-content` is a submodule checked out on `main`.
 - A post: `apps/me/me-content/blog/<YYYY-MM-DD>/index.mdx`. Its translation:
-  `index.en.mdx` in the same directory. In a worktree the content is a copy;
-  write in the primary checkout (`git rev-parse --git-common-dir` leads to it).
+  `index.en.mdx` in the same directory.
 - The state of every post, and the hash to record:
 
   ```bash
   pnpm --filter @kkhys/me translations --category Tech --status missing
   ```
 
-  One line per post: status (`missing`, `stale`, `current`), category,
-  directory, slug, `sourceHash`.
+  One line per post, tab-separated: the translation's state (`missing`,
+  `stale`, `current`, `invalid`), category, `published` or `draft`, directory,
+  slug, `sourceHash`, and what is wrong with an `invalid` one (a frontmatter
+  that does not parse, a slug that is not the post's).
 
 - The Japanese style, for the voice being carried over:
   `apps/me/me-content/.claude/rules/blog-writing-style.md`.
@@ -85,7 +91,7 @@ nothing named, ask which posts.
 
 - A link to another post of this site, as a card (`https://kkhys.me/blog/posts/<slug>`
   alone on a line) or inline (`[text](/blog/posts/<slug>)`): when that post
-  has a translation, or gets one in this run, point at
+  is `published` and has a translation, or gets one in this run, point at
   `https://kkhys.me/en/blog/posts/<slug>` / `/en/blog/posts/<slug>`. Otherwise
   keep the Japanese address, and say so after an inline link: `(in Japanese)`.
   The build fails on an `/en/` link to a post without a translation.
@@ -117,24 +123,32 @@ what they think of it.
 
 ## A stale translation
 
-`pnpm --filter @kkhys/me translations --status stale` names it. Read what
-changed in the post (`git -C apps/me/me-content log -p -3 -- blog/<dir>/index.mdx`),
-bring the same parts of `index.en.mdx` in line, then record the new
+`pnpm --filter @kkhys/me translations --status stale` names it. Read
+everything that changed in the post since the translation was last written,
+uncommitted edits included:
+
+```bash
+cd apps/me/me-content
+git diff "$(git log -1 --format=%H -- blog/<dir>/index.en.mdx)" -- blog/<dir>/index.mdx
+```
+
+Bring the same parts of `index.en.mdx` in line, then record the new
 `sourceHash`. A change that touches nothing the translation renders (a typo
 fixed in a Japanese particle) needs the hash alone.
 
 ## Many posts at once
 
 One post per subagent, each handed this file and one directory. Before
-dispatching, list the slugs that will have a translation when the run ends
-(`current`, plus every post being translated) and pass it along: that list
+dispatching, list the slugs of the `published` posts that will have a translation when
+the run ends (`current`, plus every post being translated) and pass it along: that list
 decides which links become `/en/`.
 
 ## Check
 
 Done when, for every post touched:
 
-- `pnpm --filter @kkhys/me translations` shows it `current`;
+- `pnpm --filter @kkhys/me translations` shows it `current`, and no post
+  `invalid`;
 - `pnpm --filter @kkhys/me exec vitest run src/__tests__/content` passes;
 - `astro dev` renders `/en/blog/posts/<slug>` (the English pages are behind
   the `english` flag, on in dev): the MDX compiles, every image shows, no

@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 type Post = {
   id: string;
+  filePath?: string;
   body?: string;
   data: {
     title: string;
@@ -17,6 +18,7 @@ type Translation = { id: string; body?: string; filePath?: string; data: { title
 
 const post = (id: string, overrides: Partial<Post["data"]> = {}): Post => ({
   id,
+  filePath: `blog/${id}/index.mdx`,
   body: "",
   data: {
     title: `記事 ${id}`,
@@ -117,7 +119,7 @@ describe("translations", () => {
     const posts = [post("a"), post("b")];
     const { getTranslatedPosts } = await load(posts, [
       translation("a", "See [the other post](/en/blog/posts/b)."),
-      translation("b", "https://kkhys.me/en/blog/posts/a"),
+      translation("b", "https://example.com/en/blog/posts/a"),
     ]);
 
     expect(await getTranslatedPosts()).toHaveLength(2);
@@ -126,12 +128,46 @@ describe("translations", () => {
   it("fails the build over a link to the English page of an untranslated post", async () => {
     const posts = [post("a"), post("b"), post("d", { status: "draft" })];
     const { getTranslatedPosts } = await load(posts, [
-      translation("a", "See [b](/en/blog/posts/b) and\n\nhttps://kkhys.me/en/blog/posts/d"),
+      translation("a", "See [b](/en/blog/posts/b) and\n\nhttps://example.com/en/blog/posts/d"),
       translation("d"),
     ]);
 
     await expect(getTranslatedPosts()).rejects.toThrow(
       "Links to posts that have no English page: blog/a/index.en.mdx: /en/blog/posts/b, blog/a/index.en.mdx: /en/blog/posts/d.",
+    );
+  });
+
+  it("leaves alone what is not a link to one of this site's posts", async () => {
+    const { getTranslatedPosts } = await load(
+      [post("a")],
+      [
+        translation(
+          "a",
+          [
+            "[a guide](https://vercel.example/en/blog/posts/hello-world)",
+            "https://other.example/en/blog/posts/zzz",
+            "The address is `/en/blog/posts/zzz`.",
+            "```txt",
+            "https://example.com/en/blog/posts/zzz",
+            "[x](/en/blog/posts/zzz)",
+            "```",
+            "A deeper path, [x](/en/blog/posts/zzz/extra), is not a post either.",
+          ].join("\n"),
+        ),
+      ],
+    );
+
+    expect(await getTranslatedPosts()).toHaveLength(1);
+  });
+
+  it("fails the build over a translation that carries the slug of a post elsewhere", async () => {
+    const { getTranslatedPosts } = await load(
+      [post("a"), post("b")],
+      [{ id: "a", filePath: "blog/b/index.en.mdx", data: { title: "Post b, mislabelled" } }],
+    );
+
+    await expect(getTranslatedPosts()).rejects.toThrow(
+      "Translations that carry the slug of a post in another directory: blog/b/index.en.mdx (the post is blog/a/index.mdx).",
     );
   });
 
