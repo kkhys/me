@@ -1,7 +1,8 @@
-import { dirname } from "node:path";
 import { type CollectionEntry, getCollection } from "astro:content";
 import { getFeatures } from "#/config/feature";
 import { getPublicBlogEntries } from "#/features/blog/utils/entry";
+import { readContentPostSources } from "#/features/blog/utils/read-post-sources";
+import { type PostSource, reportTranslations } from "#/features/blog/utils/translation-source";
 import { BASE_URL } from "#/utils/base-url";
 
 export type TranslatedPost = {
@@ -63,23 +64,16 @@ export const assertEnglishLinksResolve = (translated: TranslatedPost[]): void =>
   }
 };
 
-// A translation is paired with its post by slug alone. One copied from
-// another post with the slug left as it was would be published as that
-// post's, so the two files must share a directory as well.
-export const assertTranslationsSitBesideTheirPosts = (translated: TranslatedPost[]): void => {
-  const misplaced = translated
-    .filter(
-      ({ post, translation }) =>
-        post.filePath !== undefined &&
-        translation.filePath !== undefined &&
-        dirname(post.filePath) !== dirname(translation.filePath),
-    )
-    .map(({ post, translation }) => `${translation.filePath} (the post is ${post.filePath})`);
+// The collection pairs a translation with the post of its slug and keeps one
+// of two translations that share a slug, so it cannot tell a translation
+// copied from another post with the slug left as it was. The files can.
+export const assertTranslationFilesAreValid = (sources: PostSource[]): void => {
+  const invalid = reportTranslations(sources)
+    .filter(({ status }) => status === "invalid")
+    .map(({ directoryName, problem }) => `${directoryName}/${problem}`);
 
-  if (misplaced.length > 0) {
-    throw new Error(
-      `Translations that carry the slug of a post in another directory: ${misplaced.join(", ")}.`,
-    );
+  if (invalid.length > 0) {
+    throw new Error(`Posts and translations to fix: ${invalid.join(", ")}.`);
   }
 };
 
@@ -87,8 +81,9 @@ export const getCheckedTranslations = async (): Promise<TranslatedPost[]> => {
   const translations = await getCollection("blogEn");
   assertEveryTranslationHasPost(await getCollection("blog"), translations);
 
+  assertTranslationFilesAreValid(readContentPostSources());
+
   const translated = pairTranslations(await getPublicBlogEntries(), translations);
-  assertTranslationsSitBesideTheirPosts(translated);
   assertEnglishLinksResolve(translated);
 
   return translated;

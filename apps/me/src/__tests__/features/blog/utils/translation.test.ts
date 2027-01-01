@@ -38,7 +38,12 @@ const translation = (id: string, body = ""): Translation => ({
   data: { title: `Post ${id}` },
 });
 
-const load = (posts: Post[], translations: Translation[]) => {
+type Source = { directoryName: string; post: string; translation: string | undefined };
+
+const load = (posts: Post[], translations: Translation[], sources: Source[] = []) => {
+  vi.doMock("#/features/blog/utils/read-post-sources", () => ({
+    readContentPostSources: () => sources,
+  }));
   vi.doMock("astro:content", () => ({
     getCollection: vi.fn<(name: string) => Promise<unknown[]>>((name) =>
       Promise.resolve(name === "blogEn" ? translations : posts),
@@ -160,14 +165,21 @@ describe("translations", () => {
     expect(await getTranslatedPosts()).toHaveLength(1);
   });
 
-  it("fails the build over a translation that carries the slug of a post elsewhere", async () => {
+  it("fails the build over a translation file that carries another post's slug", async () => {
     const { getTranslatedPosts } = await load(
       [post("a"), post("b")],
-      [{ id: "a", filePath: "blog/b/index.en.mdx", data: { title: "Post b, mislabelled" } }],
+      [translation("a")],
+      [
+        {
+          directoryName: "2026-01-02",
+          post: "---\ntitle: 記事 b\nslug: b\n---\n本文",
+          translation: "---\ntitle: Post b\nslug: a\nsourceHash: s0\n---\nText",
+        },
+      ],
     );
 
     await expect(getTranslatedPosts()).rejects.toThrow(
-      "Translations that carry the slug of a post in another directory: blog/b/index.en.mdx (the post is blog/a/index.mdx).",
+      "Posts and translations to fix: 2026-01-02/index.en.mdx: slug is a, the post's is b.",
     );
   });
 

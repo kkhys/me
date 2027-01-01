@@ -23,3 +23,14 @@ export const readPostSources = (blogDirectory: string): PostSource[] =>
             },
           ];
     });
+
+/** The posts the site is being built from: the fixtures under `USE_FIXTURE_DATA`, `me-content` otherwise. */
+export const readContentPostSources = (root = "."): PostSource[] => {
+  const blogDirectory = join(
+    root,
+    process.env["USE_FIXTURE_DATA"] === "true" ? "src/__fixtures__/content" : "me-content",
+    "blog",
+  );
+
+  return existsSync(blogDirectory) ? readPostSources(blogDirectory) : [];
+};
