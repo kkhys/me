@@ -9,6 +9,7 @@ import { defineConfig, envField } from "astro/config";
 import expressiveCode from "astro-expressive-code";
 import pagefind from "astro-pagefind";
 import { getFeatures } from "./src/config/feature";
+import { defaultLocale, locales, localizePath } from "./src/config/i18n";
 import { useFixtureData } from "./src/features/art/config/content-path";
 import { isLaterFeedPage } from "./src/features/notes/utils/routes";
 import { verifyPagefindIndex } from "./src/features/search/verify-index";
@@ -32,12 +33,25 @@ const UNLISTED_PATHS = new Set(["/blog/graph"]);
 // A flagged page is `_`-prefixed so file-based routing skips it, and its route
 // is injected only while the flag is on. A guard inside the page would still
 // leave the route in the sitemap and its script and styles in the build.
+// Japanese pages whose file renders the English page too, under /en: the page
+// picks its content by the prefix of its address.
+const bilingualPages = {
+  "/about": "./src/pages/about.astro",
+};
+
 const featureRoutes: AstroIntegration = {
   name: "feature-routes",
   hooks: {
     "astro:config:setup": ({ command, injectRoute }) => {
-      if (getFeatures(command === "dev").things) {
+      const features = getFeatures(command === "dev");
+
+      if (features.things) {
         injectRoute({ pattern: "/things", entrypoint: "./src/pages/_things.astro" });
+      }
+      if (features.english) {
+        for (const [path, entrypoint] of Object.entries(bilingualPages)) {
+          injectRoute({ pattern: localizePath(path, "en"), entrypoint });
+        }
       }
     },
   },
@@ -63,6 +77,11 @@ export default defineConfig({
     react(),
     mdx(),
     sitemap({
+      // hreflang alternates for the pages that exist in both languages.
+      i18n: {
+        defaultLocale,
+        locales: Object.fromEntries(locales.map((locale) => [locale, locale])),
+      },
       filter: (page) => {
         const { pathname } = new URL(page);
 

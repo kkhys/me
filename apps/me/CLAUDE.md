@@ -123,6 +123,14 @@ A deployed build serves its raster images (avif / jpg / png / webp under `_astro
 
 4 categories (Tech, Life, Object, DIY) in `src/features/blog/config/category.ts`. Tags scoped per category in `src/features/blog/config/tag.ts`, validated via `z.enum`.
 
+## English
+
+The site is Japanese with English pages under `/en`; Japanese addresses carry no prefix. An English page is not a second file: `featureRoutes` injects `/en/<path>` for every entry of `bilingualPages` (`astro.config.ts`) with the Japanese page's own file as the entrypoint, and the page picks its content by the prefix of its address (`localeOf`, `src/config/i18n.ts`). Astro's own `i18n` option is not used: nothing here needs its router, and its `Astro.currentLocale` takes any path segment or route param that equals a locale code for the locale, so `/notes/tags/en` would render as an English page. That file also holds the UI strings (`t(locale)`), `localizePath`, and the `og:locale` values. So far `/en/about` alone exists, its text in `src/content/pages/en/about.mdx`.
+
+- A page that exists in both languages passes `translated` to `base-layout.astro`, which then emits the `hreflang` alternates and hands the footer the link to the other language. `@astrojs/sitemap`'s `i18n` option pairs the same pages in the sitemap.
+- The English chrome lists only the pages that exist in English (`navItemsByLocale`, `siteNameHrefs` in `src/config/navigation.ts`) and has no search: Pagefind keeps one index per `<html lang>`, and no English page is indexed yet.
+- All of it is behind the `english` flag, so a build has no `/en` page and no link to one: `featureRoutes` injects the routes and `base-layout.astro` emits the alternates only while it is on.
+
 ## How to Work
 
 - Dev tools are managed by the Nix Flake at the repo root (`flake.nix`). Run `direnv allow` once.

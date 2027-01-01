@@ -103,10 +103,10 @@ export const A11Y_GROUPS: ConventionGroup[] = [
         rule: "スキップリンクを body の先頭に置き、main#main へ飛ばす",
         detail:
           "共有 SkipLink。フォーカスされるまで sr-only で、Tab の 1 回目に左上へ現れる。ラベルはページの言語で渡す。",
-        values: ['<SkipLink label="本文へ移動" />', '<main id="main">'],
+        values: ["<SkipLink label={t(locale).skipLink} />", '<main id="main">'],
         evidence: [
           at("packages/ui/src/skip-link.astro", 15),
-          at("apps/me/src/layouts/base-layout.astro", 52),
+          at("apps/me/src/layouts/base-layout.astro", 85),
           at("apps/lgtm/src/layouts/layout.astro", 35),
           at("apps/trends/src/layouts/base-layout.astro", 35),
         ],
@@ -118,10 +118,11 @@ export const A11Y_GROUPS: ConventionGroup[] = [
     title: "Structure",
     items: [
       {
-        rule: "html lang は文書の言語。日本語サイトは ja、英語だけの lgtm は en",
-        detail: "lgtm の法務ページは日本語版があるので、レイアウトが lang を prop で受ける。",
+        rule: "html lang は文書の言語。日本語のページは ja、英語のページは en",
+        detail:
+          "me は /en 配下が英語なので、レイアウトがアドレスの接頭辞から lang を決める。lgtm の法務ページは日本語版があるので、レイアウトが lang を prop で受ける。",
         evidence: [
-          at("apps/me/src/layouts/base-layout.astro", 29),
+          at("apps/me/src/layouts/base-layout.astro", 48),
           at("apps/lgtm/src/layouts/layout.astro", 25),
           at("apps/lgtm/src/components/legal-page.astro", 25),
         ],
@@ -131,7 +132,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
         detail:
           "レイアウトが main を持つのが基本形。trends はページ側(digest-view、About、Archive)が持つ。",
         evidence: [
-          at("apps/me/src/layouts/base-layout.astro", 55),
+          at("apps/me/src/layouts/base-layout.astro", 88),
           at("apps/trends/src/components/digest-view.astro", 57),
           at("apps/trends/src/pages/archive.astro", 14),
         ],
@@ -141,7 +142,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
         detail:
           "サイトナビ・フッターナビ・目次・ページャ・日付ナビが 1 ページに同居する。共有コンポーネントはラベルを prop で受ける(SiteFooter の navLabel、SiteHeader の backLabel)。",
         evidence: [
-          at("apps/me/src/components/ui/site-nav.astro", 11),
+          at("apps/me/src/components/ui/site-nav.astro", 15),
           at("apps/me/src/features/blog/components/ui/toc.astro", 15),
           at("apps/trends/src/components/date-nav.astro", 17),
           at("apps/me/src/features/art/components/pager.astro", 16),
@@ -151,7 +152,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
       {
         rule: 'ナビの現在地は aria-current="page"。見た目は --fw-medium + --c-text',
         evidence: [
-          at("apps/me/src/components/ui/site-nav.astro", 18),
+          at("apps/me/src/components/ui/site-nav.astro", 22),
           at("apps/me/src/features/blog/components/ui/pagination.astro", 118),
           at("apps/design/src/components/site-sidebar.astro", 38),
         ],
@@ -233,7 +234,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
         rule: "JS 無効でも画像が見えるよう、全レイアウトが BlurLoadNoscript でぼかしを解く",
         evidence: [
           at("packages/ui/src/blur-load-noscript.astro", 12),
-          at("apps/me/src/layouts/base-layout.astro", 42),
+          at("apps/me/src/layouts/base-layout.astro", 75),
         ],
       },
       {
@@ -259,7 +260,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
           at("packages/search/src/dialog.astro", 20),
           at("packages/search/src/dialog-setup.ts", 197),
           at("packages/search/src/dialog-setup.ts", 242),
-          at("apps/me/src/components/ui/site-nav.astro", 49),
+          at("apps/me/src/components/ui/site-nav.astro", 53),
           at("apps/me/src/features/blog/components/ui/pagination.astro", 110),
         ],
       },
@@ -352,7 +353,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
           "アイコンは aria-hidden なので、読み上げには文字で伝える。me の /notes の本文リンクは rehype-external-links の content で同じ span を差し込む。",
         values: ['<span class="sr-only">(新しいタブで開く)</span>'],
         evidence: [
-          at("apps/me/src/features/blog/components/link-handler.astro", 23),
+          at("apps/me/src/features/blog/components/link-handler.astro", 25),
           at("apps/me/src/features/blog/components/ui/entry-list.astro", 42),
           at("packages/ui/src/link-card.astro", 78),
           at("apps/trends/src/components/item-row.astro", 40),
