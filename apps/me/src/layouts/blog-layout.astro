@@ -7,7 +7,14 @@ import SEO from "#/components/seo/seo.astro";
 import EmojiEyeCatch from "#/components/ui/emoji-eye-catch.astro";
 import SiteBrand from "#/components/ui/site-brand.astro";
 import Separator from "#/components/ui/separator.astro";
-import { defaultLocale, hasTaxonomyPages, localeOf, localizePath, t } from "#/config/i18n";
+import {
+  defaultLocale,
+  hasTaxonomyPages,
+  localeOf,
+  localizePath,
+  t,
+  taxonomyName,
+} from "#/config/i18n";
 import { me } from "#/config/site";
 import EntryList from "#/features/blog/components/ui/entry-list.astro";
 import TagCloud from "#/features/blog/components/ui/tag-cloud.astro";
@@ -101,8 +108,8 @@ const pagefindCategoryFilter = buildCategoryFilter(category);
       publishedTime: publishedAt.toISOString(),
       modifiedTime: (updatedAt ?? publishedAt).toISOString(),
       authors: [me.name],
-      section: categoryObject.label,
-      tags: tagCloudItems.map((tag) => tag.label),
+      section: taxonomyName(categoryObject, locale),
+      tags: tagCloudItems.map((tag) => taxonomyName(tag, locale)),
     }}
     slot="seo"
   />

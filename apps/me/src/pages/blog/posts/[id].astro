@@ -39,7 +39,7 @@ export const getStaticPaths = (async ({ routePattern }) => {
             translation,
             related: toListEntries(selectRelatedPosts(posts, entry)),
             isTranslated: true,
-            description: extractDescription(translation.body ?? ""),
+            description: extractDescription(translation.body ?? "", "en"),
           },
         };
 

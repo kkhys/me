@@ -11,6 +11,12 @@ export const defaultLocale = "ja" satisfies Locale;
 export const localeOf = (pathname: string): Locale =>
   /^\/en(?=\/|\.html$|$)/u.test(pathname) ? "en" : defaultLocale;
 
+// A category or tag is keyed by its English name; its label is the Japanese one.
+export const taxonomyName = (
+  { title, label }: { title: string; label: string },
+  locale: Locale,
+): string => (locale === defaultLocale ? label : title);
+
 export const hasTaxonomyPages = (locale: Locale): boolean => locale === defaultLocale;
 
 /** The address of the same page in `locale`; `pathname` may be in either. */

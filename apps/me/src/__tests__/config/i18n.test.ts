@@ -4,6 +4,7 @@ import {
   locales,
   hasTaxonomyPages,
   localeOf,
+  taxonomyName,
   localizePath,
   nativeLanguageNames,
   ogLocales,
@@ -16,6 +17,15 @@ describe("hasTaxonomyPages", () => {
   it("knows the category and tag pages exist in Japanese only", () => {
     expect(hasTaxonomyPages("ja")).toBe(true);
     expect(hasTaxonomyPages("en")).toBe(false);
+  });
+});
+
+describe("taxonomyName", () => {
+  it("names a category or tag by its label in Japanese and its key in English", () => {
+    const camera = { title: "Camera", label: "カメラ" };
+
+    expect(taxonomyName(camera, "ja")).toBe("カメラ");
+    expect(taxonomyName(camera, "en")).toBe("Camera");
   });
 });
 

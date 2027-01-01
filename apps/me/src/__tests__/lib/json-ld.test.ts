@@ -142,6 +142,18 @@ describe("getBlogPostingSchema", () => {
     expect(schema.articleSection).toBe("プログラミング");
   });
 
+  it("names the category and the tags in English on an English page", () => {
+    const schema = getBlogPostingSchema({
+      id: "test123",
+      data: { ...baseData, tags: ["Camera"] as never },
+      description: "test",
+      locale: "en",
+    });
+
+    expect(schema.articleSection).toBe("Tech");
+    expect(schema.keywords).toBe("Camera");
+  });
+
   it("links the author to the profiles hosted outside this site", () => {
     const schema = getBlogPostingSchema({
       id: "test123",

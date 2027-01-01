@@ -1,7 +1,13 @@
 import type { CollectionEntry } from "astro:content";
 import type { BlogPosting, Person, WebSite, WithContext } from "schema-dts";
 
-import { defaultLocale, languageTags, type Locale, localizePath } from "#/config/i18n";
+import {
+  defaultLocale,
+  languageTags,
+  type Locale,
+  localizePath,
+  taxonomyName,
+} from "#/config/i18n";
 import { me, siteConfig } from "#/config/site";
 import { BASE_URL } from "#/utils/base-url";
 import { getCategoryByTitle } from "#/features/blog/config/category";
@@ -66,9 +72,14 @@ export const getBlogPostingSchema = ({
     author: personSchema,
     datePublished: data.publishedAt.toISOString(),
     dateModified: data.updatedAt?.toISOString() ?? data.publishedAt.toISOString(),
-    articleSection: categoryObject.label,
+    articleSection: taxonomyName(categoryObject, locale),
     ...(data.tags && {
-      keywords: data.tags.map((tag) => getTagByTitle(tag)?.label || tag).join(", "),
+      keywords: data.tags
+        .map((title) => {
+          const tag = getTagByTitle(title);
+          return tag ? taxonomyName(tag, locale) : title;
+        })
+        .join(", "),
     }),
     inLanguage: languageTags[locale],
   };

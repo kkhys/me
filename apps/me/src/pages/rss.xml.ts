@@ -1,7 +1,7 @@
 import rss from "@astrojs/rss";
 
 import type { APIContext } from "astro";
-import { type Locale, localeOf, localizePath, t } from "#/config/i18n";
+import { type Locale, localeOf, localizePath, t, taxonomyName } from "#/config/i18n";
 import { siteConfig } from "#/config/site";
 import { getCategoryByTitle } from "#/features/blog/config/category";
 import { getPublicBlogEntries } from "#/features/blog/utils/entry";
@@ -23,12 +23,16 @@ export const GET = async (context: APIContext) => {
     title: siteConfig.title,
     description: t(locale).siteDescription,
     site: context.site ?? context.url.origin,
-    items: (await getEntries(locale)).map(({ id, data, body }) => ({
-      title: data.title,
-      description: extractDescription(body ?? ""),
-      pubDate: data.publishedAt,
-      link: localizePath(`/blog/posts/${id}`, locale),
-      categories: [getCategoryByTitle(data.category)?.label ?? ""],
-    })),
+    items: (await getEntries(locale)).map(({ id, data, body }) => {
+      const category = getCategoryByTitle(data.category);
+
+      return {
+        title: data.title,
+        description: extractDescription(body ?? "", locale),
+        pubDate: data.publishedAt,
+        link: localizePath(`/blog/posts/${id}`, locale),
+        categories: [category ? taxonomyName(category, locale) : ""],
+      };
+    }),
   });
 };
