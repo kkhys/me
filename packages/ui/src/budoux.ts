@@ -44,7 +44,7 @@ const collectTextAndBreaks = (node: Node, out: Node[]) => {
       out.push(child);
     } else if (child.nodeType !== TEXT_NODE) {
       collectTextAndBreaks(child, out);
-    } else if (child.textContent) {
+    } else if (child.textContent !== null && child.textContent !== "") {
       out.push(child);
     }
   }
@@ -69,7 +69,9 @@ export const restoreAutospace = (root: Element) => {
     const before = /.$/su.exec(text)?.[0];
     const after = next.textContent?.match(/^./su)?.[0];
     const parent = prev.parentElement;
-    if (!before || !after || !parent || !needsGap(before, after)) continue;
+    if (before === undefined || after === undefined || !parent || !needsGap(before, after)) {
+      continue;
+    }
     if (parent.classList.contains(AUTOSPACE_CLASS)) continue;
 
     const gap = root.ownerDocument.createElement("span");

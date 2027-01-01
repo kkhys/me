@@ -18,10 +18,6 @@ const SITE: Metadata = {
 // JPEG magic number, padded so the signature check can read past the header.
 const JPEG_BYTES = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
 
-// Spelled from the Response constructor rather than DOM's BodyInit: this
-// package type-checks against bun's lib, which has no DOM globals.
-type ResponseBody = ConstructorParameters<typeof Response>[0];
-
 const VIDEO_ID = "YeohjAYgyQ4";
 const HQ_THUMBNAIL = `https://i.ytimg.com/vi/${VIDEO_ID}/hqdefault.jpg`;
 const MAXRES_THUMBNAIL = `https://i.ytimg.com/vi/${VIDEO_ID}/maxresdefault.jpg`;
@@ -42,14 +38,14 @@ const SHARED_HEADERS = {
 // reaches the scraper has to answer that request. Image probes are told apart by
 // the `accept` header the signature check sends.
 const isImageRequest = (options: RequestInit | undefined): boolean =>
-  (options?.headers as Record<string, string> | undefined)?.accept === "image/*";
+  new Headers(options?.headers).get("accept") === "image/*";
 
 const stubNetwork = (html: string = documentWith(""), init: ResponseOptions = {}) => {
   const spy = vi.fn<(input: string | URL | Request, options?: RequestInit) => Promise<Response>>(
     (_input, options) =>
       Promise.resolve(
         isImageRequest(options)
-          ? new Response(JPEG_BYTES as unknown as ResponseBody)
+          ? new Response(JPEG_BYTES)
           : new Response(html, { headers: PAGE_HEADERS, ...init }),
       ),
   );
@@ -65,7 +61,7 @@ const OEMBED = {
 
 interface YoutubeStub {
   status?: number;
-  payload?: Record<string, unknown>;
+  payload?: unknown;
   /** Whether the 1280x720 still exists for this video. */
   maxres?: boolean;
   /** Whether the thumbnail oEmbed itself points at is reachable. */
@@ -73,11 +69,10 @@ interface YoutubeStub {
 }
 
 const thumbnail = (exists: boolean) =>
-  Promise.resolve(
-    exists
-      ? new Response(JPEG_BYTES as unknown as ResponseBody)
-      : new Response(null, { status: 404 }),
-  );
+  Promise.resolve(exists ? new Response(JPEG_BYTES) : new Response(null, { status: 404 }));
+
+const urlOf = (input: string | URL | Request): string =>
+  input instanceof Request ? input.url : String(input);
 
 // Typed from the call signature rather than `typeof fetch`: this package's
 // lib declares static members on it that a bare mock can't satisfy.
@@ -88,7 +83,7 @@ const stubYoutube = ({
   hq = true,
 }: YoutubeStub = {}) => {
   const spy = vi.fn<(input: string | URL | Request) => Promise<Response>>((input) => {
-    const url = String(input);
+    const url = urlOf(input);
     if (url.startsWith("https://www.youtube.com/oembed")) {
       return Promise.resolve(new Response(JSON.stringify(payload), { status }));
     }
@@ -99,6 +94,12 @@ const stubYoutube = ({
   });
   vi.stubGlobal("fetch", spy);
   return spy;
+};
+
+const firstRequestUrl = (spy: ReturnType<typeof stubYoutube>): URL => {
+  const input = spy.mock.calls[0]?.[0];
+  if (input === undefined) throw new Error("fetch was not called");
+  return new URL(urlOf(input));
 };
 
 describe("createMetadataFetcher", () => {
@@ -234,7 +235,7 @@ describe("createMetadataFetcher", () => {
         image: { src: MAXRES_THUMBNAIL, width: undefined, height: undefined, alt: undefined },
       });
       expect(await fetched()).not.toHaveBeenCalled();
-      expect(new URL(String(fetchSpy.mock.calls[0]?.[0])).searchParams.get("url")).toBe(
+      expect(firstRequestUrl(fetchSpy).searchParams.get("url")).toBe(
         `https://www.youtube.com/watch?v=${VIDEO_ID}`,
       );
     });
@@ -294,6 +295,18 @@ describe("createMetadataFetcher", () => {
       await expect(getMetadata(`https://youtu.be/${VIDEO_ID}`)).resolves.toEqual(SITE);
       expect(await fetched()).toHaveBeenCalledTimes(1);
     });
+
+    it.each([null, "not an object", { author_name: "Keisuke" }, { ...OEMBED, title: 404 }])(
+      "falls back to the scraper when oEmbed answers %j",
+      async (payload) => {
+        stubYoutube({ payload });
+        vi.mocked(await fetched()).mockResolvedValue(SITE);
+        const getMetadata = createMetadataFetcher({ enabled: true });
+
+        await expect(getMetadata(`https://youtu.be/${VIDEO_ID}`)).resolves.toEqual(SITE);
+        expect(await fetched()).toHaveBeenCalledTimes(1);
+      },
+    );
   });
 
   describe("preloaded", () => {

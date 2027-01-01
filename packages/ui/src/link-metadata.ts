@@ -73,7 +73,7 @@ const toHttps = (src: string): string =>
 
 const dropUnprocessableImage = async (metadata: Metadata): Promise<Metadata> => {
   const image = metadata.image;
-  if (!image?.src) return metadata;
+  if (image === undefined || image.src === "") return metadata;
   if (isSvgSrc(image.src)) return { ...metadata, image: undefined };
 
   const src = toHttps(image.src);
@@ -94,8 +94,8 @@ const REPLACEMENT_CHAR = "�";
 const CHARSET_SNIFF_BYTES = 4096;
 
 const isGarbled = ({ title, description }: Metadata): boolean =>
-  Boolean(title?.includes(REPLACEMENT_CHAR) ?? false) ||
-  Boolean(description?.includes(REPLACEMENT_CHAR) ?? false);
+  (title?.includes(REPLACEMENT_CHAR) ?? false) ||
+  (description?.includes(REPLACEMENT_CHAR) ?? false);
 
 const charsetFromContentType = /charset\s*=\s*"?([^";,\s]+)/iu;
 const charsetFromMeta = /<meta[^>]+charset\s*=\s*["']?([\w.:-]+)/iu;
@@ -109,7 +109,7 @@ const decodeWithDeclaredCharset = (
   const head = new TextDecoder("latin1").decode(bytes.slice(0, CHARSET_SNIFF_BYTES));
   const charset =
     charsetFromContentType.exec(contentType ?? "")?.[1] ?? charsetFromMeta.exec(head)?.[1];
-  if (!charset || /^utf-?8$/iu.test(charset)) return undefined;
+  if (charset === undefined || /^utf-?8$/iu.test(charset)) return undefined;
 
   try {
     return new TextDecoder(charset).decode(bytes);
@@ -153,7 +153,7 @@ const firstContent = (
     for (const meta of metas) {
       if (meta.getAttribute(attribute)?.toLowerCase() !== value) continue;
       const content = meta.getAttribute("content")?.trim();
-      if (content) return content;
+      if (content !== undefined && content !== "") return content;
     }
   }
   return undefined;
@@ -169,7 +169,10 @@ const reextract = (html: string, metadata: Metadata): Metadata => {
     ...metadata,
     title: title || metadata.title,
     description: firstContent(document, DESCRIPTION_SOURCES) ?? metadata.description,
-    image: src ? { src, width: undefined, height: undefined, alt: undefined } : metadata.image,
+    image:
+      src === undefined
+        ? metadata.image
+        : { src, width: undefined, height: undefined, alt: undefined },
   };
 };
 
@@ -194,7 +197,7 @@ const fetchPage = async (url: string): Promise<Page> => {
 };
 
 const repairMetadata = (page: Page, metadata: Metadata): Metadata => {
-  const cutShort = !metadata.title;
+  const cutShort = metadata.title === undefined || metadata.title === "";
   if (!cutShort && !isGarbled(metadata)) return metadata;
 
   try {
@@ -203,7 +206,7 @@ const repairMetadata = (page: Page, metadata: Metadata): Metadata => {
     // that ended early has nothing to lose either way.
     const declared = decodeWithDeclaredCharset(page.bytes, page.contentType);
     const html = declared ?? (cutShort ? new TextDecoder().decode(page.bytes) : undefined);
-    return html ? reextract(html, metadata) : metadata;
+    return html === undefined || html === "" ? metadata : reextract(html, metadata);
   } catch {
     return metadata;
   }
@@ -220,14 +223,14 @@ const YOUTUBE_VIDEO_ID = /^[\w-]{11}$/u;
 const YOUTUBE_PATH_PREFIXES = new Set(["embed", "shorts", "live", "v"]);
 const YOUTUBE_HOSTS = new Set(["youtube.com", "m.youtube.com", "music.youtube.com"]);
 
-interface YoutubeOEmbed {
-  title?: string;
-  author_name?: string;
-  thumbnail_url?: string;
-}
+// oEmbed is JSON off the network: a field counts only when it is a string.
+const stringField = (data: object, key: string): string | undefined => {
+  const value: unknown = Reflect.get(data, key);
+  return typeof value === "string" ? value : undefined;
+};
 
 const asVideoId = (value: string | null | undefined): string | undefined =>
-  value && YOUTUBE_VIDEO_ID.test(value) ? value : undefined;
+  typeof value === "string" && YOUTUBE_VIDEO_ID.test(value) ? value : undefined;
 
 const youtubeVideoId = (url: string): string | undefined => {
   let parsed: URL;
@@ -243,7 +246,7 @@ const youtubeVideoId = (url: string): string | undefined => {
   if (host === "youtu.be") return asVideoId(first);
   if (!YOUTUBE_HOSTS.has(host)) return undefined;
   if (first === "watch") return asVideoId(parsed.searchParams.get("v"));
-  return first && YOUTUBE_PATH_PREFIXES.has(first) ? asVideoId(second) : undefined;
+  return first !== undefined && YOUTUBE_PATH_PREFIXES.has(first) ? asVideoId(second) : undefined;
 };
 
 // oEmbed hands back `hqdefault` (480x360, letterboxed for 16:9 video). The
@@ -256,7 +259,9 @@ const youtubeThumbnail = async (
 ): Promise<string | undefined> => {
   const maxres = `https://i.ytimg.com/vi/${videoId}/maxresdefault.jpg`;
   if (await isProcessableImage(maxres)) return maxres;
-  return fallback && (await isProcessableImage(fallback)) ? fallback : undefined;
+  return fallback !== undefined && fallback !== "" && (await isProcessableImage(fallback))
+    ? fallback
+    : undefined;
 };
 
 const fetchYoutubeMetadata = async (videoId: string): Promise<Metadata | undefined> => {
@@ -270,15 +275,20 @@ const fetchYoutubeMetadata = async (videoId: string): Promise<Metadata | undefin
     // through to the scraper keeps whatever the watch page still exposes.
     if (!response.ok) return undefined;
 
-    const data = (await response.json()) as YoutubeOEmbed;
-    if (!data.title) return undefined;
+    const data: unknown = await response.json();
+    if (typeof data !== "object" || data === null) return undefined;
+    const title = stringField(data, "title");
+    if (title === undefined || title === "") return undefined;
 
-    const src = await youtubeThumbnail(videoId, data.thumbnail_url);
+    const src = await youtubeThumbnail(videoId, stringField(data, "thumbnail_url"));
     return {
-      title: data.title,
-      description: data.author_name,
+      title,
+      description: stringField(data, "author_name"),
       icon: YOUTUBE_FAVICON,
-      image: src ? { src, width: undefined, height: undefined, alt: undefined } : undefined,
+      image:
+        src === undefined
+          ? undefined
+          : { src, width: undefined, height: undefined, alt: undefined },
     };
   } catch {
     return undefined;
@@ -329,7 +339,7 @@ export const createMetadataFetcher = ({
 
     try {
       const videoId = youtubeVideoId(url);
-      const oembed = videoId ? await fetchYoutubeMetadata(videoId) : undefined;
+      const oembed = videoId === undefined ? undefined : await fetchYoutubeMetadata(videoId);
       const metadata = oembed ?? (await scrapeMetadata(url));
       cache.set(url, metadata);
       return metadata;

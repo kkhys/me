@@ -139,7 +139,10 @@ export const installRemoteImageFetch = (): void => {
         : new Response(Buffer.from(bytes), { status: 200, headers }),
     );
   };
-  globalThis.fetch = Object.assign(shim, { [SHIM]: current }) as unknown as typeof globalThis.fetch;
+  // `globalThis` as the holder of a call signature: the shim carries none of
+  // the static members `Fetch` leaves out.
+  const host: { fetch: Fetch } = globalThis;
+  host.fetch = Object.assign(shim, { [SHIM]: current });
 };
 
 /** Stores a validated image and makes sure this process answers Astro's image step from the store. */

@@ -32,7 +32,7 @@ export const initHistoryBack = (
   win: HistoryBackWindow = window,
 ): void => {
   const label = link?.dataset.historyBackLabel;
-  if (!link || !label || !cameFromThisSite(win)) return;
+  if (!link || label === undefined || label === "" || !cameFromThisSite(win)) return;
 
   link.setAttribute("aria-label", label);
   link.addEventListener("click", (event) => {

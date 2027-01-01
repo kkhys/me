@@ -17,6 +17,10 @@ const ensureMinDelay = async (startTime: number) => {
   }
 };
 
+// An attribute that is present but empty falls back like a missing one.
+const nonEmptyOr = (value: string | undefined, fallback: string): string =>
+  value === undefined || value === "" ? fallback : value;
+
 /**
  * Wires one `.infinite-scroll-root` (the markup of infinite-scroll.astro).
  * Defaults to the first root in the document; pass a root to wire markup
@@ -34,7 +38,7 @@ export const initInfiniteScroll = (
   const endMessage = root.dataset.endMessage ?? "";
   const errorMessage = root.dataset.errorMessage ?? "";
   // `#` alone is an invalid selector and would throw instead of returning.
-  if (!containerId) return;
+  if (containerId === undefined || containerId === "") return;
   const container = root.ownerDocument.querySelector<HTMLElement>(`#${containerId}`);
   const trigger = root.querySelector<HTMLElement>("#scroll-trigger");
   const loadingIndicator = root.querySelector<HTMLElement>("#loading-indicator");
@@ -43,9 +47,9 @@ export const initInfiniteScroll = (
     return;
   }
 
-  const basePath = container.dataset.basePath || "/";
-  let currentPage = Math.trunc(Number(container.dataset.currentPage || "1"));
-  const totalPages = Math.trunc(Number(container.dataset.totalPages || "1"));
+  const basePath = nonEmptyOr(container.dataset.basePath, "/");
+  let currentPage = Math.trunc(Number(nonEmptyOr(container.dataset.currentPage, "1")));
+  const totalPages = Math.trunc(Number(nonEmptyOr(container.dataset.totalPages, "1")));
   let isLoading = false;
 
   const showLoading = () => {
@@ -136,7 +140,7 @@ export const initInfiniteScroll = (
     (entries) => {
       const firstEntry = entries[0];
       if (firstEntry && firstEntry.isIntersecting && !isLoading && currentPage < totalPages) {
-        loadMore();
+        void loadMore();
       }
     },
     { rootMargin: "200px" },
