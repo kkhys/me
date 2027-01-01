@@ -31,6 +31,26 @@ describe("getBlogPostingSchema", () => {
     status: "published" as const,
   };
 
+  it("points an English post at its own address, image and language", () => {
+    const schema = getBlogPostingSchema({
+      id: "b19rznx",
+      data: baseData,
+      description: "An English description",
+      locale: "en",
+    });
+
+    expect(schema.url).toBe("https://example.com/en/blog/posts/b19rznx");
+    expect(schema.mainEntityOfPage).toEqual({
+      "@type": "WebPage",
+      "@id": "https://example.com/en/blog/posts/b19rznx",
+    });
+    expect(schema.image).toEqual({
+      "@type": "ImageObject",
+      url: "https://example.com/en/api/og/b19rznx.png",
+    });
+    expect(schema.inLanguage).toBe("en-US");
+  });
+
   it("returns correct BlogPosting schema", () => {
     const schema = getBlogPostingSchema({
       id: "test123",

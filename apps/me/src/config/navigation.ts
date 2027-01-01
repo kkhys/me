@@ -33,6 +33,10 @@ export const navItems = [
 
 const englishNavItems = [
   {
+    label: "Blog",
+    href: "/en/blog",
+  },
+  {
     label: "About",
     href: "/en/about",
   },
@@ -45,5 +49,5 @@ export const navItemsByLocale = {
 
 export const siteNameHrefs = {
   ja: "/",
-  en: "/en/about",
+  en: "/en/blog",
 } as const satisfies Record<Locale, string>;

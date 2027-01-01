@@ -1,6 +1,7 @@
 ---
 import type { Page } from "astro";
 import type { HTMLAttributes } from "astro/types";
+import { localeOf, pageStatus, t } from "#/config/i18n";
 
 interface Props extends HTMLAttributes<"nav"> {
   page: Page<unknown>;
@@ -9,6 +10,9 @@ interface Props extends HTMLAttributes<"nav"> {
 const { page, class: className, ...attrs } = Astro.props;
 
 const { currentPage, lastPage, total } = page;
+
+const locale = localeOf(Astro.url.pathname);
+const labels = t(locale);
 
 // Build the href for an arbitrary page. Page 1 lives at the base path
 // (`/blog`, `/blog/categories/tech`), the rest at `${base}/${n}`. Prev/next
@@ -24,10 +28,10 @@ const menuId = `page-menu-${currentPage}-${lastPage}`;
 ---
 
 {lastPage > 1 && (
-  <nav aria-label="ページネーション" class:list={["pagination", className]} {...attrs}>
+  <nav aria-label={labels.pagination} class:list={["pagination", className]} {...attrs}>
     <div class="pager">
       {page.url.prev ? (
-        <a href={page.url.prev} rel="prev" class="pager-arrow" aria-label="前のページ">
+        <a href={page.url.prev} rel="prev" class="pager-arrow" aria-label={labels.previousPage}>
           <svg
             viewBox="0 0 24 24"
             fill="none"
@@ -59,7 +63,7 @@ const menuId = `page-menu-${currentPage}-${lastPage}`;
         type="button"
         class="pager-current"
         popovertarget={menuId}
-        aria-label={`${lastPage} ページ中 ${currentPage} ページ目。ページを選ぶ`}
+        aria-label={pageStatus[locale](currentPage, lastPage)}
       >
         <span class="pager-current-num">{currentPage}</span>
         <span class="pager-sep">/</span>
@@ -79,7 +83,7 @@ const menuId = `page-menu-${currentPage}-${lastPage}`;
       </button>
 
       {page.url.next ? (
-        <a href={page.url.next} rel="next" class="pager-arrow" aria-label="次のページ">
+        <a href={page.url.next} rel="next" class="pager-arrow" aria-label={labels.nextPage}>
           <svg
             viewBox="0 0 24 24"
             fill="none"

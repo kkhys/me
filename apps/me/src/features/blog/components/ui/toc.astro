@@ -1,5 +1,6 @@
 ---
 import type { MarkdownHeading } from "astro";
+import { localeOf, t } from "#/config/i18n";
 
 interface Props {
   headings: MarkdownHeading[];
@@ -12,7 +13,7 @@ const items = headings.filter(({ depth }) => depth === 2 || depth === 3);
 ---
 
 {items.length >= MIN_ITEMS && (
-  <nav class="toc" aria-label="目次">
+  <nav class="toc" aria-label={t(localeOf(Astro.url.pathname)).toc}>
     <div class="toc-rails" aria-hidden="true">
       {items.map(({ depth, slug }) => (
         <span class="toc-rail-row">

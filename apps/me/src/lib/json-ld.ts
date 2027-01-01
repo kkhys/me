@@ -1,6 +1,7 @@
 import type { CollectionEntry } from "astro:content";
 import type { BlogPosting, Person, WebSite, WithContext } from "schema-dts";
 
+import { defaultLocale, languageTags, type Locale, localizePath } from "#/config/i18n";
 import { me, siteConfig } from "#/config/site";
 import { BASE_URL } from "#/utils/base-url";
 import { getCategoryByTitle } from "#/features/blog/config/category";
@@ -34,8 +35,10 @@ export const getBlogPostingSchema = ({
   id,
   data,
   description,
+  locale = defaultLocale,
 }: Pick<CollectionEntry<"blog">, "id" | "data"> & {
   description: string;
+  locale?: Locale | undefined;
 }): WithContext<BlogPosting> => {
   const categoryObject = getCategoryByTitle(data.category);
 
@@ -43,18 +46,20 @@ export const getBlogPostingSchema = ({
     throw new Error(`Category not found: ${data.category}`);
   }
 
+  const url = `${BASE_URL}${localizePath(`/blog/posts/${id}`, locale)}`;
+
   return {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
     headline: data.title,
-    url: `${BASE_URL}/blog/posts/${id}`,
+    url,
     mainEntityOfPage: {
       "@type": "WebPage",
-      "@id": `${BASE_URL}/blog/posts/${id}`,
+      "@id": url,
     },
     image: {
       "@type": "ImageObject",
-      url: `${BASE_URL}/api/og/${id}.png`,
+      url: `${BASE_URL}${localizePath(`/api/og/${id}.png`, locale)}`,
     },
     description,
     publisher: personSchema,
@@ -65,6 +70,6 @@ export const getBlogPostingSchema = ({
     ...(data.tags && {
       keywords: data.tags.map((tag) => getTagByTitle(tag)?.label || tag).join(", "),
     }),
-    inLanguage: "ja-JP",
+    inLanguage: languageTags[locale],
   };
 };

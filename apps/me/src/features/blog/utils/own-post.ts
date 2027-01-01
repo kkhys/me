@@ -107,3 +107,8 @@ export const getOwnPostMetadata = (id: string): Promise<Metadata | undefined> =>
   }
   return metadata;
 };
+
+export const getOwnPostCardMetadata = (
+  body: string | undefined,
+): Promise<(Metadata | undefined)[]> =>
+  Promise.all(getCardPostIds(body ?? "").map((id) => getOwnPostMetadata(id)));

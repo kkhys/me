@@ -11,6 +11,8 @@ export const defaultLocale = "ja" satisfies Locale;
 export const localeOf = (pathname: string): Locale =>
   /^\/en(?=\/|\.html$|$)/u.test(pathname) ? "en" : defaultLocale;
 
+export const hasTaxonomyPages = (locale: Locale): boolean => locale === defaultLocale;
+
 /** The address of the same page in `locale`; `pathname` may be in either. */
 export const localizePath = (pathname: string, locale: Locale): string => {
   const base = pathname.replace(/^\/en(?=\/|$)/u, "") || "/";
@@ -40,6 +42,15 @@ const ja = {
   siteMenu: "サイトメニュー",
   openSiteMenu: "サイトメニューを開く",
   opensInNewTab: "新しいタブで開く",
+  blogDescription: "Keisuke Hayashiのブログ",
+  toc: "目次",
+  relatedPosts: "こちらもおすすめ",
+  draft: "下書き",
+  noPosts: "ブログ記事がありません。",
+  pagination: "ページネーション",
+  previousPage: "前のページ",
+  nextPage: "次のページ",
+  footnoteBack: "戻る",
 };
 
 const en: Record<keyof typeof ja, string> = {
@@ -50,8 +61,27 @@ const en: Record<keyof typeof ja, string> = {
   siteMenu: "Site menu",
   openSiteMenu: "Open the site menu",
   opensInNewTab: "opens in a new tab",
+  blogDescription: "Keisuke Hayashi's blog",
+  toc: "Table of contents",
+  relatedPosts: "You might also like",
+  draft: "Draft",
+  noPosts: "No posts yet.",
+  pagination: "Pagination",
+  previousPage: "Previous page",
+  nextPage: "Next page",
+  footnoteBack: "Back to the text",
 };
 
 const ui = { ja, en } satisfies Record<Locale, typeof ja>;
 
 export const t = (locale: Locale) => ui[locale];
+
+export const pageStatus = {
+  ja: (current: number, last: number) => `${last} ページ中 ${current} ページ目。ページを選ぶ`,
+  en: (current: number, last: number) => `Page ${current} of ${last}. Choose a page`,
+} as const satisfies Record<Locale, (current: number, last: number) => string>;
+
+export const languageTags = {
+  ja: "ja-JP",
+  en: "en-US",
+} as const satisfies Record<Locale, string>;

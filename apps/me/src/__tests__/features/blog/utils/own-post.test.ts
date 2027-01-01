@@ -196,4 +196,21 @@ describe("own-post", () => {
       expect(fetchSpy).not.toHaveBeenCalled();
     });
   });
+
+  describe("getOwnPostCardMetadata", () => {
+    it("resolves the cards of a body, in order, and none for a missing body", async () => {
+      mockFetch(200);
+      const { getOwnPostCardMetadata } = await loadModule();
+
+      const cards = await getOwnPostCardMetadata(
+        `本文\n\n${SITE}/blog/posts/b1linked\n\n${SITE}/blog/posts/b1draft\n`,
+      );
+
+      expect(cards.map((card) => card?.title)).toEqual([
+        expect.stringContaining("リンク先"),
+        undefined,
+      ]);
+      expect(await getOwnPostCardMetadata(undefined)).toEqual([]);
+    });
+  });
 });

@@ -1,6 +1,23 @@
 import { describe, expect, it } from "vitest";
-import { locales, localeOf, localizePath, nativeLanguageNames, ogLocales, t } from "#/config/i18n";
+import {
+  languageTags,
+  locales,
+  hasTaxonomyPages,
+  localeOf,
+  localizePath,
+  nativeLanguageNames,
+  ogLocales,
+  pageStatus,
+  t,
+} from "#/config/i18n";
 import { resolveDescription, resolveTitle, siteConfig } from "#/config/site";
+
+describe("hasTaxonomyPages", () => {
+  it("knows the category and tag pages exist in Japanese only", () => {
+    expect(hasTaxonomyPages("ja")).toBe(true);
+    expect(hasTaxonomyPages("en")).toBe(false);
+  });
+});
 
 describe("localeOf", () => {
   it("is English under the /en prefix", () => {
@@ -45,6 +62,13 @@ describe("localizePath", () => {
     expect(localizePath("/en", "en")).toBe("/en");
   });
 
+  it("localizes a route pattern and a file path the same way", () => {
+    expect(localizePath("/blog/posts/[id]", "en")).toBe("/en/blog/posts/[id]");
+    expect(localizePath("/blog/[...page]", "en")).toBe("/en/blog/[...page]");
+    expect(localizePath("/api/og/b19rznx.png", "en")).toBe("/en/api/og/b19rznx.png");
+    expect(localizePath("/rss.xml", "en")).toBe("/en/rss.xml");
+  });
+
   it("leaves a path that only starts with the letters of the prefix", () => {
     expect(localizePath("/entry", "ja")).toBe("/entry");
     expect(localizePath("/entry", "en")).toBe("/en/entry");
@@ -57,6 +81,8 @@ describe("ui strings", () => {
       expect(Object.values(t(locale)).every((value) => value.length > 0)).toBe(true);
       expect(nativeLanguageNames[locale].length).toBeGreaterThan(0);
       expect(ogLocales[locale]).toMatch(/^[a-z]{2}_[A-Z]{2}$/u);
+      expect(languageTags[locale]).toMatch(/^[a-z]{2}-[A-Z]{2}$/u);
+      expect(pageStatus[locale](2, 5)).toMatch(/2.*5|5.*2/u);
     }
   });
 });

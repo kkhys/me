@@ -5,41 +5,83 @@ import type { BreadcrumbList, WithContext } from "schema-dts";
 import JsonLd from "#/components/seo/json-ld.astro";
 import ContentWrapper from "#/features/blog/components/content-wrapper.astro";
 import { getCategoryByTitle } from "#/features/blog/config/category";
-import { getPostCacheKey } from "#/features/blog/utils/cache-key";
-import { getPublicBlogEntries } from "#/features/blog/utils/entry";
-import { getCardPostIds, getOwnPostMetadata } from "#/features/blog/utils/own-post";
+import { hasTaxonomyPages, localeOf, localizePath } from "#/config/i18n";
+import { getPostCacheKey, toCacheKey } from "#/features/blog/utils/cache-key";
+import { getPublicBlogEntries, toListEntries } from "#/features/blog/utils/entry";
+import { getOwnPostCardMetadata } from "#/features/blog/utils/own-post";
+import { selectRelatedPosts } from "#/features/blog/utils/related";
+import { getTranslatedPosts, withEnglishTitle } from "#/features/blog/utils/translation";
 import BlogLayout from "#/layouts/blog-layout.astro";
 import { getBlogPostingSchema } from "#/lib/json-ld";
 import { BASE_URL } from "#/utils/base-url";
 import { convertDateToString } from "#/utils/date";
 import { extractDescription } from "#/utils/extract-description";
 
-export const getStaticPaths = (async () => {
+export const getStaticPaths = (async ({ routePattern }) => {
+  const translated = await getTranslatedPosts();
+
+  if (localeOf(routePattern) === "en") {
+    const posts = translated.map((pair) => withEnglishTitle(pair));
+
+    return Promise.all(
+      translated.map(async (pair) => {
+        const entry = withEnglishTitle(pair);
+        const { translation } = pair;
+        const postKey = getPostCacheKey(
+          posts,
+          entry,
+          await getOwnPostCardMetadata(translation.body),
+        );
+        const path = {
+          params: { id: entry.id },
+          props: {
+            entry,
+            translation,
+            related: toListEntries(selectRelatedPosts(posts, entry)),
+            isTranslated: true,
+            description: extractDescription(translation.body ?? ""),
+          },
+        };
+
+        return postKey === undefined || translation.digest === undefined
+          ? path
+          : Object.assign(path, { cacheKey: toCacheKey([postKey, translation.digest]) });
+      }),
+    );
+  }
+
   const entries = await getPublicBlogEntries();
+  const translatedIds = new Set(translated.map(({ post }) => post.id));
 
   return Promise.all(
     entries.map(async (entry) => {
-      const linkedPosts = await Promise.all(
-        getCardPostIds(entry.body ?? "").map((id) => getOwnPostMetadata(id)),
-      );
-      const cacheKey = getPostCacheKey(entries, entry, linkedPosts);
+      const isTranslated = translatedIds.has(entry.id);
+      const postKey = getPostCacheKey(entries, entry, await getOwnPostCardMetadata(entry.body));
       const path = {
         params: {
           id: entry.id,
         },
         props: {
           entry,
+          translation: undefined,
+          related: undefined,
+          isTranslated,
           description: extractDescription(entry.body ?? ""),
         },
       };
 
-      return cacheKey === undefined ? path : Object.assign(path, { cacheKey });
+      return postKey === undefined
+        ? path
+        : Object.assign(path, {
+            cacheKey: toCacheKey([postKey, { linksToTranslation: isTranslated }]),
+          });
     }),
   );
 }) satisfies GetStaticPaths;
 
-const { entry, description } = Astro.props;
-const { Content, headings } = await render(entry);
+const { entry, translation, related, isTranslated, description } = Astro.props;
+const locale = localeOf(Astro.url.pathname);
+const { Content, headings } = await render(translation ?? entry);
 const publishedAtString = convertDateToString(entry.data.publishedAt);
 const updatedAtString = entry.data.updatedAt
   ? convertDateToString(entry.data.updatedAt)
@@ -49,6 +91,7 @@ const blogPostingSchema = getBlogPostingSchema({
   id: entry.id,
   data: entry.data,
   description,
+  locale,
 });
 const categoryObject = getCategoryByTitle(entry.data.category);
 
@@ -56,29 +99,23 @@ if (!categoryObject) {
   throw new Error(`Category "${entry.data.category}" not found`);
 }
 
+const breadcrumbItems = [
+  { name: "Blog", path: "/blog" },
+  ...(hasTaxonomyPages(locale)
+    ? [{ name: categoryObject.label, path: `/blog/categories/${categoryObject.slug}` }]
+    : []),
+  { name: entry.data.title, path: `/blog/posts/${entry.id}` },
+];
+
 const breadcrumbSchema: WithContext<BreadcrumbList> = {
   "@context": "https://schema.org",
   "@type": "BreadcrumbList",
-  itemListElement: [
-    {
-      "@type": "ListItem",
-      position: 1,
-      name: "Blog",
-      item: `${BASE_URL}/blog`,
-    },
-    {
-      "@type": "ListItem",
-      position: 2,
-      name: categoryObject.label,
-      item: `${BASE_URL}/blog/categories/${categoryObject.slug}`,
-    },
-    {
-      "@type": "ListItem",
-      position: 3,
-      name: entry.data.title,
-      item: `${BASE_URL}/blog/posts/${entry.id}`,
-    },
-  ],
+  itemListElement: breadcrumbItems.map(({ name, path }, index) => ({
+    "@type": "ListItem",
+    position: index + 1,
+    name,
+    item: `${BASE_URL}${localizePath(path, locale)}`,
+  })),
 };
 
 const jsonLd = {
@@ -94,6 +131,8 @@ const jsonLd = {
   headings={headings}
   {...entry.data}
   updatedAtString={updatedAtString}
+  related={related}
+  translated={isTranslated}
 >
   <JsonLd schema={jsonLd} slot="head" />
   <ContentWrapper content={Content} />
