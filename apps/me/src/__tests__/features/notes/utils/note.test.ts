@@ -11,7 +11,20 @@ const setNotePinned = (notes: typeof mockNotes, targetId: string) =>
     note.data.id === targetId ? { ...note, data: { ...note.data, isPinned: true } } : note,
   );
 
-const makeNote = (id: string) => ({ data: { id } }) as NoteWithComments["note"];
+const makeNote = (id: string): NoteWithComments["note"] => ({
+  id: `${id}.md`,
+  collection: "notes",
+  data: {
+    id,
+    isDraft: false,
+    createdAt: new Date("2025-01-01T00:00:00Z"),
+    author: "kkhys",
+    hideLinkCard: false,
+    isBot: false,
+    isPinned: false,
+    hideComments: false,
+  },
+});
 
 describe("getPublishedNotes", () => {
   describe("production environment", () => {
@@ -89,7 +102,9 @@ describe("getPublishedNotes", () => {
       const { getPublishedNotes } = await import("#/features/notes/utils/note");
       const result = await getPublishedNotes();
 
-      expect(result.every((note) => note.body)).toBe(true);
+      const bodies = result.map((note) => note.body);
+      expect(bodies).not.toContain(undefined);
+      expect(bodies).not.toContain("");
       const emptyBodyNote = result.find((note) => note.data.id === "note-5");
       expect(emptyBodyNote).toBeUndefined();
     });
@@ -146,7 +161,9 @@ describe("getPublishedNotes", () => {
       const { getPublishedNotes } = await import("#/features/notes/utils/note");
       const result = await getPublishedNotes();
 
-      expect(result.every((note) => note.body)).toBe(true);
+      const bodies = result.map((note) => note.body);
+      expect(bodies).not.toContain(undefined);
+      expect(bodies).not.toContain("");
       const emptyBodyNote = result.find((note) => note.data.id === "note-5");
       expect(emptyBodyNote).toBeUndefined();
     });
@@ -307,7 +324,7 @@ describe("getMainNotes", () => {
     const result = await getMainNotes();
 
     expect(result).toHaveLength(8);
-    expect(result.every((note) => !note.data.comment)).toBe(true);
+    expect(result.every((note) => note.data.comment === undefined)).toBe(true);
   });
 
   test("should return notes sorted by createdAt in descending order", async () => {

@@ -5,10 +5,9 @@ import { buildFashionSeries, flattenFashionSheets } from "#/features/art/utils/f
 const modules = (paths: string[]) =>
   Object.fromEntries(paths.map((path) => [path, { default: path }]));
 
-const captions = [
-  { slug: "series-2", title: "Series 2", year: 2019 },
-  { slug: "series-1", title: "Series 1", year: 2018 },
-];
+const series1 = { slug: "series-1", title: "Series 1", year: 2018 };
+
+const captions = [{ slug: "series-2", title: "Series 2", year: 2019 }, series1];
 
 describe("buildFashionSeries", () => {
   it("groups images under their series in caption order", () => {
@@ -31,7 +30,7 @@ describe("buildFashionSeries", () => {
 
   it("orders images numerically past nine", () => {
     const series = buildFashionSeries(
-      [captions[1] as (typeof captions)[number]],
+      [series1],
       modules([
         "../../art-content/fashion/series-1/10.jpg",
         "../../art-content/fashion/series-1/09.jpg",

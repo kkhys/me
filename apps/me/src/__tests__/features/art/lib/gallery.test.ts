@@ -34,7 +34,7 @@ describe("loadWorks", () => {
     const works = await loadWorks();
 
     expect(works.map(({ slug }) => slug)).toEqual(["sample-work-2", "sample-work"]);
-    expect(works.map(({ src }) => String(src))).toEqual([
+    expect(works.map(({ src }) => src)).toEqual([
       expect.stringContaining("sample-work-2"),
       expect.stringContaining("sample-work"),
     ]);
