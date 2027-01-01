@@ -40,6 +40,7 @@ const blogEn = defineCollection({
   loader: glob({ pattern: "**/index.en.mdx", base: `./${contentDir}/blog` }),
   schema: z.object({
     title: z.string(),
+    sourceHash: z.string(),
   }),
 });
 

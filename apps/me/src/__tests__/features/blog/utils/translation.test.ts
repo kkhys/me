@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 type Post = {
   id: string;
+  filePath?: string;
   body?: string;
   data: {
     title: string;
@@ -13,10 +14,11 @@ type Post = {
   };
 };
 
-type Translation = { id: string; filePath?: string; data: { title: string } };
+type Translation = { id: string; body?: string; filePath?: string; data: { title: string } };
 
 const post = (id: string, overrides: Partial<Post["data"]> = {}): Post => ({
   id,
+  filePath: `blog/${id}/index.mdx`,
   body: "",
   data: {
     title: `記事 ${id}`,
@@ -29,13 +31,19 @@ const post = (id: string, overrides: Partial<Post["data"]> = {}): Post => ({
   },
 });
 
-const translation = (id: string): Translation => ({
+const translation = (id: string, body = ""): Translation => ({
   id,
+  body,
   filePath: `blog/${id}/index.en.mdx`,
   data: { title: `Post ${id}` },
 });
 
-const load = (posts: Post[], translations: Translation[]) => {
+type Source = { directoryName: string; post: string; translation: string | undefined };
+
+const load = (posts: Post[], translations: Translation[], sources: Source[] = []) => {
+  vi.doMock("#/features/blog/utils/read-post-sources", () => ({
+    readContentPostSources: () => sources,
+  }));
   vi.doMock("astro:content", () => ({
     getCollection: vi.fn<(name: string) => Promise<unknown[]>>((name) =>
       Promise.resolve(name === "blogEn" ? translations : posts),
@@ -110,6 +118,42 @@ describe("translations", () => {
       ["b", "Post b", "Life"],
     ]);
     expect(posts[1]?.data.title).toBe("記事 b");
+  });
+
+  it("fails the build over a translation file that carries another post's slug", async () => {
+    const { getTranslatedPosts } = await load(
+      [post("a"), post("b")],
+      [translation("a")],
+      [
+        {
+          directoryName: "2026-01-02",
+          post: "---\ntitle: 記事 b\nslug: b\n---\n本文",
+          translation: "---\ntitle: Post b\nslug: a\nsourceHash: s0\n---\nText",
+        },
+      ],
+    );
+
+    await expect(getTranslatedPosts()).rejects.toThrow(
+      "Posts and translations to fix: 2026-01-02/index.en.mdx: slug is a, the post's is b.",
+    );
+  });
+
+  it("hands back every checked pair, released or not", async () => {
+    vi.stubEnv("DEV", false);
+    const { getCheckedTranslations, getTranslatedPosts } = await load(
+      [post("a")],
+      [translation("a")],
+    );
+
+    expect((await getCheckedTranslations()).map((pair) => pair.post.id)).toEqual(["a"]);
+    expect(await getTranslatedPosts()).toEqual([]);
+  });
+
+  it("checks the translations while the English pages are unreleased too", async () => {
+    vi.stubEnv("DEV", false);
+    const { getTranslatedPosts } = await load([post("a")], [translation("zzz")]);
+
+    await expect(getTranslatedPosts()).rejects.toThrow("Translations without a post");
   });
 
   it("counts no post as translated while the English pages are unreleased", async () => {

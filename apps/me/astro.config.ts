@@ -21,6 +21,7 @@ import rehypeMermaidCached from "./src/lib/rehype-mermaid-cached";
 import rehypePriorityImage from "./src/lib/rehype-priority-image";
 import rehypeSlugWithCustomId from "./src/lib/rehype-slug-with-custom-id";
 import remarkBlockQuoteAlert from "./src/lib/remark-blockquote-alert";
+import remarkEnglishPostLinks from "./src/lib/remark-english-post-links";
 import remarkFootnoteTitle from "./src/lib/remark-footnote-title";
 import remarkLinkCard from "./src/lib/remark-link-card";
 import remarkUnwrapImages from "./src/lib/remark-unwrap-images";
@@ -75,8 +76,10 @@ const remoteImageStore: AstroIntegration = {
   },
 };
 
+const site = "https://kkhys.me";
+
 export default defineConfig({
-  site: "https://kkhys.me",
+  site,
   integrations: [
     expressiveCode(expressiveCodeOptions),
     react(),
@@ -118,6 +121,7 @@ export default defineConfig({
     processor: unified({
       smartypants: false,
       remarkPlugins: [
+        [remarkEnglishPostLinks, { site }],
         remarkUnwrapImages,
         remarkYoutubeBlock,
         remarkLinkCard,

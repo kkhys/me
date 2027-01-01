@@ -1,6 +1,8 @@
 import { type CollectionEntry, getCollection } from "astro:content";
 import { getFeatures } from "#/config/feature";
 import { getPublicBlogEntries } from "#/features/blog/utils/entry";
+import { readContentPostSources } from "#/features/blog/utils/read-post-sources";
+import { type PostSource, reportTranslations } from "#/features/blog/utils/translation-source";
 
 export type TranslatedPost = {
   post: CollectionEntry<"blog">;
@@ -40,13 +42,30 @@ export const withEnglishTitle = ({ post, translation }: TranslatedPost): Collect
     data: Object.assign({}, post.data, { title: translation.data.title }),
   });
 
-export const getTranslatedPosts = async (): Promise<TranslatedPost[]> => {
-  if (!getFeatures(import.meta.env.DEV).english) {
-    return [];
-  }
+// The collection pairs a translation with the post of its slug and keeps one
+// of two translations that share a slug, so it cannot tell a translation
+// copied from another post with the slug left as it was. The files can.
+export const assertTranslationFilesAreValid = (sources: PostSource[]): void => {
+  const invalid = reportTranslations(sources)
+    .filter(({ status }) => status === "invalid")
+    .map(({ directoryName, problem }) => `${directoryName}/${problem}`);
 
+  if (invalid.length > 0) {
+    throw new Error(`Posts and translations to fix: ${invalid.join(", ")}.`);
+  }
+};
+
+export const getCheckedTranslations = async (): Promise<TranslatedPost[]> => {
   const translations = await getCollection("blogEn");
   assertEveryTranslationHasPost(await getCollection("blog"), translations);
 
+  assertTranslationFilesAreValid(readContentPostSources());
+
   return pairTranslations(await getPublicBlogEntries(), translations);
+};
+
+export const getTranslatedPosts = async (): Promise<TranslatedPost[]> => {
+  const translated = await getCheckedTranslations();
+
+  return getFeatures(import.meta.env.DEV).english ? translated : [];
 };
