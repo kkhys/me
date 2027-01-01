@@ -114,6 +114,17 @@ describe("labelTone", () => {
     expect(labelTone(image, IMAGE_TILES["4x4"])).not.toBe(labelTone(image, box));
   });
 
+  it("has no tone where the image is transparent under the label", async () => {
+    const file = path.join(dir, "lines.png");
+    await sharp({
+      create: { ...size, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } },
+    })
+      .png()
+      .toFile(file);
+    const image = { ...size, fsPath: file };
+    expect(await labelTone(image, box)).toBeUndefined();
+  });
+
   it("has no tone for an image that is not a file of the build", () => {
     expect(labelTone(size, box)).toBeUndefined();
   });

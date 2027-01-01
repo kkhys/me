@@ -62,29 +62,38 @@ export const coverRegion = (image: Dimensions, ratio: number, region: Region) =>
 };
 
 const SAMPLE = 16;
-const measured = createCache<Tone>();
+const OPAQUE_FROM = 0.9;
+const measured = createCache<Tone | undefined>();
+
+const mean = (bytes: Uint8Array): number =>
+  bytes.reduce((sum, byte) => sum + byte, 0) / bytes.length / 255;
 
 /**
  * The tone of what lies behind the label of a tile of `box` that shows
- * `image`, measured once per image and box. Undefined for an image that is
- * not a file of the build (a remote one), which cannot be read.
+ * `image`, measured once per image and box. Undefined where the label has
+ * the page behind it and should follow the colour scheme: an image that is
+ * not a file of the build (a remote one) cannot be read, and one that is
+ * transparent under the label shows the tile's own ground there.
  */
-export const labelTone = (image: Dimensions, box: ImageTile): Promise<Tone> | undefined => {
+export const labelTone = (
+  image: Dimensions,
+  box: ImageTile,
+): Promise<Tone | undefined> | undefined => {
   const path = sourcePath(image);
   if (!path) return undefined;
 
   return measured(`${path}|${box.ratio}|${box.desktop}`, async () => {
     // Opened as the blur placeholder opens it: orientation applied, and a
     // file sharp can still decode is not refused for its flaws.
-    const lumas = await sharp(path, { failOn: "none" })
+    const under = sharp(path, { failOn: "none" })
       .rotate()
       .extract(coverRegion(image, box.ratio, labelRegion(box)))
-      .resize(SAMPLE, SAMPLE, { fit: "fill" })
-      .removeAlpha()
-      .greyscale()
-      .raw()
-      .toBuffer();
+      .resize(SAMPLE, SAMPLE, { fit: "fill" });
+    const [alpha, lumas] = await Promise.all([
+      under.clone().ensureAlpha().extractChannel("alpha").raw().toBuffer(),
+      under.clone().removeAlpha().greyscale().raw().toBuffer(),
+    ]);
 
-    return toneOfLuma(lumas.reduce((sum, luma) => sum + luma, 0) / lumas.length / 255);
+    return mean(alpha) < OPAQUE_FROM ? undefined : toneOfLuma(mean(lumas));
   });
 };
