@@ -75,7 +75,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
           "目次パネルと見出しのアンカーアイコン。ポインタがない環境でも Tab で同じものが出る。",
         values: [".toc:focus-within .toc-panel", ".heading-link:focus .anchor-wrapper"],
         evidence: [
-          at("apps/me/src/features/blog/components/ui/toc.astro", 126),
+          at("apps/me/src/features/blog/components/ui/toc.astro", 127),
           at("apps/me/src/features/blog/components/ui/blocks/heading.astro", 54),
         ],
       },
@@ -94,8 +94,8 @@ export const A11Y_GROUPS: ConventionGroup[] = [
           "full-bleed な行、ピル型のページャ、横スクロールするチップ。Conventions の Interaction & focus と同じ規則。",
         values: ["outline-offset: calc(-1 * var(--ring-width))"],
         evidence: [
-          at("apps/me/src/features/blog/components/ui/entry-list.astro", 118),
-          at("apps/me/src/features/blog/components/ui/pagination.astro", 243),
+          at("apps/me/src/features/blog/components/ui/entry-list.astro", 122),
+          at("apps/me/src/features/blog/components/ui/pagination.astro", 247),
           at("apps/me/src/features/blog/components/ui/category-navigation.astro", 99),
         ],
       },
@@ -106,7 +106,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
         values: ["<SkipLink label={t(locale).skipLink} />", '<main id="main">'],
         evidence: [
           at("packages/ui/src/skip-link.astro", 15),
-          at("apps/me/src/layouts/base-layout.astro", 85),
+          at("apps/me/src/layouts/base-layout.astro", 90),
           at("apps/lgtm/src/layouts/layout.astro", 35),
           at("apps/trends/src/layouts/base-layout.astro", 35),
         ],
@@ -132,7 +132,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
         detail:
           "レイアウトが main を持つのが基本形。trends はページ側(digest-view、About、Archive)が持つ。",
         evidence: [
-          at("apps/me/src/layouts/base-layout.astro", 88),
+          at("apps/me/src/layouts/base-layout.astro", 93),
           at("apps/trends/src/components/digest-view.astro", 57),
           at("apps/trends/src/pages/archive.astro", 14),
         ],
@@ -143,7 +143,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
           "サイトナビ・フッターナビ・目次・ページャ・日付ナビが 1 ページに同居する。共有コンポーネントはラベルを prop で受ける(SiteFooter の navLabel、SiteHeader の backLabel)。",
         evidence: [
           at("apps/me/src/components/ui/site-nav.astro", 15),
-          at("apps/me/src/features/blog/components/ui/toc.astro", 15),
+          at("apps/me/src/features/blog/components/ui/toc.astro", 16),
           at("apps/trends/src/components/date-nav.astro", 17),
           at("apps/me/src/features/art/components/pager.astro", 16),
           at("packages/ui/src/site-footer.astro", 16),
@@ -153,7 +153,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
         rule: 'ナビの現在地は aria-current="page"。見た目は --fw-medium + --c-text',
         evidence: [
           at("apps/me/src/components/ui/site-nav.astro", 22),
-          at("apps/me/src/features/blog/components/ui/pagination.astro", 118),
+          at("apps/me/src/features/blog/components/ui/pagination.astro", 122),
           at("apps/design/src/components/site-sidebar.astro", 38),
         ],
       },
@@ -162,7 +162,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
         detail:
           "lgtm の一覧・詳細は SiteHeader の heading がその形。lgtm の法務ページはタイトルを h1 として描く。me の /notes はスレッドとタグの戻るボタン横のタイトルを h1 にする。",
         evidence: [
-          at("apps/me/src/layouts/blog-layout.astro", 107),
+          at("apps/me/src/layouts/blog-layout.astro", 120),
           at("apps/me/src/features/notes/components/note-header.astro", 25),
           at("apps/trends/src/components/digest-hero.astro", 17),
           at("packages/ui/src/site-header.astro", 44),
@@ -173,7 +173,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
         rule: "日付は time[datetime]、折りたたみは details/summary、検索 UI は search 要素",
         detail: "意味を持つ HTML 要素があるものは role で作り直さない。",
         evidence: [
-          at("apps/me/src/features/blog/components/ui/entry-list.astro", 48),
+          at("apps/me/src/features/blog/components/ui/entry-list.astro", 52),
           at("apps/me/src/features/notes/components/post-header.astro", 52),
           at("apps/trends/src/components/item-row.astro", 53),
           at("packages/search/src/dialog.astro", 21),
@@ -217,7 +217,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
           at("apps/me/src/features/notes/components/thread-post.astro", 107),
           at("apps/me/src/features/art/components/art-figure.astro", 57),
           at("apps/me/src/utils/image-alt.ts", 6),
-          at("apps/me/src/content.config.ts", 142),
+          at("apps/me/src/content.config.ts", 152),
           at("apps/me/src/features/notes/components/note-images.astro", 26),
           at("apps/lgtm/src/loaders/lgtm-dir-loader.ts", 32),
           at("apps/lgtm/src/utils/alt.ts", 5),
@@ -234,7 +234,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
         rule: "JS 無効でも画像が見えるよう、全レイアウトが BlurLoadNoscript でぼかしを解く",
         evidence: [
           at("packages/ui/src/blur-load-noscript.astro", 12),
-          at("apps/me/src/layouts/base-layout.astro", 75),
+          at("apps/me/src/layouts/base-layout.astro", 80),
         ],
       },
       {
@@ -261,7 +261,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
           at("packages/search/src/dialog-setup.ts", 197),
           at("packages/search/src/dialog-setup.ts", 242),
           at("apps/me/src/components/ui/site-nav.astro", 53),
-          at("apps/me/src/features/blog/components/ui/pagination.astro", 110),
+          at("apps/me/src/features/blog/components/ui/pagination.astro", 114),
         ],
       },
       {
@@ -312,7 +312,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
         rule: 'スクロールする領域はキーボードでも届くようにする。tabindex="0" か、中にフォーカスできるもの',
         evidence: [
           at("apps/design/src/components/demo.astro", 206),
-          at("apps/me/src/features/blog/components/ui/toc.astro", 126),
+          at("apps/me/src/features/blog/components/ui/toc.astro", 127),
         ],
       },
       {
@@ -348,13 +348,13 @@ export const A11Y_GROUPS: ConventionGroup[] = [
         ],
       },
       {
-        rule: "新しいタブで開くリンクは sr-only で「(新しいタブで開く)」を添える",
+        rule: "新しいタブで開くリンクは sr-only で「(新しいタブで開く)」を添える。文言はページの言語",
         detail:
           "アイコンは aria-hidden なので、読み上げには文字で伝える。me の /notes の本文リンクは rehype-external-links の content で同じ span を差し込む。",
         values: ['<span class="sr-only">(新しいタブで開く)</span>'],
         evidence: [
           at("apps/me/src/features/blog/components/link-handler.astro", 25),
-          at("apps/me/src/features/blog/components/ui/entry-list.astro", 42),
+          at("apps/me/src/features/blog/components/ui/entry-list.astro", 46),
           at("packages/ui/src/link-card.astro", 78),
           at("apps/trends/src/components/item-row.astro", 40),
           at("apps/me/src/features/notes/lib/markdown.ts", 29),
@@ -423,7 +423,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
       {
         rule: "色だけの目印には sr-only のテキストを添える",
         detail: "一覧の下書きマーク(赤いバー)。",
-        evidence: [at("apps/me/src/features/blog/components/ui/entry-list.astro", 77)],
+        evidence: [at("apps/me/src/features/blog/components/ui/entry-list.astro", 81)],
       },
     ],
   },
@@ -466,7 +466,7 @@ export const GAPS: Gap[] = [
     severity: "low",
     evidence: [
       at("packages/styles/tokens.css", 6),
-      at("apps/me/src/features/blog/components/ui/pagination.astro", 311),
+      at("apps/me/src/features/blog/components/ui/pagination.astro", 315),
     ],
   },
 ];
