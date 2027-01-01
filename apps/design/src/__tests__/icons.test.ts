@@ -25,6 +25,15 @@ describe("parseSvgAttributes", () => {
   it("ignores attributes on child elements", () => {
     expect(parseSvgAttributes('<svg><path fill="red" stroke="blue"/></svg>').fill).toBeNull();
   });
+
+  it("reads nothing from a source without an svg root", () => {
+    expect(parseSvgAttributes('<path fill="red" stroke="blue"/>')).toEqual({
+      viewBox: null,
+      strokeWidth: null,
+      stroke: null,
+      fill: null,
+    });
+  });
 });
 
 describe("iconNameFromPath", () => {

@@ -21,7 +21,7 @@ const cited: Evidence[] = [
 ];
 
 const lineOf = ({ path: file, line }: Evidence) =>
-  readFileSync(path.join(REPO_ROOT, file), "utf8").split("\n")[line - 1]?.trim();
+  readFileSync(path.join(REPO_ROOT, file), "utf8").split("\n")[line - 1]?.trim() ?? "";
 
 /* Keyed by file, without the line numbers: a citation moved to where its
    text went then passes as it is, with no snapshot update. */
@@ -31,13 +31,13 @@ const textsByFile = Object.fromEntries(
     cited
       .filter((ref) => ref.path === file)
       .map((ref) => lineOf(ref))
-      .toSorted(),
+      .toSorted((a, b) => Number(a > b) - Number(a < b)),
   ]),
 );
 
 describe("cited source lines", () => {
   it("point at a line that has code on it", () => {
-    const empty = cited.filter((ref) => !lineOf(ref)).map((ref) => `${ref.path}:${ref.line}`);
+    const empty = cited.filter((ref) => lineOf(ref) === "").map((ref) => `${ref.path}:${ref.line}`);
     expect(empty).toEqual([]);
   });
 

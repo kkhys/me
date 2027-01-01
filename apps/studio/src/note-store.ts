@@ -14,7 +14,8 @@ import type { NoteSummary } from "./note-format";
 /** Invalid input from the client, as opposed to an unexpected server failure. */
 export class NoteValidationError extends Error {}
 
-const DATE_TIME_PATTERN = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2}):(\d{2})$/u;
+const DATE_TIME_PATTERN =
+  /^(?<year>\d{4})-(?<month>\d{2})-(?<day>\d{2}) (?<hour>\d{2}):(?<minute>\d{2}):(?<second>\d{2})$/u;
 const TAG_PATTERN = /^[a-z0-9_]+$/u;
 const ULID_PATTERN = /^[0-9a-hjkmnp-tv-z]{26}$/u;
 const IMAGE_FILE_PATTERN = /\.(jpg|png)$/u;
@@ -53,23 +54,21 @@ export const formatDateTime = (date: Date): string =>
 
 /** Parse a `YYYY-MM-DD HH:mm:ss` string, rejecting impossible dates. */
 const parseDateTime = (dateTimeStr: string): Date => {
-  const match = DATE_TIME_PATTERN.exec(dateTimeStr);
-  if (!match) {
+  const groups = DATE_TIME_PATTERN.exec(dateTimeStr)?.groups;
+  if (!groups) {
     throw new NoteValidationError(
       `Invalid datetime format (expected YYYY-MM-DD HH:mm:ss): ${dateTimeStr}`,
     );
   }
 
-  const [, year, month, day, hour, minute, second] = match.map(Number) as [
-    number,
-    number,
-    number,
-    number,
-    number,
-    number,
-    number,
-  ];
-  const date = new Date(year, month - 1, day, hour, minute, second);
+  const date = new Date(
+    Number(groups.year),
+    Number(groups.month) - 1,
+    Number(groups.day),
+    Number(groups.hour),
+    Number(groups.minute),
+    Number(groups.second),
+  );
 
   if (formatDateTime(date) !== dateTimeStr) {
     throw new NoteValidationError(`Invalid datetime: ${dateTimeStr}`);
@@ -87,11 +86,11 @@ interface ParsedNoteFile {
 }
 
 const parseNoteFile = (content: string): ParsedNoteFile | undefined => {
-  const match = /^---\n([\s\S]*?)\n---\n?([\s\S]*)$/u.exec(content);
-  if (!match) return undefined;
+  const [, head, body] = /^---\n([\s\S]*?)\n---\n?([\s\S]*)$/u.exec(content) ?? [];
+  if (head === undefined || body === undefined) return undefined;
 
   const frontmatter = new Map<string, string>();
-  for (const line of (match[1] as string).split("\n")) {
+  for (const line of head.split("\n")) {
     // Only top-level scalars matter here; nested blocks (`images:`) are
     // read by the note app's loader, not by the studio feed.
     if (line.startsWith(" ") || line.startsWith("-")) continue;
@@ -100,7 +99,7 @@ const parseNoteFile = (content: string): ParsedNoteFile | undefined => {
     frontmatter.set(line.slice(0, separator).trim(), line.slice(separator + 1).trim());
   }
 
-  return { frontmatter, body: (match[2] as string).trim() };
+  return { frontmatter, body: body.trim() };
 };
 
 interface ImageFrontmatter {
@@ -120,11 +119,11 @@ const serializeNoteFile = (
   body: string,
 ): string => {
   const lines = [`id: ${frontmatter.id}`, `createdAt: ${frontmatter.createdAt}`];
-  if (frontmatter.tag) lines.push(`tag: ${frontmatter.tag}`);
-  if (frontmatter.comment) lines.push(`comment: ${frontmatter.comment}`);
-  if (frontmatter.quote) lines.push(`quote: ${frontmatter.quote}`);
-  if (frontmatter.isDraft) lines.push("isDraft: true");
-  if (frontmatter.hideLinkCard) lines.push("hideLinkCard: true");
+  if (frontmatter.tag !== undefined) lines.push(`tag: ${frontmatter.tag}`);
+  if (frontmatter.comment !== undefined) lines.push(`comment: ${frontmatter.comment}`);
+  if (frontmatter.quote !== undefined) lines.push(`quote: ${frontmatter.quote}`);
+  if (frontmatter.isDraft === true) lines.push("isDraft: true");
+  if (frontmatter.hideLinkCard === true) lines.push("hideLinkCard: true");
   if (frontmatter.images.length > 0) {
     lines.push("images:");
     for (const image of frontmatter.images) {
@@ -178,9 +177,10 @@ export const createNote = (baseDir: string, input: CreateNoteInput): NoteSummary
   const images = input.images ?? [];
   // shortcut: two-digit names sort and pass the note schema up to 99 images,
   // widen the padding and the schema's file pattern if a note ever needs more
-  const imageNames = images.map(
-    (image, index) => `${String(index + 1).padStart(2, "0")}.${image.ext}`,
-  );
+  const files = images.map((image, index) => ({
+    image,
+    name: `${String(index + 1).padStart(2, "0")}.${image.ext}`,
+  }));
 
   mkdirSync(noteDir, { recursive: true });
   writeFileSync(
@@ -194,9 +194,9 @@ export const createNote = (baseDir: string, input: CreateNoteInput): NoteSummary
         quote: input.quote,
         isDraft: input.isDraft,
         hideLinkCard: input.hideLinkCard,
-        images: images.flatMap((image, index) => {
+        images: files.flatMap(({ image, name }) => {
           const alt = image.alt.trim();
-          return alt === "" ? [] : [{ file: imageNames[index] as string, alt }];
+          return alt === "" ? [] : [{ file: name, alt }];
         }),
       },
       body,
@@ -204,8 +204,8 @@ export const createNote = (baseDir: string, input: CreateNoteInput): NoteSummary
     "utf-8",
   );
 
-  images.forEach((image, index) => {
-    writeFileSync(join(noteDir, imageNames[index] as string), image.data);
+  files.forEach(({ image, name }) => {
+    writeFileSync(join(noteDir, name), image.data);
   });
 
   return {
@@ -217,7 +217,7 @@ export const createNote = (baseDir: string, input: CreateNoteInput): NoteSummary
     comment: input.comment,
     quote: input.quote,
     isDraft: input.isDraft ?? false,
-    images: imageNames,
+    images: files.map(({ name }) => name),
   };
 };
 
@@ -236,7 +236,9 @@ export const listNotes = (baseDir: string): NoteSummary[] => {
     const parsed = parseNoteFile(readFileSync(indexPath, "utf-8"));
     const id = parsed?.frontmatter.get("id");
     const createdAt = parsed?.frontmatter.get("createdAt");
-    if (!parsed || !id || !createdAt) continue;
+    if (!parsed || id === undefined || id === "" || createdAt === undefined || createdAt === "") {
+      continue;
+    }
 
     const images = readdirSync(join(baseDir, entry.name))
       .filter((file) => IMAGE_FILE_PATTERN.test(file))

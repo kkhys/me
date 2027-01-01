@@ -173,13 +173,18 @@ const server = Bun.serve({
       POST: guarded(async (req) => {
         const deploy = await req
           .json()
-          .then((body: unknown) => (body as { deploy?: unknown } | null)?.deploy === true)
+          .then(
+            (body: unknown) =>
+              typeof body === "object" && body !== null && "deploy" in body && body.deploy === true,
+          )
           .catch(() => false);
 
         // Before the status check: a refresh can be the only change to commit.
         const metadataError = await refreshLinkMetadata();
         const note = (message: string) =>
-          metadataError ? `${message} (link metadata refresh failed: ${metadataError})` : message;
+          metadataError !== undefined && metadataError !== ""
+            ? `${message} (link metadata refresh failed: ${metadataError})`
+            : message;
 
         try {
           const status = await $`git -C ${CONTENT_DIR} status --porcelain`.text();
@@ -204,7 +209,7 @@ const server = Bun.serve({
         server.timeout(req, 0);
         try {
           const blocker = await deployBlocker();
-          if (blocker) {
+          if (blocker !== undefined) {
             return Response.json({
               synced: true,
               message: note(`Synced, but not deployed: ${blocker}`),

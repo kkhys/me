@@ -19,6 +19,27 @@ export interface NoteSummary {
   images: string[];
 }
 
+const isOptionalString = (value: unknown): boolean =>
+  value === undefined || typeof value === "string";
+
+/** Whether untyped data, such as a parsed API response, is a note. */
+export const isNoteSummary = (value: unknown): value is NoteSummary => {
+  if (typeof value !== "object" || value === null) return false;
+  const note: Partial<Record<keyof NoteSummary, unknown>> = value;
+  return (
+    typeof note.dirName === "string" &&
+    typeof note.id === "string" &&
+    typeof note.createdAt === "string" &&
+    typeof note.body === "string" &&
+    isOptionalString(note.tag) &&
+    isOptionalString(note.comment) &&
+    isOptionalString(note.quote) &&
+    typeof note.isDraft === "boolean" &&
+    Array.isArray(note.images) &&
+    note.images.every((image) => typeof image === "string")
+  );
+};
+
 const processor = remark();
 
 /** Count the rendered text of a body: markdown syntax is excluded. */

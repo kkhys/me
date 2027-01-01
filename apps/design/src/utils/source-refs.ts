@@ -14,7 +14,7 @@ export const splitSourceRefs = (text: string): SourceRefPart[] => {
   for (const match of text.matchAll(SOURCE_REF)) {
     const path = match.groups?.path;
     const line = match.groups?.line;
-    if (path === undefined || line === undefined || match.index === undefined) continue;
+    if (path === undefined || line === undefined) continue;
     if (match.index > cursor) parts.push({ kind: "text", text: text.slice(cursor, match.index) });
     parts.push({ kind: "ref", path, line: Number(line) });
     cursor = match.index + match[0].length;

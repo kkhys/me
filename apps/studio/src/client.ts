@@ -4,39 +4,52 @@
  */
 
 import { filterNotes } from "./note-filter";
-import { countNoteChars, type NoteSummary, toCreatedAt } from "./note-format";
+import { countNoteChars, isNoteSummary, type NoteSummary, toCreatedAt } from "./note-format";
 
 const FEED_PAGE_SIZE = 20;
 const SITE_URL = "https://kkhys.me/notes";
 
-const $ = <T extends HTMLElement>(id: string): T => {
-  const element = document.querySelector<T>(`#${id}`);
+const $ = <T extends HTMLElement>(id: string, type: new () => T): T => {
+  const element = document.querySelector(`#${id}`);
   if (!element) throw new Error(`Missing element: #${id}`);
+  if (!(element instanceof type)) throw new TypeError(`#${id} is not a ${type.name}`);
   return element;
 };
 
-const form = $<HTMLFormElement>("compose");
-const bodyInput = $<HTMLTextAreaElement>("body");
-const counter = $<HTMLSpanElement>("counter");
-const createdAtInput = $<HTMLInputElement>("created-at");
-const tagInput = $<HTMLInputElement>("tag");
-const tagList = $<HTMLDataListElement>("tag-list");
-const isDraftInput = $<HTMLInputElement>("is-draft");
-const hideLinkCardInput = $<HTMLInputElement>("hide-link-card");
-const imagesInput = $<HTMLInputElement>("images");
-const previews = $<HTMLDivElement>("previews");
-const replyBanner = $<HTMLDivElement>("reply-banner");
-const replyLabel = $<HTMLSpanElement>("reply-label");
-const replyExcerpt = $<HTMLSpanElement>("reply-excerpt");
-const replyClear = $<HTMLButtonElement>("reply-clear");
-const postButton = $<HTMLButtonElement>("post");
-const message = $<HTMLParagraphElement>("message");
-const statusLabel = $<HTMLSpanElement>("status");
-const syncButton = $<HTMLButtonElement>("sync");
-const deployInput = $<HTMLInputElement>("deploy");
-const feed = $<HTMLOListElement>("feed");
-const loadMoreButton = $<HTMLButtonElement>("load-more");
-const searchInput = $<HTMLInputElement>("search");
+/** A field of a parsed JSON response: untyped until the caller narrows it. */
+const jsonField = (data: unknown, key: string): unknown => {
+  if (typeof data !== "object" || data === null) return undefined;
+  const record: Partial<Record<string, unknown>> = data;
+  return record[key];
+};
+
+const stringField = (data: unknown, key: string): string | undefined => {
+  const value = jsonField(data, key);
+  return typeof value === "string" ? value : undefined;
+};
+
+const form = $("compose", HTMLFormElement);
+const bodyInput = $("body", HTMLTextAreaElement);
+const counter = $("counter", HTMLSpanElement);
+const createdAtInput = $("created-at", HTMLInputElement);
+const tagInput = $("tag", HTMLInputElement);
+const tagList = $("tag-list", HTMLDataListElement);
+const isDraftInput = $("is-draft", HTMLInputElement);
+const hideLinkCardInput = $("hide-link-card", HTMLInputElement);
+const imagesInput = $("images", HTMLInputElement);
+const previews = $("previews", HTMLDivElement);
+const replyBanner = $("reply-banner", HTMLDivElement);
+const replyLabel = $("reply-label", HTMLSpanElement);
+const replyExcerpt = $("reply-excerpt", HTMLSpanElement);
+const replyClear = $("reply-clear", HTMLButtonElement);
+const postButton = $("post", HTMLButtonElement);
+const message = $("message", HTMLParagraphElement);
+const statusLabel = $("status", HTMLSpanElement);
+const syncButton = $("sync", HTMLButtonElement);
+const deployInput = $("deploy", HTMLInputElement);
+const feed = $("feed", HTMLOListElement);
+const loadMoreButton = $("load-more", HTMLButtonElement);
+const searchInput = $("search", HTMLInputElement);
 
 let notes: NoteSummary[] = [];
 let attachedImages: { file: File; alt: string }[] = [];
@@ -113,7 +126,9 @@ const clearReplyTarget = (): void => {
 };
 
 const renderTagList = (): void => {
-  const tags = [...new Set(notes.map((note) => note.tag).filter(Boolean))] as string[];
+  const tags = [
+    ...new Set(notes.flatMap(({ tag }) => (tag !== undefined && tag !== "" ? [tag] : []))),
+  ];
   tagList.replaceChildren(
     ...tags.toSorted().map((tag) => {
       const option = document.createElement("option");
@@ -146,7 +161,7 @@ const renderFeedItem = (note: NoteSummary): HTMLLIElement => {
     meta.append(permalink);
   }
 
-  if (note.tag) {
+  if (note.tag !== undefined && note.tag !== "") {
     const tag = document.createElement("span");
     tag.className = "chip";
     tag.textContent = `#${note.tag}`;
@@ -158,13 +173,13 @@ const renderFeedItem = (note: NoteSummary): HTMLLIElement => {
     draft.textContent = "draft";
     meta.append(draft);
   }
-  if (note.comment) {
+  if (note.comment !== undefined && note.comment !== "") {
     const reply = document.createElement("span");
     reply.className = "chip";
     reply.textContent = "reply";
     meta.append(reply);
   }
-  if (note.quote) {
+  if (note.quote !== undefined && note.quote !== "") {
     const quote = document.createElement("span");
     quote.className = "chip";
     quote.textContent = "quote";
@@ -218,22 +233,24 @@ const renderFeed = (): void => {
 
 const refreshNotes = async (): Promise<void> => {
   const response = await fetch("/api/notes");
-  const data = (await response.json()) as { notes: NoteSummary[] };
-  notes = data.notes;
+  const list = jsonField(await response.json(), "notes");
+  if (!Array.isArray(list) || !list.every((note) => isNoteSummary(note))) {
+    throw new Error("Unexpected response from /api/notes");
+  }
+  notes = list;
   renderFeed();
   renderTagList();
 };
 
 const refreshStatus = async (): Promise<void> => {
   const response = await fetch("/api/status");
-  const data = (await response.json()) as { changes?: number };
-  const changes = data.changes ?? 0;
+  const count = jsonField(await response.json(), "changes");
+  const changes = typeof count === "number" ? count : 0;
   statusLabel.textContent = changes === 0 ? "clean" : `${changes} unsynced`;
   statusLabel.classList.toggle("header__status--dirty", changes > 0);
 };
 
-form.addEventListener("submit", async (event) => {
-  event.preventDefault();
+const postNote = async (): Promise<void> => {
   message.hidden = true;
   postButton.disabled = true;
 
@@ -242,7 +259,7 @@ form.addEventListener("submit", async (event) => {
     formData.set("body", bodyInput.value);
 
     const createdAt = toCreatedAt(createdAtInput.value);
-    if (createdAt) formData.set("createdAt", createdAt);
+    if (createdAt !== undefined) formData.set("createdAt", createdAt);
     if (tagInput.value.trim()) formData.set("tag", tagInput.value.trim());
     if (replyTarget) formData.set(replyTarget.type, replyTarget.note.id);
     if (isDraftInput.checked) formData.set("isDraft", "true");
@@ -253,10 +270,10 @@ form.addEventListener("submit", async (event) => {
     }
 
     const response = await fetch("/api/notes", { method: "POST", body: formData });
-    const data = (await response.json()) as { note?: NoteSummary; error?: string };
+    const data: unknown = await response.json();
 
     if (!response.ok) {
-      showMessage(data.error ?? `Failed to post (${response.status})`, true);
+      showMessage(stringField(data, "error") ?? `Failed to post (${response.status})`, true);
       return;
     }
 
@@ -265,16 +282,17 @@ form.addEventListener("submit", async (event) => {
     renderPreviews();
     clearReplyTarget();
     updateCounter();
-    showMessage(`Posted: ${data.note?.dirName ?? ""}`);
+    const note = jsonField(data, "note");
+    showMessage(`Posted: ${isNoteSummary(note) ? note.dirName : ""}`);
     await Promise.all([refreshNotes(), refreshStatus()]);
   } catch (error) {
     showMessage(error instanceof Error ? error.message : String(error), true);
   } finally {
     postButton.disabled = false;
   }
-});
+};
 
-syncButton.addEventListener("click", async () => {
+const syncNotes = async (): Promise<void> => {
   message.hidden = true;
   syncButton.disabled = true;
   // A deploy builds the whole site before it answers.
@@ -286,14 +304,26 @@ syncButton.addEventListener("click", async () => {
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ deploy: deployInput.checked }),
     });
-    const data = (await response.json()) as { message?: string; error?: string };
-    showMessage(data.message ?? data.error ?? "Sync failed", !response.ok);
+    const data: unknown = await response.json();
+    showMessage(
+      stringField(data, "message") ?? stringField(data, "error") ?? "Sync failed",
+      !response.ok,
+    );
     await refreshStatus();
   } catch (error) {
     showMessage(error instanceof Error ? error.message : String(error), true);
   } finally {
     syncButton.disabled = false;
   }
+};
+
+form.addEventListener("submit", (event) => {
+  event.preventDefault();
+  void postNote();
+});
+
+syncButton.addEventListener("click", () => {
+  void syncNotes();
 });
 
 bodyInput.addEventListener("input", updateCounter);

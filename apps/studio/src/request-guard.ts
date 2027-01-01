@@ -9,7 +9,7 @@
 
 export const isAllowedRequest = (req: Request, allowedHosts: ReadonlySet<string>): boolean => {
   const host = req.headers.get("host");
-  if (!host || !allowedHosts.has(host)) return false;
+  if (host === null || host === "" || !allowedHosts.has(host)) return false;
 
   // Same-origin fetches may omit Origin; only validate it when present.
   const origin = req.headers.get("origin");

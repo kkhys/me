@@ -7,19 +7,23 @@ import { extname, join, normalize } from "node:path";
 const PORT = Number(process.argv[2] ?? 4381);
 const ROOT = new URL("../dist", import.meta.url).pathname;
 
-const TYPES = {
-  ".html": "text/html; charset=utf-8",
-  ".css": "text/css",
-  ".js": "text/javascript",
-  ".svg": "image/svg+xml",
-  ".png": "image/png",
-  ".ico": "image/x-icon",
-  ".webmanifest": "application/manifest+json",
-  ".xml": "application/xml",
-  ".txt": "text/plain",
-};
+const TYPES = new Map([
+  [".html", "text/html; charset=utf-8"],
+  [".css", "text/css"],
+  [".js", "text/javascript"],
+  [".svg", "image/svg+xml"],
+  [".png", "image/png"],
+  [".ico", "image/x-icon"],
+  [".webmanifest", "application/manifest+json"],
+  [".xml", "application/xml"],
+  [".txt", "text/plain"],
+]);
 
-createServer(async (req, res) => {
+/**
+ * @param {import("node:http").IncomingMessage} req
+ * @param {import("node:http").ServerResponse} res
+ */
+const respond = async (req, res) => {
   const path = normalize(new URL(req.url ?? "/", "http://localhost").pathname);
   /* Cloudflare Pages resolves extensionless URLs to `.html`; mirror that so
      in-page links and the preview iframes work against dist/ too. */
@@ -30,10 +34,14 @@ createServer(async (req, res) => {
       : path;
   try {
     const body = await readFile(join(ROOT, file));
-    res.writeHead(200, { "content-type": TYPES[extname(file)] ?? "application/octet-stream" });
+    res.writeHead(200, { "content-type": TYPES.get(extname(file)) ?? "application/octet-stream" });
     res.end(body);
   } catch {
     res.writeHead(404, { "content-type": "text/plain" });
     res.end("not found");
   }
+};
+
+createServer((req, res) => {
+  void respond(req, res);
 }).listen(PORT);
