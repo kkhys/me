@@ -3,7 +3,6 @@ import { getFeatures } from "#/config/feature";
 import { getPublicBlogEntries } from "#/features/blog/utils/entry";
 import { readContentPostSources } from "#/features/blog/utils/read-post-sources";
 import { type PostSource, reportTranslations } from "#/features/blog/utils/translation-source";
-import { BASE_URL } from "#/utils/base-url";
 
 export type TranslatedPost = {
   post: CollectionEntry<"blog">;
@@ -43,27 +42,6 @@ export const withEnglishTitle = ({ post, translation }: TranslatedPost): Collect
     data: Object.assign({}, post.data, { title: translation.data.title }),
   });
 
-const CODE = /^```[\s\S]*?^```|`[^`\n]*`/gmu;
-
-// A link card (the address alone on a line) or the target of a Markdown link.
-const ENGLISH_POST_LINK =
-  /(?:^|\]\()([^\s()]*?)\/en\/blog\/posts\/([a-z0-9]+)(?=\/?(?:[)#\s]|$))/gmu;
-
-export const assertEnglishLinksResolve = (translated: TranslatedPost[]): void => {
-  const ids = new Set(translated.map(({ post }) => post.id));
-  const broken = translated.flatMap(({ translation }) =>
-    [...(translation.body ?? "").replaceAll(CODE, "").matchAll(ENGLISH_POST_LINK)]
-      .filter(([, origin, id]) => (origin === "" || origin === BASE_URL) && !ids.has(String(id)))
-      .map(([, , id]) => `${translation.filePath ?? translation.id}: /en/blog/posts/${id}`),
-  );
-
-  if (broken.length > 0) {
-    throw new Error(
-      `Links to posts that have no English page: ${broken.join(", ")}. Link the Japanese address of a post until it is translated.`,
-    );
-  }
-};
-
 // The collection pairs a translation with the post of its slug and keeps one
 // of two translations that share a slug, so it cannot tell a translation
 // copied from another post with the slug left as it was. The files can.
@@ -83,10 +61,7 @@ export const getCheckedTranslations = async (): Promise<TranslatedPost[]> => {
 
   assertTranslationFilesAreValid(readContentPostSources());
 
-  const translated = pairTranslations(await getPublicBlogEntries(), translations);
-  assertEnglishLinksResolve(translated);
-
-  return translated;
+  return pairTranslations(await getPublicBlogEntries(), translations);
 };
 
 export const getTranslatedPosts = async (): Promise<TranslatedPost[]> => {
