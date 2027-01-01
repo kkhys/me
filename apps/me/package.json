@@ -67,7 +67,7 @@
     "satori": "catalog:",
     "schema-dts": "2.1.0",
     "typescript": "catalog:",
-    "unified": "11.0.5",
+    "unified": "11.0.6",
     "unist-util-visit": "catalog:",
     "vitest": "catalog:",
     "wrangler": "catalog:",
