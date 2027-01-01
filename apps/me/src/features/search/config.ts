@@ -4,6 +4,8 @@ interface SearchConfig {
   bundlePath: `/${string}/`;
   /** Pagefind filter key that carries the post category. */
   filterKey: string;
+  /** Pagefind filter key that an English post carries, with the value `en`. */
+  languageFilterKey: string;
   /** Pagefind metadata keys the dialog reads off each result fragment. */
   metaKeys: Record<"title" | "emoji" | "date" | "datetime", string>;
   pageSize: number;
@@ -17,6 +19,7 @@ export const searchConfig = {
   // `/pagefind/` from there in dev, so build and dev share this absolute path.
   bundlePath: "/pagefind/",
   filterKey: "category",
+  languageFilterKey: "language",
   metaKeys: {
     title: "title",
     emoji: "emoji",

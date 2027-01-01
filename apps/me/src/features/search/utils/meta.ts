@@ -1,6 +1,6 @@
 import { searchConfig } from "#/features/search/config";
 
-const { metaKeys, filterKey } = searchConfig;
+const { metaKeys, filterKey, languageFilterKey } = searchConfig;
 
 // `data-pagefind-meta` / `data-pagefind-filter` attribute values for the blog
 // layout. Pagefind parses an inline `key:value` capture up to the end of the
@@ -19,3 +19,5 @@ export const buildDateMeta = (): string => `${metaKeys.date}, ${metaKeys.datetim
 export const buildBodyMeta = (): string => "image:";
 
 export const buildCategoryFilter = (category: string): string => `${filterKey}:${category}`;
+
+export const englishFilter = `${languageFilterKey}:en`;

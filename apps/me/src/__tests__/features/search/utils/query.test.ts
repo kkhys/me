@@ -8,6 +8,15 @@ describe("buildSearchOptions", () => {
     expect(buildSearchOptions("")).toEqual(all);
   });
 
+  it("asks an English page's search for English posts only", () => {
+    expect(buildSearchOptions("Tech", { english: true })).toEqual({
+      filters: { category: "Tech", language: "en" },
+    });
+    expect(buildSearchOptions(undefined, { english: true }).filters).toMatchObject({
+      language: "en",
+    });
+  });
+
   it("filters by the selected category", () => {
     expect(buildSearchOptions("Tech")).toEqual({ filters: { category: "Tech" } });
   });

@@ -1,22 +1,41 @@
 ---
 import SearchDialog from "@kkhys/search/dialog.astro";
+import { localeOf, t, taxonomyName } from "#/config/i18n";
 import { categories } from "#/features/blog/config/category";
 import { searchConfig } from "#/features/search/config";
+
+const locale = localeOf(Astro.url.pathname);
+const labels = t(locale);
 ---
 
-<SearchDialog id={searchConfig.dialogId} label="記事を検索" placeholder="記事を検索">
-  <div slot="filters" class="search-filters palt" role="group" aria-label="カテゴリで絞り込み">
+<SearchDialog
+  id={searchConfig.dialogId}
+  label={labels.searchPosts}
+  placeholder={labels.searchPosts}
+  labels={{
+    query: labels.searchQuery,
+    close: labels.close,
+    results: labels.searchResults,
+    more: labels.showMore,
+  }}
+>
+  <div slot="filters" class="search-filters palt" role="group" aria-label={labels.filterByCategory}>
     <button
       type="button"
       class="search-filter search-filter--active"
       data-category=""
       aria-pressed="true"
     >
-      すべて
+      {labels.allCategories}
     </button>
-    {categories.map(({ title, label }) => (
-      <button type="button" class="search-filter" data-category={title} aria-pressed="false">
-        {label}
+    {categories.map((category) => (
+      <button
+        type="button"
+        class="search-filter"
+        data-category={category.title}
+        aria-pressed="false"
+      >
+        {taxonomyName(category, locale)}
       </button>
     ))}
   </div>
@@ -182,10 +201,14 @@ import { searchConfig } from "#/features/search/config";
   import type { PagefindSearchFragment } from "@kkhys/search/types";
   import { searchConfig } from "#/features/search/config";
   import { buildSearchOptions } from "#/features/search/utils/query";
+  import { englishStatus } from "#/features/search/utils/status";
   import { trackShortcutOpen } from "#/features/search/utils/track";
 
   const ACTIVE_FILTER_CLASS = "search-filter--active";
   const { metaKeys } = searchConfig;
+
+  // The page's own `lang`, which is also what Pagefind picks its index by.
+  const english = document.documentElement.lang === "en";
 
   let category: string | undefined;
 
@@ -234,8 +257,9 @@ import { searchConfig } from "#/features/search/config";
     pageSize: searchConfig.pageSize,
     debounceMs: searchConfig.debounceMs,
     noun: "記事",
+    ...(english && englishStatus),
     renderResult,
-    searchOptions: () => buildSearchOptions(category),
+    searchOptions: () => buildSearchOptions(category, { english }),
     onShortcutOpen: trackShortcutOpen,
   });
 
