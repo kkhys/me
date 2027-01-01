@@ -1,17 +1,19 @@
 import { getCollection } from "astro:content";
+import type { CollectionEntry } from "astro:content";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import { apiContext } from "#/__tests__/helpers/api-context";
 import { GET, getStaticPaths } from "#/pages/[id].[format]";
 
-const stillEntry = {
+const stillEntry: CollectionEntry<"lgtm"> = {
   id: "01kcy2c0k82cmr4sy2ehadrfgk",
   collection: "lgtm",
-  data: { image: "01.jpg", animated: false },
+  data: { image: "01.jpg", animated: false, description: "a cartoon cat giving a thumbs up" },
 };
 
-const animatedEntry = {
+const animatedEntry: CollectionEntry<"lgtm"> = {
   id: "01kcy2c0k82cmr4sy2ehadrfgl",
   collection: "lgtm",
-  data: { image: "01.webp", animated: true },
+  data: { image: "01.webp", animated: true, description: "a looping animation of a dog nodding" },
 };
 
 vi.mock("astro:content", () => ({
@@ -69,10 +71,10 @@ describe("[id].[format].ts API Route", () => {
 
   describe("GET handler", () => {
     it("should return avif content type for still entries", async () => {
-      const context = {
+      const context = apiContext({
         params: { id: stillEntry.id, format: "avif" },
         props: { entry: stillEntry },
-      } as unknown as Parameters<typeof GET>[0];
+      });
 
       const response = await GET(context);
 
@@ -81,10 +83,10 @@ describe("[id].[format].ts API Route", () => {
     });
 
     it("should return webp content type for animated entries", async () => {
-      const context = {
+      const context = apiContext({
         params: { id: animatedEntry.id, format: "webp" },
         props: { entry: animatedEntry },
-      } as unknown as Parameters<typeof GET>[0];
+      });
 
       const response = await GET(context);
 
@@ -92,10 +94,10 @@ describe("[id].[format].ts API Route", () => {
     });
 
     it("should set immutable cache control header", async () => {
-      const context = {
+      const context = apiContext({
         params: { id: stillEntry.id, format: "avif" },
         props: { entry: stillEntry },
-      } as unknown as Parameters<typeof GET>[0];
+      });
 
       const response = await GET(context);
 
@@ -106,10 +108,10 @@ describe("[id].[format].ts API Route", () => {
     });
 
     it("should return Uint8Array for valid request", async () => {
-      const context = {
+      const context = apiContext({
         params: { id: stillEntry.id, format: "avif" },
         props: { entry: stillEntry },
-      } as unknown as Parameters<typeof GET>[0];
+      });
 
       const response = await GET(context);
 

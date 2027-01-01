@@ -1,5 +1,6 @@
-import type { APIContext } from "astro";
+import { z } from "astro/zod";
 import { describe, expect, test, vi } from "vite-plus/test";
+import { apiContext } from "#/__tests__/helpers/api-context";
 import { GET } from "#/pages/api/ids.json";
 
 vi.mock("astro:content", () => ({
@@ -32,9 +33,17 @@ vi.mock("#/components/lgtm-image", () => ({
     entry.data.animated ? "webp" : "avif",
 }));
 
+const bodySchema = z.object({
+  ids: z.array(z.string()),
+  // Strict, so a key the endpoint should not emit still fails the `toEqual` below.
+  entries: z.array(z.strictObject({ id: z.string(), format: z.string() })),
+  count: z.number(),
+  updatedAt: z.string(),
+});
+
 describe("GET /api/ids.json", () => {
   test("should return 200 status with correct headers", async () => {
-    const response = await GET({} as unknown as APIContext);
+    const response = await GET(apiContext({ props: {} }));
 
     expect(response.status).toBe(200);
     expect(response.headers.get("Content-Type")).toBe("application/json; charset=utf-8");
@@ -42,9 +51,9 @@ describe("GET /api/ids.json", () => {
   });
 
   test("should return valid JSON with correct structure", async () => {
-    const response = await GET({} as unknown as APIContext);
+    const response = await GET(apiContext({ props: {} }));
     const text = await response.text();
-    const data = JSON.parse(text);
+    const data = bodySchema.parse(JSON.parse(text));
 
     expect(data).toHaveProperty("ids");
     expect(data).toHaveProperty("entries");
@@ -58,18 +67,18 @@ describe("GET /api/ids.json", () => {
   });
 
   test("should have consistent count with arrays length", async () => {
-    const response = await GET({} as unknown as APIContext);
+    const response = await GET(apiContext({ props: {} }));
     const text = await response.text();
-    const data = JSON.parse(text);
+    const data = bodySchema.parse(JSON.parse(text));
 
     expect(data.count).toBe(data.ids.length);
     expect(data.count).toBe(data.entries.length);
   });
 
   test("should return entries with format derived from animated flag", async () => {
-    const response = await GET({} as unknown as APIContext);
+    const response = await GET(apiContext({ props: {} }));
     const text = await response.text();
-    const data = JSON.parse(text);
+    const data = bodySchema.parse(JSON.parse(text));
 
     expect(data.entries).toEqual([
       { id: "01kcy2c0k82cmr4sy2ehadrfgk", format: "avif" },
@@ -78,17 +87,17 @@ describe("GET /api/ids.json", () => {
   });
 
   test("should keep ids order aligned with entries order", async () => {
-    const response = await GET({} as unknown as APIContext);
+    const response = await GET(apiContext({ props: {} }));
     const text = await response.text();
-    const data = JSON.parse(text);
+    const data = bodySchema.parse(JSON.parse(text));
 
-    expect(data.ids).toEqual(data.entries.map((entry: { id: string }) => entry.id));
+    expect(data.ids).toEqual(data.entries.map((entry) => entry.id));
   });
 
   test("should return valid ISO 8601 timestamp", async () => {
-    const response = await GET({} as unknown as APIContext);
+    const response = await GET(apiContext({ props: {} }));
     const text = await response.text();
-    const data = JSON.parse(text);
+    const data = bodySchema.parse(JSON.parse(text));
 
     const isoPattern = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}.\d{3}Z$/u;
     expect(isoPattern.test(data.updatedAt)).toBe(true);
@@ -98,9 +107,9 @@ describe("GET /api/ids.json", () => {
   });
 
   test("should return lowercase ULIDs", async () => {
-    const response = await GET({} as unknown as APIContext);
+    const response = await GET(apiContext({ props: {} }));
     const text = await response.text();
-    const data = JSON.parse(text);
+    const data = bodySchema.parse(JSON.parse(text));
 
     const ulidPattern = /^[0123456789abcdefghjkmnpqrstvwxyz]{26}$/u;
     for (const id of data.ids) {

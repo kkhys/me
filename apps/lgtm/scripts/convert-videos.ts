@@ -11,7 +11,8 @@ const DEFAULT_DURATION = 4;
 const args = process.argv.slice(2);
 const flagIndex = args.findIndex((a) => a === "-d" || a === "--duration");
 const durationArg = flagIndex >= 0 ? args[flagIndex + 1] : undefined;
-const duration = durationArg ? Number(durationArg) : DEFAULT_DURATION;
+const duration =
+  durationArg !== undefined && durationArg !== "" ? Number(durationArg) : DEFAULT_DURATION;
 if (!Number.isFinite(duration) || duration <= 0) {
   console.error(`Error: invalid duration: ${durationArg}`);
   process.exit(1);
@@ -48,7 +49,9 @@ for (const entryId of entryIds) {
       const vf = `fps=${FPS},scale='min(${TARGET_WIDTH},iw)':-2:flags=lanczos`;
       await $`ffmpeg -hide_banner -loglevel error -i ${movPath} -t ${duration} -vcodec libwebp -lossless 0 -compression_level 6 -q:v 75 -loop 0 -an -fps_mode passthrough -vf ${vf} -y ${webpPath}`;
     } catch (err) {
-      console.error(`           ffmpeg failed: ${(err as Error).message}`);
+      console.error(
+        `           ffmpeg failed: ${err instanceof Error ? err.message : String(err)}`,
+      );
       failed++;
       continue;
     }

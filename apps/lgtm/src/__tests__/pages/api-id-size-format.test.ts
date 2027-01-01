@@ -1,16 +1,18 @@
+import type { CollectionEntry } from "astro:content";
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import { apiContext } from "#/__tests__/helpers/api-context";
 import { GET, getStaticPaths } from "#/pages/[id]-[size].[format]";
 
-const stillEntry = {
+const stillEntry: CollectionEntry<"lgtm"> = {
   id: "01kcy2c0k82cmr4sy2ehadrfgk",
   collection: "lgtm",
-  data: { image: "01.jpg", animated: false },
+  data: { image: "01.jpg", animated: false, description: "a cartoon cat giving a thumbs up" },
 };
 
-const animatedEntry = {
+const animatedEntry: CollectionEntry<"lgtm"> = {
   id: "01kcy2c0k82cmr4sy2ehadrfgl",
   collection: "lgtm",
-  data: { image: "01.webp", animated: true },
+  data: { image: "01.webp", animated: true, description: "a looping animation of a dog nodding" },
 };
 
 vi.mock("astro:content", () => ({
@@ -55,10 +57,10 @@ describe("[id]-[size].[format].ts API Route", () => {
 
   describe("GET handler", () => {
     it("should return avif for still entries", async () => {
-      const context = {
+      const context = apiContext({
         params: { id: stillEntry.id, size: "400", format: "avif" },
         props: { entry: stillEntry, size: 400 },
-      } as unknown as Parameters<typeof GET>[0];
+      });
 
       const response = await GET(context);
 
@@ -67,10 +69,10 @@ describe("[id]-[size].[format].ts API Route", () => {
     });
 
     it("should return webp for animated entries", async () => {
-      const context = {
+      const context = apiContext({
         params: { id: animatedEntry.id, size: "1000", format: "webp" },
         props: { entry: animatedEntry, size: 1000 },
-      } as unknown as Parameters<typeof GET>[0];
+      });
 
       const response = await GET(context);
 
@@ -78,10 +80,10 @@ describe("[id]-[size].[format].ts API Route", () => {
     });
 
     it("should set immutable cache control header", async () => {
-      const context = {
+      const context = apiContext({
         params: { id: stillEntry.id, size: "400", format: "avif" },
         props: { entry: stillEntry, size: 400 },
-      } as unknown as Parameters<typeof GET>[0];
+      });
 
       const response = await GET(context);
 
@@ -94,10 +96,10 @@ describe("[id]-[size].[format].ts API Route", () => {
     it("should call LgtmImage with the parsed width", async () => {
       const { LgtmImage } = await import("#/components/lgtm-image");
 
-      const context = {
+      const context = apiContext({
         params: { id: stillEntry.id, size: "1200", format: "avif" },
         props: { entry: stillEntry, size: 1200 },
-      } as unknown as Parameters<typeof GET>[0];
+      });
 
       await GET(context);
 

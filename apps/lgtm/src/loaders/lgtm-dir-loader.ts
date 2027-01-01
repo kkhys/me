@@ -49,10 +49,8 @@ const isAnimated = async (filePath: string): Promise<boolean> => {
   return (meta.pages ?? 1) > 1;
 };
 
-const loadEntries = async (
-  baseDir: string,
-  { store, parseData, generateDigest, config, logger }: LoaderContext,
-) => {
+const loadEntries = async (baseDir: string, context: LoaderContext) => {
+  const { store, config, logger } = context;
   store.clear();
 
   if (!existsSync(baseDir)) {
@@ -68,18 +66,18 @@ const loadEntries = async (
     if (!entryStat.isDirectory()) continue;
 
     const image = await pickImage(entryDir);
-    if (!image) {
+    if (image === null) {
       logger.warn(`No media file in ${entryDir} — skipping`);
       continue;
     }
 
     const animated = await isAnimated(join(entryDir, image));
     const description = await readDescription(entryDir);
-    const data = await parseData({ id, data: { image, animated, description } });
+    const data = await context.parseData({ id, data: { image, animated, description } });
     store.set({
       id,
       data,
-      digest: generateDigest(data),
+      digest: context.generateDigest(data),
       filePath: relative(siteRoot, join(entryDir, image)),
     });
   }
@@ -98,10 +96,11 @@ export const lgtmDirLoader = ({ base }: { base: string }): Loader => {
       context.watcher?.add(baseDir);
       // A half-added entry (image without its description yet) must not
       // take the dev server down; the build still fails on it.
-      const reload = () =>
-        loadEntries(baseDir, context).catch((error: unknown) => {
+      const reload = () => {
+        void loadEntries(baseDir, context).catch((error: unknown) => {
           context.logger.error(error instanceof Error ? error.message : String(error));
         });
+      };
       context.watcher?.on("add", reload);
       context.watcher?.on("unlink", reload);
       context.watcher?.on("addDir", reload);
