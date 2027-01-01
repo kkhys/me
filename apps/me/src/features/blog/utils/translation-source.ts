@@ -40,7 +40,8 @@ const parse = (file: string): Parsed | string => {
   try {
     return parseFrontmatter(file);
   } catch (error) {
-    return String(error);
+    // A YAML error spans several lines; the report gives each post one.
+    return String(error).replaceAll(/\s+/gu, " ").trim();
   }
 };
 

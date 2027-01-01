@@ -129,6 +129,8 @@ describe("reportTranslations", () => {
 
     expect(rows.map(({ status }) => status)).toEqual(["invalid", "invalid", "missing"]);
     expect(rows[0]?.problem).toMatch(/^index\.en\.mdx: /u);
+    expect(rows[0]?.problem).not.toMatch(/\n/u);
+    expect(rows[0]?.problem).toContain("title: Claude Code: skills ^");
     expect(rows[1]?.problem).toMatch(/^index\.mdx: /u);
   });
 });
