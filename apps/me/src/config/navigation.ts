@@ -1,3 +1,5 @@
+import type { Locale } from "#/config/i18n";
+
 export type NavItem = {
   label: string;
   href: string;
@@ -28,3 +30,20 @@ export const navItems = [
     href: "/art",
   },
 ] as const satisfies NavItem[];
+
+// Only the pages that exist in English.
+const englishNavItems = [
+  {
+    label: "About",
+    href: "/en/about",
+  },
+] as const satisfies NavItem[];
+
+export const getNavItems = (locale: Locale): readonly NavItem[] =>
+  locale === "en" ? englishNavItems : navItems;
+
+// Where the site name leads. English has no home page of its own.
+export const homePaths = {
+  ja: "/",
+  en: "/en/about",
+} as const satisfies Record<Locale, string>;

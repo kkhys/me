@@ -14,5 +14,6 @@ describe("sites", () => {
     const labels = sites.map((site) => site.label);
     expect(new Set(labels).size).toBe(labels.length);
     expect(sites.every((site) => site.description.length > 0)).toBe(true);
+    expect(sites.every((site) => site.descriptionEn.length > 0)).toBe(true);
   });
 });

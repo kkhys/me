@@ -1,6 +1,8 @@
+import { defaultLocale, type Locale, t } from "#/config/i18n";
+
 export const siteConfig = {
   title: "Keisuke Hayashi",
-  description: "Keisuke Hayashiの個人サイト",
+  description: t(defaultLocale).siteDescription,
   github: {
     me: "https://github.com/kkhys/me",
     content: "https://github.com/kkhys/content",
@@ -9,11 +11,13 @@ export const siteConfig = {
 
 // Single source for how page titles/descriptions resolve, so <title> and
 // og:title can never drift apart.
-export const resolveTitle = (title?: string | undefined): string =>
-  title ? `${title}｜${siteConfig.title}` : siteConfig.title;
+export const resolveTitle = (title?: string | undefined, locale: Locale = defaultLocale): string =>
+  title ? `${title}${t(locale).titleSeparator}${siteConfig.title}` : siteConfig.title;
 
-export const resolveDescription = (description?: string | undefined): string =>
-  description ?? siteConfig.description;
+export const resolveDescription = (
+  description?: string | undefined,
+  locale: Locale = defaultLocale,
+): string => description ?? t(locale).siteDescription;
 
 export const me = {
   name: "Keisuke Hayashi",

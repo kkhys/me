@@ -1,14 +1,18 @@
 ---
-import { navItems } from "#/config/navigation";
+import { t, toLocale } from "#/config/i18n";
+import { getNavItems } from "#/config/navigation";
 import { normalizePathname } from "@kkhys/seo/pathname";
 
+const locale = toLocale(Astro.currentLocale);
+const labels = t(locale);
+const navItems = getNavItems(locale);
 const pathname = normalizePathname(Astro.url.pathname);
 
 const isActive = (href: string) =>
   href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
 ---
 
-<nav class="site-nav" aria-label="サイトナビゲーション">
+<nav class="site-nav" aria-label={labels.siteNav}>
   <ul class="site-nav-list">
     {navItems.map(({ label, href }) => (
       <li>
@@ -30,7 +34,7 @@ const isActive = (href: string) =>
   type="button"
   class="menu-button"
   popovertarget="site-menu"
-  aria-label="サイトメニューを開く"
+  aria-label={labels.openSiteMenu}
 >
   <svg
     viewBox="0 0 24 24"
@@ -47,7 +51,7 @@ const isActive = (href: string) =>
   </svg>
 </button>
 <div id="site-menu" popover class="site-menu">
-  <nav aria-label="サイトメニュー">
+  <nav aria-label={labels.siteMenu}>
     <ul class="site-menu-list">
       {navItems.map(({ label, href }) => (
         <li>

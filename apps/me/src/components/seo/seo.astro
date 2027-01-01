@@ -2,6 +2,7 @@
 import BaseSEO from "#/components/seo/base-seo.astro";
 import OpenGraph from "#/components/seo/open-graph.astro";
 import TwitterCard from "#/components/seo/twitter-card.astro";
+import { toLocale } from "#/config/i18n";
 import { resolveDescription, resolveTitle } from "#/config/site";
 
 interface Props {
@@ -23,8 +24,9 @@ interface Props {
 
 const { title, description, image, type = "website", article, noindex } = Astro.props;
 
-const ogTitle = resolveTitle(title);
-const ogDescription = resolveDescription(description);
+const locale = toLocale(Astro.currentLocale);
+const ogTitle = resolveTitle(title, locale);
+const ogDescription = resolveDescription(description, locale);
 ---
 
 <BaseSEO title={title} description={description} noindex={noindex} />

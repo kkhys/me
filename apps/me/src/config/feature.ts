@@ -8,4 +8,7 @@
 export const getFeatures = (isDev: boolean) => ({
   // The /things page (route injected in astro.config.ts) and its llms.txt link.
   things: isDev,
+  // The English pages under /en (routes injected in astro.config.ts) and the
+  // links to them.
+  english: isDev,
 });

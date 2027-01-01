@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { navItems } from "#/config/navigation";
+import { locales } from "#/config/i18n";
+import { getNavItems, homePaths, navItems } from "#/config/navigation";
 
 describe("navItems", () => {
   it("has a unique label and href for every item", () => {
@@ -16,5 +17,26 @@ describe("navItems", () => {
       expect(href.startsWith("/")).toBe(true);
       expect(href.startsWith("//")).toBe(false);
     }
+  });
+});
+
+describe("getNavItems", () => {
+  it("returns the full list in Japanese", () => {
+    expect(getNavItems("ja")).toBe(navItems);
+  });
+
+  it("keeps English visitors under /en", () => {
+    const items = getNavItems("en");
+    expect(items.length).toBeGreaterThan(0);
+    expect(items.every(({ href }) => href.startsWith("/en/"))).toBe(true);
+  });
+});
+
+describe("homePaths", () => {
+  it("leads to an in-site path in every language", () => {
+    for (const locale of locales) {
+      expect(homePaths[locale].startsWith("/")).toBe(true);
+    }
+    expect(homePaths.en.startsWith("/en/")).toBe(true);
   });
 });

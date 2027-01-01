@@ -9,6 +9,7 @@ import { defineConfig, envField } from "astro/config";
 import expressiveCode from "astro-expressive-code";
 import pagefind from "astro-pagefind";
 import { getFeatures } from "./src/config/feature";
+import { defaultLocale, locales } from "./src/config/i18n";
 import { useFixtureData } from "./src/features/art/config/content-path";
 import { isLaterFeedPage } from "./src/features/notes/utils/routes";
 import { verifyPagefindIndex } from "./src/features/search/verify-index";
@@ -36,8 +37,15 @@ const featureRoutes: AstroIntegration = {
   name: "feature-routes",
   hooks: {
     "astro:config:setup": ({ command, injectRoute }) => {
-      if (getFeatures(command === "dev").things) {
+      const features = getFeatures(command === "dev");
+
+      if (features.things) {
         injectRoute({ pattern: "/things", entrypoint: "./src/pages/_things.astro" });
+      }
+      // An English page is the Japanese page's own file under /en: the page
+      // reads `Astro.currentLocale` and picks its content by it.
+      if (features.english) {
+        injectRoute({ pattern: "/en/about", entrypoint: "./src/pages/about.astro" });
       }
     },
   },
@@ -58,11 +66,20 @@ const remoteImageStore: AstroIntegration = {
 
 export default defineConfig({
   site: "https://kkhys.me",
+  i18n: {
+    locales: [...locales],
+    defaultLocale,
+  },
   integrations: [
     expressiveCode(expressiveCodeOptions),
     react(),
     mdx(),
     sitemap({
+      // hreflang alternates for the pages that exist in both languages.
+      i18n: {
+        defaultLocale,
+        locales: Object.fromEntries(locales.map((locale) => [locale, locale])),
+      },
       filter: (page) => {
         const { pathname } = new URL(page);
 

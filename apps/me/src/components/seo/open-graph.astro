@@ -1,5 +1,6 @@
 ---
 import OpenGraph from "@kkhys/seo/open-graph.astro";
+import { ogLocales, toLocale } from "#/config/i18n";
 import { siteConfig } from "#/config/site";
 
 interface Props {
@@ -30,5 +31,6 @@ const { title, description, image, imageAlt, type = "website", article } = Astro
   type={type}
   article={article}
   siteName={siteConfig.title}
+  locale={ogLocales[toLocale(Astro.currentLocale)]}
   secureUrlMode="https-only"
 />

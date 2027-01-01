@@ -6,9 +6,13 @@ import SiteBrand from "#/components/ui/site-brand.astro";
 import Image from "#/components/ui/image/image.astro";
 import ContentWrapper from "#/features/pages/components/content-wrapper.astro";
 import { defaultOgImage } from "#/config/constant";
+import { getFeatures } from "#/config/feature";
+import { defaultLocale, toLocale } from "#/config/i18n";
 import BaseLayout from "#/layouts/base-layout.astro";
 
-const about = await getEntry("pages", "about");
+// The English page is this file under /en (injected in astro.config.ts).
+const locale = toLocale(Astro.currentLocale);
+const about = await getEntry("pages", locale === defaultLocale ? "about" : `${locale}/about`);
 
 if (!about) {
   return Astro.redirect("/404");
@@ -17,7 +21,7 @@ if (!about) {
 const { Content: AboutContent } = await render(about);
 ---
 
-<BaseLayout>
+<BaseLayout translated={getFeatures(import.meta.env.DEV).english}>
   <SEO title="About" description={about.data.description} image={defaultOgImage} slot="seo" />
   <SiteBrand />
   <h1 class="page-title">About</h1>

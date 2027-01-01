@@ -1,7 +1,10 @@
 ---
 import MoveUpRightIcon from "@kkhys/ui/icons/move-up-right.svg";
+import { t, toLocale } from "#/config/i18n";
 import { sites } from "#/config/sites";
 import { hostOf } from "#/utils/host";
+
+const locale = toLocale(Astro.currentLocale);
 ---
 
 <table>
@@ -13,7 +16,7 @@ import { hostOf } from "#/utils/host";
     </tr>
   </thead>
   <tbody>
-    {sites.map(({ label, href, description }) => (
+    {sites.map(({ label, href, description, descriptionEn }) => (
       <tr>
         <td>{label}</td>
         <td>
@@ -22,11 +25,11 @@ import { hostOf } from "#/utils/host";
               came from. */}
           <a href={href} target="_blank" rel="noopener" class="external-link">
             {hostOf(href)}
-            <span class="sr-only">(新しいタブで開く)</span>
+            <span class="sr-only">({t(locale).opensInNewTab})</span>
             <MoveUpRightIcon class="external-icon" />
           </a>
         </td>
-        <td>{description}</td>
+        <td>{locale === "en" ? descriptionEn : description}</td>
       </tr>
     ))}
   </tbody>
