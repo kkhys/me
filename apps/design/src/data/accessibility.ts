@@ -65,8 +65,8 @@ export const A11Y_GROUPS: ConventionGroup[] = [
         evidence: [
           at("packages/styles/components.css", 21),
           at("packages/styles/components.css", 42),
-          at("packages/search/src/dialog.astro", 182),
-          at("packages/search/src/dialog.astro", 187),
+          at("packages/search/src/dialog.astro", 189),
+          at("packages/search/src/dialog.astro", 194),
         ],
       },
       {
@@ -106,7 +106,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
         values: ["<SkipLink label={t(locale).skipLink} />", '<main id="main">'],
         evidence: [
           at("packages/ui/src/skip-link.astro", 15),
-          at("apps/me/src/layouts/base-layout.astro", 90),
+          at("apps/me/src/layouts/base-layout.astro", 87),
           at("apps/lgtm/src/layouts/layout.astro", 35),
           at("apps/trends/src/layouts/base-layout.astro", 35),
         ],
@@ -122,7 +122,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
         detail:
           "me は /en 配下が英語なので、レイアウトがアドレスの接頭辞から lang を決める。lgtm の法務ページは日本語版があるので、レイアウトが lang を prop で受ける。",
         evidence: [
-          at("apps/me/src/layouts/base-layout.astro", 48),
+          at("apps/me/src/layouts/base-layout.astro", 45),
           at("apps/lgtm/src/layouts/layout.astro", 25),
           at("apps/lgtm/src/components/legal-page.astro", 25),
         ],
@@ -132,7 +132,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
         detail:
           "レイアウトが main を持つのが基本形。trends はページ側(digest-view、About、Archive)が持つ。",
         evidence: [
-          at("apps/me/src/layouts/base-layout.astro", 93),
+          at("apps/me/src/layouts/base-layout.astro", 90),
           at("apps/trends/src/components/digest-view.astro", 57),
           at("apps/trends/src/pages/archive.astro", 14),
         ],
@@ -176,7 +176,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
           at("apps/me/src/features/blog/components/ui/entry-list.astro", 52),
           at("apps/me/src/features/notes/components/post-header.astro", 52),
           at("apps/trends/src/components/item-row.astro", 53),
-          at("packages/search/src/dialog.astro", 21),
+          at("packages/search/src/dialog.astro", 28),
         ],
       },
       {
@@ -234,7 +234,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
         rule: "JS 無効でも画像が見えるよう、全レイアウトが BlurLoadNoscript でぼかしを解く",
         evidence: [
           at("packages/ui/src/blur-load-noscript.astro", 12),
-          at("apps/me/src/layouts/base-layout.astro", 80),
+          at("apps/me/src/layouts/base-layout.astro", 77),
         ],
       },
       {
@@ -242,7 +242,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
         detail: "Conventions の Icons と同じ。lgtm はさらに title で hover 時の説明を重ねる。",
         evidence: [
           at("packages/ui/src/site-header.astro", 37),
-          at("apps/me/src/features/search/components/search-button.astro", 17),
+          at("apps/me/src/features/search/components/search-button.astro", 18),
           at("apps/design/src/components/code-block.astro", 22),
           at("apps/me/src/features/blog/components/ui/blocks/alert-block.astro", 30),
         ],
@@ -257,9 +257,9 @@ export const A11Y_GROUPS: ConventionGroup[] = [
         rule: "モーダルとメニューはネイティブ dialog / popover。フォーカストラップ・Esc・背景クリックはブラウザ任せ",
         detail: "自前で書くのは「開いたら入力欄へ」「Esc で入力を保持したまま閉じる」の 2 点だけ。",
         evidence: [
-          at("packages/search/src/dialog.astro", 20),
-          at("packages/search/src/dialog-setup.ts", 197),
-          at("packages/search/src/dialog-setup.ts", 242),
+          at("packages/search/src/dialog.astro", 27),
+          at("packages/search/src/dialog-setup.ts", 192),
+          at("packages/search/src/dialog-setup.ts", 237),
           at("apps/me/src/components/ui/site-nav.astro", 53),
           at("apps/me/src/features/blog/components/ui/pagination.astro", 114),
         ],
@@ -269,9 +269,9 @@ export const A11Y_GROUPS: ConventionGroup[] = [
         detail:
           "isComposing のあいだは Esc も矢印も候補選択に使われるので、ダイアログは何もしない。",
         evidence: [
-          at("packages/search/src/dialog-setup.ts", 251),
-          at("packages/search/src/dialog-setup.ts", 241),
-          at("packages/search/src/dialog-setup.ts", 192),
+          at("packages/search/src/dialog-setup.ts", 246),
+          at("packages/search/src/dialog-setup.ts", 236),
+          at("packages/search/src/dialog-setup.ts", 187),
         ],
       },
       {
@@ -279,7 +279,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
         evidence: [
           at("apps/trends/src/components/seen-filter.astro", 11),
           at("apps/trends/src/components/seen-filter.astro", 35),
-          at("apps/me/src/features/search/components/search-dialog.astro", 13),
+          at("apps/me/src/features/search/components/search-dialog.astro", 27),
           at("apps/design/src/components/stage.astro", 32),
         ],
       },
@@ -324,7 +324,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
           at("packages/styles/components.css", 23),
           at("packages/ui/src/site-header.astro", 107),
           at("apps/trends/src/components/seen-filter.astro", 85),
-          at("packages/search/src/dialog.astro", 224),
+          at("packages/search/src/dialog.astro", 231),
           at("apps/design/src/components/theme-toggle.astro", 85),
         ],
       },
@@ -334,7 +334,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
           "WCAG 2.1.4 は単キーのショートカットに無効化か付け替えを求める。設定画面のない静的サイトではどちらも用意できないので、検索を開く / は持たない。Alt を除外するのは AltGr で文字を打つ配列のため。",
         evidence: [
           at("packages/search/src/keyboard.ts", 5),
-          at("packages/search/src/dialog-setup.ts", 279),
+          at("packages/search/src/dialog-setup.ts", 274),
         ],
       },
       {
@@ -343,7 +343,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
           "iOS がフォーカス時にページをズームするのを防ぐ。拡大を禁止する viewport 設定は持たない。",
         values: ["font-size: max(16px, var(--fs-base))", "width=device-width, initial-scale=1"],
         evidence: [
-          at("packages/search/src/dialog.astro", 173),
+          at("packages/search/src/dialog.astro", 180),
           at("packages/ui/src/head-meta.astro", 19),
         ],
       },
@@ -382,8 +382,8 @@ export const A11Y_GROUPS: ConventionGroup[] = [
         detail:
           "display: none にするとライブリージョンから外れ、最初の告知が落ちる。空のときは sr-only 相当で残す。",
         evidence: [
-          at("packages/search/src/dialog.astro", 48),
-          at("packages/search/src/dialog.astro", 244),
+          at("packages/search/src/dialog.astro", 55),
+          at("packages/search/src/dialog.astro", 251),
         ],
       },
       {
