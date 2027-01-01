@@ -62,6 +62,12 @@ const ja = {
   previousImage: "前の画像",
   nextImage: "次の画像",
   close: "閉じる",
+  searchPosts: "記事を検索",
+  searchQuery: "検索キーワード",
+  searchResults: "検索結果",
+  showMore: "さらに表示",
+  filterByCategory: "カテゴリで絞り込み",
+  allCategories: "すべて",
 };
 
 const en: Record<keyof typeof ja, string> = {
@@ -86,6 +92,12 @@ const en: Record<keyof typeof ja, string> = {
   previousImage: "Previous image",
   nextImage: "Next image",
   close: "Close",
+  searchPosts: "Search posts",
+  searchQuery: "Search query",
+  searchResults: "Search results",
+  showMore: "Show more",
+  filterByCategory: "Filter by category",
+  allCategories: "All",
 };
 
 const ui = { ja, en } satisfies Record<Locale, typeof ja>;
