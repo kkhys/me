@@ -20,7 +20,7 @@ const items = headings.filter(({ depth }) => depth === 2 || depth === 3);
         </span>
       ))}
     </div>
-    <div class="toc-panel scroller-thin glass glass--dense">
+    <div class="toc-panel scroller-thin glass">
       <ul class="toc-list">
         {items.map(({ depth, slug, text }) => (
           <li class:list={["toc-item", `toc-item--depth-${depth}`]}>

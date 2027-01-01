@@ -11,7 +11,7 @@ const { label = "記事を検索" } = Astro.props;
 
 <button
   type="button"
-  class="search-button glass glass--dense"
+  class="search-button glass"
   commandfor={searchConfig.dialogId}
   command="show-modal"
   aria-label={label}
@@ -38,7 +38,7 @@ const { label = "記事を検索" } = Astro.props;
     appearance: none;
     padding: 0;
     border-radius: var(--radius-full);
-    color: var(--c-sub);
+    color: var(--c-text);
     cursor: pointer;
     transition: color 0.2s;
   }

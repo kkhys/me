@@ -228,7 +228,7 @@
     gap: var(--space-2);
     padding: var(--space-1);
     border-radius: var(--radius-full);
-    color: var(--c-sub);
+    color: var(--c-text);
     font-size: var(--fs-xs);
     font-variant-numeric: tabular-nums;
     cursor: default;
@@ -555,7 +555,7 @@
 
     const close = document.createElement("button");
     close.type = "button";
-    close.className = "btn btn--outline btn--size-icon image-zoom-close glass glass--dense";
+    close.className = "btn btn--outline btn--size-icon image-zoom-close glass";
     close.setAttribute("aria-label", "閉じる");
     close.innerHTML = closeIcon;
 
@@ -567,7 +567,7 @@
     const status = document.createElement("span");
     status.setAttribute("role", "status");
     const bar = document.createElement("div");
-    bar.className = "image-zoom-bar glass glass--dense";
+    bar.className = "image-zoom-bar glass";
     bar.append(previous, status, next);
 
     const hasScrollEnd = "onscrollend" in window;

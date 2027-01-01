@@ -204,10 +204,13 @@
 /* ===== Glass ===== */
 
 @layer utilities {
+  /* WCAG 1.4.3 asks 4.5:1 of small text. 62% of the ground colour is what
+     holds it for --c-text over a white picture under the dark scheme, the
+     worst ground a piece can meet. */
   .glass {
-    --glass-fill: 62%;
-    --glass-fill-refracted: 32%;
-    --glass-refraction-blur: 2px;
+    --glass-fill: 76%;
+    --glass-fill-refracted: 62%;
+    --glass-refraction-blur: 6px;
 
     --glass-ground: oklch(from var(--c-bg) l c h / var(--glass-fill));
     --glass-backdrop: var(--lg-filter, blur(12px) saturate(170%));
@@ -223,18 +226,10 @@
     --glass-ground: oklch(from var(--c-bg) l c h / var(--glass-fill-refracted));
   }
 
-  /* WCAG 1.4.3 asks 4.5:1 of small text. 62% is what holds it over a white
-     picture under the dark scheme, the worst ground a piece can meet. */
-  .glass--dense {
-    --glass-fill: 76%;
-    --glass-fill-refracted: 62%;
-    --glass-refraction-blur: 6px;
-  }
-
-  .glass--dialog {
-    --glass-fill: 82%;
-    --glass-fill-refracted: 64%;
-    --glass-refraction-blur: 10px;
+  /* --c-sub is 5.2:1 on --c-bg to begin with: 94% is what holds it at 4.5:1
+     over any ground. */
+  .glass--panel {
+    --glass-fill: 94%;
     --search-dialog-bg: var(--glass-ground);
     --search-dialog-backdrop: var(--glass-backdrop);
     --search-dialog-border: 0;
@@ -268,6 +263,15 @@
       --glass-ground: var(--c-bg);
       --glass-backdrop: none;
       --glass-rim: 0 0 0 1.5px var(--c-text);
+    }
+  }
+
+  /* Forced colours drop every box-shadow, and the rim with it. */
+  @media (forced-colors: active) {
+    .glass {
+      --search-dialog-border: 1px solid CanvasText;
+
+      border: 1px solid CanvasText;
     }
   }
 }

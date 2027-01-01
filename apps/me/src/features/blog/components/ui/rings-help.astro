@@ -8,14 +8,14 @@ const { id } = Astro.props;
 
 <button
   type="button"
-  class="rings-help-button glass glass--dense"
+  class="rings-help-button glass"
   style={`anchor-name: --${id}`}
   popovertarget={id}
   aria-label="図の見方"
 >
   ?
 </button>
-<div id={id} class="rings-help glass glass--dense" style={`position-anchor: --${id}`} popover>
+<div id={id} class="rings-help glass" style={`position-anchor: --${id}`} popover>
   <p class="rings-help-title">図の見方</p>
   <ul class="rings-help-list">
     <slot />
@@ -35,7 +35,7 @@ const { id } = Astro.props;
     border-radius: var(--radius-full);
     font-family: var(--font-mono);
     font-size: var(--fs-2xs);
-    color: var(--c-sub);
+    color: var(--c-text);
     cursor: pointer;
     transition: color 0.2s;
   }
