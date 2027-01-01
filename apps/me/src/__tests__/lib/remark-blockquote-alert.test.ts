@@ -1,4 +1,4 @@
-import type { Blockquote, Break, Emphasis, Paragraph, Root, Text } from "mdast";
+import type { Blockquote, Paragraph, Root, Text } from "mdast";
 import { describe, expect, it } from "vite-plus/test";
 import remarkBlockQuoteAlert from "#/lib/remark-blockquote-alert";
 
@@ -16,8 +16,8 @@ const makeAlertBlockquote = (alertText: string, bodyText?: string): Blockquote =
     children: [
       {
         type: "paragraph",
-        children: [{ type: "text", value: textValue } as Text],
-      } as Paragraph,
+        children: [{ type: "text", value: textValue }],
+      },
     ],
   };
 };
@@ -102,11 +102,11 @@ describe("remarkBlockQuoteAlert", () => {
         {
           type: "paragraph",
           children: [
-            { type: "text", value: "[!NOTE]" } as Text,
-            { type: "break" } as Break,
-            { type: "text", value: "Content after break" } as Text,
+            { type: "text", value: "[!NOTE]" },
+            { type: "break" },
+            { type: "text", value: "Content after break" },
           ],
-        } as Paragraph,
+        },
       ],
     };
     const tree = makeTree([blockquote]);
@@ -124,10 +124,10 @@ describe("remarkBlockQuoteAlert", () => {
         children: [
           {
             type: "paragraph",
-            children: [{ type: "text", value: "Just a regular quote" } as Text],
-          } as Paragraph,
+            children: [{ type: "text", value: "Just a regular quote" }],
+          },
         ],
-      } as Blockquote,
+      },
     ]);
 
     remarkBlockQuoteAlert()(tree);
@@ -146,12 +146,12 @@ describe("remarkBlockQuoteAlert", () => {
             children: [
               {
                 type: "emphasis",
-                children: [{ type: "text", value: "[!NOTE]" } as Text],
-              } as Emphasis,
+                children: [{ type: "text", value: "[!NOTE]" }],
+              },
             ],
-          } as Paragraph,
+          },
         ],
-      } as Blockquote,
+      },
     ]);
 
     remarkBlockQuoteAlert()(tree);
@@ -167,14 +167,14 @@ describe("remarkBlockQuoteAlert", () => {
         children: [
           {
             type: "paragraph",
-            children: [{ type: "text", value: "[!NOTE]\nFirst paragraph" } as Text],
-          } as Paragraph,
+            children: [{ type: "text", value: "[!NOTE]\nFirst paragraph" }],
+          },
           {
             type: "paragraph",
-            children: [{ type: "text", value: "[!WARNING]\nSecond paragraph" } as Text],
-          } as Paragraph,
+            children: [{ type: "text", value: "[!WARNING]\nSecond paragraph" }],
+          },
         ],
-      } as Blockquote,
+      },
     ]);
 
     remarkBlockQuoteAlert()(tree);

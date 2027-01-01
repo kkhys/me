@@ -24,27 +24,27 @@ describe("countIndexedPages", () => {
 
 describe("assertIndexCoversPages", () => {
   it("passes when the index covers every page", () => {
-    expect(() =>
-      assertIndexCoversPages({ indexed: 6, pages: 6, noun: "post pages" }),
-    ).not.toThrow();
+    expect(() => {
+      assertIndexCoversPages({ indexed: 6, pages: 6, noun: "post pages" });
+    }).not.toThrow();
   });
 
   it("fails when pages are missing from the index", () => {
-    expect(() => assertIndexCoversPages({ indexed: 0, pages: 6, noun: "post pages" })).toThrow(
-      "0 pages indexed, 6 post pages built",
-    );
+    expect(() => {
+      assertIndexCoversPages({ indexed: 0, pages: 6, noun: "post pages" });
+    }).toThrow("0 pages indexed, 6 post pages built");
   });
 
   it("fails when more than the indexable pages were indexed", () => {
-    expect(() => assertIndexCoversPages({ indexed: 40, pages: 6, noun: "doc pages" })).toThrow(
-      "40 pages indexed, 6 doc pages built",
-    );
+    expect(() => {
+      assertIndexCoversPages({ indexed: 40, pages: 6, noun: "doc pages" });
+    }).toThrow("40 pages indexed, 6 doc pages built");
   });
 
   it("fails when no indexable pages exist at all", () => {
-    expect(() => assertIndexCoversPages({ indexed: 0, pages: 0, noun: "post pages" })).toThrow(
-      "no post pages were built",
-    );
+    expect(() => {
+      assertIndexCoversPages({ indexed: 0, pages: 0, noun: "post pages" });
+    }).toThrow("no post pages were built");
   });
 });
 

@@ -75,7 +75,9 @@ describe("trackRelatedView", () => {
     trackRelatedView(target);
     const observer = lastObserver();
 
-    expect(() => observer.notify(true)).not.toThrow();
+    expect(() => {
+      observer.notify(true);
+    }).not.toThrow();
     expect(observer.observed.size).toBe(0);
   });
 

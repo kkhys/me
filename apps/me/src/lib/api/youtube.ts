@@ -13,7 +13,7 @@ export interface Video {
 
 /** The newest entry of a channel's Atom feed, which lists newest first. */
 export const parseLatestVideo = (xml: string): Video | undefined => {
-  const entry = xml.match(/<entry>[\s\S]*?<\/entry>/u)?.[0];
+  const entry = /<entry>[\s\S]*?<\/entry>/u.exec(xml)?.[0];
   const id = entry && extractTag(entry, "yt:videoId");
   const title = entry && extractTag(entry, "title");
   if (!id || !title) return undefined;

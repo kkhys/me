@@ -39,12 +39,12 @@ const fraction = (value: string, isPercent: boolean) =>
 /** Parses an absolute `oklch(L C H [/ A])`; L and A accept `%` or 0–1. */
 export const parseOklch = (value: string): Oklch | null => {
   const groups = value.trim().match(OKLCH)?.groups;
-  if (groups?.["l"] === undefined || groups["c"] === undefined || groups["h"] === undefined) {
+  if (groups?.l === undefined || groups.c === undefined || groups.h === undefined) {
     return null;
   }
-  const l = fraction(groups["l"], groups["lUnit"] === "%");
-  const alpha = groups["a"] === undefined ? 1 : fraction(groups["a"], groups["aUnit"] === "%");
-  return { l: clamp01(l), c: Number(groups["c"]), h: Number(groups["h"]), alpha: clamp01(alpha) };
+  const l = fraction(groups.l, groups.lUnit === "%");
+  const alpha = groups.a === undefined ? 1 : fraction(groups.a, groups.aUnit === "%");
+  return { l: clamp01(l), c: Number(groups.c), h: Number(groups.h), alpha: clamp01(alpha) };
 };
 
 const linearToGamma = (channel: number) =>
@@ -143,7 +143,7 @@ const RELATIVE_OKLCH = new RegExp(
    parentheses; the regex above is only safe once we know the origin's
    extent, so walk the parens first. */
 const relativeOrigin = (value: string): { origin: string; rest: string } | null => {
-  const prefix = value.match(/^oklch\(\s*from\s+/iu);
+  const prefix = /^oklch\(\s*from\s+/iu.exec(value);
   if (!prefix) return null;
   let depth = 0;
   for (let i = prefix[0].length; i < value.length; i++) {
@@ -178,7 +178,7 @@ export const resolveColor = (
   const pair = splitLightDark(trimmed);
   if (pair) return resolveColor(pair[scheme], vars, scheme, depth + 1);
 
-  const single = trimmed.match(/^var\((?<name>--[\w-]+)\)$/u)?.groups?.["name"];
+  const single = /^var\((?<name>--[\w-]+)\)$/u.exec(trimmed)?.groups?.name;
   if (single !== undefined) {
     const next = vars.get(single);
     return next === undefined ? null : resolveColor(next, vars, scheme, depth + 1);
@@ -189,8 +189,7 @@ export const resolveColor = (
     const origin = resolveColor(relative.origin, vars, scheme, depth + 1);
     const tail = `oklch(from x${relative.rest}`.match(RELATIVE_OKLCH)?.groups;
     if (!origin || !tail) return null;
-    const alpha =
-      tail["a"] === undefined ? origin.alpha : fraction(tail["a"], tail["aUnit"] === "%");
+    const alpha = tail.a === undefined ? origin.alpha : fraction(tail.a, tail.aUnit === "%");
     return { ...origin, alpha: clamp01(alpha) };
   }
 

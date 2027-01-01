@@ -149,7 +149,11 @@ export const createAskClient = ({
   };
 
   const destroy = () => {
-    basePromise?.then((base) => base.destroy()).catch(() => {});
+    basePromise
+      ?.then((base) => {
+        base.destroy();
+      })
+      .catch(() => {});
     basePromise = undefined;
   };
 

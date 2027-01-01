@@ -7,9 +7,9 @@ export interface SvgAttributes {
 
 /** Reads the presentation attributes off the root `<svg>` tag. */
 export const parseSvgAttributes = (svg: string): SvgAttributes => {
-  const root = svg.match(/<svg\b(?<attrs>[^>]*)>/u)?.groups?.["attrs"] ?? "";
+  const root = /<svg\b(?<attrs>[^>]*)>/u.exec(svg)?.groups?.attrs ?? "";
   const read = (name: string): string | null =>
-    root.match(new RegExp(`(?:^|\\s)${name}="(?<value>[^"]*)"`, "u"))?.groups?.["value"] ?? null;
+    new RegExp(`(?:^|\\s)${name}="(?<value>[^"]*)"`, "u").exec(root)?.groups?.value ?? null;
   return {
     viewBox: read("viewBox"),
     strokeWidth: read("stroke-width"),

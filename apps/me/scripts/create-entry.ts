@@ -35,7 +35,9 @@ const validateDateFormat = (dateString: string) => {
 const prompt = (question: string): Promise<string> =>
   new Promise((resolve) => {
     process.stdout.write(question);
-    process.stdin.once("data", (data) => resolve(data.toString().trim()));
+    process.stdin.once("data", (data) => {
+      resolve(data.toString().trim());
+    });
   });
 
 const selectCategory = async (): Promise<CategoryTitle> => {

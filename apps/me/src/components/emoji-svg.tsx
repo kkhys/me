@@ -18,7 +18,7 @@ export const emojiSvg = async ({
     ? await loadFont("./src/assets/Inter-Medium.ttf")
     : await loadFont("./src/assets/NotoEmoji-Regular.ttf");
 
-  return await satori(
+  return satori(
     <div
       style={{
         fontSize: 21,

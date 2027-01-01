@@ -32,8 +32,9 @@ export const renderExcerptParts = (element: HTMLElement, parts: readonly Excerpt
 };
 
 /** Fills `element` with the excerpt as text nodes plus real `<mark>`s. */
-export const renderExcerpt = (element: HTMLElement, excerpt: string) =>
+export const renderExcerpt = (element: HTMLElement, excerpt: string) => {
   renderExcerptParts(element, parseExcerpt(excerpt));
+};
 
 export interface SearchDialogOptions {
   /** Leading and trailing slash required: `pagefind.js` is appended verbatim. */

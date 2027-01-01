@@ -52,5 +52,7 @@ export const observeActiveHeading = ({
   );
 
   for (const heading of headings) observer.observe(heading);
-  return () => observer.disconnect();
+  return () => {
+    observer.disconnect();
+  };
 };

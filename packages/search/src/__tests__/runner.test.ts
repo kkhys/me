@@ -107,7 +107,9 @@ const startSuperseded = async (
     .mockResolvedValueOnce(response([result("/new.html")]));
   const harness = createHarness({ debouncedSearch });
   const older = harness.run(first);
-  await vi.waitFor(() => expect(debouncedSearch).toHaveBeenCalledTimes(1));
+  await vi.waitFor(() => {
+    expect(debouncedSearch).toHaveBeenCalledTimes(1);
+  });
   await harness.run(second);
   return { ...harness, older };
 };

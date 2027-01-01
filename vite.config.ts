@@ -41,8 +41,15 @@ export default defineConfig({
       "import/no-duplicates": "error",
       "unicorn/prefer-node-protocol": "error",
       "vite-plus/prefer-vite-plus-imports": "error",
+      // A callback that ends a chain has nothing to return, and
+      // `typescript/no-confusing-void-expression` rejects returning a void call
+      "promise/always-return": ["error", { ignoreLastCallback: true }],
       // DOM nodes and third-party types cannot be expressed as deeply readonly
       "typescript/prefer-readonly-parameter-types": "off",
+      // The memoised loaders hand every caller the one promise they cache. An
+      // `async` wrapper would return a new promise per call and settle a tick
+      // later, so this rule cannot be met without changing what they return.
+      "typescript/promise-function-async": "off",
 
       // Not enforced yet: these report on code written before every category
       // was on. Each follow-up PR of this stack fixes a group and deletes its
@@ -106,15 +113,12 @@ export default defineConfig({
       "typescript/consistent-return": "off",
       "typescript/consistent-type-definitions": "off",
       "typescript/consistent-type-imports": "off",
-      "typescript/dot-notation": "off",
       "typescript/explicit-function-return-type": "off",
       "typescript/explicit-member-accessibility": "off",
       "typescript/explicit-module-boundary-types": "off",
       "typescript/method-signature-style": "off",
       "typescript/no-base-to-string": "off",
-      "typescript/no-confusing-void-expression": "off",
       "typescript/no-deprecated": "off",
-      "typescript/no-duplicate-type-constituents": "off",
       "typescript/no-empty-interface": "off",
       "typescript/no-empty-object-type": "off",
       "typescript/no-floating-promises": "off",
@@ -123,7 +127,6 @@ export default defineConfig({
       "typescript/no-misused-spread": "off",
       "typescript/no-non-null-assertion": "off",
       "typescript/no-unnecessary-condition": "off",
-      "typescript/no-unnecessary-type-assertion": "off",
       "typescript/no-unnecessary-type-conversion": "off",
       "typescript/no-unnecessary-type-parameters": "off",
       "typescript/no-unsafe-argument": "off",
@@ -135,11 +138,7 @@ export default defineConfig({
       "typescript/non-nullable-type-assertion-style": "off",
       "typescript/parameter-properties": "off",
       "typescript/prefer-nullish-coalescing": "off",
-      "typescript/prefer-optional-chain": "off",
-      "typescript/prefer-regexp-exec": "off",
-      "typescript/promise-function-async": "off",
       "typescript/require-array-sort-compare": "off",
-      "typescript/return-await": "off",
       "typescript/strict-boolean-expressions": "off",
       "typescript/strict-void-return": "off",
       "typescript/unbound-method": "off",
@@ -168,7 +167,6 @@ export default defineConfig({
       "unicorn/prefer-string-raw": "off",
       "unicorn/relative-url-style": "off",
       "unicorn/text-encoding-identifier-case": "off",
-      "vitest/consistent-test-filename": "off",
       "vitest/consistent-test-it": "off",
       "vitest/max-expects": "off",
       "vitest/no-hooks": "off",
@@ -202,6 +200,15 @@ export default defineConfig({
       "**/public/**",
       "**/.cache/**",
       "apps/trends/src/content/runs/**",
+    ],
+    overrides: [
+      {
+        // Playwright specs, which Vitest never collects
+        files: ["apps/design/vrt/**"],
+        rules: {
+          "vitest/consistent-test-filename": "off",
+        },
+      },
     ],
     jsPlugins: [
       {

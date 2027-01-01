@@ -1,4 +1,4 @@
-import type { Heading, Image, Paragraph, Root, Text } from "mdast";
+import type { Heading, Image, Paragraph, Root } from "mdast";
 import { describe, expect, it } from "vite-plus/test";
 import remarkUnwrapImages from "#/lib/remark-unwrap-images";
 
@@ -31,7 +31,7 @@ describe("remarkUnwrapImages", () => {
 
   it("skips paragraphs with multiple children", () => {
     const tree = makeTree([
-      makeParagraph([makeImage("./photo.jpg"), { type: "text", value: " caption" } as Text]),
+      makeParagraph([makeImage("./photo.jpg"), { type: "text", value: " caption" }]),
     ]);
 
     remarkUnwrapImages()(tree);
@@ -41,7 +41,7 @@ describe("remarkUnwrapImages", () => {
   });
 
   it("skips paragraphs with non-image children", () => {
-    const tree = makeTree([makeParagraph([{ type: "text", value: "hello" } as Text])]);
+    const tree = makeTree([makeParagraph([{ type: "text", value: "hello" }])]);
 
     remarkUnwrapImages()(tree);
 
@@ -68,7 +68,7 @@ describe("remarkUnwrapImages", () => {
     const tree = makeTree([
       { type: "heading", depth: 1, children: [] },
       makeParagraph([makeImage("./photo.jpg")]),
-      makeParagraph([{ type: "text", value: "text" } as Text]),
+      makeParagraph([{ type: "text", value: "text" }]),
     ]);
 
     remarkUnwrapImages()(tree);

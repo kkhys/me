@@ -9,10 +9,10 @@ export const siteConfig = {
 
 // Single source for how page titles/descriptions resolve, so <title> and
 // og:title can never drift apart.
-export const resolveTitle = (title?: string | undefined): string =>
+export const resolveTitle = (title?: string): string =>
   title ? `${title}｜${siteConfig.title}` : siteConfig.title;
 
-export const resolveDescription = (description?: string | undefined): string =>
+export const resolveDescription = (description?: string): string =>
   description ?? siteConfig.description;
 
 export const me = {

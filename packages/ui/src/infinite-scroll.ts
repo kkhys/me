@@ -30,9 +30,9 @@ export const initInfiniteScroll = (
 ): void => {
   if (!root) return;
 
-  const containerId = root.dataset["containerId"];
-  const endMessage = root.dataset["endMessage"] ?? "";
-  const errorMessage = root.dataset["errorMessage"] ?? "";
+  const containerId = root.dataset.containerId;
+  const endMessage = root.dataset.endMessage ?? "";
+  const errorMessage = root.dataset.errorMessage ?? "";
   // `#` alone is an invalid selector and would throw instead of returning.
   if (!containerId) return;
   const container = root.ownerDocument.querySelector<HTMLElement>(`#${containerId}`);
@@ -43,9 +43,9 @@ export const initInfiniteScroll = (
     return;
   }
 
-  const basePath = container.dataset["basePath"] || "/";
-  let currentPage = Math.trunc(Number(container.dataset["currentPage"] || "1"));
-  const totalPages = Math.trunc(Number(container.dataset["totalPages"] || "1"));
+  const basePath = container.dataset.basePath || "/";
+  let currentPage = Math.trunc(Number(container.dataset.currentPage || "1"));
+  const totalPages = Math.trunc(Number(container.dataset.totalPages || "1"));
   let isLoading = false;
 
   const showLoading = () => {

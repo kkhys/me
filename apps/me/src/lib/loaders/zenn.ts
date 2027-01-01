@@ -19,7 +19,7 @@ const decodeEntities = (value: string): string =>
     .replaceAll("&amp;", "&");
 
 const getTagText = (block: string, tag: string): string | undefined => {
-  const match = block.match(new RegExp(`<${tag}(?:\\s[^>]*)?>([\\s\\S]*?)</${tag}>`, "u"));
+  const match = new RegExp(`<${tag}(?:\\s[^>]*)?>([\\s\\S]*?)</${tag}>`, "u").exec(block);
   const raw = match?.[1];
   if (raw === undefined) return undefined;
   return decodeEntities(stripCdata(raw.trim()).trim());

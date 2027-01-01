@@ -325,9 +325,7 @@ describe("getMetadata", () => {
     });
 
     it("upgrades an http og:image to https so it isn't blocked as mixed content", async () => {
-      const spy = mockFetchByUrl(
-        () => new Response(PNG_BYTES as unknown as BodyInit, { status: 200 }),
-      );
+      const spy = mockFetchByUrl(() => new Response(PNG_BYTES, { status: 200 }));
       mockFetchSiteMetadata.mockResolvedValueOnce({
         title: "Insecure image site",
         description: "desc",
@@ -360,7 +358,7 @@ describe("getMetadata", () => {
     it("re-extracts garbled text using the charset the page declares", async () => {
       mockFetchByUrl(
         () =>
-          new Response(eucJpPage() as unknown as BodyInit, {
+          new Response(eucJpPage(), {
             status: 200,
             headers: { "content-type": "text/html;charset=EUC-JP" },
           }),
@@ -389,7 +387,7 @@ describe("getMetadata", () => {
               ascii('</title><meta name="Description" content="'),
               RAKUTEN_EUC_JP,
               ascii('" /></head></html>'),
-            ) as unknown as BodyInit,
+            ),
             { status: 200, headers: { "content-type": "text/html" } },
           ),
       );
@@ -413,7 +411,7 @@ describe("getMetadata", () => {
               ascii('<html><head><meta charset="euc-jp"><title>'),
               RAKUTEN_EUC_JP,
               ascii("</title></head></html>"),
-            ) as unknown as BodyInit,
+            ),
             { status: 200, headers: { "content-type": "text/html" } },
           ),
       );
@@ -496,9 +494,7 @@ describe("getMetadata", () => {
     });
 
     it("reads the page once when the text is clean", async () => {
-      const spy = mockFetchByUrl(
-        () => new Response(PNG_BYTES as unknown as BodyInit, { status: 200 }),
-      );
+      const spy = mockFetchByUrl(() => new Response(PNG_BYTES, { status: 200 }));
       mockFetchSiteMetadata.mockResolvedValueOnce({
         title: "Clean title",
         description: "Clean description",

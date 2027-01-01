@@ -1,4 +1,4 @@
-import type { Paragraph, PhrasingContent, Root, Text } from "mdast";
+import type { Paragraph, PhrasingContent, Root } from "mdast";
 import { visit } from "unist-util-visit";
 
 const alertRegex = /^\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]/iu;
@@ -8,7 +8,7 @@ const processAlertParagraph = (item: Paragraph, text: string): PhrasingContent[]
     item.children[0] = {
       type: "text",
       value: text.replace(alertRegex, "").replace(/^\n+/u, ""),
-    } as Text;
+    };
     return item.children;
   }
 
@@ -23,12 +23,12 @@ const remarkBlockQuoteAlert = () => (tree: Root) => {
     node.children = node.children.map((item) => {
       if (processed || item.type !== "paragraph") return item;
 
-      const paragraph = item as Paragraph;
+      const paragraph = item;
       const firstNode = paragraph.children[0];
       if (firstNode?.type !== "text") return item;
 
-      const textNode = firstNode as Text;
-      const match = textNode.value.match(alertRegex);
+      const textNode = firstNode;
+      const match = alertRegex.exec(textNode.value);
       if (!match?.[1]) return item;
 
       processed = true;

@@ -1,11 +1,11 @@
-import type { Link, Paragraph, Root, Text } from "mdast";
+import type { Link, Paragraph, Root } from "mdast";
 import { describe, expect, it } from "vite-plus/test";
 import remarkLinkCard from "#/lib/remark-link-card";
 
 const makeBareLink = (url: string): Link => ({
   type: "link",
   url,
-  children: [{ type: "text", value: url } as Text],
+  children: [{ type: "text", value: url }],
 });
 
 const makeParagraph = (children: Paragraph["children"]): Paragraph => ({
@@ -47,7 +47,7 @@ describe("remarkLinkCard", () => {
         {
           type: "link",
           url: "/about",
-          children: [{ type: "text", value: "/about" } as Text],
+          children: [{ type: "text", value: "/about" }],
         },
       ]),
     ]);
@@ -64,7 +64,7 @@ describe("remarkLinkCard", () => {
         {
           type: "link",
           url: "https://example.com",
-          children: [{ type: "text", value: "Click here" } as Text],
+          children: [{ type: "text", value: "Click here" }],
         },
       ]),
     ]);
@@ -77,9 +77,7 @@ describe("remarkLinkCard", () => {
 
   it("skips paragraphs with multiple children", () => {
     const url = "https://example.com";
-    const tree = makeTree([
-      makeParagraph([makeBareLink(url), { type: "text", value: " extra" } as Text]),
-    ]);
+    const tree = makeTree([makeParagraph([makeBareLink(url), { type: "text", value: " extra" }])]);
 
     remarkLinkCard()(tree);
 

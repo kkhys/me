@@ -39,7 +39,7 @@ export const enhanceProse = (html: string): EnhancedProse => {
     /* <small> carries the item count badge, not part of the section name:
        drop it from the sidebar label and from the Pagefind anchor title. */
     for (const badge of heading.querySelectorAll("small")) {
-      badge.dataset["pagefindIgnore"] = "";
+      badge.dataset.pagefindIgnore = "";
     }
     const label = [...heading.childNodes]
       .filter((node) => node.nodeName !== "SMALL")

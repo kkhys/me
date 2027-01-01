@@ -19,8 +19,8 @@ export const parseCustomProperties = (css: string): TokenDeclaration[] => {
  * anything else, including nested light-dark() inside a larger expression.
  */
 export const splitLightDark = (value: string): { light: string; dark: string } | null => {
-  const match = value.match(/^light-dark\((?<inner>.*)\)$/u);
-  const inner = match?.groups?.["inner"];
+  const match = /^light-dark\((?<inner>.*)\)$/u.exec(value);
+  const inner = match?.groups?.inner;
   if (inner === undefined) return null;
   let depth = 0;
   for (let i = 0; i < inner.length; i++) {

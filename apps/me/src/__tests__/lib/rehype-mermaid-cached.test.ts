@@ -21,7 +21,7 @@ const makeMermaidTree = (source: string): Root => ({
           children: [{ type: "text", value: source }],
         },
       ],
-    } as Element,
+    },
   ],
 });
 
@@ -86,7 +86,9 @@ describe("rehypeMermaidCached", () => {
     const source = "graph TD; X-->Y;";
     const tree = makeMermaidTree(source);
 
-    expect(() => rehypeMermaidCached()(tree)).toThrow("Mermaid cache not found");
+    expect(() => {
+      rehypeMermaidCached()(tree);
+    }).toThrow("Mermaid cache not found");
   });
 
   it("skips non-mermaid code blocks", async () => {
@@ -106,7 +108,7 @@ describe("rehypeMermaidCached", () => {
               children: [{ type: "text", value: "console.log('hi')" }],
             },
           ],
-        } as Element,
+        },
       ],
     };
 
@@ -157,7 +159,7 @@ describe("rehypeMermaidCached", () => {
           tagName: "pre",
           properties: {},
           children: [{ type: "text", value: "just text" }],
-        } as Element,
+        },
       ],
     };
 

@@ -53,7 +53,7 @@ export const formatDateTime = (date: Date): string =>
 
 /** Parse a `YYYY-MM-DD HH:mm:ss` string, rejecting impossible dates. */
 const parseDateTime = (dateTimeStr: string): Date => {
-  const match = dateTimeStr.match(DATE_TIME_PATTERN);
+  const match = DATE_TIME_PATTERN.exec(dateTimeStr);
   if (!match) {
     throw new NoteValidationError(
       `Invalid datetime format (expected YYYY-MM-DD HH:mm:ss): ${dateTimeStr}`,
@@ -87,7 +87,7 @@ interface ParsedNoteFile {
 }
 
 const parseNoteFile = (content: string): ParsedNoteFile | undefined => {
-  const match = content.match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/u);
+  const match = /^---\n([\s\S]*?)\n---\n?([\s\S]*)$/u.exec(content);
   if (!match) return undefined;
 
   const frontmatter = new Map<string, string>();

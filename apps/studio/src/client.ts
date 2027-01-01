@@ -62,7 +62,9 @@ const renderPreviews = (): void => {
     const img = document.createElement("img");
     img.src = URL.createObjectURL(attachment.file);
     img.alt = attachment.file.name;
-    img.addEventListener("load", () => URL.revokeObjectURL(img.src));
+    img.addEventListener("load", () => {
+      URL.revokeObjectURL(img.src);
+    });
 
     const remove = document.createElement("button");
     remove.type = "button";
@@ -198,7 +200,9 @@ const renderFeedItem = (note: NoteSummary): HTMLLIElement => {
     button.type = "button";
     button.className = "btn btn--ghost btn--size-sm";
     button.textContent = label;
-    button.addEventListener("click", () => setReplyTarget(type, note));
+    button.addEventListener("click", () => {
+      setReplyTarget(type, note);
+    });
     actions.append(button);
   }
   item.append(actions);
@@ -302,7 +306,9 @@ bodyInput.addEventListener("paste", (event) => {
   }
 });
 
-form.addEventListener("dragover", (event) => event.preventDefault());
+form.addEventListener("dragover", (event) => {
+  event.preventDefault();
+});
 form.addEventListener("drop", (event) => {
   event.preventDefault();
   if (event.dataTransfer?.files) addImages(event.dataTransfer.files);

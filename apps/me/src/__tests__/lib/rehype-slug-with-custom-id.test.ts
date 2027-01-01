@@ -1,4 +1,4 @@
-import type { Element, Root, Text } from "hast";
+import type { Element, Root } from "hast";
 import { describe, expect, it } from "vite-plus/test";
 import rehypeSlugWithCustomId from "#/lib/rehype-slug-with-custom-id";
 import { generateBech32m } from "#/utils/hash";
@@ -7,7 +7,7 @@ const makeHeading = (level: number, text: string): Element => ({
   type: "element",
   tagName: `h${level}`,
   properties: {},
-  children: [{ type: "text", value: text } as Text],
+  children: [{ type: "text", value: text }],
 });
 
 const makeTree = (children: Element[]): Root => ({
@@ -43,14 +43,14 @@ describe("rehypeSlugWithCustomId", () => {
         tagName: "h2",
         properties: {},
         children: [
-          { type: "text", value: "Hello " } as Text,
+          { type: "text", value: "Hello " },
           {
             type: "element",
             tagName: "code",
             properties: {},
-            children: [{ type: "text", value: "world" } as Text],
-          } as Element,
-          { type: "text", value: " end" } as Text,
+            children: [{ type: "text", value: "world" }],
+          },
+          { type: "text", value: " end" },
         ],
       },
     ]);
@@ -68,7 +68,7 @@ describe("rehypeSlugWithCustomId", () => {
         type: "element",
         tagName: "h2",
         properties: { className: ["title"] },
-        children: [{ type: "text", value: "Test" } as Text],
+        children: [{ type: "text", value: "Test" }],
       },
     ]);
 
@@ -86,7 +86,7 @@ describe("rehypeSlugWithCustomId", () => {
         tagName: "h2",
         // @ts-expect-error -- testing falsy properties
         properties: undefined,
-        children: [{ type: "text", value: "No Props" } as Text],
+        children: [{ type: "text", value: "No Props" }],
       },
     ]);
 

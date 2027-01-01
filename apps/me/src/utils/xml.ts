@@ -24,7 +24,7 @@ const decodeEntities = (text: string): string =>
   );
 
 export const extractTag = (xml: string, tag: string): string | undefined => {
-  const match = xml.match(new RegExp(`<${tag}[^>]*>([\\s\\S]*?)<\\/${tag}>`, "u"));
+  const match = new RegExp(`<${tag}[^>]*>([\\s\\S]*?)<\\/${tag}>`, "u").exec(xml);
   if (!match?.[1]) return undefined;
   return decodeEntities(stripCdata(match[1].trim()));
 };

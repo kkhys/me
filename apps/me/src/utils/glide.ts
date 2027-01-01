@@ -82,5 +82,7 @@ export const glide = (
     track.scrollTo({ left: to + spring.offset, behavior: "instant" });
     frame = requestAnimationFrame(step);
   });
-  return () => cancelAnimationFrame(frame);
+  return () => {
+    cancelAnimationFrame(frame);
+  };
 };

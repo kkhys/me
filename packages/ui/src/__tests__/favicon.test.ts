@@ -35,14 +35,14 @@ describe("getFavicon", () => {
   });
 
   it("returns a remote favicon for bytes sharp can decode", async () => {
-    mockFetch(PNG_BYTES as unknown as ResponseBody);
+    mockFetch(PNG_BYTES);
 
     const result = await getFavicon("https://example.com/icon.png");
     expect(result).toEqual({ kind: "remote", src: "https://example.com/icon.png" });
   });
 
   it("upgrades an http favicon to https before fetching", async () => {
-    const spy = mockFetch(PNG_BYTES as unknown as ResponseBody);
+    const spy = mockFetch(PNG_BYTES);
 
     const result = await getFavicon("http://example.com/icon.png");
     expect(result).toEqual({ kind: "remote", src: "https://example.com/icon.png" });
@@ -50,7 +50,7 @@ describe("getFavicon", () => {
   });
 
   it("inlines an ICO favicon as a data URI", async () => {
-    mockFetch(ICO_BYTES as unknown as ResponseBody);
+    mockFetch(ICO_BYTES);
 
     const result = await getFavicon("https://example.com/favicon.ico");
     expect(result).toEqual({
@@ -108,7 +108,7 @@ describe("getFavicon", () => {
   it("rejects an ICO too large to inline", async () => {
     const huge = new Uint8Array(50 * 1024 + 1);
     huge.set(ICO_BYTES);
-    mockFetch(huge as unknown as ResponseBody);
+    mockFetch(huge);
 
     const result = await getFavicon("https://example.com/huge.ico");
     expect(result).toEqual({ kind: "none" });
@@ -117,7 +117,7 @@ describe("getFavicon", () => {
   it("keeps a raster favicon regardless of size", async () => {
     const huge = new Uint8Array(50 * 1024 + 1);
     huge.set(PNG_BYTES);
-    mockFetch(huge as unknown as ResponseBody);
+    mockFetch(huge);
 
     const result = await getFavicon("https://example.com/huge.png");
     expect(result.kind).toBe("remote");
@@ -131,7 +131,7 @@ describe("getFavicon", () => {
   });
 
   it("caches results per icon URL", async () => {
-    const spy = mockFetch(PNG_BYTES as unknown as ResponseBody);
+    const spy = mockFetch(PNG_BYTES);
 
     const first = await getFavicon("https://example.com/cached.png");
     const second = await getFavicon("https://example.com/cached.png");

@@ -66,7 +66,7 @@ export const restoreAutospace = (root: Element) => {
       continue;
     }
     const text = prev.textContent ?? "";
-    const before = text.match(/.$/su)?.[0];
+    const before = /.$/su.exec(text)?.[0];
     const after = next.textContent?.match(/^./su)?.[0];
     const parent = prev.parentElement;
     if (!before || !after || !parent || !needsGap(before, after)) continue;

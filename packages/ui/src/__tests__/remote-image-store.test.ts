@@ -65,7 +65,9 @@ describe("remote image store", () => {
       writeFileSync(file, "");
       vi.stubEnv("REMOTE_IMAGE_STORE_DIR", file);
 
-      expect(() => storeImage(URL_A, BYTES)).not.toThrow();
+      expect(() => {
+        storeImage(URL_A, BYTES);
+      }).not.toThrow();
       expect(readStoredImage(URL_A)).toBeUndefined();
     });
   });

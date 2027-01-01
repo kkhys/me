@@ -1,4 +1,4 @@
-import type { Link, Paragraph, Root, Text } from "mdast";
+import type { Link, Paragraph, Root } from "mdast";
 import type { MdxJsxAttribute, MdxJsxFlowElement } from "mdast-util-mdx-jsx";
 import { describe, expect, it } from "vite-plus/test";
 import remarkYoutubeBlock from "#/lib/remark-youtube-block";
@@ -6,7 +6,7 @@ import remarkYoutubeBlock from "#/lib/remark-youtube-block";
 const makeBareLink = (url: string): Link => ({
   type: "link",
   url,
-  children: [{ type: "text", value: url } as Text],
+  children: [{ type: "text", value: url }],
 });
 
 const makeParagraph = (children: Paragraph["children"]): Paragraph => ({
@@ -98,9 +98,7 @@ describe("remarkYoutubeBlock", () => {
 
   it("skips paragraphs with multiple children", () => {
     const url = "https://www.youtube.com/watch?v=kpz_U8wHpa8";
-    const tree = makeTree([
-      makeParagraph([makeBareLink(url), { type: "text", value: " extra" } as Text]),
-    ]);
+    const tree = makeTree([makeParagraph([makeBareLink(url), { type: "text", value: " extra" }])]);
 
     remarkYoutubeBlock()(tree);
 
@@ -114,7 +112,7 @@ describe("remarkYoutubeBlock", () => {
         {
           type: "link",
           url: "https://www.youtube.com/watch?v=kpz_U8wHpa8",
-          children: [{ type: "text", value: "Watch this video" } as Text],
+          children: [{ type: "text", value: "Watch this video" }],
         },
       ]),
     ]);

@@ -609,8 +609,8 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         evidence: [
           at("packages/search/src/dialog.astro", 51),
           at("packages/search/src/runner.ts", 175),
-          at("packages/search/src/dialog-setup.ts", 113),
-          at("packages/search/src/dialog-setup.ts", 139),
+          at("packages/search/src/dialog-setup.ts", 114),
+          at("packages/search/src/dialog-setup.ts", 140),
         ],
       },
       {
