@@ -30,7 +30,7 @@ Run from the repo root:
 
 - `pnpm build` / `pnpm test` / `pnpm check` — workspace-wide via `pnpm -r`
 - `pnpm coverage` — the test suite with coverage thresholds enforced; this is what CI runs instead of `pnpm test`
-- `pnpm lint` / `pnpm lint:fix` — `vp lint` + `vp fmt` (oxlint + oxfmt) over the whole repo, configured in the `lint` / `fmt` blocks of the root `vite.config.ts`
+- `pnpm lint` / `pnpm lint:fix` — `vp lint` + `vp fmt` (oxlint + oxfmt) over the whole repo, configured in the `lint` / `fmt` blocks of the root `vite.config.ts`. It first generates each Astro app's types (`astro sync`), which the type-aware rules read
 - `pnpm dev:me` / `pnpm build:me` / `pnpm deploy:me` — me shortcuts (`:lgtm` / `:trends` / `:design` variants too)
 - `pnpm dev:studio` — start studio at 127.0.0.1:5757; it has no build or deploy shortcut
 - `pnpm --filter @kkhys/lgtm <script>` — target a single app
@@ -52,7 +52,8 @@ Run from the repo root:
 - `exactOptionalPropertyTypes: true` — optional props need `| undefined`, not just `?:`
 - `.astro` files can't be imported from `.ts` (tsc doesn't resolve them)
 - Vite+ owns the versions of Vite, Vitest, oxlint, and oxfmt: bump `vite-plus` (and `vite` beside it in the catalog), never those tools on their own. Tests import from `vite-plus/test` and configs from `vite-plus`, not from `vitest`; the `vite-plus/prefer-vite-plus-imports` lint rule enforces it. `@vitest/coverage-v8` must stay on the exact Vitest version Vite+ bundles. Renovate groups these bumps into one PR and leaves it for a manual merge, since CI does not catch `vitest` or `vite` drifting from that version.
-- `vp dev` / `vp build` start plain Vite, not Astro: keep using the `pnpm dev:*` / `pnpm build:*` scripts. Type checking is still `astro check && tsc --noEmit`; `typeAware` / `typeCheck` are not enabled in `vite.config.ts` because the type-aware rules were never part of this repo's lint.
+- `vp dev` / `vp build` start plain Vite, not Astro: keep using the `pnpm dev:*` / `pnpm build:*` scripts. Type checking is still `astro check && tsc --noEmit`.
+- Lint is strict by default: every oxlint category is on, with type-aware rules and type checking (`typeAware` / `typeCheck`), so `vite.config.ts` lists only the rules that are off, each with its reason. Fix a finding in the code. Do not add a disable comment, and do not turn a rule off unless the reason holds for the whole repo and is written beside it. The type-aware rules do not see `.astro` files, so logic that needs them belongs in a `.ts` module.
 - Coverage thresholds in every `vitest.config.ts` ratchet: `autoUpdate` rewrites them when coverage improves, so commit the bumped values with the change; a drop fails `pnpm coverage` and therefore CI. Lower a threshold by hand only when the drop is deliberate.
 - A worktree needs `scripts/setup-worktree.sh` before a dev server shows anything: it installs dependencies and fills the content submodule directories. Orca runs it on creation through `orca.yaml`; in any other worktree run it by hand. The content it puts there is a copy of the primary checkout's files, not a submodule checkout — author and commit content in the primary checkout.
 - `sed` in the dev shell is GNU sed (the Nix flake's), not macOS's: `sed -i ''` fails there. Edit in place with `sed -i` alone or `perl -pi -e`.
