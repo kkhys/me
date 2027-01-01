@@ -53,7 +53,6 @@ export const parseZennFeed = (xml: string): ZennFeedItem[] => {
   });
 };
 
-/** The part of the loader context this loader reads. */
 type ZennLoaderContext = Pick<LoaderContext, "meta" | "parseData" | "generateDigest"> & {
   store: Pick<LoaderContext["store"], "clear" | "set">;
   logger: Pick<LoaderContext["logger"], "info" | "warn" | "error">;

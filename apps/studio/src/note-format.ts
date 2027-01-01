@@ -19,7 +19,6 @@ export interface NoteSummary {
   images: string[];
 }
 
-/** A field of parsed JSON: untyped until the caller narrows it. */
 export const jsonField = (data: unknown, key: string): unknown => {
   if (typeof data !== "object" || data === null) return undefined;
   const record: Partial<Record<string, unknown>> = data;
@@ -29,7 +28,6 @@ export const jsonField = (data: unknown, key: string): unknown => {
 const isOptionalString = (value: unknown): boolean =>
   value === undefined || typeof value === "string";
 
-/** Whether untyped data, such as a parsed API response, is a note. */
 export const isNoteSummary = (value: unknown): value is NoteSummary => {
   if (typeof value !== "object" || value === null) return false;
   const note: Partial<Record<keyof NoteSummary, unknown>> = value;

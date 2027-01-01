@@ -391,8 +391,8 @@ export const A11Y_GROUPS: ConventionGroup[] = [
           "既定の文言は英語。日本語サイトは endMessage / errorMessage / loadingLabel を渡す。",
         evidence: [
           at("packages/ui/src/infinite-scroll.astro", 31),
-          at("packages/ui/src/infinite-scroll.ts", 67),
-          at("packages/ui/src/infinite-scroll.ts", 76),
+          at("packages/ui/src/infinite-scroll.ts", 66),
+          at("packages/ui/src/infinite-scroll.ts", 75),
           at("apps/me/src/features/notes/components/paginated-feed.astro", 31),
         ],
       },

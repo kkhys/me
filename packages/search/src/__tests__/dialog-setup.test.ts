@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { setupSearchDialog } from "../dialog-setup";
+import { stubbed } from "./stubbed";
 
 // The tests run without a DOM, so the shell is wired to the few members it
 // touches while it sets up, opens and closes.
@@ -11,13 +12,6 @@ class FakeElement extends EventTarget {
   select() {}
   replaceChildren() {}
 }
-
-// The DOM classes are stubbed with FakeElement (see `beforeEach`), so a fake
-// passes the same `instanceof` the shell runs and narrows to the real type.
-const stubbed = <T>(fake: FakeElement, type: new () => T): T => {
-  if (!(fake instanceof type)) throw new TypeError(`${type.name} is not stubbed with FakeElement`);
-  return fake;
-};
 
 const createDialog = () => {
   const dialog = Object.assign(new FakeElement(), {

@@ -17,7 +17,6 @@ const ensureMinDelay = async (startTime: number) => {
   }
 };
 
-// An attribute that is present but empty falls back like a missing one.
 const nonEmptyOr = (value: string | undefined, fallback: string): string =>
   value === undefined || value === "" ? fallback : value;
 

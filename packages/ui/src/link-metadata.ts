@@ -223,7 +223,6 @@ const YOUTUBE_VIDEO_ID = /^[\w-]{11}$/u;
 const YOUTUBE_PATH_PREFIXES = new Set(["embed", "shorts", "live", "v"]);
 const YOUTUBE_HOSTS = new Set(["youtube.com", "m.youtube.com", "music.youtube.com"]);
 
-// oEmbed is JSON off the network: a field counts only when it is a string.
 const stringField = (data: object, key: string): string | undefined => {
   const value: unknown = Reflect.get(data, key);
   return typeof value === "string" ? value : undefined;

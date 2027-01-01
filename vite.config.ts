@@ -173,7 +173,6 @@ export default defineConfig({
       "vitest/prefer-lowercase-title": "off",
       "vitest/prefer-mock-promise-shorthand": "off",
       "vitest/prefer-mock-return-shorthand": "off",
-      "vitest/prefer-strict-boolean-matchers": "off",
       "vitest/prefer-strict-equal": "off",
       "vitest/prefer-to-be": "off",
       "vitest/prefer-to-have-length": "off",

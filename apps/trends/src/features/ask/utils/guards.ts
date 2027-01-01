@@ -1,10 +1,5 @@
 import type { AskDigest, AskMonth } from "#/features/ask/types";
 
-/* Shape checks for the day and month JSON the dialog fetches, which arrive
-   untyped. Written by hand: the zod schema in content.config.ts describes
-   the run files, not these endpoints, and would put zod in the dialog's
-   chunk. */
-
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null;
 

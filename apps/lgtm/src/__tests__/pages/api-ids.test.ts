@@ -33,9 +33,8 @@ vi.mock("#/components/lgtm-image", () => ({
     entry.data.animated ? "webp" : "avif",
 }));
 
-const bodySchema = z.object({
+const bodySchema = z.strictObject({
   ids: z.array(z.string()),
-  // Strict, so a key the endpoint should not emit still fails the `toEqual` below.
   entries: z.array(z.strictObject({ id: z.string(), format: z.string() })),
   count: z.number(),
   updatedAt: z.string(),

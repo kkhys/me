@@ -1,8 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { trackRelatedView } from "#/features/blog/utils/related-view";
 
-// The tests run without a DOM: the observer is typed by what it hands over, an
-// element is any object, and both reach the code under test as stubbed globals.
 type FakeEntry = { isIntersecting: boolean; target: object };
 
 class FakeIntersectionObserver {

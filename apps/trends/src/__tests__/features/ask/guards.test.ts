@@ -50,8 +50,6 @@ const day: AskDay = {
 
 const month: AskMonth = { month: "2026-10", days: [day] };
 
-/* Every copy of `value` with one of its keys left out: the fixtures are
-   typed, so a field added to the types and not to a guard fails here. */
 const withoutEachKey = (value: object): [string, object][] =>
   Object.keys(value).map((key) => [
     key,

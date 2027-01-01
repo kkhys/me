@@ -4,7 +4,6 @@ import { getOnNewConnection } from "#/lib/api/fresh-connection";
 
 type Listener = (response: PassThrough & { statusCode: number | undefined }) => void;
 
-// Typed as the stand-in it is: a stream in place of the request, and of the answer.
 const get = vi.hoisted(() =>
   vi.fn<(url: string, options: unknown, callback: Listener) => PassThrough>(),
 );

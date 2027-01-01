@@ -89,8 +89,6 @@ const memo = <T>(load: (key: string) => Promise<T>) => {
 };
 
 export const createRetriever = (deps: RetrieverDeps): Retriever => {
-  // The endpoints are this site's own build output, so another shape is a
-  // bad deploy: fail the question instead of reading `undefined` rows.
   const loadJson = <T>(url: string, guard: (body: unknown) => body is T): Promise<T> =>
     deps.fetchJson(url).then((body) => {
       if (!guard(body)) throw new TypeError(`ask-dialog: ${url} has an unexpected shape`);

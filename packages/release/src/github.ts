@@ -1,4 +1,3 @@
-/** The string at `key` of a GitHub API response body, which arrives untyped. */
 export const readString = (body: unknown, key: string): string | undefined => {
   if (typeof body !== "object" || body === null) return undefined;
   const value: unknown = Reflect.get(body, key);

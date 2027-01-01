@@ -29,11 +29,6 @@ export const websiteSchema: WithContext<WebSite> = {
   inLanguage: "ja_JP",
 };
 
-/**
- * What the schema is built from. The category and tags are plain strings, not
- * the config's literal unions: a name the config does not know is handled at
- * run time (an unknown category throws, an unknown tag is printed as it is).
- */
 interface BlogPostingSource {
   id: string;
   description: string;

@@ -6,6 +6,7 @@ import type {
   PagefindSearchFragment,
   PagefindSearchResult,
 } from "../types";
+import { stubbed } from "./stubbed";
 
 vi.mock("../loader", () => ({ loadPagefind: vi.fn<typeof loadPagefind>() }));
 
@@ -30,13 +31,6 @@ class FakeElement extends EventTarget {
     this.rows = rows;
   }
 }
-
-// The DOM classes are stubbed with FakeElement (see `beforeEach`), so a fake
-// passes the same `instanceof` the shell runs and narrows to the real type.
-const stubbed = <T>(fake: FakeElement, type: new () => T): T => {
-  if (!(fake instanceof type)) throw new TypeError(`${type.name} is not stubbed with FakeElement`);
-  return fake;
-};
 
 const fragment = (url: string): PagefindSearchFragment => ({
   url,

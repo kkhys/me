@@ -76,7 +76,6 @@ const TEXT_FILE = /\.(?:html|css|js|mjs|json|xml|txt|webmanifest)$/u;
 const dryRun = process.argv.includes("--dry-run");
 const warmAll = process.argv.includes("--warm-all");
 
-/** A variable set to nothing counts as unset. */
 const optionalEnv = (name: string): string | undefined => {
   const value = process.env[name];
   return value === "" ? undefined : value;
