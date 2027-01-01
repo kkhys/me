@@ -9,22 +9,15 @@ export const defaultLocale = "ja" satisfies Locale;
 export const toLocale = (value: string | undefined): Locale =>
   locales.find((locale) => locale === value) ?? defaultLocale;
 
-const PREFIX = "/en";
-
 /** The address of the same page in `locale`; `pathname` may be in either. */
 export const localizePath = (pathname: string, locale: Locale): string => {
-  const base =
-    pathname === PREFIX
-      ? "/"
-      : pathname.startsWith(`${PREFIX}/`)
-        ? pathname.slice(PREFIX.length)
-        : pathname;
+  const base = pathname.replace(/^\/en(?=\/|$)/u, "") || "/";
 
   if (locale === defaultLocale) {
     return base;
   }
 
-  return base === "/" ? PREFIX : `${PREFIX}${base}`;
+  return base === "/" ? "/en" : `/en${base}`;
 };
 
 // Each language is named in itself: the link to it is read by someone who may

@@ -6,7 +6,6 @@ import SiteBrand from "#/components/ui/site-brand.astro";
 import Image from "#/components/ui/image/image.astro";
 import ContentWrapper from "#/features/pages/components/content-wrapper.astro";
 import { defaultOgImage } from "#/config/constant";
-import { getFeatures } from "#/config/feature";
 import { defaultLocale, toLocale } from "#/config/i18n";
 import BaseLayout from "#/layouts/base-layout.astro";
 
@@ -21,7 +20,7 @@ if (!about) {
 const { Content: AboutContent } = await render(about);
 ---
 
-<BaseLayout translated={getFeatures(import.meta.env.DEV).english}>
+<BaseLayout translated>
   <SEO title="About" description={about.data.description} image={defaultOgImage} slot="seo" />
   <SiteBrand />
   <h1 class="page-title">About</h1>

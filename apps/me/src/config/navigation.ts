@@ -39,8 +39,10 @@ const englishNavItems = [
   },
 ] as const satisfies NavItem[];
 
-export const getNavItems = (locale: Locale): readonly NavItem[] =>
-  locale === "en" ? englishNavItems : navItems;
+export const navItemsByLocale = {
+  ja: navItems,
+  en: englishNavItems,
+} as const satisfies Record<Locale, readonly NavItem[]>;
 
 // Where the site name leads. English has no home page of its own.
 export const homePaths = {

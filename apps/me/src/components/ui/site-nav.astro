@@ -1,11 +1,11 @@
 ---
 import { t, toLocale } from "#/config/i18n";
-import { getNavItems } from "#/config/navigation";
+import { type NavItem, navItemsByLocale } from "#/config/navigation";
 import { normalizePathname } from "@kkhys/seo/pathname";
 
 const locale = toLocale(Astro.currentLocale);
 const labels = t(locale);
-const navItems = getNavItems(locale);
+const navItems: readonly NavItem[] = navItemsByLocale[locale];
 const pathname = normalizePathname(Astro.url.pathname);
 
 const isActive = (href: string) =>

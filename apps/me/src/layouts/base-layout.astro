@@ -8,6 +8,7 @@ import SkipLink from "@kkhys/ui/skip-link.astro";
 import BaseSEO from "#/components/seo/base-seo.astro";
 import SiteFooter from "#/components/ui/site-footer.astro";
 import SiteNav from "#/components/ui/site-nav.astro";
+import { getFeatures } from "#/config/feature";
 import { defaultLocale, locales, localizePath, t, toLocale } from "#/config/i18n";
 import { siteConfig } from "#/config/site";
 import SearchButton from "#/features/search/components/search-button.astro";
@@ -27,12 +28,14 @@ const { class: className, showFooter = true, searchLabel, translated = false } =
 
 const locale = toLocale(Astro.currentLocale);
 const pathname = normalizePathname(Astro.url.pathname);
-const alternates = translated
-  ? locales.map((alternate) => ({
-      locale: alternate,
-      path: localizePath(pathname, alternate),
-    }))
-  : [];
+// Until the English pages are released, no page points at one.
+const alternates =
+  translated && getFeatures(import.meta.env.DEV).english
+    ? locales.map((alternate) => ({
+        locale: alternate,
+        path: localizePath(pathname, alternate),
+      }))
+    : [];
 const otherLanguage = alternates.find((alternate) => alternate.locale !== locale);
 // The search index of a language holds the pages written in it, and no
 // English page is indexed yet.
@@ -55,7 +58,7 @@ const preconnectImageHost = imagesOnR2(process.env);
         href={new URL(alternate.path, Astro.site).href}
       />
     ))}
-    {translated && (
+    {alternates.length > 0 && (
       <link
         rel="alternate"
         hreflang="x-default"
