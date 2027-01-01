@@ -629,7 +629,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         detail: "終端と失敗はテキストで告知する。",
         values: ['rootMargin: "200px"', "500ms"],
         evidence: [
-          at("packages/ui/src/infinite-scroll.ts", 142),
+          at("packages/ui/src/infinite-scroll.ts", 146),
           at("packages/ui/src/infinite-scroll.ts", 9),
           at("apps/lgtm/src/pages/[...page].astro", 113),
         ],

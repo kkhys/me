@@ -320,7 +320,7 @@ exports[`cited source lines > still say what they said when they were cited 1`] 
     "export const figureAlt = (alt: string, caption: string | null | undefined): string =>",
   ],
   "apps/studio/src/note-store.ts": [
-    "return alt === "" ? [] : [{ file: imageNames[index] as string, alt }];",
+    "return alt === "" ? [] : [{ file: name, alt }];",
   ],
   "apps/trends/src/components/date-nav.astro": [
     "<nav class:list={["date-nav", position]} aria-label={label}>",
@@ -395,7 +395,7 @@ exports[`cited source lines > still say what they said when they were cited 1`] 
     "fonts: [",
   ],
   "packages/search/src/dialog-setup.ts": [
-    "...(more.hidden ? [] : [more]),",
+    "...(more.hidden === false ? [more] : []),",
     "? new IntersectionObserver(",
     "append: (fragments) => {",
     "document.addEventListener("keydown", (event) => {",
