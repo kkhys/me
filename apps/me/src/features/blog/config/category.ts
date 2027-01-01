@@ -28,13 +28,7 @@ export const categories = [
   },
 ] as const satisfies Category[];
 
-// Head first: map() alone erases the tuple shape z.enum needs to keep the
-// literal types.
-const [firstCategory, ...otherCategories] = categories;
-export const categoryTitles: [CategoryTitle, ...CategoryTitle[]] = [
-  firstCategory.title,
-  ...otherCategories.map(({ title }) => title),
-];
+export const categoryTitles = categories.map(({ title }) => title);
 
 export const getCategoryBySlug = (slug: string) =>
   categories.find((category) => category.slug === slug);

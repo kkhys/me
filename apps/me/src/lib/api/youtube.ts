@@ -18,7 +18,7 @@ export const parseLatestVideo = (xml: string): Video | undefined => {
 
   const id = extractTag(entry, "yt:videoId");
   const title = extractTag(entry, "title");
-  if (id === undefined || id === "" || title === undefined || title === "") return undefined;
+  if (id === undefined || title === undefined) return undefined;
 
   return {
     id,

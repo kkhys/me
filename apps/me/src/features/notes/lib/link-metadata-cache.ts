@@ -1,6 +1,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import type { Metadata } from "@kkhys/ui/link-metadata";
+import { isRecord } from "#/utils/is-record";
 
 /**
  * Link-card metadata resolved ahead of the build and committed next to the
@@ -31,9 +32,6 @@ const text = (value: unknown): string | undefined => {
   const trimmed = value.trim();
   return trimmed === "" ? undefined : trimmed;
 };
-
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === "object" && value !== null;
 
 const toMetadata = (entry: unknown): Metadata | undefined => {
   if (!isRecord(entry)) return undefined;
@@ -80,7 +78,7 @@ export const readLinkMetadata = (path: string = LINK_METADATA_PATH): Record<stri
   } catch {
     return {};
   }
-  if (typeof parsed !== "object" || parsed === null) return {};
+  if (!isRecord(parsed)) return {};
 
   const entries: Record<string, Metadata> = {};
   for (const [url, value] of Object.entries(parsed)) {

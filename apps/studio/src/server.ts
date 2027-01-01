@@ -10,6 +10,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { $, type BunRequest } from "bun";
 import homepage from "./index.html";
+import { jsonField } from "./note-format";
 import { createNote, listNotes, type NoteImageInput, NoteValidationError } from "./note-store";
 import { isAllowedRequest } from "./request-guard";
 
@@ -173,10 +174,7 @@ const server = Bun.serve({
       POST: guarded(async (req) => {
         const deploy = await req
           .json()
-          .then(
-            (body: unknown) =>
-              typeof body === "object" && body !== null && "deploy" in body && body.deploy === true,
-          )
+          .then((body: unknown) => jsonField(body, "deploy") === true)
           .catch(() => false);
 
         // Before the status check: a refresh can be the only change to commit.

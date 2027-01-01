@@ -1,5 +1,6 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { isRecord } from "#/utils/is-record";
 
 // Stored under node_modules/.cache so it stays gitignored and can be
 // persisted by CI build caches (e.g. Cloudflare Pages) between builds.
@@ -16,12 +17,7 @@ export interface FeedCache {
 const cachePath = (key: string): string => join(CACHE_DIR, `${key}.json`);
 
 const isFeedCache = (value: unknown): value is FeedCache =>
-  typeof value === "object" &&
-  value !== null &&
-  "xml" in value &&
-  typeof value.xml === "string" &&
-  "fetchedAt" in value &&
-  typeof value.fetchedAt === "number";
+  isRecord(value) && typeof value.xml === "string" && typeof value.fetchedAt === "number";
 
 export const readFeedCache = (key: string): FeedCache | null => {
   let raw: string;

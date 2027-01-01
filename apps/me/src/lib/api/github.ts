@@ -62,7 +62,7 @@ const LEVELS = [
   "FOURTH_QUARTILE",
 ] as const;
 
-/** A day's place in `LEVELS`: 0 (nothing) to 4. */
+/** A day's level as a number, per `LEVEL_PLACES`: 0 (nothing) to 4. */
 export type ContributionLevel = 0 | 1 | 2 | 3 | 4;
 
 const LEVEL_PLACES = {

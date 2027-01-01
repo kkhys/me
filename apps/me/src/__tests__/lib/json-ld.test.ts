@@ -44,8 +44,7 @@ describe("getBlogPostingSchema", () => {
   });
 
   it("throws error for invalid category", () => {
-    // Object.assign sets what the literal type forbids: the guard under test is runtime behavior.
-    const invalidData = Object.assign({ ...baseData }, { category: "Invalid" });
+    const invalidData = { ...baseData, category: "Invalid" };
     expect(() =>
       getBlogPostingSchema({
         id: "test123",
@@ -67,8 +66,7 @@ describe("getBlogPostingSchema", () => {
   });
 
   it("falls back to raw tag title when tag is not found in config", () => {
-    // Object.assign sets what the literal type forbids: the fallback under test is runtime behavior.
-    const data = Object.assign({ ...baseData, tags: [] }, { tags: ["NonExistentTag"] });
+    const data = { ...baseData, tags: ["NonExistentTag"] };
     const schema = getBlogPostingSchema({ id: "test123", data, description: "test" });
 
     expect(schema.keywords).toBe("NonExistentTag");

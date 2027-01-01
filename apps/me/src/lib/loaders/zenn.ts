@@ -22,7 +22,8 @@ const getTagText = (block: string, tag: string): string | undefined => {
   const match = new RegExp(`<${tag}(?:\\s[^>]*)?>([\\s\\S]*?)</${tag}>`, "u").exec(block);
   const raw = match?.[1];
   if (raw === undefined) return undefined;
-  return decodeEntities(stripCdata(raw.trim()).trim());
+  const text = decodeEntities(stripCdata(raw.trim()).trim());
+  return text === "" ? undefined : text;
 };
 
 const toSlug = (url: string): string | undefined => url.split("/").findLast(Boolean);
@@ -40,16 +41,7 @@ export const parseZennFeed = (xml: string): ZennFeedItem[] => {
     const url = getTagText(block, "link");
     const pubDate = getTagText(block, "pubDate");
 
-    if (
-      title === undefined ||
-      title === "" ||
-      url === undefined ||
-      url === "" ||
-      pubDate === undefined ||
-      pubDate === ""
-    ) {
-      return [];
-    }
+    if (title === undefined || url === undefined || pubDate === undefined) return [];
 
     const id = toSlug(url);
     if (id === undefined) return [];

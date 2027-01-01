@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vite-plus/test";
-import { countNoteChars, isNoteSummary, type NoteSummary, toCreatedAt } from "../note-format";
+import {
+  countNoteChars,
+  isNoteSummary,
+  jsonField,
+  type NoteSummary,
+  toCreatedAt,
+} from "../note-format";
 
 describe("countNoteChars", () => {
   it("counts plain text length", () => {
@@ -85,5 +91,21 @@ describe("isNoteSummary", () => {
     ["images", ["01.jpg", 2]],
   ])("rejects a note whose %s is %j", (field, value) => {
     expect(isNoteSummary({ ...note, [field]: value })).toBe(false);
+  });
+});
+
+describe("jsonField", () => {
+  it("reads a key of parsed JSON whatever its value is", () => {
+    expect(jsonField({ deploy: true }, "deploy")).toBe(true);
+    expect(jsonField({ error: "nope" }, "error")).toBe("nope");
+    expect(jsonField({ notes: null }, "notes")).toBeNull();
+  });
+
+  it("is undefined for a key the data does not have", () => {
+    expect(jsonField({}, "deploy")).toBeUndefined();
+  });
+
+  it.each([null, undefined, "deploy", 1, true])("is undefined when the data is %j", (data) => {
+    expect(jsonField(data, "deploy")).toBeUndefined();
   });
 });

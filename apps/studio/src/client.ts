@@ -4,7 +4,13 @@
  */
 
 import { filterNotes } from "./note-filter";
-import { countNoteChars, isNoteSummary, type NoteSummary, toCreatedAt } from "./note-format";
+import {
+  countNoteChars,
+  isNoteSummary,
+  jsonField,
+  type NoteSummary,
+  toCreatedAt,
+} from "./note-format";
 
 const FEED_PAGE_SIZE = 20;
 const SITE_URL = "https://kkhys.me/notes";
@@ -14,13 +20,6 @@ const $ = <T extends HTMLElement>(id: string, type: new () => T): T => {
   if (!element) throw new Error(`Missing element: #${id}`);
   if (!(element instanceof type)) throw new TypeError(`#${id} is not a ${type.name}`);
   return element;
-};
-
-/** A field of a parsed JSON response: untyped until the caller narrows it. */
-const jsonField = (data: unknown, key: string): unknown => {
-  if (typeof data !== "object" || data === null) return undefined;
-  const record: Partial<Record<string, unknown>> = data;
-  return record[key];
 };
 
 const stringField = (data: unknown, key: string): string | undefined => {

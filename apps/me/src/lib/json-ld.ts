@@ -1,4 +1,3 @@
-import type { CollectionEntry } from "astro:content";
 import type { BlogPosting, Person, WebSite, WithContext } from "schema-dts";
 
 import { me, siteConfig } from "#/config/site";
@@ -30,13 +29,28 @@ export const websiteSchema: WithContext<WebSite> = {
   inLanguage: "ja_JP",
 };
 
+/**
+ * What the schema is built from. The category and tags are plain strings, not
+ * the config's literal unions: a name the config does not know is handled at
+ * run time (an unknown category throws, an unknown tag is printed as it is).
+ */
+interface BlogPostingSource {
+  id: string;
+  description: string;
+  data: {
+    title: string;
+    category: string;
+    publishedAt: Date;
+    updatedAt?: Date | undefined;
+    tags?: readonly string[] | undefined;
+  };
+}
+
 export const getBlogPostingSchema = ({
   id,
   data,
   description,
-}: Pick<CollectionEntry<"blog">, "id" | "data"> & {
-  description: string;
-}): WithContext<BlogPosting> => {
+}: BlogPostingSource): WithContext<BlogPosting> => {
   const categoryObject = getCategoryByTitle(data.category);
 
   if (!categoryObject) {
