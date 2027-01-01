@@ -27,6 +27,7 @@ import {
   buildBodyMeta,
   buildCategoryFilter,
   buildDateMeta,
+  englishFilter,
   buildTitleMeta,
 } from "#/features/search/utils/meta";
 import BaseLayout from "#/layouts/base-layout.astro";
@@ -174,7 +175,7 @@ const pagefindCategoryFilter = buildCategoryFilter(category);
       )}
     </div>
     {locale === "en" && (
-      <p class="post-translation-note">
+      <p class="post-translation-note" data-pagefind-filter={englishFilter}>
         Translated from Japanese by AI.{" "}
         <a href={otherLanguagePath} hreflang="ja">
           Read the original

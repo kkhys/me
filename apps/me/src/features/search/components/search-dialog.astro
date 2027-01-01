@@ -207,6 +207,9 @@ const labels = t(locale);
   const ACTIVE_FILTER_CLASS = "search-filter--active";
   const { metaKeys } = searchConfig;
 
+  // The page's own `lang`, which is also what Pagefind picks its index by.
+  const english = document.documentElement.lang === "en";
+
   let category: string | undefined;
 
   const renderResult = (fragment: PagefindSearchFragment, template: HTMLTemplateElement) => {
@@ -254,10 +257,9 @@ const labels = t(locale);
     pageSize: searchConfig.pageSize,
     debounceMs: searchConfig.debounceMs,
     noun: "記事",
-    // The page's own `lang`, which is also what Pagefind picks its index by.
-    ...(document.documentElement.lang === "en" && englishStatus),
+    ...(english && englishStatus),
     renderResult,
-    searchOptions: () => buildSearchOptions(category),
+    searchOptions: () => buildSearchOptions(category, { english }),
     onShortcutOpen: trackShortcutOpen,
   });
 
