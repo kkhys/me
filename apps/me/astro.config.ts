@@ -34,7 +34,7 @@ const UNLISTED_PATHS = new Set(["/blog/graph"]);
 // is injected only while the flag is on. A guard inside the page would still
 // leave the route in the sitemap and its script and styles in the build.
 // Japanese pages whose file renders the English page too, under /en: the page
-// picks its content by `Astro.currentLocale`.
+// picks its content by the prefix of its address.
 const bilingualPages = {
   "/about": "./src/pages/about.astro",
 };
@@ -72,10 +72,6 @@ const remoteImageStore: AstroIntegration = {
 
 export default defineConfig({
   site: "https://kkhys.me",
-  i18n: {
-    locales: [...locales],
-    defaultLocale,
-  },
   integrations: [
     expressiveCode(expressiveCodeOptions),
     react(),

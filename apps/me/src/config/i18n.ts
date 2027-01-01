@@ -4,10 +4,12 @@ export type Locale = (typeof locales)[number];
 
 export const defaultLocale = "ja" satisfies Locale;
 
-// `Astro.currentLocale` is `string | undefined`; it is the default locale for
-// every path without a locale prefix.
-export const toLocale = (value: string | undefined): Locale =>
-  locales.find((locale) => locale === value) ?? defaultLocale;
+// Read from the prefix, not from `Astro.currentLocale`: Astro's i18n takes any
+// path segment or route param that equals a locale code for the locale, so a
+// note tagged `en` would render as an English page. `Astro.url.pathname` ends
+// in `.html` during a build.
+export const localeOf = (pathname: string): Locale =>
+  /^\/en(?=\/|\.html$|$)/u.test(pathname) ? "en" : defaultLocale;
 
 /** The address of the same page in `locale`; `pathname` may be in either. */
 export const localizePath = (pathname: string, locale: Locale): string => {

@@ -1,16 +1,29 @@
 import { describe, expect, it } from "vitest";
-import { nativeLanguageNames, locales, localizePath, ogLocales, t, toLocale } from "#/config/i18n";
+import { locales, localeOf, localizePath, nativeLanguageNames, ogLocales, t } from "#/config/i18n";
 import { resolveDescription, resolveTitle, siteConfig } from "#/config/site";
 
-describe("toLocale", () => {
-  it("keeps a configured locale", () => {
-    expect(toLocale("en")).toBe("en");
-    expect(toLocale("ja")).toBe("ja");
+describe("localeOf", () => {
+  it("is English under the /en prefix", () => {
+    expect(localeOf("/en")).toBe("en");
+    expect(localeOf("/en/about")).toBe("en");
+    expect(localeOf("/en/blog/posts/b19rznx")).toBe("en");
   });
 
-  it("falls back to Japanese for anything else", () => {
-    expect(toLocale(undefined)).toBe("ja");
-    expect(toLocale("fr")).toBe("ja");
+  it("reads the paths a build reports, which end in .html", () => {
+    expect(localeOf("/en.html")).toBe("en");
+    expect(localeOf("/en/about.html")).toBe("en");
+    expect(localeOf("/about.html")).toBe("ja");
+  });
+
+  it("is Japanese everywhere else", () => {
+    expect(localeOf("/")).toBe("ja");
+    expect(localeOf("/about")).toBe("ja");
+    expect(localeOf("/entry")).toBe("ja");
+  });
+
+  it("ignores a locale code further down the path", () => {
+    expect(localeOf("/notes/tags/en")).toBe("ja");
+    expect(localeOf("/art/works/en.html")).toBe("ja");
   });
 });
 

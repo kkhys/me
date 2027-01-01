@@ -1,5 +1,5 @@
 ---
-import { defaultLocale, nativeLanguageNames, type Locale, toLocale } from "#/config/i18n";
+import { defaultLocale, nativeLanguageNames, type Locale, localeOf } from "#/config/i18n";
 import { me } from "#/config/site";
 
 interface Props {
@@ -11,7 +11,7 @@ const { otherLanguage } = Astro.props;
 
 const currentYear = new Date().getFullYear();
 const untranslatedHreflang =
-  toLocale(Astro.currentLocale) === defaultLocale ? undefined : defaultLocale;
+  localeOf(Astro.url.pathname) === defaultLocale ? undefined : defaultLocale;
 ---
 
 <footer class="site-footer">

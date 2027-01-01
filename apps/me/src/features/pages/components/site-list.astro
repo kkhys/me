@@ -1,10 +1,10 @@
 ---
 import MoveUpRightIcon from "@kkhys/ui/icons/move-up-right.svg";
-import { t, toLocale } from "#/config/i18n";
+import { t, localeOf } from "#/config/i18n";
 import { sites } from "#/config/sites";
 import { hostOf } from "#/utils/host";
 
-const locale = toLocale(Astro.currentLocale);
+const locale = localeOf(Astro.url.pathname);
 ---
 
 <table>
