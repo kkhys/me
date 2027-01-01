@@ -40,13 +40,35 @@ export const withEnglishTitle = ({ post, translation }: TranslatedPost): Collect
     data: Object.assign({}, post.data, { title: translation.data.title }),
   });
 
-export const getTranslatedPosts = async (): Promise<TranslatedPost[]> => {
-  if (!getFeatures(import.meta.env.DEV).english) {
-    return [];
-  }
+const ENGLISH_POST_ID = /(?<=\/en\/blog\/posts\/)[a-z0-9]+/gu;
 
+export const assertEnglishLinksResolve = (translated: TranslatedPost[]): void => {
+  const ids = new Set(translated.map(({ post }) => post.id));
+  const broken = translated.flatMap(({ translation }) =>
+    (translation.body?.match(ENGLISH_POST_ID) ?? [])
+      .filter((id) => !ids.has(id))
+      .map((id) => `${translation.filePath ?? translation.id}: /en/blog/posts/${id}`),
+  );
+
+  if (broken.length > 0) {
+    throw new Error(
+      `Links to posts that have no English page: ${broken.join(", ")}. Link the Japanese address of a post until it is translated.`,
+    );
+  }
+};
+
+export const getCheckedTranslations = async (): Promise<TranslatedPost[]> => {
   const translations = await getCollection("blogEn");
   assertEveryTranslationHasPost(await getCollection("blog"), translations);
 
-  return pairTranslations(await getPublicBlogEntries(), translations);
+  const translated = pairTranslations(await getPublicBlogEntries(), translations);
+  assertEnglishLinksResolve(translated);
+
+  return translated;
+};
+
+export const getTranslatedPosts = async (): Promise<TranslatedPost[]> => {
+  const translated = await getCheckedTranslations();
+
+  return getFeatures(import.meta.env.DEV).english ? translated : [];
 };

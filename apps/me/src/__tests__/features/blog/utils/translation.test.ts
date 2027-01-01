@@ -13,7 +13,7 @@ type Post = {
   };
 };
 
-type Translation = { id: string; filePath?: string; data: { title: string } };
+type Translation = { id: string; body?: string; filePath?: string; data: { title: string } };
 
 const post = (id: string, overrides: Partial<Post["data"]> = {}): Post => ({
   id,
@@ -29,8 +29,9 @@ const post = (id: string, overrides: Partial<Post["data"]> = {}): Post => ({
   },
 });
 
-const translation = (id: string): Translation => ({
+const translation = (id: string, body = ""): Translation => ({
   id,
+  body,
   filePath: `blog/${id}/index.en.mdx`,
   data: { title: `Post ${id}` },
 });
@@ -110,6 +111,68 @@ describe("translations", () => {
       ["b", "Post b", "Life"],
     ]);
     expect(posts[1]?.data.title).toBe("記事 b");
+  });
+
+  it("accepts a link to the English page of a translated post", async () => {
+    const posts = [post("a"), post("b")];
+    const { getTranslatedPosts } = await load(posts, [
+      translation("a", "See [the other post](/en/blog/posts/b)."),
+      translation("b", "https://kkhys.me/en/blog/posts/a"),
+    ]);
+
+    expect(await getTranslatedPosts()).toHaveLength(2);
+  });
+
+  it("fails the build over a link to the English page of an untranslated post", async () => {
+    const posts = [post("a"), post("b"), post("d", { status: "draft" })];
+    const { getTranslatedPosts } = await load(posts, [
+      translation("a", "See [b](/en/blog/posts/b) and\n\nhttps://kkhys.me/en/blog/posts/d"),
+      translation("d"),
+    ]);
+
+    await expect(getTranslatedPosts()).rejects.toThrow(
+      "Links to posts that have no English page: blog/a/index.en.mdx: /en/blog/posts/b, blog/a/index.en.mdx: /en/blog/posts/d.",
+    );
+  });
+
+  it("names a translation by its id when a broken link is in one without a file path", async () => {
+    const { getTranslatedPosts } = await load(
+      [post("a")],
+      [{ id: "a", body: "[b](/en/blog/posts/b)", data: { title: "Post a" } }],
+    );
+
+    await expect(getTranslatedPosts()).rejects.toThrow("no English page: a: /en/blog/posts/b.");
+  });
+
+  it("has nothing to check in a translation without a body", async () => {
+    const { getTranslatedPosts } = await load(
+      [post("a")],
+      [{ id: "a", data: { title: "Post a" } }],
+    );
+
+    expect(await getTranslatedPosts()).toHaveLength(1);
+  });
+
+  it("hands back every checked pair, released or not", async () => {
+    vi.stubEnv("DEV", false);
+    const { getCheckedTranslations, getTranslatedPosts } = await load(
+      [post("a")],
+      [translation("a")],
+    );
+
+    expect((await getCheckedTranslations()).map((pair) => pair.post.id)).toEqual(["a"]);
+    expect(await getTranslatedPosts()).toEqual([]);
+  });
+
+  it("checks the translations while the English pages are unreleased too", async () => {
+    vi.stubEnv("DEV", false);
+    const orphan = await load([post("a")], [translation("zzz")]);
+    await expect(orphan.getTranslatedPosts()).rejects.toThrow("Translations without a post");
+
+    vi.resetModules();
+    vi.doMock("astro:env/client", () => ({ NODE_ENV: "production" }));
+    const broken = await load([post("a")], [translation("a", "[b](/en/blog/posts/b)")]);
+    await expect(broken.getTranslatedPosts()).rejects.toThrow("no English page");
   });
 
   it("counts no post as translated while the English pages are unreleased", async () => {
