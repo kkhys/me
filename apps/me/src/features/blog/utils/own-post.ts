@@ -1,28 +1,42 @@
+import type { CollectionEntry } from "astro:content";
 import type { Metadata } from "@kkhys/ui/link-metadata";
+import { defaultLocale, type Locale, localeOf, localizePath } from "#/config/i18n";
 import { resolveDescription, resolveTitle } from "#/config/site";
 import { getPublicBlogEntries } from "#/features/blog/utils/entry";
+import { getTranslatedPosts, withEnglishTitle } from "#/features/blog/utils/translation";
 import { isNetworkEnabled } from "#/lib/api/metadata";
 import { BASE_URL } from "#/utils/base-url";
 import { extractDescription } from "#/utils/extract-description";
 
-const POST_URL_PREFIX = `${BASE_URL}/blog/posts/`;
+const POST_PATH_PREFIX = "/blog/posts/";
 const POST_ID = /^[a-z0-9]+$/u;
 
-/** Slug of the post a URL points at, when it is one of this site's posts. */
-export const getOwnPostId = (url: string): string | undefined => {
-  if (!url.startsWith(POST_URL_PREFIX)) return undefined;
+type OwnPost = { id: string; locale: Locale };
 
-  const id = url.slice(POST_URL_PREFIX.length).replace(/\/$/u, "");
-  return POST_ID.test(id) ? id : undefined;
+/** The post a URL points at, and in which language, when it is one of this site's posts. */
+export const getOwnPost = (url: string): OwnPost | undefined => {
+  if (!url.startsWith(`${BASE_URL}/`)) return undefined;
+
+  const pathname = url.slice(BASE_URL.length);
+  const path = localizePath(pathname, defaultLocale);
+  if (!path.startsWith(POST_PATH_PREFIX)) return undefined;
+
+  const id = path.slice(POST_PATH_PREFIX.length).replace(/\/$/u, "");
+  return POST_ID.test(id) ? { id, locale: localeOf(pathname) } : undefined;
 };
 
-/**
- * Slugs of the own posts an MDX body links to as cards. remark-link-card turns
- * a URL that stands alone in its paragraph into a card, so a line holding
- * nothing but a post URL is the cheap textual equivalent.
- */
+/** Slug of the post a URL points at, in either language, when it is one of this site's posts. */
+export const getOwnPostId = (url: string): string | undefined => getOwnPost(url)?.id;
+
+// remark-link-card turns a URL that stands alone in its paragraph into a
+// card, so a line holding nothing but a post URL is the cheap textual
+// equivalent.
+const getCardPosts = (body: string): OwnPost[] =>
+  body.split("\n").flatMap((line) => getOwnPost(line.trim()) ?? []);
+
+/** Slugs of the own posts an MDX body links to as cards. */
 export const getCardPostIds = (body: string): string[] => [
-  ...new Set(body.split("\n").flatMap((line) => getOwnPostId(line.trim()) ?? [])),
+  ...new Set(getCardPosts(body).map(({ id }) => id)),
 ];
 
 // The lookahead accepts a fragment or a link title after the slug and rejects
@@ -56,27 +70,43 @@ const isDeployed = async (url: string): Promise<boolean> => {
   }
 };
 
-let entriesById: Promise<Map<string, Awaited<ReturnType<typeof getPublicBlogEntries>>[number]>>;
+type Entries = Promise<Map<string, CollectionEntry<"blog">>>;
 
-const findEntry = async (id: string) => {
-  entriesById ??= getPublicBlogEntries().then(
-    (entries) => new Map(entries.map((entry) => [entry.id, entry])),
+const byId = async (entries: Promise<CollectionEntry<"blog">[]>): Entries =>
+  new Map((await entries).map((entry) => [entry.id, entry]));
+
+const entriesByLocale: Partial<Record<Locale, Entries>> = {};
+
+// The English card shows the translation: its title, and its body for the
+// description. A post without one has no English page to link to.
+const findEntry = async (id: string, locale: Locale) => {
+  entriesByLocale[locale] ??= byId(
+    locale === defaultLocale
+      ? getPublicBlogEntries()
+      : getTranslatedPosts().then((translated) =>
+          translated.map((pair) =>
+            Object.assign(withEnglishTitle(pair), { body: pair.translation.body }),
+          ),
+        ),
   );
-  return (await entriesById).get(id);
+  return (await entriesByLocale[locale]).get(id);
 };
 
-const resolveOwnPostMetadata = async (id: string): Promise<Metadata | undefined> => {
-  const entry = await findEntry(id);
+const resolveOwnPostMetadata = async (
+  id: string,
+  locale: Locale,
+): Promise<Metadata | undefined> => {
+  const entry = await findEntry(id, locale);
   if (!entry) return undefined;
 
   // The og:image still comes from the deployed site, because Astro's image
   // pipeline fetches it at build time. A post published in this very build has
   // none there yet; the card goes without until the next build finds it.
-  const image = `${BASE_URL}/api/og/${id}.png`;
+  const image = `${BASE_URL}${localizePath(`/api/og/${id}.png`, locale)}`;
 
   return {
-    title: resolveTitle(entry.data.title),
-    description: resolveDescription(extractDescription(entry.body ?? "")),
+    title: resolveTitle(entry.data.title, locale),
+    description: resolveDescription(extractDescription(entry.body ?? "", locale), locale),
     icon: `${BASE_URL}/apple-touch-icon.png`,
     image: (await isDeployed(image))
       ? { src: image, width: undefined, height: undefined, alt: undefined }
@@ -97,13 +127,17 @@ const resolved = new Map<string, Promise<Metadata | undefined>>();
  * changes. `undefined` — an unknown or draft slug, or a build that must stay
  * off the network — leaves the card to the scraper.
  */
-export const getOwnPostMetadata = (id: string): Promise<Metadata | undefined> => {
+export const getOwnPostMetadata = (
+  id: string,
+  locale: Locale = defaultLocale,
+): Promise<Metadata | undefined> => {
   if (!isNetworkEnabled) return Promise.resolve(undefined);
 
-  let metadata = resolved.get(id);
+  const key = `${locale}:${id}`;
+  let metadata = resolved.get(key);
   if (!metadata) {
-    metadata = resolveOwnPostMetadata(id);
-    resolved.set(id, metadata);
+    metadata = resolveOwnPostMetadata(id, locale);
+    resolved.set(key, metadata);
   }
   return metadata;
 };
@@ -111,4 +145,4 @@ export const getOwnPostMetadata = (id: string): Promise<Metadata | undefined> =>
 export const getOwnPostCardMetadata = (
   body: string | undefined,
 ): Promise<(Metadata | undefined)[]> =>
-  Promise.all(getCardPostIds(body ?? "").map((id) => getOwnPostMetadata(id)));
+  Promise.all(getCardPosts(body ?? "").map(({ id, locale }) => getOwnPostMetadata(id, locale)));

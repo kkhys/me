@@ -20,6 +20,10 @@ interface Props extends HTMLAttributes<"a"> {
    * fails the build on a remote image it cannot fetch.
    */
   hotlinkImage?: boolean | undefined;
+  /** What the sr-only text says of a card that opens in a new tab. */
+  newTabLabel?: string | undefined;
+  /** Alt text of the og:image. */
+  imageAlt?: string | undefined;
 }
 
 const {
@@ -29,6 +33,8 @@ const {
   favicon = { kind: "none" },
   external = false,
   hotlinkImage = false,
+  newTabLabel = "新しいタブで開く",
+  imageAlt = `${title}のカバー画像`,
   ...rest
 } = Astro.props;
 
@@ -75,7 +81,7 @@ if (imageSrc && !hotlinkImage) {
     <div class="link-card-content">
       <span class="link-card-title">
         <span class="link-card-title-text">{title}</span>
-        {external && <span class="sr-only">(新しいタブで開く)</span>}
+        {external && <span class="sr-only">({newTabLabel})</span>}
       </span>
       <div class="link-card-domain">
         {favicon.kind === "remote" ? (
@@ -112,7 +118,7 @@ if (imageSrc && !hotlinkImage) {
           {hotlinkImage ? (
             <img
               src={imageSrc}
-              alt={`${title}のカバー画像`}
+              alt={imageAlt}
               width={size.width}
               height={size.height}
               loading="lazy"
@@ -124,7 +130,7 @@ if (imageSrc && !hotlinkImage) {
           ) : (
             <Image
               src={imageSrc}
-              alt={`${title}のカバー画像`}
+              alt={imageAlt}
               width={size.width}
               height={size.height}
               widths={[168, 336, 504]}

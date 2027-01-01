@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
+  coverImageAlt,
   languageTags,
   locales,
   hasTaxonomyPages,
   localeOf,
   taxonomyName,
+  zoomLabel,
   localizePath,
   nativeLanguageNames,
   ogLocales,
@@ -94,6 +96,15 @@ describe("ui strings", () => {
       expect(languageTags[locale]).toMatch(/^[a-z]{2}-[A-Z]{2}$/u);
       expect(pageStatus[locale](2, 5)).toMatch(/2.*5|5.*2/u);
     }
+  });
+});
+
+describe("zoomLabel / coverImageAlt", () => {
+  it("carries the alt and the title in the order of the language", () => {
+    expect(zoomLabel.ja("猫")).toBe("拡大表示: 猫");
+    expect(zoomLabel.en("A cat")).toBe("Zoom in: A cat");
+    expect(coverImageAlt.ja("記事")).toBe("記事のカバー画像");
+    expect(coverImageAlt.en("A post")).toBe("Cover image of A post");
   });
 });
 

@@ -57,6 +57,11 @@ const ja = {
   previousPage: "前のページ",
   nextPage: "次のページ",
   footnoteBack: "戻る",
+  zoomImage: "画像を拡大表示",
+  zoomedImage: "画像の拡大表示",
+  previousImage: "前の画像",
+  nextImage: "次の画像",
+  close: "閉じる",
 };
 
 const en: Record<keyof typeof ja, string> = {
@@ -76,6 +81,11 @@ const en: Record<keyof typeof ja, string> = {
   previousPage: "Previous page",
   nextPage: "Next page",
   footnoteBack: "Back to the text",
+  zoomImage: "Zoom in on the image",
+  zoomedImage: "Zoomed image",
+  previousImage: "Previous image",
+  nextImage: "Next image",
+  close: "Close",
 };
 
 const ui = { ja, en } satisfies Record<Locale, typeof ja>;
@@ -86,6 +96,16 @@ export const pageStatus = {
   ja: (current: number, last: number) => `${last} ページ中 ${current} ページ目。ページを選ぶ`,
   en: (current: number, last: number) => `Page ${current} of ${last}. Choose a page`,
 } as const satisfies Record<Locale, (current: number, last: number) => string>;
+
+export const zoomLabel = {
+  ja: (alt: string) => `拡大表示: ${alt}`,
+  en: (alt: string) => `Zoom in: ${alt}`,
+} as const satisfies Record<Locale, (alt: string) => string>;
+
+export const coverImageAlt = {
+  ja: (title: string) => `${title}のカバー画像`,
+  en: (title: string) => `Cover image of ${title}`,
+} as const satisfies Record<Locale, (title: string) => string>;
 
 export const languageTags = {
   ja: "ja-JP",
