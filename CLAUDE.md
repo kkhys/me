@@ -30,7 +30,7 @@ Run from the repo root:
 
 - `pnpm build` / `pnpm test` / `pnpm check` — workspace-wide via `pnpm -r`
 - `pnpm coverage` — the test suite with coverage thresholds enforced; this is what CI runs instead of `pnpm test`
-- `pnpm lint` / `pnpm lint:fix` — `vp lint` + `vp fmt` (oxlint + oxfmt) over the whole repo, configured in the `lint` / `fmt` blocks of the root `vite.config.ts`. It first generates each Astro app's types (`astro sync`), which the type-aware rules read
+- `pnpm lint` / `pnpm lint:fix` — `vp lint` + `vp fmt` (oxlint + oxfmt) over the whole repo, configured in the `lint` / `fmt` blocks of the root `vite.config.ts`. It first generates each Astro app's types (`astro sync`) when they are missing or older than `astro.config.ts` / `src/content.config.ts`: the type-aware rules read them. So, like `pnpm check`, it needs the content submodules or `USE_FIXTURE_DATA=true`
 - `pnpm dev:me` / `pnpm build:me` / `pnpm deploy:me` — me shortcuts (`:lgtm` / `:trends` / `:design` variants too)
 - `pnpm dev:studio` — start studio at 127.0.0.1:5757; it has no build or deploy shortcut
 - `pnpm --filter @kkhys/lgtm <script>` — target a single app

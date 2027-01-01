@@ -9,7 +9,7 @@
     "check": "astro check && tsc --noEmit",
     "lint": "pnpm types && vp lint && vp fmt --check",
     "lint:fix": "pnpm types && vp lint --fix && vp fmt",
-    "types": "test .astro/types.d.ts -nt astro.config.ts || astro sync",
+    "types": "test .astro/types.d.ts -nt astro.config.ts -a .astro/types.d.ts -nt src/content.config.ts || astro sync",
     "deploy": "pnpm build && wrangler pages deploy dist --project-name=design",
     "test": "vp test run",
     "test:vrt": "playwright test",
