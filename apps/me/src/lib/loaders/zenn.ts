@@ -1,4 +1,4 @@
-import type { Loader } from "astro/loaders";
+import type { Loader, LoaderContext } from "astro/loaders";
 
 export type ZennFeedItem = {
   id: string;
@@ -61,6 +61,12 @@ export const parseZennFeed = (xml: string): ZennFeedItem[] => {
   });
 };
 
+/** The part of the loader context this loader reads. */
+type ZennLoaderContext = Pick<LoaderContext, "meta" | "parseData" | "generateDigest"> & {
+  store: Pick<LoaderContext["store"], "clear" | "set">;
+  logger: Pick<LoaderContext["logger"], "info" | "warn" | "error">;
+};
+
 const LAST_MODIFIED_META_KEY = "last-modified";
 
 /**
@@ -75,61 +81,64 @@ const LAST_MODIFIED_META_KEY = "last-modified";
  * Network or parse failures are logged and leave any previously loaded entries
  * untouched rather than failing the build.
  */
-export const zennLoader = ({ feedUrl }: { feedUrl: string }): Loader => ({
-  name: "zenn-loader",
-  load: async (context) => {
-    const { store, meta, logger } = context;
-    const lastModified = meta.get(LAST_MODIFIED_META_KEY);
+export const zennLoader = ({ feedUrl }: { feedUrl: string }) =>
+  ({
+    name: "zenn-loader",
+    load: async (context: ZennLoaderContext): Promise<void> => {
+      const { store, meta, logger } = context;
+      const lastModified = meta.get(LAST_MODIFIED_META_KEY);
 
-    let xml: string;
-    let nextLastModified: string | null;
-    try {
-      const response = await fetch(feedUrl, {
-        headers:
-          lastModified === undefined || lastModified === ""
-            ? {}
-            : { "If-Modified-Since": lastModified },
-      });
+      let xml: string;
+      let nextLastModified: string | null;
+      try {
+        const response = await fetch(feedUrl, {
+          headers:
+            lastModified === undefined || lastModified === ""
+              ? {}
+              : { "If-Modified-Since": lastModified },
+        });
 
-      if (response.status === 304) {
-        logger.info(`Zenn feed not modified since ${lastModified}; reusing cached entries.`);
+        if (response.status === 304) {
+          logger.info(`Zenn feed not modified since ${lastModified}; reusing cached entries.`);
+          return;
+        }
+
+        if (!response.ok) {
+          throw new Error(`${response.status} ${response.statusText}`);
+        }
+
+        xml = await response.text();
+        nextLastModified = response.headers.get("last-modified");
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        logger.error(
+          `Failed to fetch Zenn feed from ${feedUrl}: ${message}. Keeping previously loaded entries.`,
+        );
         return;
       }
 
-      if (!response.ok) {
-        throw new Error(`${response.status} ${response.statusText}`);
+      const items = parseZennFeed(xml);
+
+      if (items.length === 0) {
+        logger.warn(
+          `Zenn feed at ${feedUrl} contained no items. Keeping previously loaded entries.`,
+        );
+        return;
       }
 
-      xml = await response.text();
-      nextLastModified = response.headers.get("last-modified");
-    } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
-      logger.error(
-        `Failed to fetch Zenn feed from ${feedUrl}: ${message}. Keeping previously loaded entries.`,
-      );
-      return;
-    }
+      store.clear();
 
-    const items = parseZennFeed(xml);
+      for (const { id, title, url, publishedAt } of items) {
+        const data = await context.parseData({ id, data: { title, url, publishedAt } });
+        store.set({ id, data, digest: context.generateDigest(data) });
+      }
 
-    if (items.length === 0) {
-      logger.warn(`Zenn feed at ${feedUrl} contained no items. Keeping previously loaded entries.`);
-      return;
-    }
+      if (nextLastModified !== null && nextLastModified !== "") {
+        meta.set(LAST_MODIFIED_META_KEY, nextLastModified);
+      } else {
+        meta.delete(LAST_MODIFIED_META_KEY);
+      }
 
-    store.clear();
-
-    for (const { id, title, url, publishedAt } of items) {
-      const data = await context.parseData({ id, data: { title, url, publishedAt } });
-      store.set({ id, data, digest: context.generateDigest(data) });
-    }
-
-    if (nextLastModified !== null && nextLastModified !== "") {
-      meta.set(LAST_MODIFIED_META_KEY, nextLastModified);
-    } else {
-      meta.delete(LAST_MODIFIED_META_KEY);
-    }
-
-    logger.info(`Loaded ${items.length} Zenn post(s) from ${feedUrl}.`);
-  },
-});
+      logger.info(`Loaded ${items.length} Zenn post(s) from ${feedUrl}.`);
+    },
+  }) satisfies Loader;

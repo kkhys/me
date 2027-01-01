@@ -1,4 +1,3 @@
-import type { LoaderContext } from "astro/loaders";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { parseZennFeed, zennLoader } from "#/lib/loaders/zenn";
 
@@ -23,7 +22,7 @@ const createContext = (metavalues: Record<string, string> = {}) => {
   return {
     store: {
       clear: vi.fn<() => void>(),
-      set: vi.fn<(entry: unknown) => void>(),
+      set: vi.fn<(entry: unknown) => boolean>(() => true),
     },
     meta: {
       get: vi.fn<(key: string) => string | undefined>((key: string) => metaStore.get(key)),
@@ -35,9 +34,7 @@ const createContext = (metavalues: Record<string, string> = {}) => {
       }),
       has: vi.fn<(key: string) => boolean>((key: string) => metaStore.has(key)),
     },
-    parseData: vi.fn<(props: { data: unknown }) => Promise<unknown>>(({ data }) =>
-      Promise.resolve(data),
-    ),
+    parseData: <TData>({ data }: { data: TData }) => Promise.resolve(data),
     generateDigest: vi.fn<() => string>(() => "digest"),
     logger: {
       info: vi.fn<(message: string) => void>(),
@@ -119,9 +116,7 @@ describe("zennLoader", () => {
     );
 
     const context = createContext();
-    await zennLoader({ feedUrl: "https://zenn.dev/kkhys/feed" }).load(
-      context as unknown as LoaderContext,
-    );
+    await zennLoader({ feedUrl: "https://zenn.dev/kkhys/feed" }).load(context);
 
     expect(context.store.clear).toHaveBeenCalledOnce();
     expect(context.store.set).toHaveBeenCalledWith({
@@ -144,9 +139,7 @@ describe("zennLoader", () => {
     );
 
     const context = createContext();
-    await zennLoader({ feedUrl: "https://zenn.dev/kkhys/feed" }).load(
-      context as unknown as LoaderContext,
-    );
+    await zennLoader({ feedUrl: "https://zenn.dev/kkhys/feed" }).load(context);
 
     expect(context.meta.set).toHaveBeenCalledWith("last-modified", "Sun, 31 May 2026 05:56:28 GMT");
   });
@@ -160,9 +153,7 @@ describe("zennLoader", () => {
     const context = createContext({
       "last-modified": "Sun, 31 May 2026 05:56:28 GMT",
     });
-    await zennLoader({ feedUrl: "https://zenn.dev/kkhys/feed" }).load(
-      context as unknown as LoaderContext,
-    );
+    await zennLoader({ feedUrl: "https://zenn.dev/kkhys/feed" }).load(context);
 
     expect(fetchMock).toHaveBeenCalledWith("https://zenn.dev/kkhys/feed", {
       headers: { "If-Modified-Since": "Sun, 31 May 2026 05:56:28 GMT" },
@@ -184,9 +175,7 @@ describe("zennLoader", () => {
     );
 
     const context = createContext();
-    await zennLoader({ feedUrl: "https://zenn.dev/kkhys/feed" }).load(
-      context as unknown as LoaderContext,
-    );
+    await zennLoader({ feedUrl: "https://zenn.dev/kkhys/feed" }).load(context);
 
     expect(context.logger.error).toHaveBeenCalledOnce();
     expect(context.store.clear).not.toHaveBeenCalled();
@@ -202,9 +191,7 @@ describe("zennLoader", () => {
     );
 
     const context = createContext();
-    await zennLoader({ feedUrl: "https://zenn.dev/kkhys/feed" }).load(
-      context as unknown as LoaderContext,
-    );
+    await zennLoader({ feedUrl: "https://zenn.dev/kkhys/feed" }).load(context);
 
     expect(context.logger.warn).toHaveBeenCalledOnce();
     expect(context.store.clear).not.toHaveBeenCalled();
