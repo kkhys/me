@@ -37,19 +37,36 @@ export default defineConfig({
       "eslint/no-await-in-loop": "off",
       // Required args typed `T | undefined` must receive an explicit undefined
       "unicorn/no-useless-undefined": "off",
-      "import/no-cycle": "error",
-      "import/no-duplicates": "error",
-      "unicorn/prefer-node-protocol": "error",
       "vite-plus/prefer-vite-plus-imports": "error",
       // A callback that ends a chain has nothing to return, and
       // `typescript/no-confusing-void-expression` rejects returning a void call
       "promise/always-return": ["error", { ignoreLastCallback: true }],
-      // DOM nodes and third-party types cannot be expressed as deeply readonly
-      "typescript/prefer-readonly-parameter-types": "off",
-      // The memoised loaders hand every caller the one promise they cache. An
-      // `async` wrapper would return a new promise per call and settle a tick
-      // later, so this rule cannot be met without changing what they return.
-      "typescript/promise-function-async": "off",
+
+      // Bans of syntax the code is written in
+      "oxc/no-async-await": "off",
+      "oxc/no-optional-chaining": "off",
+      "oxc/no-rest-spread-properties": "off",
+      "eslint/no-ternary": "off",
+      // Named exports are the convention here: these two ask for the opposite
+      "import/no-named-export": "off",
+      "import/prefer-default-export": "off",
+      // `typescript/strict-boolean-expressions` asks for comparisons that name
+      // `undefined` and `null`, and the DOM and JSON hand out `null`
+      "eslint/no-undefined": "off",
+      "unicorn/no-null": "off",
+      // `void` marks a promise left unawaited on purpose, the form
+      // `typescript/no-floating-promises` accepts
+      "eslint/no-void": "off",
+      // The opposite of `vitest/prefer-importing-vitest-globals`
+      "vitest/no-importing-vitest-globals": "off",
+      // The opposite of `vitest/prefer-strict-boolean-matchers`
+      "vitest/prefer-to-be-falsy": "off",
+      "vitest/prefer-to-be-truthy": "off",
+      // Build scripts, loaders and integrations run in Node
+      "import/no-nodejs-modules": "off",
+      // TypeScript reports an undefined name, and this rule does not know the
+      // `Astro` global of a `.astro` file
+      "eslint/no-undef": "off",
 
       // Not enforced yet: these report on code written before every category
       // was on. Each follow-up PR of this stack fixes a group and deletes its
@@ -78,11 +95,7 @@ export default defineConfig({
       "eslint/no-plusplus": "off",
       "eslint/no-script-url": "off",
       "eslint/no-template-curly-in-string": "off",
-      "eslint/no-ternary": "off",
-      "eslint/no-undef": "off",
-      "eslint/no-undefined": "off",
       "eslint/no-use-before-define": "off",
-      "eslint/no-void": "off",
       "eslint/one-var": "off",
       "eslint/operator-assignment": "off",
       "eslint/prefer-destructuring": "off",
@@ -95,14 +108,8 @@ export default defineConfig({
       "import/exports-last": "off",
       "import/group-exports": "off",
       "import/no-default-export": "off",
-      "import/no-named-export": "off",
-      "import/no-nodejs-modules": "off",
       "import/no-relative-parent-imports": "off",
-      "import/prefer-default-export": "off",
       "import/unambiguous": "off",
-      "oxc/no-async-await": "off",
-      "oxc/no-optional-chaining": "off",
-      "oxc/no-rest-spread-properties": "off",
       "promise/avoid-new": "off",
       "promise/catch-or-return": "off",
       "promise/param-names": "off",
@@ -120,6 +127,11 @@ export default defineConfig({
       "typescript/no-empty-object-type": "off",
       "typescript/no-non-null-assertion": "off",
       "typescript/parameter-properties": "off",
+      // Needs `allow` for DOM and third-party types, which cannot be made readonly
+      "typescript/prefer-readonly-parameter-types": "off",
+      // Needs an override for the memoised loaders: they hand every caller the
+      // promise they cache, and an `async` wrapper would return a new one per call
+      "typescript/promise-function-async": "off",
       "unicorn/catch-error-name": "off",
       "unicorn/consistent-existence-index-check": "off",
       "unicorn/custom-error-definition": "off",
@@ -130,7 +142,6 @@ export default defineConfig({
       "unicorn/no-array-reduce": "off",
       "unicorn/no-await-expression-member": "off",
       "unicorn/no-nested-ternary": "off",
-      "unicorn/no-null": "off",
       "unicorn/no-process-exit": "off",
       "unicorn/no-unreadable-array-destructuring": "off",
       "unicorn/number-literal-case": "off",
@@ -148,7 +159,6 @@ export default defineConfig({
       "vitest/consistent-test-it": "off",
       "vitest/max-expects": "off",
       "vitest/no-hooks": "off",
-      "vitest/no-importing-vitest-globals": "off",
       "vitest/padding-around-all": "off",
       "vitest/padding-around-expect-groups": "off",
       "vitest/prefer-called-once": "off",
@@ -166,8 +176,6 @@ export default defineConfig({
       "vitest/prefer-strict-boolean-matchers": "off",
       "vitest/prefer-strict-equal": "off",
       "vitest/prefer-to-be": "off",
-      "vitest/prefer-to-be-falsy": "off",
-      "vitest/prefer-to-be-truthy": "off",
       "vitest/prefer-to-have-length": "off",
       "vitest/require-hook": "off",
       "vitest/require-test-timeout": "off",
