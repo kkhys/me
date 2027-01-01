@@ -76,9 +76,15 @@ const TEXT_FILE = /\.(?:html|css|js|mjs|json|xml|txt|webmanifest)$/u;
 const dryRun = process.argv.includes("--dry-run");
 const warmAll = process.argv.includes("--warm-all");
 
-const requireEnv = (name: string): string => {
+/** A variable set to nothing counts as unset. */
+const optionalEnv = (name: string): string | undefined => {
   const value = process.env[name];
-  if (!value) {
+  return value === "" ? undefined : value;
+};
+
+const requireEnv = (name: string): string => {
+  const value = optionalEnv(name);
+  if (value === undefined) {
     throw new Error(
       `${name} is not set. The deploy uploads images to R2 and needs R2_ACCOUNT_ID, R2_ACCESS_KEY_ID and R2_SECRET_ACCESS_KEY (apps/me/.env).`,
     );
@@ -212,9 +218,9 @@ const stage = (files: string[], offPages: Set<string>): number => {
   return count;
 };
 
-const bucketName = process.env.R2_IMAGE_BUCKET || DEFAULT_BUCKET;
+const bucketName = optionalEnv("R2_IMAGE_BUCKET") ?? DEFAULT_BUCKET;
 const endpoint =
-  process.env.R2_ENDPOINT || `https://${requireEnv("R2_ACCOUNT_ID")}.r2.cloudflarestorage.com`;
+  optionalEnv("R2_ENDPOINT") ?? `https://${requireEnv("R2_ACCOUNT_ID")}.r2.cloudflarestorage.com`;
 const bucketUrl = `${endpoint}/${bucketName}`;
 const s3 = new AwsClient({
   accessKeyId: requireEnv("R2_ACCESS_KEY_ID"),

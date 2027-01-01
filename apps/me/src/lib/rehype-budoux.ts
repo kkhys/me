@@ -20,7 +20,7 @@ const rehypeBudoux =
   (tree: Root) => {
     visit(tree, "element", (node, index, parent) => {
       if (typeof index !== "number" || !isTargetNode(node, targetTagNames)) {
-        return;
+        return undefined;
       }
       const newNode = fromHtml(budouxProcess(toHtml(node)), {
         fragment: true,

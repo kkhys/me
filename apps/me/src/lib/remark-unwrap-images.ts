@@ -13,7 +13,7 @@ const remarkUnwrapImages = () => (tree: Root) => {
       node.children.length !== 1 ||
       child?.type !== "image"
     ) {
-      return;
+      return undefined;
     }
 
     parent.children.splice(index, 1, child);

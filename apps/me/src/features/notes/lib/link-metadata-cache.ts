@@ -32,36 +32,39 @@ const text = (value: unknown): string | undefined => {
   return trimmed === "" ? undefined : trimmed;
 };
 
-const toMetadata = (value: unknown): Metadata | undefined => {
-  if (typeof value !== "object" || value === null) return undefined;
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null;
 
-  const entry = value as Record<string, unknown>;
+const toMetadata = (entry: unknown): Metadata | undefined => {
+  if (!isRecord(entry)) return undefined;
+
   const title = text(entry.title);
   // A titleless entry is the blank card this cache exists to prevent; let the
   // build retry over the network instead of pinning the empty result.
-  if (!title) return undefined;
+  if (title === undefined) return undefined;
 
   const src = text(entry.image);
   return {
     title,
     description: text(entry.description),
     icon: text(entry.icon),
-    image: src ? { src, width: undefined, height: undefined, alt: undefined } : undefined,
+    image:
+      src === undefined ? undefined : { src, width: undefined, height: undefined, alt: undefined },
   };
 };
 
 const toStored = (metadata: Metadata): StoredEntry | undefined => {
   const title = text(metadata.title);
-  if (!title) return undefined;
+  if (title === undefined) return undefined;
 
   const description = text(metadata.description);
   const icon = text(metadata.icon);
   const image = text(metadata.image?.src);
   return {
     title,
-    ...(description && { description }),
-    ...(icon && { icon }),
-    ...(image && { image }),
+    ...(description !== undefined && { description }),
+    ...(icon !== undefined && { icon }),
+    ...(image !== undefined && { image }),
   };
 };
 

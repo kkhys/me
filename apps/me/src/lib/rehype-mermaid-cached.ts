@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import type { Element, ElementContent, Root } from "hast";
+import type { Element, Root } from "hast";
 import svgToMiniDataURI from "mini-svg-data-uri";
 import { visit } from "unist-util-visit";
 
@@ -15,7 +15,7 @@ const getMermaidHash = (source: string) =>
 const extractDimensions = (svg: string): { width: string; height: string } | undefined => {
   const widthMatch = /width="([^"]+)"/u.exec(svg);
   const heightMatch = /height="([^"]+)"/u.exec(svg);
-  if (!widthMatch?.[1] || !heightMatch?.[1]) return undefined;
+  if (widthMatch?.[1] === undefined || heightMatch?.[1] === undefined) return undefined;
   return {
     width: widthMatch[1],
     height: heightMatch[1],
@@ -35,7 +35,7 @@ const rehypeMermaidCached = () => {
 
       if (!codeEl) return;
 
-      const classNames = codeEl.properties?.className;
+      const classNames = codeEl.properties.className;
       if (!Array.isArray(classNames) || !classNames.includes("language-mermaid")) {
         return;
       }
@@ -105,7 +105,7 @@ const rehypeMermaidCached = () => {
         children: [sourceEl, imgEl],
       };
 
-      (parent.children as ElementContent[])[index] = pictureEl;
+      parent.children[index] = pictureEl;
     });
   };
 };

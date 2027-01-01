@@ -6,5 +6,8 @@ import { searchConfig } from "#/features/search/config";
 // their own). Every post has a category and nothing else does, so "any
 // category" is what keeps an unfiltered search to posts.
 export const buildSearchOptions = (category: string | undefined): PagefindSearchOptions => ({
-  filters: { [searchConfig.filterKey]: category || { any: [...categoryTitles] } },
+  filters: {
+    [searchConfig.filterKey]:
+      category === undefined || category === "" ? { any: [...categoryTitles] } : category,
+  },
 });

@@ -50,7 +50,7 @@ export const loadEmoji = (type: keyof typeof apis, code: string) => {
     const r = await fetch(url);
     // A set may not provide every emoji (e.g. fluent omits country flags).
     // Return undefined so callers can fall back to another set.
-    if (!r.ok) return;
+    if (!r.ok) return undefined;
     return r.text();
   });
 };

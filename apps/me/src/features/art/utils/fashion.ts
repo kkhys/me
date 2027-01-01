@@ -28,7 +28,7 @@ export const buildFashionSeries = <TImage>(
   const strays: string[] = [];
   for (const [path, mod] of Object.entries(modules)) {
     const match = SHEET_PATH_PATTERN.exec(path);
-    if (!match?.[1] || !match[2]) continue;
+    if (match?.[1] === undefined || match[2] === undefined) continue;
     const slug = match[1];
     const number = parseSheetNumber(match[2]);
     if (number === undefined) {

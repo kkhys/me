@@ -52,19 +52,18 @@ const KINDS = [
   [99, "thunder"],
 ] as const;
 
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null;
+
 /** The weather in a forecast response, or undefined when it is not one. */
 export const readWeather = (response: unknown): Weather | undefined => {
   const current =
     typeof response === "object" && response !== null && "current" in response
       ? response.current
       : undefined;
-  if (typeof current !== "object" || current === null) return undefined;
+  if (!isRecord(current)) return undefined;
 
-  const {
-    temperature_2m: temperature,
-    weather_code: code,
-    is_day: isDay,
-  } = current as Record<string, unknown>;
+  const { temperature_2m: temperature, weather_code: code, is_day: isDay } = current;
   if (typeof temperature !== "number" || typeof code !== "number") return undefined;
 
   const kind = KINDS.find(([highest]) => code <= highest)?.[1];

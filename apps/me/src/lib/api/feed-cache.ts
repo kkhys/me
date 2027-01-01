@@ -15,6 +15,14 @@ export interface FeedCache {
 
 const cachePath = (key: string): string => join(CACHE_DIR, `${key}.json`);
 
+const isFeedCache = (value: unknown): value is FeedCache =>
+  typeof value === "object" &&
+  value !== null &&
+  "xml" in value &&
+  typeof value.xml === "string" &&
+  "fetchedAt" in value &&
+  typeof value.fetchedAt === "number";
+
 export const readFeedCache = (key: string): FeedCache | null => {
   let raw: string;
   try {
@@ -26,17 +34,14 @@ export const readFeedCache = (key: string): FeedCache | null => {
 
   // A corrupt cache file is treated as a miss so the feed is simply re-fetched
   // and the file overwritten, rather than breaking the build.
-  let parsed: FeedCache;
+  let parsed: unknown;
   try {
-    parsed = JSON.parse(raw) as FeedCache;
+    parsed = JSON.parse(raw);
   } catch {
     return null;
   }
 
-  if (typeof parsed.xml === "string" && typeof parsed.fetchedAt === "number") {
-    return parsed;
-  }
-  return null;
+  return isFeedCache(parsed) ? parsed : null;
 };
 
 export const writeFeedCache = (key: string, cache: FeedCache): void => {

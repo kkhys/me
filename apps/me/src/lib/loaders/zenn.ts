@@ -40,10 +40,19 @@ export const parseZennFeed = (xml: string): ZennFeedItem[] => {
     const url = getTagText(block, "link");
     const pubDate = getTagText(block, "pubDate");
 
-    if (!title || !url || !pubDate) return [];
+    if (
+      title === undefined ||
+      title === "" ||
+      url === undefined ||
+      url === "" ||
+      pubDate === undefined ||
+      pubDate === ""
+    ) {
+      return [];
+    }
 
     const id = toSlug(url);
-    if (!id) return [];
+    if (id === undefined) return [];
 
     const publishedAt = new Date(pubDate);
     if (Number.isNaN(publishedAt.getTime())) return [];
@@ -68,14 +77,18 @@ const LAST_MODIFIED_META_KEY = "last-modified";
  */
 export const zennLoader = ({ feedUrl }: { feedUrl: string }): Loader => ({
   name: "zenn-loader",
-  load: async ({ store, meta, parseData, generateDigest, logger }) => {
+  load: async (context) => {
+    const { store, meta, logger } = context;
     const lastModified = meta.get(LAST_MODIFIED_META_KEY);
 
     let xml: string;
     let nextLastModified: string | null;
     try {
       const response = await fetch(feedUrl, {
-        headers: lastModified ? { "If-Modified-Since": lastModified } : {},
+        headers:
+          lastModified === undefined || lastModified === ""
+            ? {}
+            : { "If-Modified-Since": lastModified },
       });
 
       if (response.status === 304) {
@@ -107,11 +120,11 @@ export const zennLoader = ({ feedUrl }: { feedUrl: string }): Loader => ({
     store.clear();
 
     for (const { id, title, url, publishedAt } of items) {
-      const data = await parseData({ id, data: { title, url, publishedAt } });
-      store.set({ id, data, digest: generateDigest(data) });
+      const data = await context.parseData({ id, data: { title, url, publishedAt } });
+      store.set({ id, data, digest: context.generateDigest(data) });
     }
 
-    if (nextLastModified) {
+    if (nextLastModified !== null && nextLastModified !== "") {
       meta.set(LAST_MODIFIED_META_KEY, nextLastModified);
     } else {
       meta.delete(LAST_MODIFIED_META_KEY);

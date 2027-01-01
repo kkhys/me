@@ -12,7 +12,7 @@ const remarkLinkCard = () => (tree: Root) => {
       node.children.length !== 1 ||
       !isBareExternalLink(node.children[0])
     ) {
-      return;
+      return undefined;
     }
 
     node.children[0].data = {

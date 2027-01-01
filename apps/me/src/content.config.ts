@@ -78,7 +78,7 @@ const things = defineCollection({
       }),
     )
     .refine((items) => new Set(items.map(({ id }) => id)).size === items.length, {
-      message: "Thing ids must be unique",
+      error: "Thing ids must be unique",
     }),
 });
 

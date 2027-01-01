@@ -1,4 +1,5 @@
 import { unified } from "@astrojs/markdown-remark";
+import type { Element } from "hast";
 import rehypeExternalLinks from "rehype-external-links";
 import remarkEscapeSyntax from "./remark-escape-syntax";
 import remarkExtractLink from "./remark-extract-link";
@@ -19,8 +20,7 @@ export const noteMarkdownProcessor = unified({
       {
         // rehype-external-links treats every absolute URL as external, this
         // site's own included; those open in the same tab.
-        test: (element: { properties: { href?: unknown } }) =>
-          !isOwnSiteUrl(String(element.properties.href ?? "")),
+        test: (element: Element) => !isOwnSiteUrl(element.properties.href ?? ""),
         target: "_blank",
         rel: ["noopener", "noreferrer"],
         properties: { className: "external-link" },

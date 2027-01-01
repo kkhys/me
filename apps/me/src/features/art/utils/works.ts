@@ -18,7 +18,7 @@ export const buildWorks = <TImage>(
   const images = new Map<string, TImage>();
   for (const [path, mod] of Object.entries(modules)) {
     const slug = WORK_PATH_PATTERN.exec(path)?.[1];
-    if (slug) images.set(slug, mod.default);
+    if (slug !== undefined) images.set(slug, mod.default);
   }
 
   return pairCaptionsWithImages("works", captions, images, (caption, src) => ({

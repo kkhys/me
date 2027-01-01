@@ -29,7 +29,7 @@ const remarkBlockQuoteAlert = () => (tree: Root) => {
 
       const textNode = firstNode;
       const match = alertRegex.exec(textNode.value);
-      if (!match?.[1]) return item;
+      if (match?.[1] === undefined) return item;
 
       processed = true;
       alertType = match[1].toLowerCase();

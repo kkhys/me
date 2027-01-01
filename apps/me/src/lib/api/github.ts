@@ -17,7 +17,7 @@ const commitsSchema = z.array(
 const cache = createCache<LastUpdatedTimeData>();
 
 const fetchLastUpdatedTime = async (filePath: string): Promise<LastUpdatedTimeData> => {
-  if (!GITHUB_ACCESS_TOKEN) {
+  if (GITHUB_ACCESS_TOKEN === undefined || GITHUB_ACCESS_TOKEN === "") {
     return { lastUpdatedTime: undefined };
   }
 
@@ -65,6 +65,14 @@ const LEVELS = [
 /** A day's place in `LEVELS`: 0 (nothing) to 4. */
 export type ContributionLevel = 0 | 1 | 2 | 3 | 4;
 
+const LEVEL_PLACES = {
+  NONE: 0,
+  FIRST_QUARTILE: 1,
+  SECOND_QUARTILE: 2,
+  THIRD_QUARTILE: 3,
+  FOURTH_QUARTILE: 4,
+} as const satisfies Record<(typeof LEVELS)[number], ContributionLevel>;
+
 const contributionsSchema = z.object({
   data: z.object({
     user: z.object({
@@ -111,7 +119,7 @@ export interface Contributions {
 const contributionsCache = createCache<Contributions | undefined>();
 
 const fetchContributions = async (login: string): Promise<Contributions | undefined> => {
-  if (!GITHUB_ACCESS_TOKEN) {
+  if (GITHUB_ACCESS_TOKEN === undefined || GITHUB_ACCESS_TOKEN === "") {
     return undefined;
   }
 
@@ -142,9 +150,7 @@ const fetchContributions = async (login: string): Promise<Contributions | undefi
     return {
       total: totalContributions,
       weeks: weeks.map(({ contributionDays }) =>
-        contributionDays.map(
-          ({ contributionLevel }) => LEVELS.indexOf(contributionLevel) as ContributionLevel,
-        ),
+        contributionDays.map(({ contributionLevel }) => LEVEL_PLACES[contributionLevel]),
       ),
     };
   } catch (error) {

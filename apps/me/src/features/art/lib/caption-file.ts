@@ -47,6 +47,9 @@ export const readCaptionFile = (path: string): Record<string, unknown>[] => {
   try {
     return parseCaptionYaml(text);
   } catch (error) {
-    throw new Error(`Invalid caption file ${path}: ${(error as Error).message}`, { cause: error });
+    throw new Error(
+      `Invalid caption file ${path}: ${error instanceof Error ? error.message : String(error)}`,
+      { cause: error },
+    );
   }
 };

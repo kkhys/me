@@ -56,7 +56,9 @@ const isDeployed = async (url: string): Promise<boolean> => {
   }
 };
 
-let entriesById: Promise<Map<string, Awaited<ReturnType<typeof getPublicBlogEntries>>[number]>>;
+let entriesById:
+  | Promise<Map<string, Awaited<ReturnType<typeof getPublicBlogEntries>>[number]>>
+  | undefined;
 
 const findEntry = async (id: string) => {
   entriesById ??= getPublicBlogEntries().then(

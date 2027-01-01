@@ -51,7 +51,7 @@ export const emojiSvg = async ({
           // (notably country/region flags).
           const result =
             (await loadEmoji("fluent", iconCode)) ?? (await loadEmoji("twemoji", iconCode));
-          if (!result) {
+          if (result === undefined || result === "") {
             throw new Error(`Failed to load emoji for segment: ${segment}`);
           }
           return `data:image/svg+xml;base64,${Buffer.from(result, "utf8").toString("base64")}`;

@@ -159,11 +159,12 @@ const yearProgress = (date: Date) => {
 
 const sortKey = (post: RingPost) => `${post.publishedAt.toISOString()}${post.id}`;
 
-const THEME_VARS = Object.entries(RINGS_COLORS.light)
-  .map(
-    ([name, light]) =>
-      `--${name}:light-dark(${light},${RINGS_COLORS.dark[name as keyof typeof RINGS_COLORS.dark]})`,
-  )
+const isThemeColor = (name: string): name is keyof typeof RINGS_COLORS.dark =>
+  name in RINGS_COLORS.dark;
+
+const THEME_VARS = Object.keys(RINGS_COLORS.light)
+  .filter((name) => isThemeColor(name))
+  .map((name) => `--${name}:light-dark(${RINGS_COLORS.light[name]},${RINGS_COLORS.dark[name]})`)
   .join(";");
 
 const TINT_RULES = Object.entries(RINGS_TINTS)

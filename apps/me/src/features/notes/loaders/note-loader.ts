@@ -81,8 +81,10 @@ async function fetchFeedXml(
   }
 
   const headers: Record<string, string> = {};
-  if (cached?.etag) headers["If-None-Match"] = cached.etag;
-  if (cached?.lastModified) headers["If-Modified-Since"] = cached.lastModified;
+  if (cached?.etag !== undefined && cached.etag !== "") headers["If-None-Match"] = cached.etag;
+  if (cached?.lastModified !== undefined && cached.lastModified !== "") {
+    headers["If-Modified-Since"] = cached.lastModified;
+  }
 
   let response: Response;
   try {
@@ -124,8 +126,8 @@ async function fetchFeedXml(
   writeFeedCache(cacheKey, {
     fetchedAt: now,
     xml,
-    ...(etag ? { etag } : {}),
-    ...(lastModified ? { lastModified } : {}),
+    ...(etag !== null && etag !== "" ? { etag } : {}),
+    ...(lastModified !== null && lastModified !== "" ? { lastModified } : {}),
   });
   logger.info(`Fetched fresh feed ${feedUrl}`);
   return xml;
@@ -155,7 +157,7 @@ async function upsertBotEntries(
     entries: BotEntry[];
   },
 ): Promise<void> {
-  const { store, parseData, generateDigest, logger } = context;
+  const { store, logger } = context;
 
   const prefix = `${idPrefix}-`;
   const freshIds = new Set(entries.map((entry) => entry.id));
@@ -168,7 +170,7 @@ async function upsertBotEntries(
   let loaded = 0;
   for (const entry of entries) {
     try {
-      const data = await parseData({
+      const data = await context.parseData({
         id: entry.id,
         data: {
           id: entry.id,
@@ -180,7 +182,7 @@ async function upsertBotEntries(
         },
       });
 
-      const digest = generateDigest(data);
+      const digest = context.generateDigest(data);
 
       // Skip rendering if the entry hasn't changed
       if (store.get(entry.id)?.digest === digest) {

@@ -12,8 +12,7 @@ const rehypeSlugWithCustomId = () => (tree: Root) => {
 
       const customId = generateBech32m(originalText, "h");
 
-      node.properties = node.properties || {};
-      node.properties.id = customId;
+      node.properties = { ...node.properties, id: customId };
     }
   });
 };

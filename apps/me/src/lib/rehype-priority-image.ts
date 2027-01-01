@@ -23,9 +23,9 @@ const rehypePriorityImage = () => (tree: Root) => {
   visit(tree, (node) => {
     if (node.type === "text") {
       textLength += node.value.replaceAll(/\s/gu, "").length;
-      return;
+      return undefined;
     }
-    if (node.type !== "element" || node.tagName !== "img") return;
+    if (node.type !== "element" || node.tagName !== "img") return undefined;
     if (textLength <= PRIORITY_TEXT_LIMIT && node.properties.loading === undefined) {
       node.properties.loading = "eager";
       node.properties.fetchpriority = "high";

@@ -1,7 +1,9 @@
+import type { RenderOptions } from "mermaid-isomorphic";
+
 type ThemeVariables = Record<string, string>;
 
 type MermaidThemeConfig = {
-  theme?: string;
+  theme?: NonNullable<RenderOptions["mermaidConfig"]>["theme"];
   fontFamily?: string;
   themeVariables?: ThemeVariables;
 };

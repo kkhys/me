@@ -29,7 +29,7 @@ export const selectRelatedPosts = (
       .map((post) => ({
         post,
         score:
-          (tags?.filter((tag) => post.data.tags?.includes(tag)).length ?? 0) * 2 +
+          (tags?.filter((tag) => post.data.tags?.includes(tag) === true).length ?? 0) * 2 +
           (post.data.category === category ? 1 : 0) +
           (getLinkedPostIds(post.body ?? "").includes(entry.id) ? BACKLINK_SCORE : 0),
       }))

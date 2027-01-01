@@ -63,7 +63,7 @@ export const getBlogPostingSchema = ({
     dateModified: data.updatedAt?.toISOString() ?? data.publishedAt.toISOString(),
     articleSection: categoryObject.label,
     ...(data.tags && {
-      keywords: data.tags.map((tag) => getTagByTitle(tag)?.label || tag).join(", "),
+      keywords: data.tags.map((tag) => getTagByTitle(tag)?.label ?? tag).join(", "),
     }),
     inLanguage: "ja-JP",
   };

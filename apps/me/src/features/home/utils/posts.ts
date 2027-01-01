@@ -10,7 +10,9 @@ export const coverPath = (
   body: string | undefined,
   file: string | undefined = body?.match(IMAGE_PATTERN)?.[1],
 ): string | undefined => {
-  if (!filePath || !file) return undefined;
+  if (filePath === undefined || filePath === "" || file === undefined || file === "") {
+    return undefined;
+  }
   return `${filePath.slice(0, filePath.lastIndexOf("/"))}/${file}`;
 };
 

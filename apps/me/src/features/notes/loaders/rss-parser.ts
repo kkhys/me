@@ -21,7 +21,16 @@ export const parseRssItems = (xml: string): RssItem[] => {
     const guid = extractTag(content, "guid");
     const pubDate = extractTag(content, "pubDate");
 
-    if (title && link && guid && pubDate) {
+    if (
+      title !== undefined &&
+      title !== "" &&
+      link !== undefined &&
+      link !== "" &&
+      guid !== undefined &&
+      guid !== "" &&
+      pubDate !== undefined &&
+      pubDate !== ""
+    ) {
       items.push({ title, link, guid, pubDate });
     }
   }
