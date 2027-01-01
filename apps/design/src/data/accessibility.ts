@@ -65,8 +65,8 @@ export const A11Y_GROUPS: ConventionGroup[] = [
         evidence: [
           at("packages/styles/components.css", 21),
           at("packages/styles/components.css", 42),
-          at("packages/search/src/dialog.astro", 182),
-          at("packages/search/src/dialog.astro", 187),
+          at("packages/search/src/dialog.astro", 186),
+          at("packages/search/src/dialog.astro", 186),
         ],
       },
       {
@@ -75,7 +75,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
           "目次パネルと見出しのアンカーアイコン。ポインタがない環境でも Tab で同じものが出る。",
         values: [".toc:focus-within .toc-panel", ".heading-link:focus .anchor-wrapper"],
         evidence: [
-          at("apps/me/src/features/blog/components/ui/toc.astro", 126),
+          at("apps/me/src/features/blog/components/ui/toc.astro", 121),
           at("apps/me/src/features/blog/components/ui/blocks/heading.astro", 54),
         ],
       },
@@ -176,7 +176,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
           at("apps/me/src/features/blog/components/ui/entry-list.astro", 48),
           at("apps/me/src/features/notes/components/post-header.astro", 52),
           at("apps/trends/src/components/item-row.astro", 53),
-          at("packages/search/src/dialog.astro", 21),
+          at("packages/search/src/dialog.astro", 23),
         ],
       },
       {
@@ -257,7 +257,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
         rule: "モーダルとメニューはネイティブ dialog / popover。フォーカストラップ・Esc・背景クリックはブラウザ任せ",
         detail: "自前で書くのは「開いたら入力欄へ」「Esc で入力を保持したまま閉じる」の 2 点だけ。",
         evidence: [
-          at("packages/search/src/dialog.astro", 20),
+          at("packages/search/src/dialog.astro", 22),
           at("packages/search/src/dialog-setup.ts", 197),
           at("packages/search/src/dialog-setup.ts", 242),
           at("apps/me/src/components/ui/site-nav.astro", 53),
@@ -279,7 +279,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
         evidence: [
           at("apps/trends/src/components/seen-filter.astro", 11),
           at("apps/trends/src/components/seen-filter.astro", 35),
-          at("apps/me/src/features/search/components/search-dialog.astro", 13),
+          at("apps/me/src/features/search/components/search-dialog.astro", 18),
           at("apps/design/src/components/stage.astro", 32),
         ],
       },
@@ -312,7 +312,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
         rule: 'スクロールする領域はキーボードでも届くようにする。tabindex="0" か、中にフォーカスできるもの',
         evidence: [
           at("apps/design/src/components/demo.astro", 206),
-          at("apps/me/src/features/blog/components/ui/toc.astro", 126),
+          at("apps/me/src/features/blog/components/ui/toc.astro", 121),
         ],
       },
       {
@@ -324,7 +324,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
           at("packages/styles/components.css", 23),
           at("packages/ui/src/site-header.astro", 107),
           at("apps/trends/src/components/seen-filter.astro", 85),
-          at("packages/search/src/dialog.astro", 224),
+          at("packages/search/src/dialog.astro", 228),
           at("apps/design/src/components/theme-toggle.astro", 85),
         ],
       },
@@ -343,7 +343,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
           "iOS がフォーカス時にページをズームするのを防ぐ。拡大を禁止する viewport 設定は持たない。",
         values: ["font-size: max(16px, var(--fs-base))", "width=device-width, initial-scale=1"],
         evidence: [
-          at("packages/search/src/dialog.astro", 173),
+          at("packages/search/src/dialog.astro", 177),
           at("packages/ui/src/head-meta.astro", 19),
         ],
       },
@@ -382,8 +382,8 @@ export const A11Y_GROUPS: ConventionGroup[] = [
         detail:
           "display: none にするとライブリージョンから外れ、最初の告知が落ちる。空のときは sr-only 相当で残す。",
         evidence: [
-          at("packages/search/src/dialog.astro", 48),
-          at("packages/search/src/dialog.astro", 244),
+          at("packages/search/src/dialog.astro", 50),
+          at("packages/search/src/dialog.astro", 248),
         ],
       },
       {
@@ -466,7 +466,7 @@ export const GAPS: Gap[] = [
     severity: "low",
     evidence: [
       at("packages/styles/tokens.css", 6),
-      at("apps/me/src/features/blog/components/ui/pagination.astro", 311),
+      at("apps/me/src/features/blog/components/ui/pagination.astro", 306),
     ],
   },
 ];
