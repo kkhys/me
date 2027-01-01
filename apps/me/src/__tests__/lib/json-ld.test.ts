@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
 import { me } from "#/config/site";
-import type { TagTitle } from "#/features/blog/config/tag";
 import { getBlogPostingSchema, websiteSchema } from "#/lib/json-ld";
 
 describe("websiteSchema", () => {
@@ -45,8 +44,8 @@ describe("getBlogPostingSchema", () => {
   });
 
   it("throws error for invalid category", () => {
-    // Cast past the literal type: the guard under test is runtime behavior.
-    const invalidData = { ...baseData, category: "Invalid" as typeof baseData.category };
+    // Object.assign sets what the literal type forbids: the guard under test is runtime behavior.
+    const invalidData = Object.assign({ ...baseData }, { category: "Invalid" });
     expect(() =>
       getBlogPostingSchema({
         id: "test123",
@@ -68,12 +67,9 @@ describe("getBlogPostingSchema", () => {
   });
 
   it("falls back to raw tag title when tag is not found in config", () => {
-    const schema = getBlogPostingSchema({
-      id: "test123",
-      // Cast past the literal type: the fallback under test is runtime behavior.
-      data: { ...baseData, tags: ["NonExistentTag" as TagTitle] },
-      description: "test",
-    });
+    // Object.assign sets what the literal type forbids: the fallback under test is runtime behavior.
+    const data = Object.assign({ ...baseData, tags: [] }, { tags: ["NonExistentTag"] });
+    const schema = getBlogPostingSchema({ id: "test123", data, description: "test" });
 
     expect(schema.keywords).toBe("NonExistentTag");
   });
@@ -129,8 +125,7 @@ describe("getBlogPostingSchema", () => {
       description: "test",
     });
 
-    expect(schema.author).toMatchObject({
-      sameAs: expect.arrayContaining([me.github.url, me.youtube]),
-    });
+    const profiles: unknown = expect.arrayContaining([me.github.url, me.youtube]);
+    expect(schema.author).toMatchObject({ sameAs: profiles });
   });
 });

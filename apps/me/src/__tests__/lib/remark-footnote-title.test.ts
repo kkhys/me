@@ -1,15 +1,17 @@
-import type { FootnoteReference, Paragraph, Root } from "mdast";
-import { describe, expect, it } from "vite-plus/test";
+import type { Paragraph, Root } from "mdast";
+import { assert, describe, expect, it } from "vite-plus/test";
 import remarkFootnoteTitle from "#/lib/remark-footnote-title";
-
-interface FootnoteReferenceWithTitle extends FootnoteReference {
-  data: { hProperties: { title: string } };
-}
 
 const makeTree = (children: Root["children"]): Root => ({
   type: "root",
   children,
 });
+
+const paragraphAt = (tree: Root, index: number): Paragraph => {
+  const node = tree.children[index];
+  assert(node?.type === "paragraph", `child ${index} is not a paragraph`);
+  return node;
+};
 
 describe("remarkFootnoteTitle", () => {
   it("sets footnote definition text as title on footnote reference", () => {
@@ -32,9 +34,8 @@ describe("remarkFootnoteTitle", () => {
 
     remarkFootnoteTitle()(tree);
 
-    const paragraph = tree.children[1] as Paragraph;
-    const ref = paragraph.children[0] as FootnoteReferenceWithTitle;
-    expect(ref.data.hProperties.title).toBe("Footnote content");
+    const [ref] = paragraphAt(tree, 1).children;
+    expect(ref?.data?.hProperties?.title).toBe("Footnote content");
   });
 
   it("handles multiple footnotes correctly", () => {
@@ -70,11 +71,9 @@ describe("remarkFootnoteTitle", () => {
 
     remarkFootnoteTitle()(tree);
 
-    const paragraph = tree.children[2] as Paragraph;
-    const ref1 = paragraph.children[0] as FootnoteReferenceWithTitle;
-    const ref2 = paragraph.children[1] as FootnoteReferenceWithTitle;
-    expect(ref1.data.hProperties.title).toBe("First footnote");
-    expect(ref2.data.hProperties.title).toBe("Second footnote");
+    const [ref1, ref2] = paragraphAt(tree, 2).children;
+    expect(ref1?.data?.hProperties?.title).toBe("First footnote");
+    expect(ref2?.data?.hProperties?.title).toBe("Second footnote");
   });
 
   it("concatenates text from inlineCode nodes", () => {
@@ -101,9 +100,8 @@ describe("remarkFootnoteTitle", () => {
 
     remarkFootnoteTitle()(tree);
 
-    const paragraph = tree.children[1] as Paragraph;
-    const ref = paragraph.children[0] as FootnoteReferenceWithTitle;
-    expect(ref.data.hProperties.title).toBe("Using console.log for debugging");
+    const [ref] = paragraphAt(tree, 1).children;
+    expect(ref?.data?.hProperties?.title).toBe("Using console.log for debugging");
   });
 
   it("does not set title for references with no matching definition", () => {
@@ -116,8 +114,8 @@ describe("remarkFootnoteTitle", () => {
 
     remarkFootnoteTitle()(tree);
 
-    const paragraph = tree.children[0] as Paragraph;
-    const ref = paragraph.children[0] as FootnoteReference;
+    const [ref] = paragraphAt(tree, 0).children;
+    assert(ref?.type === "footnoteReference");
     expect(ref.data).toBeUndefined();
   });
 });

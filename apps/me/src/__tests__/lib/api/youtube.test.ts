@@ -50,7 +50,8 @@ describe("getLatestVideo", () => {
   const answered = { status: 200, body: xml };
   const unavailable = { status: 503, body: "" };
   const kept = { fetchedAt: 0, xml: feed(entry("old", "Kept")) };
-  const sharpThumbnailExists = { ok: true } as Response;
+  const sharpThumbnailExists = new Response();
+  const anyNumber: unknown = expect.any(Number);
 
   beforeEach(() => {
     vi.useFakeTimers();
@@ -90,7 +91,7 @@ describe("getLatestVideo", () => {
   });
 
   it("keeps the small thumbnail when YouTube has no sharp one", async () => {
-    vi.mocked(fetch).mockResolvedValue({ ok: false, status: 404 } as Response);
+    vi.mocked(fetch).mockResolvedValue(new Response(null, { status: 404 }));
 
     expect((await latest())?.thumbnail).toBe("https://i.ytimg.com/vi/abc/mqdefault.jpg");
   });
@@ -118,7 +119,7 @@ describe("getLatestVideo", () => {
     await latest();
 
     expect(writeFeedCache).toHaveBeenCalledExactlyOnceWith("youtube-UC1", {
-      fetchedAt: expect.any(Number),
+      fetchedAt: anyNumber,
       xml,
     });
   });
@@ -162,7 +163,7 @@ describe("getLatestVideo", () => {
     expect(await latest()).toMatchObject({ id: "abc" });
     expect(getOnNewConnection).toHaveBeenCalledTimes(2);
     expect(writeFeedCache).toHaveBeenCalledExactlyOnceWith("youtube-UC1", {
-      fetchedAt: expect.any(Number),
+      fetchedAt: anyNumber,
       xml,
     });
     expect(console.warn).toHaveBeenCalledWith(
@@ -177,7 +178,7 @@ describe("getLatestVideo", () => {
     expect(await latest()).toBe(undefined);
     expect(readFeedCache).not.toHaveBeenCalled();
     expect(writeFeedCache).toHaveBeenCalledExactlyOnceWith("youtube-UC1", {
-      fetchedAt: expect.any(Number),
+      fetchedAt: anyNumber,
       xml: feed(""),
     });
   });

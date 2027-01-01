@@ -1,10 +1,16 @@
 import type { Element, Root } from "hast";
-import { describe, expect, it, vi } from "vite-plus/test";
+import { assert, describe, expect, it, vi } from "vite-plus/test";
 
 const lightSvg =
   '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="100"><rect fill="#fff" width="200" height="100"/></svg>';
 const darkSvg =
   '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="100"><rect fill="#000" width="200" height="100"/></svg>';
+
+const elementAt = (parent: Element | Root, index: number): Element => {
+  const child = parent.children[index];
+  assert(child?.type === "element", `child ${index} is not an element`);
+  return child;
+};
 
 const makeMermaidTree = (source: string): Root => ({
   type: "root",
@@ -41,7 +47,7 @@ describe("rehypeMermaidCached", () => {
 
     rehypeMermaidCached()(tree);
 
-    const picture = tree.children[0] as Element;
+    const picture = elementAt(tree, 0);
     expect(picture.tagName).toBe("picture");
   });
 
@@ -52,9 +58,9 @@ describe("rehypeMermaidCached", () => {
 
     rehypeMermaidCached()(tree);
 
-    const picture = tree.children[0] as Element;
-    const sourceEl = picture.children[0] as Element;
-    const imgEl = picture.children[1] as Element;
+    const picture = elementAt(tree, 0);
+    const sourceEl = elementAt(picture, 0);
+    const imgEl = elementAt(picture, 1);
 
     expect(sourceEl.tagName).toBe("source");
     expect(sourceEl.properties.media).toBe("(prefers-color-scheme: dark)");
@@ -68,8 +74,8 @@ describe("rehypeMermaidCached", () => {
 
     rehypeMermaidCached()(tree);
 
-    const picture = tree.children[0] as Element;
-    const imgEl = picture.children[1] as Element;
+    const picture = elementAt(tree, 0);
+    const imgEl = elementAt(picture, 1);
 
     expect(imgEl.properties.width).toBe("200");
     expect(imgEl.properties.height).toBe("100");
@@ -114,7 +120,7 @@ describe("rehypeMermaidCached", () => {
 
     rehypeMermaidCached()(tree);
 
-    const pre = tree.children[0] as Element;
+    const pre = elementAt(tree, 0);
     expect(pre.tagName).toBe("pre");
   });
 
@@ -124,7 +130,7 @@ describe("rehypeMermaidCached", () => {
 
     rehypeMermaidCached()(tree);
 
-    const pre = tree.children[0] as Element;
+    const pre = elementAt(tree, 0);
     expect(pre.tagName).toBe("pre");
   });
 
@@ -143,8 +149,8 @@ describe("rehypeMermaidCached", () => {
 
     rehypeMermaidCached()(tree);
 
-    const picture = tree.children[0] as Element;
-    const imgEl = picture.children[1] as Element;
+    const picture = elementAt(tree, 0);
+    const imgEl = elementAt(picture, 1);
     expect(imgEl.properties.width).toBeUndefined();
     expect(imgEl.properties.height).toBeUndefined();
   });
@@ -165,7 +171,7 @@ describe("rehypeMermaidCached", () => {
 
     rehypeMermaidCached()(tree);
 
-    const pre = tree.children[0] as Element;
+    const pre = elementAt(tree, 0);
     expect(pre.tagName).toBe("pre");
   });
 });

@@ -1,5 +1,5 @@
 import type { Link, Paragraph, Root } from "mdast";
-import { describe, expect, it } from "vite-plus/test";
+import { assert, describe, expect, it } from "vite-plus/test";
 import remarkLinkCard from "#/lib/remark-link-card";
 
 const makeBareLink = (url: string): Link => ({
@@ -25,9 +25,9 @@ describe("remarkLinkCard", () => {
 
     remarkLinkCard()(tree);
 
-    const node = tree.children[0] as Link;
-    expect(node.type).toBe("link");
-    expect(node.data?.hProperties).toEqual({ dataLinkCard: true });
+    const node = tree.children[0];
+    expect(node?.type).toBe("link");
+    expect(node?.data?.hProperties).toEqual({ dataLinkCard: true });
   });
 
   it("extracts link from paragraph (unwraps)", () => {
@@ -36,8 +36,8 @@ describe("remarkLinkCard", () => {
 
     remarkLinkCard()(tree);
 
-    const node = tree.children[0] as Link;
-    expect(node.type).toBe("link");
+    const node = tree.children[0];
+    assert(node?.type === "link");
     expect(node.url).toBe(url);
   });
 
@@ -54,8 +54,7 @@ describe("remarkLinkCard", () => {
 
     remarkLinkCard()(tree);
 
-    const node = tree.children[0] as Paragraph;
-    expect(node.type).toBe("paragraph");
+    expect(tree.children[0]?.type).toBe("paragraph");
   });
 
   it("skips links where text differs from URL", () => {
@@ -71,8 +70,7 @@ describe("remarkLinkCard", () => {
 
     remarkLinkCard()(tree);
 
-    const node = tree.children[0] as Paragraph;
-    expect(node.type).toBe("paragraph");
+    expect(tree.children[0]?.type).toBe("paragraph");
   });
 
   it("skips paragraphs with multiple children", () => {
@@ -81,8 +79,7 @@ describe("remarkLinkCard", () => {
 
     remarkLinkCard()(tree);
 
-    const node = tree.children[0] as Paragraph;
-    expect(node.type).toBe("paragraph");
+    expect(tree.children[0]?.type).toBe("paragraph");
   });
 
   it("preserves existing data properties", () => {
@@ -92,9 +89,8 @@ describe("remarkLinkCard", () => {
 
     remarkLinkCard()(tree);
 
-    const node = tree.children[0] as Link;
-    const data = node.data as Record<string, unknown> | undefined;
-    expect(data?.existing).toBe(true);
+    const data = tree.children[0]?.data;
+    expect(data).toHaveProperty("existing", true);
     expect(data?.hProperties).toEqual({ dataLinkCard: true });
   });
 });

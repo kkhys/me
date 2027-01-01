@@ -9,12 +9,12 @@ interface SiteMetadata {
 
 // A fresh Response per call: the scrape reads the page to check its status
 // before the image probe runs, and a body can only be read once.
-const mockImageResponse = (bytes: Uint8Array) => {
+const mockImageResponse = (bytes: Uint8Array<ArrayBuffer>) => {
   vi.stubGlobal(
     "fetch",
     vi.fn<typeof fetch>(() =>
       Promise.resolve(
-        new Response(bytes as unknown as BodyInit, {
+        new Response(bytes, {
           status: 200,
           headers: { "content-type": "image/png" },
         }),
@@ -27,7 +27,9 @@ const mockImageResponse = (bytes: Uint8Array) => {
 const mockFetchByUrl = (routes: (url: string) => Response) => {
   const spy = vi
     .fn<typeof fetch>()
-    .mockImplementation((input) => Promise.resolve(routes(String(input))));
+    .mockImplementation((input) =>
+      Promise.resolve(routes(input instanceof Request ? input.url : String(input))),
+    );
   vi.stubGlobal("fetch", spy);
   return spy;
 };

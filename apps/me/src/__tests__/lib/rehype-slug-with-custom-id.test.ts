@@ -1,5 +1,5 @@
 import type { Element, Root } from "hast";
-import { describe, expect, it } from "vite-plus/test";
+import { assert, describe, expect, it } from "vite-plus/test";
 import rehypeSlugWithCustomId from "#/lib/rehype-slug-with-custom-id";
 import { generateBech32m } from "#/utils/hash";
 
@@ -15,6 +15,12 @@ const makeTree = (children: Element[]): Root => ({
   children,
 });
 
+const firstElement = (tree: Root): Element => {
+  const [child] = tree.children;
+  assert(child?.type === "element", "the first child is not an element");
+  return child;
+};
+
 describe("rehypeSlugWithCustomId", () => {
   it.each([1, 2, 3, 4, 5, 6])("adds ID to h%i heading", (level) => {
     const text = `Heading level ${level}`;
@@ -22,7 +28,7 @@ describe("rehypeSlugWithCustomId", () => {
 
     rehypeSlugWithCustomId()(tree);
 
-    const heading = tree.children[0] as Element;
+    const heading = firstElement(tree);
     expect(heading.properties.id).toBe(generateBech32m(text, "h"));
   });
 
@@ -32,7 +38,7 @@ describe("rehypeSlugWithCustomId", () => {
 
     rehypeSlugWithCustomId()(tree);
 
-    const heading = tree.children[0] as Element;
+    const heading = firstElement(tree);
     expect(heading.properties.id).toBe(generateBech32m(text, "h"));
   });
 
@@ -57,7 +63,7 @@ describe("rehypeSlugWithCustomId", () => {
 
     rehypeSlugWithCustomId()(tree);
 
-    const heading = tree.children[0] as Element;
+    const heading = firstElement(tree);
     // Only direct text children are concatenated: "Hello " + " end"
     expect(heading.properties.id).toBe(generateBech32m("Hello  end", "h"));
   });
@@ -74,7 +80,7 @@ describe("rehypeSlugWithCustomId", () => {
 
     rehypeSlugWithCustomId()(tree);
 
-    const heading = tree.children[0] as Element;
+    const heading = firstElement(tree);
     expect(heading.properties.className).toEqual(["title"]);
     expect(heading.properties.id).toBeDefined();
   });
@@ -92,7 +98,7 @@ describe("rehypeSlugWithCustomId", () => {
 
     rehypeSlugWithCustomId()(tree);
 
-    const heading = tree.children[0] as Element;
+    const heading = firstElement(tree);
     expect(heading.properties.id).toBe(generateBech32m("No Props", "h"));
   });
 });

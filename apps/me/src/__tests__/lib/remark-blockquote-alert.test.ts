@@ -1,16 +1,10 @@
-import type { Blockquote, Paragraph, Root, Text } from "mdast";
-import { describe, expect, it } from "vite-plus/test";
+import type { Blockquote, Root } from "mdast";
+import { assert, describe, expect, it } from "vite-plus/test";
 import remarkBlockQuoteAlert from "#/lib/remark-blockquote-alert";
 
-interface AlertBlockquote extends Blockquote {
-  data: {
-    hName: string;
-    hProperties: { dataAlertType: string };
-  };
-}
-
 const makeAlertBlockquote = (alertText: string, bodyText?: string): Blockquote => {
-  const textValue = bodyText ? `${alertText}\n${bodyText}` : alertText;
+  const textValue =
+    bodyText === undefined || bodyText === "" ? alertText : `${alertText}\n${bodyText}`;
   return {
     type: "blockquote",
     children: [
@@ -33,9 +27,9 @@ describe("remarkBlockQuoteAlert", () => {
 
     remarkBlockQuoteAlert()(tree);
 
-    const node = tree.children[0] as AlertBlockquote;
-    expect(node.data.hName).toBe("div");
-    expect(node.data.hProperties.dataAlertType).toBe("note");
+    const data = tree.children[0]?.data;
+    expect(data?.hName).toBe("div");
+    expect(data?.hProperties?.dataAlertType).toBe("note");
   });
 
   it("converts [!TIP] to alert with type tip", () => {
@@ -43,8 +37,7 @@ describe("remarkBlockQuoteAlert", () => {
 
     remarkBlockQuoteAlert()(tree);
 
-    const node = tree.children[0] as AlertBlockquote;
-    expect(node.data.hProperties.dataAlertType).toBe("tip");
+    expect(tree.children[0]?.data?.hProperties?.dataAlertType).toBe("tip");
   });
 
   it("converts [!IMPORTANT] to alert with type important", () => {
@@ -52,8 +45,7 @@ describe("remarkBlockQuoteAlert", () => {
 
     remarkBlockQuoteAlert()(tree);
 
-    const node = tree.children[0] as AlertBlockquote;
-    expect(node.data.hProperties.dataAlertType).toBe("important");
+    expect(tree.children[0]?.data?.hProperties?.dataAlertType).toBe("important");
   });
 
   it("converts [!WARNING] to alert with type warning", () => {
@@ -61,8 +53,7 @@ describe("remarkBlockQuoteAlert", () => {
 
     remarkBlockQuoteAlert()(tree);
 
-    const node = tree.children[0] as AlertBlockquote;
-    expect(node.data.hProperties.dataAlertType).toBe("warning");
+    expect(tree.children[0]?.data?.hProperties?.dataAlertType).toBe("warning");
   });
 
   it("converts [!CAUTION] to alert with type caution", () => {
@@ -70,8 +61,7 @@ describe("remarkBlockQuoteAlert", () => {
 
     remarkBlockQuoteAlert()(tree);
 
-    const node = tree.children[0] as AlertBlockquote;
-    expect(node.data.hProperties.dataAlertType).toBe("caution");
+    expect(tree.children[0]?.data?.hProperties?.dataAlertType).toBe("caution");
   });
 
   it("handles case-insensitive alert types", () => {
@@ -79,8 +69,7 @@ describe("remarkBlockQuoteAlert", () => {
 
     remarkBlockQuoteAlert()(tree);
 
-    const node = tree.children[0] as AlertBlockquote;
-    expect(node.data.hProperties.dataAlertType).toBe("note");
+    expect(tree.children[0]?.data?.hProperties?.dataAlertType).toBe("note");
   });
 
   it("handles alert text with newline content", () => {
@@ -88,10 +77,13 @@ describe("remarkBlockQuoteAlert", () => {
 
     remarkBlockQuoteAlert()(tree);
 
-    const node = tree.children[0] as AlertBlockquote;
-    expect(node.data.hProperties.dataAlertType).toBe("note");
-    const paragraph = node.children[0] as Paragraph;
-    const text = paragraph.children[0] as Text;
+    const node = tree.children[0];
+    assert(node?.type === "blockquote");
+    expect(node.data?.hProperties?.dataAlertType).toBe("note");
+    const paragraph = node.children[0];
+    assert(paragraph?.type === "paragraph");
+    const text = paragraph.children[0];
+    assert(text?.type === "text");
     expect(text.value).toBe("This is the body");
   });
 
@@ -113,8 +105,7 @@ describe("remarkBlockQuoteAlert", () => {
 
     remarkBlockQuoteAlert()(tree);
 
-    const node = tree.children[0] as AlertBlockquote;
-    expect(node.data.hProperties.dataAlertType).toBe("note");
+    expect(tree.children[0]?.data?.hProperties?.dataAlertType).toBe("note");
   });
 
   it("does not convert normal blockquotes", () => {
@@ -132,7 +123,8 @@ describe("remarkBlockQuoteAlert", () => {
 
     remarkBlockQuoteAlert()(tree);
 
-    const node = tree.children[0] as Blockquote;
+    const node = tree.children[0];
+    assert(node?.type === "blockquote");
     expect(node.data).toBeUndefined();
   });
 
@@ -156,7 +148,8 @@ describe("remarkBlockQuoteAlert", () => {
 
     remarkBlockQuoteAlert()(tree);
 
-    const node = tree.children[0] as Blockquote;
+    const node = tree.children[0];
+    assert(node?.type === "blockquote");
     expect(node.data).toBeUndefined();
   });
 
@@ -179,7 +172,6 @@ describe("remarkBlockQuoteAlert", () => {
 
     remarkBlockQuoteAlert()(tree);
 
-    const node = tree.children[0] as AlertBlockquote;
-    expect(node.data.hProperties.dataAlertType).toBe("note");
+    expect(tree.children[0]?.data?.hProperties?.dataAlertType).toBe("note");
   });
 });
