@@ -66,7 +66,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
           at("packages/styles/components.css", 21),
           at("packages/styles/components.css", 42),
           at("packages/search/src/dialog.astro", 186),
-          at("packages/search/src/dialog.astro", 186),
+          at("packages/search/src/dialog.astro", 191),
         ],
       },
       {
