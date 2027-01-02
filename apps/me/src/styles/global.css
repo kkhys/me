@@ -236,7 +236,7 @@
     --search-dialog-rim: var(--glass-rim);
   }
 
-  :is(button, a).glass:hover {
+  :is(button, a).glass:not(.glass--panel):hover {
     --glass-fill: 90%;
     --glass-fill-refracted: 74%;
   }
@@ -252,7 +252,7 @@
   @media (prefers-reduced-transparency: reduce) {
     .glass,
     .glass[data-refract] {
-      --glass-ground: oklch(from var(--c-bg) l c h / 92%);
+      --glass-ground: oklch(from var(--c-bg) l c h / max(92%, var(--glass-fill)));
       --glass-backdrop: blur(24px);
     }
   }
