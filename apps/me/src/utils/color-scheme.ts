@@ -5,21 +5,15 @@
  */
 export const COLOR_SCHEME_KEY = "color-scheme";
 
-/** Fired on `document` after the scheme in effect may have changed. */
-export const COLOR_SCHEME_EVENT = "color-scheme-change";
+const COLOR_SCHEME_EVENT = "color-scheme-change";
 
-export const colorSchemeChoices = ["auto", "light", "dark"] as const;
-
-export type ColorSchemeChoice = (typeof colorSchemeChoices)[number];
+type ColorSchemeChoice = "auto" | "light" | "dark";
 
 const META_SELECTOR = 'meta[name="color-scheme"]';
 
 /** A stored value, or a meta's content, as a choice: anything unknown is `auto`. */
 export const toChoice = (value: string | null | undefined): ColorSchemeChoice =>
   value === "light" || value === "dark" ? value : "auto";
-
-export const toMetaContent = (choice: ColorSchemeChoice): string =>
-  choice === "auto" ? "light dark" : choice;
 
 /**
  * Inlined in `<head>` right after the meta, so the stored choice is in effect
@@ -46,7 +40,7 @@ export const readChoice = (): ColorSchemeChoice => {
 export const applyChoice = (choice: ColorSchemeChoice): void => {
   const meta = findMeta();
   if (meta !== null) {
-    meta.content = toMetaContent(choice);
+    meta.content = choice === "auto" ? "light dark" : choice;
   }
   document.dispatchEvent(new Event(COLOR_SCHEME_EVENT));
 };
@@ -64,10 +58,14 @@ export const storeChoice = (choice: ColorSchemeChoice): void => {
   }
 };
 
-/** For what a token cannot carry (a number handed to a shader). */
-export const isDarkScheme = (): boolean => {
-  const choice = currentChoice();
-  return choice === "auto" ? matchMedia("(prefers-color-scheme: dark)").matches : choice === "dark";
+/**
+ * Calls `listener` whenever the scheme in effect may have changed: the reader
+ * chose, or the system's scheme turned. For script that reads a token's value
+ * (a colour handed to a shader), which no stylesheet re-resolves for it.
+ */
+export const onColorSchemeChange = (listener: () => void): void => {
+  document.addEventListener(COLOR_SCHEME_EVENT, listener);
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", listener);
 };
 
 /** The radius of the circle around a point that covers the whole viewport. */

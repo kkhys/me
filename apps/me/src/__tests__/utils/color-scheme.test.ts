@@ -2,16 +2,14 @@ import { runInNewContext } from "node:vm";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import {
   applyChoice,
-  COLOR_SCHEME_EVENT,
   COLOR_SCHEME_KEY,
   colorSchemeBootScript,
   currentChoice,
-  isDarkScheme,
+  onColorSchemeChange,
   readChoice,
   revealRadius,
   storeChoice,
   toChoice,
-  toMetaContent,
 } from "#/utils/color-scheme";
 
 const refuse = (): never => {
@@ -30,12 +28,10 @@ const stubPage = ({
   content = "light dark",
   stored,
   blocked = false,
-  systemDark = false,
 }: {
   content?: string;
   stored?: string;
   blocked?: boolean;
-  systemDark?: boolean;
 } = {}): Page => {
   const meta = { content };
   const store = new Map(stored === undefined ? [] : [[COLOR_SCHEME_KEY, stored]]);
@@ -54,9 +50,6 @@ const stubPage = ({
 
   vi.stubGlobal("document", globals.document);
   vi.stubGlobal("localStorage", globals.localStorage);
-  vi.stubGlobal("matchMedia", (query: string) => ({
-    matches: query === "(prefers-color-scheme: dark)" && systemDark,
-  }));
 
   return { meta, store, dispatchEvent, globals };
 };
@@ -79,14 +72,6 @@ describe("color scheme", () => {
       expect(toChoice("sepia")).toBe("auto");
       expect(toChoice(null)).toBe("auto");
       expect(toChoice(undefined)).toBe("auto");
-    });
-  });
-
-  describe("toMetaContent", () => {
-    it("offers both schemes for auto and one for a pinned scheme", () => {
-      expect(toMetaContent("auto")).toBe("light dark");
-      expect(toMetaContent("light")).toBe("light");
-      expect(toMetaContent("dark")).toBe("dark");
     });
   });
 
@@ -157,7 +142,7 @@ describe("color scheme", () => {
 
       expect(meta.content).toBe("dark");
       expect(dispatchEvent).toHaveBeenCalledOnce();
-      expect(dispatchEvent.mock.calls[0]?.[0].type).toBe(COLOR_SCHEME_EVENT);
+      expect(dispatchEvent.mock.calls[0]?.[0].type).toBe("color-scheme-change");
 
       applyChoice("auto");
 
@@ -196,25 +181,18 @@ describe("color scheme", () => {
     });
   });
 
-  describe("isDarkScheme", () => {
-    it("goes by the reader's choice over the system", () => {
-      stubPage({ content: "dark", systemDark: false });
+  describe("onColorSchemeChange", () => {
+    it("listens for the reader's choice and for the system's scheme turning", () => {
+      const onDocument = vi.fn<(type: string, listener: () => void) => void>();
+      const onSystem = vi.fn<(type: string, listener: () => void) => void>();
+      vi.stubGlobal("document", { addEventListener: onDocument });
+      vi.stubGlobal("matchMedia", (query: string) => ({ query, addEventListener: onSystem }));
+      const listener = vi.fn<() => void>();
 
-      expect(isDarkScheme()).toBe(true);
+      onColorSchemeChange(listener);
 
-      stubPage({ content: "light", systemDark: true });
-
-      expect(isDarkScheme()).toBe(false);
-    });
-
-    it("goes by the system for auto", () => {
-      stubPage({ systemDark: true });
-
-      expect(isDarkScheme()).toBe(true);
-
-      stubPage({ systemDark: false });
-
-      expect(isDarkScheme()).toBe(false);
+      expect(onDocument).toHaveBeenCalledWith("color-scheme-change", listener);
+      expect(onSystem).toHaveBeenCalledWith("change", listener);
     });
   });
 

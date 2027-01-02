@@ -29,6 +29,13 @@
     --c-strong: light-dark(var(--uchu-yellow-1), var(--uchu-orange-9));
     --c-hr: light-dark(var(--uchu-gray-1), var(--uchu-yin-9));
 
+    /* The not-found art's lines: the dark scheme needs stronger ones to stay
+       visible on near-black. */
+    --c-not-found-line: light-dark(
+      oklch(from var(--c-sub) l c h / 55%),
+      oklch(from var(--c-sub) l c h / 80%)
+    );
+
     --c-tint-red: var(--uchu-red-5);
     --c-tint-orange: var(--uchu-orange-5);
     --c-tint-yellow: var(--uchu-yellow-9);
@@ -223,14 +230,18 @@
     display: none !important;
   }
 
+  /* No choice is a meta that names neither scheme alone, whatever else it
+     says: the system decides. */
   @media (prefers-color-scheme: dark) {
-    :root:has(> head > meta[name="color-scheme"][content="light dark"]) .scheme-light {
+    :root:not(:has(> head > meta[name="color-scheme"]:is([content="light"], [content="dark"])))
+      .scheme-light {
       display: none !important;
     }
   }
 
   @media not (prefers-color-scheme: dark) {
-    :root:has(> head > meta[name="color-scheme"][content="light dark"]) .scheme-dark {
+    :root:not(:has(> head > meta[name="color-scheme"]:is([content="light"], [content="dark"])))
+      .scheme-dark {
       display: none !important;
     }
   }
