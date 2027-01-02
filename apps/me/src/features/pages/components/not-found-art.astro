@@ -40,7 +40,7 @@
   const GRIP_EASE_IN = 0.35;
   const GRIP_EASE_OUT = 0.08;
 
-  const clampVel = (v: number): number => Math.min(Math.max(v, -1), 1);
+  const clampVel = (value: number): number => Math.min(Math.max(value, -1), 1);
 
   const createShader = (
     gl: WebGLRenderingContext,
@@ -102,11 +102,11 @@
     }
     ctx.fillStyle = resolved;
     ctx.fillRect(0, 0, 1, 1);
-    const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data;
-    if (r === undefined || g === undefined || b === undefined) {
+    const [red, green, blue] = ctx.getImageData(0, 0, 1, 1).data;
+    if (red === undefined || green === undefined || blue === undefined) {
       return fallback;
     }
-    return [r / 255, g / 255, b / 255];
+    return [red / 255, green / 255, blue / 255];
   };
 
   /**
@@ -210,11 +210,11 @@
     let pointerStrengthTarget = 0;
     let pressed = false;
     let grip = 0;
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const darkScheme = window.matchMedia("(prefers-color-scheme: dark)");
+    const reducedMotion = globalThis.matchMedia("(prefers-reduced-motion: reduce)");
+    const darkScheme = globalThis.matchMedia("(prefers-color-scheme: dark)");
     let frame = 0;
 
-    const draw = (time: number) => {
+    const draw = (time: number): void => {
       gl.uniform2f(uResolution, canvas.width, canvas.height);
       gl.uniform1f(uTime, time);
       gl.uniform2f(uPointer, pointer.x, pointer.y);
@@ -226,13 +226,13 @@
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
 
-    const applyThemeColors = () => {
+    const applyThemeColors = (): void => {
       gl.uniform3fv(uLineColor, resolveCssColor("--c-sub"));
       // The dark theme needs stronger lines to stay visible on near-black.
       gl.uniform1f(uLineAlpha, darkScheme.matches ? 0.8 : 0.55);
     };
 
-    const resize = () => {
+    const resize = (): void => {
       const size = computeCanvasSize(
         canvas.clientWidth,
         canvas.clientHeight,
@@ -249,7 +249,7 @@
       }
     };
 
-    const loop = (now: number) => {
+    const loop = (now: number): void => {
       const time = now / 1000;
       pointer.x += (target.x - pointer.x) * POINTER_EASE;
       pointer.y += (target.y - pointer.y) * POINTER_EASE;
@@ -265,14 +265,14 @@
       frame = requestAnimationFrame(loop);
     };
 
-    const start = () => {
+    const start = (): void => {
       if (frame || reducedMotion.matches) {
         return;
       }
       frame = requestAnimationFrame(loop);
     };
 
-    const stop = () => {
+    const stop = (): void => {
       cancelAnimationFrame(frame);
       frame = 0;
     };

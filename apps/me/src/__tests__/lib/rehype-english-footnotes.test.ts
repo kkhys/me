@@ -5,7 +5,7 @@ import { isEnglishFile, rehypeEnglishFootnotes } from "#/lib/rehype-english-foot
 
 const backref = '<a href="#fnref-1" data-footnote-backref aria-label="戻る">↩</a>';
 
-const process = (path: string | undefined) => {
+const process = (path: string | undefined): string => {
   const tree = fromHtml(`<p>Text ${backref}</p><a href="/" aria-label="戻る">other</a>`, {
     fragment: true,
   });

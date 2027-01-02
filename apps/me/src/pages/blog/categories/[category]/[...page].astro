@@ -1,12 +1,12 @@
 ---
-import type { PaginateFunction } from "astro";
+import type { GetStaticPaths } from "astro";
 import { countPerPage } from "#/config/constant";
 import BlogIndex from "#/features/blog/components/ui/blog-index.astro";
 import { getCategoryBySlug } from "#/features/blog/config/category";
 import { withCacheKey } from "#/features/blog/utils/cache-key";
 import { getPublicListEntries } from "#/features/blog/utils/entry";
 
-export const getStaticPaths = async ({ paginate }: { paginate: PaginateFunction }) => {
+export const getStaticPaths = (async ({ paginate }) => {
   const entries = await getPublicListEntries();
   const categories = [...new Set(entries.map((entry) => entry.category))];
   return categories.flatMap((category) => {
@@ -20,7 +20,7 @@ export const getStaticPaths = async ({ paginate }: { paginate: PaginateFunction 
       }),
     );
   });
-};
+}) satisfies GetStaticPaths;
 
 const { page } = Astro.props;
 const { category: categorySlug } = Astro.params;

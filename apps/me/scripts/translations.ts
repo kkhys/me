@@ -10,7 +10,7 @@ const fail = (message: string): never => {
   process.exit(1);
 };
 
-const readOptions = () => {
+const readOptions = (): { category?: string; status?: string } => {
   try {
     return parseArgs({ options: { category: { type: "string" }, status: { type: "string" } } })
       .values;

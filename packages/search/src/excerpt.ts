@@ -18,7 +18,7 @@ const decodeText = (text: string): string => text.replaceAll("&lt;", "<").replac
 // implementation detail.
 export const parseExcerpt = (excerpt: string): ExcerptPart[] => {
   const parts: ExcerptPart[] = [];
-  const push = (text: string, marked: boolean) => {
+  const push = (text: string, marked: boolean): void => {
     if (text !== "") {
       parts.push({ text: decodeText(text), marked });
     }

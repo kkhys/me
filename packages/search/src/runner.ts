@@ -96,7 +96,16 @@ interface ResultState {
   loading: boolean;
 }
 
-const loadBatch = async (results: readonly PagefindSearchResult[], from: number, size: number) => {
+interface Batch {
+  fragments: PagefindSearchFragment[];
+  failures: unknown[];
+}
+
+const loadBatch = async (
+  results: readonly PagefindSearchResult[],
+  from: number,
+  size: number,
+): Promise<Batch> => {
   const settled = await Promise.allSettled(
     results.slice(from, from + size).map((result) => result.data()),
   );
@@ -121,7 +130,7 @@ export const createSearchRunner = (
   let requestId = 0;
   let current: ResultState | undefined;
 
-  const publish = (state: ResultState) => {
+  const publish = (state: ResultState): void => {
     deps.setStatus(
       formatStatus({
         query: state.query,
@@ -133,7 +142,7 @@ export const createSearchRunner = (
     deps.setHasMore(state.consumed < state.results.length);
   };
 
-  const fail = (stage: SearchStage, error: unknown) => {
+  const fail = (stage: SearchStage, error: unknown): void => {
     current = undefined;
     deps.onError(stage, error);
     // Status first: if the render itself is what failed, clearing the list
@@ -145,7 +154,8 @@ export const createSearchRunner = (
 
   const search: SearchRunner = async (rawQuery, options = {}) => {
     const query = normalizeQuery(rawQuery);
-    const id = ++requestId;
+    requestId += 1;
+    const id = requestId;
     if (query === "") {
       deps.render([]);
       deps.setStatus("");
@@ -195,7 +205,7 @@ export const createSearchRunner = (
     }
   };
 
-  const loadMore = async () => {
+  const loadMore = async (): Promise<void> => {
     const state = current;
     if (
       state === undefined ||

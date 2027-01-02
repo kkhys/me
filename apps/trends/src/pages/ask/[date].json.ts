@@ -15,6 +15,6 @@ export const getStaticPaths = (async () => {
 type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 
 export const GET: APIRoute<Props> = ({ props }) =>
-  new Response(JSON.stringify(buildAskDigest(props.entry.data)), {
+  Response.json(buildAskDigest(props.entry.data), {
     headers: { "Content-Type": "application/json; charset=utf-8" },
   });

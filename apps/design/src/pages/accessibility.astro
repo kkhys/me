@@ -59,7 +59,7 @@ const GRADE_LABEL: Record<ContrastGrade, string> = {
   exempt: "対象外",
 };
 
-const format = (ratio: number) => `${ratio.toFixed(2)}:1`;
+const format = (ratio: number): string => `${ratio.toFixed(2)}:1`;
 
 const SEVERITY_LABEL = { high: "高", medium: "中", low: "低" } as const;
 

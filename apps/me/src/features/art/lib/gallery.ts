@@ -9,11 +9,12 @@ import type { FashionSeries } from "#/features/art/utils/fashion";
 import { buildWorks } from "#/features/art/utils/works";
 import type { Work } from "#/features/art/utils/works";
 
-export const loadWorks = async (): Promise<Work<ImageMetadata>[]> =>
-  buildWorks(sortByOrder((await getCollection("artWorks")).map(({ data }) => data)), workModules);
+export const loadWorks = async (): Promise<Work<ImageMetadata>[]> => {
+  const entries = await getCollection("artWorks");
+  return buildWorks(sortByOrder(entries.map(({ data }) => data)), workModules);
+};
 
-export const loadFashionSeries = async (): Promise<FashionSeries<ImageMetadata>[]> =>
-  buildFashionSeries(
-    sortByOrder((await getCollection("artFashion")).map(({ data }) => data)),
-    fashionModules,
-  );
+export const loadFashionSeries = async (): Promise<FashionSeries<ImageMetadata>[]> => {
+  const entries = await getCollection("artFashion");
+  return buildFashionSeries(sortByOrder(entries.map(({ data }) => data)), fashionModules);
+};

@@ -70,9 +70,10 @@ const { name: authorName, avatar: avatarImage } = await getAuthorInfo(author);
 
 // The search dialog shows the avatar at the feed's 27px, so request the 2x
 // rendition the Avatar component would pick on a high-density screen.
-const avatarMeta = indexable
-  ? buildAvatarMeta((await getImage({ src: avatarImage, width: 54, height: 54 })).src)
+const searchAvatar = indexable
+  ? await getImage({ src: avatarImage, width: 54, height: 54 })
   : undefined;
+const avatarMeta = searchAvatar === undefined ? undefined : buildAvatarMeta(searchAvatar.src);
 ---
 
 <article class:list={["post-container", { "is-comment": isComment }]}>

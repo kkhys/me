@@ -196,7 +196,7 @@ exports[`cited source lines > still say what they said when they were cited 1`] 
     "transition: background-color 0.15s;",
   ],
   "apps/me/src/features/notes/components/note-images.astro": [
-    "alt: noteImageAlt(file, index, alts),",
+    "const alt = noteImageAlt(file, index, alts);",
   ],
   "apps/me/src/features/notes/components/paginated-feed.astro": [
     "endMessage="最後まで読み込みました \\u{1F389}"",
@@ -233,7 +233,7 @@ exports[`cited source lines > still say what they said when they were cited 1`] 
   ],
   "apps/me/src/features/pages/components/not-found-art.astro": [
     "<noscript>",
-    "const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");",
+    "const reducedMotion = globalThis.matchMedia("(prefers-reduced-motion: reduce)");",
     "role="img"",
   ],
   "apps/me/src/features/pages/components/site-list.astro": [
@@ -426,7 +426,7 @@ exports[`cited source lines > still say what they said when they were cited 1`] 
     "export const isToggleShortcut = (event: ShortcutKeyEvent): boolean =>",
   ],
   "packages/search/src/runner.ts": [
-    "const loadMore = async () => {",
+    "const loadMore = async (): Promise<void> => {",
     "export const formatResultStatus = (",
   ],
   "packages/search/src/sub-result.ts": [
@@ -480,8 +480,8 @@ exports[`cited source lines > still say what they said when they were cited 1`] 
     "border-radius, never shifts layout, and survives Forced Colors Mode",
   ],
   "packages/ui/src/blur-image.astro": [
+    "const placeholder =",
     "loading={priority ? "eager" : "lazy"}",
-    "path === undefined ? (await getImage({ src, width: 20 })).src : await blurDataUri(path);",
     "transition: filter 250ms ease-in-out;",
     "{...blurLoadHandlers(".blur-load")}",
   ],
@@ -490,13 +490,13 @@ exports[`cited source lines > still say what they said when they were cited 1`] 
     "const css = \`\${selector} { filter: none !important; background: none !important; }\`;",
   ],
   "packages/ui/src/blur-load.ts": [
-    "export const blurLoadHandlers = (selector: string) => {",
+    "export const blurLoadHandlers = (selector: string): { onload: string; onerror: string } => {",
   ],
   "packages/ui/src/blur-placeholder.ts": [
     "export const blurDataUri = (source: string | Uint8Array): Promise<string> => {",
   ],
   "packages/ui/src/budoux.ts": [
-    "export const restoreAutospace = (root: Element) => {",
+    "export const restoreAutospace = (root: Element): void => {",
   ],
   "packages/ui/src/head-meta.astro": [
     "<meta name="viewport" content="width=device-width, initial-scale=1" />",
@@ -524,11 +524,11 @@ exports[`cited source lines > still say what they said when they were cited 1`] 
   "packages/ui/src/link-card.astro": [
     "-webkit-line-clamp: 2;",
     "<a",
+    "? await getImage({",
     "alt=""",
     "aspect-ratio: var(--aspect-ratio);",
     "background-color: light-dark(var(--uchu-yang), var(--uchu-gray-3));",
     "background-color: oklch(from var(--c-surface) l c h / 50%);",
-    "blurryImage = await getImage({",
     "container-type: inline-size;",
     "loading="lazy"",
     "transform: scale(0.99);",

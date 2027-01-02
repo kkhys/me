@@ -107,14 +107,14 @@ const ROUTE_MIN_STEPS = 6;
 const PEBBLE_HIT_RADIUS = 6;
 const NARROW_WIDTH = 600;
 
-const escapeAttribute = (text: string) =>
+const escapeAttribute = (text: string): string =>
   text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll('"', "&quot;");
 
-const round = (value: number) => String(Math.round(value * 10) / 10);
+const round = (value: number): string => String(Math.round(value * 10) / 10);
 
-const tenths = (value: number) => Math.round(value * 10);
+const tenths = (value: number): number => Math.round(value * 10);
 
-const toRelativePath = (points: readonly Point[]) =>
+const toRelativePath = (points: readonly Point[]): string =>
   points
     .map(([x, y], index) => {
       const [fromX, fromY] = points[index - 1] ?? [0, 0];
@@ -125,19 +125,19 @@ const toRelativePath = (points: readonly Point[]) =>
     })
     .join("");
 
-const smoothstep = (progress: number) => progress * progress * (3 - 2 * progress);
+const smoothstep = (progress: number): number => progress * progress * (3 - 2 * progress);
 
-const towardYearEnd = (fraction: number) => fraction ** YEAR_END_BIAS;
+const towardYearEnd = (fraction: number): number => fraction ** YEAR_END_BIAS;
 
 const pointAt = (angle: number, reach: number): Point => [
   CENTER + reach * Math.cos(angle),
   CENTER + reach * Math.sin(angle),
 ];
 
-const distance = (a: { x: number; y: number }, x: number, y: number) =>
+const distance = (a: { x: number; y: number }, x: number, y: number): number =>
   Math.hypot(a.x - x, a.y - y);
 
-const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
+const clamp01 = (value: number): number => Math.min(1, Math.max(0, value));
 
 const mulberry32 = (seed: number) => {
   let state = seed;
@@ -151,13 +151,13 @@ const mulberry32 = (seed: number) => {
   };
 };
 
-const yearProgress = (date: Date) => {
+const yearProgress = (date: Date): number => {
   const start = new Date(date.getFullYear(), 0, 1).getTime();
 
   return (date.getTime() - start) / (new Date(date.getFullYear() + 1, 0, 1).getTime() - start);
 };
 
-const sortKey = (post: RingPost) => `${post.publishedAt.toISOString()}${post.id}`;
+const sortKey = (post: RingPost): string => `${post.publishedAt.toISOString()}${post.id}`;
 
 const isThemeColor = (name: string): name is keyof typeof RINGS_COLORS.dark =>
   name in RINGS_COLORS.dark;
@@ -174,36 +174,39 @@ const TINT_RULES = Object.entries(RINGS_TINTS)
   )
   .join("");
 
-const style = (rules: string) =>
+const style = (rules: string): string =>
   `<style>svg{color-scheme:light dark;${THEME_VARS}}text{font:10px ui-monospace,monospace;text-anchor:middle;dominant-baseline:central}${TINT_RULES}${rules}@media(prefers-reduced-motion:reduce){*{animation:none!important}}</style>`;
 
-const label = (className: string, [x, y]: Point, text: string) =>
+const label = (className: string, [x, y]: Point, text: string): string =>
   `<text class="${className}" x="${round(x)}" y="${round(y)}">${text}</text>`;
 
-const svg = (content: string) =>
+const svg = (content: string): string =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${RINGS_SIZE} ${RINGS_SIZE}">${content}</svg>`;
 
 const BASE_STYLE = style(
   `.ring,.grain{fill:none;stroke:var(--sub)}.ring{stroke-width:.6;stroke-opacity:.34}.grain{stroke-width:.4;stroke-opacity:.12}.bark{stroke-width:.8;stroke-opacity:.5}.web{fill:none;stroke:var(--sub);stroke-width:.4;stroke-opacity:.3;transition:stroke-opacity .2s}a{cursor:pointer}a,a *{outline:none}.hit{fill:transparent}a .pebble{transition:stroke .2s}.dim .web{stroke-opacity:.1}.dim .web.on{stroke:var(--text);stroke-opacity:.9;stroke-width:.8;stroke-linecap:round;stroke-dasharray:2.5 3.5;animation:march 1.2s linear infinite}.dim .web.on.ba{animation-direction:reverse}.dim .web.on.both{stroke-dasharray:none;animation:none}@keyframes march{to{stroke-dashoffset:-6}}a.on .pebble{stroke:var(--text);stroke-width:1}.pebble{fill:var(--bg);stroke:var(--sub);stroke-width:.6}.halo{transform-box:fill-box;transform-origin:center;animation:twinkle var(--time) ease-in-out var(--from) infinite}.halo.pop{animation-name:pop}@keyframes twinkle{50%{opacity:.5}}@keyframes pop{0%,78%{opacity:.5;transform:scale(1)}88%{opacity:1;transform:scale(1.3)}100%{opacity:.5;transform:scale(1)}}text{fill:var(--sub);fill-opacity:.8;pointer-events:none}.year{font-size:9px;stroke:var(--bg);stroke-width:4px;paint-order:stroke}@media(max-width:${NARROW_WIDTH}px){text{font-size:14px}.year{font-size:13px}}`,
 );
 
-const haloGradient = (category: string) =>
+const haloGradient = (category: string): string =>
   `<radialGradient id="halo-${category}"><stop class="tint-${category}" offset="0" stop-opacity=".36"/><stop class="tint-${category}" offset="1" stop-opacity="0"/></radialGradient>`;
 
 const HALO_GRADIENTS = `<defs>${Object.keys(RINGS_TINTS)
   .map((category) => haloGradient(category))
   .join("")}</defs>`;
 
-const groupNeighbours = (stones: readonly Stone[]) =>
-  stones.reduce<Stone[][]>((groups, stone) => {
-    const touches = (group: Stone[]) =>
+const groupNeighbours = (stones: readonly Stone[]): Stone[][] => {
+  let groups: Stone[][] = [];
+  for (const stone of stones) {
+    const touches = (group: Stone[]): boolean =>
       group.some((other) => distance(other, stone.x, stone.y) < ISLAND_LINK);
 
-    return [
+    groups = [
       ...groups.filter((group) => !touches(group)),
       [stone, ...groups.filter((group) => touches(group)).flat()],
     ];
-  }, []);
+  }
+  return groups;
+};
 
 const nudgeOf = ({ x, y, angle, reach, size }: Stone): Island => {
   const push = size + 1.2;
@@ -280,7 +283,7 @@ export const createRings = (posts: readonly RingPost[]): string => {
   const scale = (BARK_RADIUS - PITH_RADIUS) / rawWidths.reduce((sum, width) => sum + width, 0);
   const widths = rawWidths.map((width) => width * scale);
 
-  const baseReach = (time: number) =>
+  const baseReach = (time: number): number =>
     widths.reduce((reach, width, index) => reach + width * clamp01(time - index), PITH_RADIUS);
 
   const random = mulberry32(SEED);
@@ -292,7 +295,7 @@ export const createRings = (posts: readonly RingPost[]): string => {
     breath: random() * TAU,
   }));
 
-  const reachAt = (angle: number, time: number) =>
+  const reachAt = (angle: number, time: number): number =>
     baseReach(time) *
     (1 +
       waves.reduce(
@@ -346,7 +349,7 @@ export const createRings = (posts: readonly RingPost[]): string => {
     group.length < ISLAND_MIN_STONES ? group.map((stone) => nudgeOf(stone)) : [islandOf(group)],
   );
 
-  const ringPath = (time: number) => {
+  const ringPath = (time: number): string => {
     const near = islands
       .map((island) => ({ island, gap: reachAt(island.angle, time) - island.reach }))
       .filter(({ island, gap }) => Math.abs(gap) < island.fade * 6)
@@ -357,23 +360,19 @@ export const createRings = (posts: readonly RingPost[]): string => {
       Array.from({ length: steps }, (_, index) => {
         const angle = (index / steps) * TAU;
         const [x, y] = pointAt(angle, reachAt(angle, time));
-        const parted = near.reduce(
-          (reach, { island, side }) => {
-            const dx = x - island.x;
-            const dy = y - island.y;
-            const across = Math.abs(dx * Math.cos(angle) + dy * Math.sin(angle));
-            const along = Math.abs(dy * Math.cos(angle) - dx * Math.sin(angle));
+        let parted = reachAt(angle, time);
+        for (const { island, side } of near) {
+          const dx = x - island.x;
+          const dy = y - island.y;
+          const across = Math.abs(dx * Math.cos(angle) + dy * Math.sin(angle));
+          const along = Math.abs(dy * Math.cos(angle) - dx * Math.sin(angle));
 
-            return (
-              reach +
-              island.push *
-                side *
-                Math.exp(-across / island.fade) *
-                Math.exp(-((along / island.spread) ** island.shoulder))
-            );
-          },
-          reachAt(angle, time),
-        );
+          parted +=
+            island.push *
+            side *
+            Math.exp(-across / island.fade) *
+            Math.exp(-((along / island.spread) ** island.shoulder));
+        }
 
         return pointAt(angle, parted);
       }),

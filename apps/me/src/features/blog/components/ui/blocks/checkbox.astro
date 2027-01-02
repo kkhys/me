@@ -2,7 +2,7 @@
 import type { HTMLAttributes } from "astro/types";
 import CheckIcon from "@kkhys/ui/icons/check.svg";
 
-interface Props extends HTMLAttributes<"input"> {}
+type Props = HTMLAttributes<"input">;
 
 const { type, checked, ...rest } = Astro.props;
 ---

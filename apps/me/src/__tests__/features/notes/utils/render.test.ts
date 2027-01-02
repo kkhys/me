@@ -15,7 +15,10 @@ const rendered = (frontmatter: Record<string, unknown>): Rendered => ({
   remarkPluginFrontmatter: frontmatter,
 });
 
-const note = mockNotes[0]!;
+const [note] = mockNotes;
+if (note === undefined) {
+  throw new Error("the fixture has no notes");
+}
 
 describe("renderNote", () => {
   beforeEach(() => {

@@ -48,7 +48,9 @@ const {
 
 const path = sourcePath(src);
 const placeholder =
-  path === undefined ? (await getImage({ src, width: 20 })).src : await blurDataUri(path);
+  path === undefined
+    ? await getImage({ src, width: 20 }).then((resized) => resized.src)
+    : await blurDataUri(path);
 
 const style = [
   `--bg-image: url(${placeholder})`,

@@ -20,11 +20,14 @@ export const CONTENT_TYPES: Record<LgtmFormat, string> = {
 
 const QUALITY = 90;
 
-// Cache the font file across many LgtmImage calls in a single build. The
+// Cache the font file across many renderLgtmImage calls in a single build. The
 // promise is awaited per call but the underlying readFile happens once.
 const fontPromise = readFile("./src/assets/BBHBartle-Regular.ttf");
 
-const buildTextOverlay = async (imageWidth: number, imageHeight: number) => {
+const buildTextOverlay = async (
+  imageWidth: number,
+  imageHeight: number,
+): Promise<Buffer<ArrayBuffer>> => {
   const BBHBartleRegular = await fontPromise;
 
   const textColor = "#FEFEFE";
@@ -122,7 +125,7 @@ const generateAnimatedWebp = async (baseImage: Buffer, width: number): Promise<B
   // Process frames sequentially to keep peak memory bounded — parallel sharp
   // pipelines on a long clip can balloon memory usage.
   const frames: Buffer[] = [];
-  for (let page = 0; page < pageCount; page++) {
+  for (let page = 0; page < pageCount; page += 1) {
     const pageBytes = strip.data.subarray(page * bytesPerPage, (page + 1) * bytesPerPage);
     const frame = await sharp(pageBytes, {
       raw: { width: pageWidth, height: pageHeight, channels },
@@ -141,7 +144,10 @@ const generateAnimatedWebp = async (baseImage: Buffer, width: number): Promise<B
 export const sourcePathForEntry = (entry: CollectionEntry<"lgtm">): string =>
   join(resolveLgtmBasePath(process.env.USE_FIXTURE_DATA === "true"), entry.id, entry.data.image);
 
-export const LgtmImage = async (entry: CollectionEntry<"lgtm">, width = 400): Promise<Buffer> => {
+export const renderLgtmImage = async (
+  entry: CollectionEntry<"lgtm">,
+  width = 400,
+): Promise<Buffer> => {
   const baseImage = await readFile(sourcePathForEntry(entry));
 
   return entry.data.animated

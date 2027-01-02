@@ -1,13 +1,17 @@
 import type fetchSiteMetadata from "fetch-site-metadata";
 import type { Metadata } from "fetch-site-metadata";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import type { Mock } from "vite-plus/test";
 import { createMetadataFetcher } from "../link-metadata";
 
 vi.mock("fetch-site-metadata", () => ({
   default: vi.fn<typeof fetchSiteMetadata>(),
 }));
 
-const fetched = async () => (await import("fetch-site-metadata")).default;
+const fetched = async (): Promise<typeof fetchSiteMetadata> => {
+  const { default: scrape } = await import("fetch-site-metadata");
+  return scrape;
+};
 
 const SITE: Metadata = {
   title: "Example",
@@ -23,7 +27,7 @@ const VIDEO_ID = "YeohjAYgyQ4";
 const HQ_THUMBNAIL = `https://i.ytimg.com/vi/${VIDEO_ID}/hqdefault.jpg`;
 const MAXRES_THUMBNAIL = `https://i.ytimg.com/vi/${VIDEO_ID}/maxresdefault.jpg`;
 
-const documentWith = (meta: string) =>
+const documentWith = (meta: string): string =>
   `<!doctype html><html><head><title></title></head><body><script>var a=1;</script>${meta}</body></html>`;
 
 type ResponseOptions = ConstructorParameters<typeof Response>[1];
@@ -41,14 +45,18 @@ const SHARED_HEADERS = {
 const isImageRequest = (options: RequestInit | undefined): boolean =>
   new Headers(options?.headers).get("accept") === "image/*";
 
-const stubNetwork = (html: string = documentWith(""), init: ResponseOptions = {}) => {
-  const spy = vi.fn<(input: string | URL | Request, options?: RequestInit) => Promise<Response>>(
-    (_input, options) =>
-      Promise.resolve(
-        isImageRequest(options)
-          ? new Response(JPEG_BYTES)
-          : new Response(html, { headers: PAGE_HEADERS, ...init }),
-      ),
+type FetchCall = (input: string | URL | Request, options?: RequestInit) => Promise<Response>;
+
+const stubNetwork = (
+  html: string = documentWith(""),
+  init: ResponseOptions = {},
+): Mock<FetchCall> => {
+  const spy = vi.fn<FetchCall>((_input, options) =>
+    Promise.resolve(
+      isImageRequest(options)
+        ? new Response(JPEG_BYTES)
+        : new Response(html, { headers: PAGE_HEADERS, ...init }),
+    ),
   );
   vi.stubGlobal("fetch", spy);
   return spy;
@@ -69,7 +77,7 @@ interface YoutubeStub {
   hq?: boolean;
 }
 
-const thumbnail = (exists: boolean) =>
+const thumbnail = (exists: boolean): Promise<Response> =>
   Promise.resolve(exists ? new Response(JPEG_BYTES) : new Response(null, { status: 404 }));
 
 const urlOf = (input: string | URL | Request): string =>
@@ -82,11 +90,11 @@ const stubYoutube = ({
   payload = OEMBED,
   maxres = true,
   hq = true,
-}: YoutubeStub = {}) => {
+}: YoutubeStub = {}): Mock<(input: string | URL | Request) => Promise<Response>> => {
   const spy = vi.fn<(input: string | URL | Request) => Promise<Response>>((input) => {
     const url = urlOf(input);
     if (url.startsWith("https://www.youtube.com/oembed")) {
-      return Promise.resolve(new Response(JSON.stringify(payload), { status }));
+      return Promise.resolve(Response.json(payload, { status }));
     }
     if (url === MAXRES_THUMBNAIL) {
       return thumbnail(maxres);
@@ -233,7 +241,7 @@ describe("createMetadataFetcher", () => {
     });
   });
 
-  describe("youTube", () => {
+  describe("videos on YouTube", () => {
     it("reads a video from oEmbed instead of the watch page", async () => {
       const fetchSpy = stubYoutube();
       const getMetadata = createMetadataFetcher({ enabled: true });
@@ -293,6 +301,18 @@ describe("createMetadataFetcher", () => {
       const getMetadata = createMetadataFetcher({ enabled: true });
 
       await expect(getMetadata(url)).resolves.toStrictEqual(SITE);
+      expect(fetchSpy).not.toHaveBeenCalledWith(
+        expect.stringContaining("youtube.com/oembed"),
+        expect.anything(),
+      );
+    });
+
+    it("hands a string that is no URL to the scraper", async () => {
+      const fetchSpy = stubYoutube();
+      vi.mocked(await fetched()).mockResolvedValue(SITE);
+      const getMetadata = createMetadataFetcher({ enabled: true });
+
+      await expect(getMetadata("not a url")).resolves.toStrictEqual(SITE);
       expect(fetchSpy).not.toHaveBeenCalledWith(
         expect.stringContaining("youtube.com/oembed"),
         expect.anything(),

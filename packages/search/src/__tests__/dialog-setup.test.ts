@@ -1,19 +1,36 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { setupSearchDialog } from "../dialog-setup";
+import type { SearchDialogApi } from "../dialog-setup";
 import { stubbed } from "./stubbed";
 
 // The tests run without a DOM, so the shell is wired to the few members it
 // touches while it sets up, opens and closes.
 class FakeElement extends EventTarget {
-  textContent = "";
-  value = "";
-  hidden = false;
-  focus() {}
-  select() {}
-  replaceChildren() {}
+  public textContent = "";
+  public value = "";
+  public hidden = false;
+  public focus = vi.fn<() => void>();
+  public select = vi.fn<() => void>();
+  public replaceChildren = vi.fn<() => void>();
 }
 
-const createDialog = () => {
+type FakeDialog = FakeElement & {
+  id: string;
+  open: boolean;
+  querySelector: () => FakeElement;
+  showModal: () => void;
+  close: () => void;
+};
+
+type KeyPress = Event & {
+  key: string;
+  metaKey: boolean;
+  ctrlKey: boolean;
+  altKey: boolean;
+  shiftKey: boolean;
+};
+
+const createDialog = (): FakeDialog => {
   const dialog = Object.assign(new FakeElement(), {
     id: "search-dialog",
     open: false,
@@ -28,7 +45,7 @@ const createDialog = () => {
   return dialog;
 };
 
-const press = (init: { key: string; metaKey?: boolean }) => {
+const press = (init: { key: string; metaKey?: boolean }): KeyPress => {
   const event = Object.assign(new Event("keydown", { cancelable: true }), {
     metaKey: false,
     ctrlKey: false,
@@ -40,7 +57,7 @@ const press = (init: { key: string; metaKey?: boolean }) => {
   return event;
 };
 
-const setup = (onShortcutOpen?: () => void) => {
+const setup = (onShortcutOpen?: () => void): { dialog: FakeDialog; api: SearchDialogApi } => {
   const dialog = createDialog();
   const api = setupSearchDialog(stubbed(dialog, HTMLDialogElement), {
     bundlePath: "/pagefind/",

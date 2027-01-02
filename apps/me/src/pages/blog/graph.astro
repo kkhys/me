@@ -65,7 +65,7 @@ const description = "これまでに書いた記事と、記事どうしのつ�
   // The map is one image that links to the blog. Once it has loaded it is
   // inlined, in a shadow root so its styles stay its own; then every post on it
   // is a link, and the pointer on one shows its card and the posts it touches.
-  const numberOf = (event: Event) =>
+  const numberOf = (event: Event): string | undefined =>
     event
       .composedPath()
       .find(
@@ -73,7 +73,7 @@ const description = "これまでに書いた記事と、記事どうしのつ�
           target instanceof SVGElement && target.dataset.n !== undefined,
       )?.dataset.n;
 
-  const inline = async (map: HTMLElement, image: HTMLImageElement) => {
+  const inline = async (map: HTMLElement, image: HTMLImageElement): Promise<void> => {
     const response = await fetch(image.src);
     if (!response.ok) {
       return;
@@ -97,7 +97,7 @@ const description = "これまでに書いた記事と、記事どうしのつ�
     map.replaceChildren(frame, card);
 
     const size = svg.viewBox.baseVal.width;
-    const light = (number: string | undefined) => {
+    const light = (number: string | undefined): void => {
       const stone = svg.querySelector<SVGAElement>(`a[data-n="${number}"]`);
       const touched = new Set([number]);
       for (const line of svg.querySelectorAll<SVGElement>(".web")) {
@@ -116,33 +116,34 @@ const description = "これまでに書いた記事と、記事どうしのつ�
         return;
       }
 
-      const at = /translate\(([\d.]+) ([\d.]+)\)/u.exec(stone.getAttribute("transform") ?? "");
+      const at = /translate\((?<x>[\d.]+) (?<y>[\d.]+)\)/u.exec(
+        stone.getAttribute("transform") ?? "",
+      );
       card.href = stone.getAttribute("href") ?? "";
       title.textContent = stone.dataset.title ?? "";
       date.textContent = stone.dataset.date ?? "";
-      card.style.setProperty("--x", `${(Number(at?.[1]) / size) * 100}%`);
-      card.style.setProperty("--y", `${(Number(at?.[2]) / size) * 100}%`);
-      card.classList.toggle("is-left", Number(at?.[1]) > size / 2);
-      card.classList.toggle("is-low", Number(at?.[2]) > size / 2);
+      card.style.setProperty("--x", `${(Number(at?.groups?.x) / size) * 100}%`);
+      card.style.setProperty("--y", `${(Number(at?.groups?.y) / size) * 100}%`);
+      card.classList.toggle("is-left", Number(at?.groups?.x) > size / 2);
+      card.classList.toggle("is-low", Number(at?.groups?.y) > size / 2);
     };
 
-    // A touch pins a post, since it cannot hover; a mouse only previews. The
-    // pointer crosses a gap on its way from a post to its card, so leaving
+    // A touch pins a post, since it cannot hover; a mouse only previews. A
+    // fragment that names a post starts the map on it.
+    let pinned = svg.querySelector<SVGElement>(`a[href$="/${CSS.escape(location.hash.slice(1))}"]`)
+      ?.dataset.n;
+    // The pointer crosses a gap on its way from a post to its card, so leaving
     // waits a moment.
-    let pinned: string | undefined;
-    let leaving: number | undefined;
-    const show = (number: string | undefined) => {
-      window.clearTimeout(leaving);
+    let leaving: ReturnType<typeof setTimeout> | undefined;
+    const show = (number: string | undefined): void => {
+      globalThis.clearTimeout(leaving);
       if (number === undefined) {
-        leaving = window.setTimeout(() => light(pinned), 180);
+        leaving = globalThis.setTimeout(() => light(pinned), 180);
       } else {
         light(number);
       }
     };
 
-    // A fragment that names a post starts the map on it.
-    pinned = svg.querySelector<SVGElement>(`a[href$="/${CSS.escape(location.hash.slice(1))}"]`)
-      ?.dataset.n;
     light(pinned);
 
     // A touch must not preview: the card would slide under the finger and take
@@ -156,7 +157,7 @@ const description = "これまでに書いた記事と、記事どうしのつ�
         show(numberOf(event));
       }
     });
-    card.addEventListener("pointerover", () => window.clearTimeout(leaving));
+    card.addEventListener("pointerover", () => globalThis.clearTimeout(leaving));
     map.addEventListener("pointerleave", () => show(undefined));
     svg.addEventListener("click", (event) => {
       if (!touching) {
@@ -166,7 +167,7 @@ const description = "これまでに書いた記事と、記事どうしのつ�
       event.preventDefault();
       const number = numberOf(event);
       pinned = number === pinned ? undefined : number;
-      window.clearTimeout(leaving);
+      globalThis.clearTimeout(leaving);
       light(pinned);
     });
     document.addEventListener("click", (event) => {
@@ -183,7 +184,9 @@ const description = "これまでに書いた記事と、記事どうしのつ�
   const image = map?.querySelector("img");
 
   if (map && image) {
-    const start = () => void inline(map, image).catch(() => {});
+    const start = (): void => {
+      void inline(map, image).catch(() => undefined);
+    };
     if (image.complete) {
       start();
     } else {

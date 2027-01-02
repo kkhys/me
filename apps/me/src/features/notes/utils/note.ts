@@ -9,6 +9,11 @@ export interface NoteWithComments {
   comments: NoteWithComments[];
 }
 
+interface MainNoteWithComments {
+  main: Note;
+  comments: NoteWithComments[];
+}
+
 const sortByDate = (notes: Note[], order: "desc" | "asc" = "desc"): Note[] =>
   [...notes].toSorted((a, b) => {
     const dateA = new Date(a.data.createdAt).getTime();
@@ -16,7 +21,7 @@ const sortByDate = (notes: Note[], order: "desc" | "asc" = "desc"): Note[] =>
     return order === "desc" ? dateB - dateA : dateA - dateB;
   });
 
-export const getPublishedNotes = async () => {
+export const getPublishedNotes = async (): Promise<Note[]> => {
   const notes = await getCollection("notes");
   const isDev = NODE_ENV === "development";
 
@@ -27,7 +32,7 @@ export const getPublishedNotes = async () => {
   return sortByDate(filtered, "desc");
 };
 
-export const getMainNotes = async () => {
+export const getMainNotes = async (): Promise<Note[]> => {
   const notes = await getPublishedNotes();
   return notes.filter(({ data }) => data.comment === undefined);
 };
@@ -61,19 +66,25 @@ const buildNestedComments = (
   }));
 };
 
-const attachComments = (mainNotes: Note[], commentMap: Map<string, Note[]>) =>
+const attachComments = (
+  mainNotes: Note[],
+  commentMap: Map<string, Note[]>,
+): MainNoteWithComments[] =>
   mainNotes.map((mainNote) => ({
     main: mainNote,
     comments: buildNestedComments(mainNote.data.id, commentMap),
   }));
 
-export const getCommentsByNoteId = async (noteId: string) => {
+export const getCommentsByNoteId = async (noteId: string): Promise<NoteWithComments[]> => {
   const allNotes = await getPublishedNotes();
   const commentMap = buildCommentMap(allNotes);
   return buildNestedComments(noteId, commentMap);
 };
 
-export const getNotesWithCommentsAndPinned = async () => {
+export const getNotesWithCommentsAndPinned = async (): Promise<{
+  pinned: MainNoteWithComments[];
+  notes: MainNoteWithComments[];
+}> => {
   const allNotes = await getPublishedNotes();
   const mainNotes = allNotes.filter(({ data }) => data.comment === undefined);
   const commentMap = buildCommentMap(allNotes);
@@ -87,7 +98,7 @@ export const getNotesWithCommentsAndPinned = async () => {
   };
 };
 
-export const getNotesByTag = async (tag: string) => {
+export const getNotesByTag = async (tag: string): Promise<MainNoteWithComments[]> => {
   const allNotes = await getPublishedNotes();
   const mainNotes = allNotes.filter(({ data }) => data.comment === undefined);
   const taggedMainNotes = mainNotes.filter(({ data }) => data.tag === tag);
@@ -95,7 +106,7 @@ export const getNotesByTag = async (tag: string) => {
   return attachComments(taggedMainNotes, commentMap);
 };
 
-export const getAllTags = async () => {
+export const getAllTags = async (): Promise<string[]> => {
   const mainNotes = await getMainNotes();
   const tags = mainNotes.map(({ data }) => data.tag).filter((tag) => tag !== undefined);
   return [...new Set(tags)].toSorted();

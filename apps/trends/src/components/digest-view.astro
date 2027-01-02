@@ -31,13 +31,15 @@ const { entry, prev, next, firstDate, indexable } = Astro.props;
 const { date, digest, generated_at, updates } = entry.data;
 const markets = sortMarketsGlobalFirst(entry.data.markets);
 const itemTotal =
-  updates.reduce((n, product) => n + product.items.length, 0) +
+  updates.reduce((count, product) => count + product.items.length, 0) +
   markets.reduce(
-    (total, market) => total + market.services.reduce((n, s) => n + s.items.length, 0),
+    (total, market) =>
+      total + market.services.reduce((count, service) => count + service.items.length, 0),
     0,
   );
 const seenTotal = markets.reduce(
-  (total, market) => total + market.services.reduce((n, s) => n + countSeen(s.items), 0),
+  (total, market) =>
+    total + market.services.reduce((count, service) => count + countSeen(service.items), 0),
   0,
 );
 /* The updates group resolves like a market, so a highlight can jump to a

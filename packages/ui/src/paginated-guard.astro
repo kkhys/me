@@ -10,7 +10,7 @@ const { basePath = "/" } = Astro.props;
 ---
 
 <script is:inline define:vars={{ basePath }}>
-  if (!document.referrer || !document.referrer.startsWith(window.location.origin)) {
-    window.location.replace(basePath);
+  if (!document.referrer || !document.referrer.startsWith(location.origin)) {
+    location.replace(basePath);
   }
 </script>

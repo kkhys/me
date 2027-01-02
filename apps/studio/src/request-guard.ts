@@ -19,12 +19,6 @@ export const isAllowedRequest = (req: Request, allowedHosts: ReadonlySet<string>
     return true;
   }
 
-  let originHost: string;
-  try {
-    originHost = new URL(origin).host;
-  } catch {
-    return false;
-  }
-
-  return allowedHosts.has(originHost);
+  const originHost = URL.parse(origin)?.host;
+  return originHost !== undefined && allowedHosts.has(originHost);
 };

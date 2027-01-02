@@ -2,7 +2,7 @@ import { describe, expect, it } from "vite-plus/test";
 import { ContentMismatchError } from "#/features/art/utils/caption";
 import { buildWorks, tallestAspectRatio } from "#/features/art/utils/works";
 
-const modules = (paths: string[]) =>
+const modules = (paths: string[]): Record<string, { default: string }> =>
   Object.fromEntries(paths.map((path) => [path, { default: path }]));
 
 const captions = [

@@ -2,6 +2,8 @@ import react from "@astrojs/react";
 import sitemap from "@astrojs/sitemap";
 import { defineConfig } from "astro/config";
 
+const { default: compress } = await import("@playform/compress");
+
 export default defineConfig({
   site: "https://lgtm.kkhys.me",
   build: {
@@ -14,7 +16,7 @@ export default defineConfig({
       // advertising them in the sitemap sends crawlers a mixed signal.
       filter: (page) => !/^\/\d+$/u.test(new URL(page).pathname),
     }),
-    (await import("@playform/compress")).default({
+    compress({
       Image: false,
       SVG: false,
     }),

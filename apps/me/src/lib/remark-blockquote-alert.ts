@@ -1,7 +1,7 @@
 import type { Paragraph, PhrasingContent, Root } from "mdast";
 import { visit } from "unist-util-visit";
 
-const alertRegex = /^\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]/iu;
+const alertRegex = /^\[!(?<type>NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]/iu;
 
 const processAlertParagraph = (item: Paragraph, text: string): PhrasingContent[] => {
   if (text.includes("\n")) {
@@ -15,40 +15,42 @@ const processAlertParagraph = (item: Paragraph, text: string): PhrasingContent[]
   return item.children.slice(1).filter((child, idx) => !(idx === 0 && child.type === "break"));
 };
 
-export const remarkBlockQuoteAlert = () => (tree: Root) => {
-  visit(tree, "blockquote", (node) => {
-    let alertType = "";
-    let processed = false;
+export const remarkBlockQuoteAlert =
+  () =>
+  (tree: Root): void => {
+    visit(tree, "blockquote", (node) => {
+      let alertType = "";
+      let processed = false;
 
-    node.children = node.children.map((item) => {
-      if (processed || item.type !== "paragraph") {
+      node.children = node.children.map((item) => {
+        if (processed || item.type !== "paragraph") {
+          return item;
+        }
+
+        const [firstNode] = item.children;
+        if (firstNode?.type !== "text") {
+          return item;
+        }
+
+        const type = alertRegex.exec(firstNode.value)?.groups?.type;
+        if (type === undefined) {
+          return item;
+        }
+
+        processed = true;
+        alertType = type.toLowerCase();
+        item.children = processAlertParagraph(item, firstNode.value);
+
         return item;
+      });
+
+      if (alertType) {
+        node.data = {
+          hName: "div",
+          hProperties: {
+            dataAlertType: alertType,
+          },
+        };
       }
-
-      const [firstNode] = item.children;
-      if (firstNode?.type !== "text") {
-        return item;
-      }
-
-      const match = alertRegex.exec(firstNode.value);
-      if (match?.[1] === undefined) {
-        return item;
-      }
-
-      processed = true;
-      alertType = match[1].toLowerCase();
-      item.children = processAlertParagraph(item, firstNode.value);
-
-      return item;
     });
-
-    if (alertType) {
-      node.data = {
-        hName: "div",
-        hProperties: {
-          dataAlertType: alertType,
-        },
-      };
-    }
-  });
-};
+  };

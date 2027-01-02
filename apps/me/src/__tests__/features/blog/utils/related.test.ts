@@ -46,14 +46,19 @@ const candidates: MockEntry[] = [
 ];
 
 /** Ids related to a post called "current", in display order. */
-const relatedTo = async (current: Omit<EntryInput, "id">, others: MockEntry[] = candidates) => {
+const relatedTo = async (
+  current: Omit<EntryInput, "id">,
+  others: MockEntry[] = candidates,
+): Promise<string[]> => {
   const collection = [createEntry({ id: "current", ...current }), ...others];
   vi.doMock("astro:content", () => ({
     getCollection: vi.fn<() => Promise<MockEntry[]>>(() => Promise.resolve(collection)),
   }));
   const { getRelatedPosts } = await import("#/features/blog/utils/related");
 
-  return (await getRelatedPosts("current")).map(({ id }) => id);
+  const related = await getRelatedPosts("current");
+
+  return related.map(({ id }) => id);
 };
 
 describe("getRelatedPosts", () => {

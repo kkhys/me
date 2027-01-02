@@ -40,7 +40,7 @@ describe("sortByOrder", () => {
   });
 });
 
-const pair = (caption: { slug: string }, image: string) => `${caption.slug}=${image}`;
+const pair = (caption: { slug: string }, image: string): string => `${caption.slug}=${image}`;
 
 describe("pairCaptionsWithImages", () => {
   const captions = [
@@ -93,7 +93,7 @@ describe("pairCaptionsWithImages", () => {
   });
 });
 
-describe("contentMismatchError", () => {
+describe("error of a content mismatch (ContentMismatchError)", () => {
   it("names both the captions without images and the images without captions", () => {
     const error = new ContentMismatchError({
       kind: "works",

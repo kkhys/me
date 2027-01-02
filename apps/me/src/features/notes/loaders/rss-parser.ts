@@ -9,7 +9,7 @@ export interface RssItem {
 
 export const parseRssItems = (xml: string): RssItem[] => {
   const items: RssItem[] = [];
-  const itemBlocks = xml.match(/<item>([\s\S]*?)<\/item>/gu);
+  const itemBlocks = xml.match(/<item>[\s\S]*?<\/item>/gu);
 
   if (!itemBlocks) {
     return items;

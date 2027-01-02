@@ -1,10 +1,11 @@
+import type { APIContext } from "astro";
 import { createContext } from "astro/middleware";
 import { describe, expect, it } from "vite-plus/test";
 import { createFaviconRoutes, createOgResponse } from "./handlers";
 
 const GRADIENT = "linear-gradient(to bottom, #000000 0%, #ffffff 100%)";
 
-const contextFor = (params: Record<string, string> = {}) =>
+const contextFor = (params: Record<string, string> = {}): APIContext =>
   createContext({ request: new Request("https://example.com/"), params, defaultLocale: "ja" });
 
 describe("createFaviconRoutes", () => {

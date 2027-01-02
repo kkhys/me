@@ -9,23 +9,25 @@ interface VFile {
   };
 }
 
-export const remarkExtractLink = () => (tree: Root, file: VFile) => {
-  let firstExternalLink: string | null = null;
+export const remarkExtractLink =
+  () =>
+  (tree: Root, file: VFile): void => {
+    let firstExternalLink: string | null = null;
 
-  visit(tree, "link", (node) => {
-    if (firstExternalLink !== null) {
-      return;
-    }
+    visit(tree, "link", (node) => {
+      if (firstExternalLink !== null) {
+        return;
+      }
 
-    const { url } = node;
+      const { url } = node;
 
-    if (/^https?:\/\//iu.test(url)) {
-      firstExternalLink = url;
-    }
-  });
+      if (/^https?:\/\//iu.test(url)) {
+        firstExternalLink = url;
+      }
+    });
 
-  file.data.astro ??= {};
-  file.data.astro.frontmatter ??= {};
+    file.data.astro ??= {};
+    file.data.astro.frontmatter ??= {};
 
-  file.data.astro.frontmatter.firstExternalLink = firstExternalLink;
-};
+    file.data.astro.frontmatter.firstExternalLink = firstExternalLink;
+  };

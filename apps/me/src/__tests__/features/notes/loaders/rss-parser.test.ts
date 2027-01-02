@@ -84,6 +84,8 @@ describe("parseRssItems", () => {
   });
 
   it("should not include category in parsed items", () => {
+    expect.hasAssertions();
+
     const items = parseRssItems(validRss);
 
     for (const item of items) {

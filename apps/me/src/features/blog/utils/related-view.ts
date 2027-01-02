@@ -1,7 +1,5 @@
 declare global {
-  interface Window {
-    umami?: { track: (event: string, data?: Record<string, string | number>) => void };
-  }
+  var umami: { track: (event: string, data?: Record<string, string | number>) => void } | undefined;
 }
 
 /**
@@ -21,7 +19,7 @@ export const trackRelatedView = (
       return;
     }
     observer.unobserve(target);
-    window.umami?.track("related-view");
+    globalThis.umami?.track("related-view");
   });
 
   observer.observe(target);

@@ -6,7 +6,7 @@ LGTM image generator (lgtm.kkhys.me), the `@kkhys/lgtm` app of the kkhys monorep
 
 ```
 src/
-  components/lgtm-image.tsx       # Core image pipeline (Satori + Sharp). Exports formatForEntry + sourcePathForEntry + LgtmImage
+  components/lgtm-image.tsx       # Core image pipeline (Satori + Sharp). Exports formatForEntry + sourcePathForEntry + renderLgtmImage
   content.config.ts               # Collections: lgtm, privacy, copyright. lgtm schema = { image, animated, description }
   content/{privacy,copyright}/    # Legal pages as markdown, {en,ja}.md each (title, description, lang, lastUpdated)
   loaders/lgtm-dir-loader.ts      # Custom loader: one entry per ULID dir, image = first media file + description.txt. Probes animation via sharp
@@ -53,7 +53,7 @@ Consumed as source (no build step); this app supplies its own config via thin wr
 - All images are pre-rendered at build time. Infinite scroll fetches pre-built static HTML pages
 - Text is rendered at 2x via Satori, then downscaled with lanczos3 for anti-aliasing
 - Output format is fixed per entry: still → AVIF, animated → animated WebP. One format URL per ID
-- `/{id}.{format}` serves 800px images (the `LgtmImage` default of 400 is overridden by the endpoint)
+- `/{id}.{format}` serves 800px images (the `renderLgtmImage` default of 400 is overridden by the endpoint)
 - The animated flag is computed once by the loader (`sharp.metadata().pages > 1`) and persisted; rely on `entry.data.animated`, not a re-probe
 - Every entry dir must hold a one-line `description.txt` saying what the source picture shows; the loader fails the build without it. Pages render the alt through `utils/alt.ts` (`LGTM over <description>`), so the file holds only the description
 

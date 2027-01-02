@@ -50,7 +50,18 @@ const coverModules = import.meta.glob<{ default: ImageMetadata }>(
   "../../me-content/blog/*/*.{jpg,jpeg,png,webp}",
 );
 
-const toPost = async ({ id, data, filePath, body }: CollectionEntry<"blog">, image?: string) => {
+interface HomePost {
+  id: string;
+  title: string;
+  emoji: string;
+  publishedAt: Date;
+  cover: ImageMetadata | undefined;
+}
+
+const toPost = async (
+  { id, data, filePath, body }: CollectionEntry<"blog">,
+  image?: string,
+): Promise<HomePost> => {
   const loadCover = findByPath(coverModules, coverPath(filePath, body, image));
   if (image && !loadCover) {
     throw new Error(
@@ -58,12 +69,14 @@ const toPost = async ({ id, data, filePath, body }: CollectionEntry<"blog">, ima
     );
   }
 
+  const coverModule = loadCover ? await loadCover() : undefined;
+
   return {
     id,
     title: data.title,
     emoji: data.emoji,
     publishedAt: data.publishedAt,
-    cover: loadCover ? (await loadCover()).default : undefined,
+    cover: coverModule?.default,
   };
 };
 

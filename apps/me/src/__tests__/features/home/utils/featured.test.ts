@@ -2,7 +2,7 @@ import { describe, expect, it } from "vite-plus/test";
 import { pick } from "#/features/home/utils/featured";
 
 const works = [{ slug: "a" }, { slug: "b" }];
-const slugOf = ({ slug }: { slug: string }) => slug;
+const slugOf = ({ slug }: { slug: string }): string => slug;
 
 describe("pick", () => {
   it("returns the named item", () => {

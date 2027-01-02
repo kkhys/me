@@ -2,7 +2,8 @@ import { PassThrough } from "node:stream";
 import { assert, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { getOnNewConnection } from "#/lib/api/fresh-connection";
 
-type Listener = (response: PassThrough & { statusCode: number | undefined }) => void;
+type StandInResponse = PassThrough & { statusCode: number | undefined };
+type Listener = (response: StandInResponse) => void;
 
 const get = vi.hoisted(() =>
   vi.fn<(url: string, options: unknown, callback: Listener) => PassThrough>(),
@@ -10,7 +11,12 @@ const get = vi.hoisted(() =>
 
 vi.mock("node:https", () => ({ get }));
 
-const stubGet = () => {
+interface GetStub {
+  requestStandIn: PassThrough;
+  answer: (statusCode: number | undefined) => StandInResponse;
+}
+
+const stubGet = (): GetStub => {
   const requestStandIn = new PassThrough();
   let listener: Listener | undefined;
   get.mockImplementation((_url, _options, callback) => {
@@ -18,7 +24,7 @@ const stubGet = () => {
     return requestStandIn;
   });
 
-  const answer = (statusCode: number | undefined) => {
+  const answer = (statusCode: number | undefined): StandInResponse => {
     const response = Object.assign(new PassThrough(), { statusCode });
     listener?.(response);
     return response;

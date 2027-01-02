@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import type { AskDay } from "#/features/ask/types";
+import type { AskDay, AskDayHighlight } from "#/features/ask/types";
 import {
   categoryCounts,
   formatCategoryTable,
@@ -18,11 +18,11 @@ const day = (
   headline: "",
   lead: "",
   highlights,
-  total: Object.values(categories).reduce((n, count) => n + count, 0),
+  total: Object.values(categories).reduce((total, count) => total + count, 0),
   categories,
 });
 
-const highlight = (title: string, score: number, anchor = "") => ({
+const highlight = (title: string, score: number, anchor = ""): AskDayHighlight => ({
   title,
   source: "HN",
   anchor,
@@ -36,7 +36,7 @@ describe("topHighlights", () => {
       day("2026-10-19", {}, [highlight("C", 90), highlight("D", 0)]),
     ];
 
-    expect(topHighlights(days, 5).map((h) => `${h.date} ${h.title}`)).toStrictEqual([
+    expect(topHighlights(days, 5).map((top) => `${top.date} ${top.title}`)).toStrictEqual([
       "2026-10-19 C",
       "2026-10-18 A",
       "2026-10-18 B",

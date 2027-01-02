@@ -57,7 +57,7 @@ const RETRY_DELAY_MS = 1000;
  * whose body is no feed is one more answer of a failing server.
  */
 const fetchFeed = async (channelId: string): Promise<string> => {
-  for (let attempt = 1; ; attempt++) {
+  for (let attempt = 1; ; attempt += 1) {
     try {
       const { status, body } = await getOnNewConnection(
         `https://www.youtube.com/feeds/videos.xml?channel_id=${channelId}`,

@@ -2,7 +2,7 @@ import { createSiteOgImage } from "@kkhys/og/og";
 import { uchuHex } from "@kkhys/styles/colors";
 import { loadFont } from "#/utils/font-loader";
 
-export const siteOpengraphImage = async () => {
+export const siteOpengraphImage = async (): Promise<Buffer> => {
   const interSemiBold = await loadFont("./src/assets/Inter_28pt-SemiBold.ttf");
 
   return createSiteOgImage({

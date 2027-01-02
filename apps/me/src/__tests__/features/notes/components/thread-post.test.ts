@@ -1,9 +1,9 @@
 import { readFileSync } from "node:fs";
-import path from "node:path";
+import { resolve } from "node:path";
 import { describe, expect, it } from "vite-plus/test";
 
 const threadPost = readFileSync(
-  path.resolve(__dirname, "../../../../features/notes/components/thread-post.astro"),
+  resolve(import.meta.dirname, "../../../../features/notes/components/thread-post.astro"),
   "utf8",
 );
 

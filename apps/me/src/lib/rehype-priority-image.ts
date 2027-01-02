@@ -18,20 +18,22 @@ export const PRIORITY_TEXT_LIMIT = 400;
  * would be downloaded by every reader, including those who never scroll to it.
  * An image that already sets `loading` is left alone.
  */
-export const rehypePriorityImage = () => (tree: Root) => {
-  let textLength = 0;
-  visit(tree, (node) => {
-    if (node.type === "text") {
-      textLength += node.value.replaceAll(/\s/gu, "").length;
-      return undefined;
-    }
-    if (node.type !== "element" || node.tagName !== "img") {
-      return undefined;
-    }
-    if (textLength <= PRIORITY_TEXT_LIMIT && node.properties.loading === undefined) {
-      node.properties.loading = "eager";
-      node.properties.fetchpriority = "high";
-    }
-    return EXIT;
-  });
-};
+export const rehypePriorityImage =
+  () =>
+  (tree: Root): void => {
+    let textLength = 0;
+    visit(tree, (node) => {
+      if (node.type === "text") {
+        textLength += node.value.replaceAll(/\s/gu, "").length;
+        return undefined;
+      }
+      if (node.type !== "element" || node.tagName !== "img") {
+        return undefined;
+      }
+      if (textLength <= PRIORITY_TEXT_LIMIT && node.properties.loading === undefined) {
+        node.properties.loading = "eager";
+        node.properties.fetchpriority = "high";
+      }
+      return EXIT;
+    });
+  };

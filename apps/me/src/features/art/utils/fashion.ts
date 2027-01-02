@@ -11,7 +11,7 @@ export interface FashionSeries<TImage> extends Caption {
   images: FashionImage<TImage>[];
 }
 
-const SHEET_PATH_PATTERN = /\/fashion\/([^/]+)\/([^/]+)\.jpg$/u;
+const SHEET_PATH_PATTERN = /\/fashion\/(?<series>[^/]+)\/(?<sheet>[^/]+)\.jpg$/u;
 
 /**
  * Group `fashion/<slug>/<NN>.jpg` under the series caption, ordered by sheet
@@ -24,14 +24,15 @@ export const buildFashionSeries = <TImage>(
   const grouped = new Map<string, FashionImage<TImage>[]>();
   const strays: string[] = [];
   for (const [path, mod] of Object.entries(modules)) {
-    const match = SHEET_PATH_PATTERN.exec(path);
-    if (match?.[1] === undefined || match[2] === undefined) {
+    const groups = SHEET_PATH_PATTERN.exec(path)?.groups;
+    const slug = groups?.series;
+    const sheet = groups?.sheet;
+    if (slug === undefined || sheet === undefined) {
       continue;
     }
-    const [, slug] = match;
-    const number = parseSheetNumber(match[2]);
+    const number = parseSheetNumber(sheet);
     if (number === undefined) {
-      strays.push(`${slug}/${match[2]}.jpg`);
+      strays.push(`${slug}/${sheet}.jpg`);
       continue;
     }
     const images = grouped.get(slug) ?? [];

@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import type { Mock } from "vite-plus/test";
 import { setupSearchDialog } from "../dialog-setup";
 import { loadPagefind } from "../loader";
 import type {
@@ -11,25 +12,40 @@ import { stubbed } from "./stubbed";
 vi.mock("../loader", () => ({ loadPagefind: vi.fn<typeof loadPagefind>() }));
 
 class FakeElement extends EventTarget {
-  rows: FakeElement[] = [];
-  href: string;
-  hash: string;
-  click = vi.fn<() => void>();
-  constructor(url = "/") {
+  public rows: FakeElement[] = [];
+  public href: string;
+  public hash: string;
+  public click = vi.fn<() => void>();
+  public constructor(url = "/") {
     super();
     const { href, hash } = new URL(url, "https://example.com");
     this.href = href;
     this.hash = hash;
   }
-  closest() {
+  public closest(): this {
     return this;
   }
-  querySelector() {
+  public querySelector(): FakeElement | undefined {
     return this.rows[0];
   }
-  replaceChildren(...rows: FakeElement[]) {
+  public replaceChildren(...rows: FakeElement[]): void {
     this.rows = rows;
   }
+}
+
+type FakeDialog = FakeElement & {
+  id: string;
+  open: boolean;
+  querySelector: (selector: string) => FakeElement;
+  close: Mock<() => void>;
+};
+
+interface DialogHarness {
+  dialog: FakeDialog;
+  list: FakeElement;
+  type: (query: string) => void;
+  startComposing: () => boolean | undefined;
+  pressEnter: () => boolean | undefined;
 }
 
 const fragment = (url: string): PagefindSearchFragment => ({
@@ -51,8 +67,8 @@ const response = (results: PagefindSearchResult[]): PagefindIndexesSearchResults
   timings: { preload: 0, search: 0, total: 0 },
 });
 
-const respondWith = (urlByQuery: Record<string, Promise<string>>) => {
-  const debouncedSearch = async (query: string) => {
+const respondWith = (urlByQuery: Record<string, Promise<string>>): void => {
+  const debouncedSearch = async (query: string): Promise<PagefindIndexesSearchResults> => {
     const url = await urlByQuery[query];
     if (url === undefined) {
       throw new Error(`no response set for "${query}"`);
@@ -67,7 +83,7 @@ const respondWith = (urlByQuery: Record<string, Promise<string>>) => {
   });
 };
 
-const setup = () => {
+const setup = (): DialogHarness => {
   const list = new FakeElement();
   const parts: Record<string, FakeElement> = {
     ".search-input": new FakeElement(),
@@ -103,127 +119,135 @@ const setup = () => {
   };
 };
 
-const flush = () =>
+const flush = (): Promise<unknown> =>
   new Promise((resolve) => {
     setTimeout(resolve, 0);
   });
 
-const clickOn = (list: FakeElement, url: string, modifiers: { metaKey?: boolean } = {}) => {
+const clickOn = (list: FakeElement, url: string, modifiers: { metaKey?: boolean } = {}): void => {
   const event = Object.assign(new Event("click"), modifiers);
   Object.defineProperty(event, "target", { value: new FakeElement(url) });
   list.dispatchEvent(event);
 };
 
-beforeEach(() => {
-  for (const name of [
-    "Node",
-    "Element",
-    "HTMLElement",
-    "HTMLInputElement",
-    "HTMLFormElement",
-    "HTMLTemplateElement",
-    "HTMLButtonElement",
-    "HTMLDialogElement",
-  ]) {
-    vi.stubGlobal(name, FakeElement);
-  }
-  vi.stubGlobal("window", {});
-  vi.stubGlobal("document", Object.assign(new EventTarget(), { querySelectorAll: () => [] }));
-  vi.stubGlobal("location", new URL("https://example.com/components#links"));
-});
-
-afterEach(() => {
-  vi.unstubAllGlobals();
-});
-
-describe("enter in the field", () => {
-  it("follows the first result of the query as typed, not of the previous one", async () => {
-    const next = Promise.withResolvers<string>();
-    respondWith({ old: Promise.resolve("/old"), new: next.promise });
-    const { list, type, pressEnter } = setup();
-    type("old");
-    await vi.waitFor(() => {
-      expect(list.rows).toHaveLength(1);
-    });
-    const [stale] = list.rows;
-
-    type("new");
-    pressEnter();
-    next.resolve("/new");
-    await vi.waitFor(() => {
-      expect(list.rows[0]?.click).toHaveBeenCalledOnce();
-    });
-
-    expect(list.rows[0]?.href).toBe("https://example.com/new");
-    expect(stale?.click).not.toHaveBeenCalled();
+describe("the results of the search dialog", () => {
+  beforeEach(() => {
+    for (const name of [
+      "Node",
+      "Element",
+      "HTMLElement",
+      "HTMLInputElement",
+      "HTMLFormElement",
+      "HTMLTemplateElement",
+      "HTMLButtonElement",
+      "HTMLDialogElement",
+    ]) {
+      vi.stubGlobal(name, FakeElement);
+    }
+    vi.stubGlobal("window", {});
+    vi.stubGlobal("document", Object.assign(new EventTarget(), { querySelectorAll: () => [] }));
+    vi.stubGlobal("location", new URL("https://example.com/components#links"));
   });
 
-  it.each([
-    [
-      "the dialog closed",
-      ({ dialog }: ReturnType<typeof setup>) => {
-        dialog.close();
-      },
-    ],
-    [
-      "the dialog closed and opened again",
-      ({ dialog }: ReturnType<typeof setup>) => {
-        dialog.close();
-        dialog.open = true;
-      },
-    ],
-    [
-      "an IME started composing",
-      ({ startComposing }: ReturnType<typeof setup>) => {
-        startComposing();
-      },
-    ],
-  ])("follows nothing when %s before the results arrive", async (_, interrupt) => {
-    const next = Promise.withResolvers<string>();
-    respondWith({ q: next.promise });
-    const search = setup();
-    search.type("q");
-    search.pressEnter();
-    interrupt(search);
-    next.resolve("/a");
-    await vi.waitFor(() => {
-      expect(search.list.rows).toHaveLength(1);
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  describe("the Enter key in the field", () => {
+    it("follows the first result of the query as typed, not of the previous one", async () => {
+      expect.hasAssertions();
+
+      const next = Promise.withResolvers<string>();
+      respondWith({ old: Promise.resolve("/old"), new: next.promise });
+      const { list, type, pressEnter } = setup();
+      type("old");
+      await vi.waitFor(() => {
+        expect(list.rows).toHaveLength(1);
+      });
+      const [stale] = list.rows;
+
+      type("new");
+      pressEnter();
+      next.resolve("/new");
+      await vi.waitFor(() => {
+        expect(list.rows[0]?.click).toHaveBeenCalledOnce();
+      });
+
+      expect(list.rows[0]?.href).toBe("https://example.com/new");
+      expect(stale?.click).not.toHaveBeenCalled();
     });
-    await flush();
 
-    expect(search.list.rows[0]?.click).not.toHaveBeenCalled();
-  });
+    it.each([
+      [
+        "the dialog closed",
+        ({ dialog }: DialogHarness) => {
+          dialog.close();
+        },
+      ],
+      [
+        "the dialog closed and opened again",
+        ({ dialog }: DialogHarness) => {
+          dialog.close();
+          dialog.open = true;
+        },
+      ],
+      [
+        "an IME started composing",
+        ({ startComposing }: DialogHarness) => {
+          startComposing();
+        },
+      ],
+    ])("follows nothing when %s before the results arrive", async (_, interrupt) => {
+      expect.hasAssertions();
 
-  it("follows nothing once the query changed", async () => {
-    const old = Promise.withResolvers<string>();
-    respondWith({ old: old.promise, new: Promise.resolve("/new") });
-    const { list, type, pressEnter } = setup();
-    type("old");
-    pressEnter();
-    type("new");
-    await vi.waitFor(() => {
-      expect(list.rows).toHaveLength(1);
+      const next = Promise.withResolvers<string>();
+      respondWith({ q: next.promise });
+      const search = setup();
+      search.type("q");
+      search.pressEnter();
+      interrupt(search);
+      next.resolve("/a");
+      await vi.waitFor(() => {
+        expect(search.list.rows).toHaveLength(1);
+      });
+      await flush();
+
+      expect(search.list.rows[0]?.click).not.toHaveBeenCalled();
     });
-    old.resolve("/old");
-    await flush();
 
-    expect(list.rows[0]?.click).not.toHaveBeenCalled();
+    it("follows nothing once the query changed", async () => {
+      expect.hasAssertions();
+
+      const old = Promise.withResolvers<string>();
+      respondWith({ old: old.promise, new: Promise.resolve("/new") });
+      const { list, type, pressEnter } = setup();
+      type("old");
+      pressEnter();
+      type("new");
+      await vi.waitFor(() => {
+        expect(list.rows).toHaveLength(1);
+      });
+      old.resolve("/old");
+      await flush();
+
+      expect(list.rows[0]?.click).not.toHaveBeenCalled();
+    });
   });
-});
 
-describe("a click on a result", () => {
-  it("closes the dialog for a section of the current page", () => {
-    const { dialog, list } = setup();
-    clickOn(list, "/components#cards");
+  describe("a click on a result", () => {
+    it("closes the dialog for a section of the current page", () => {
+      const { dialog, list } = setup();
+      clickOn(list, "/components#cards");
 
-    expect(dialog.close).toHaveBeenCalledOnce();
-  });
+      expect(dialog.close).toHaveBeenCalledOnce();
+    });
 
-  it("leaves the dialog alone for another page or another tab", () => {
-    const { dialog, list } = setup();
-    clickOn(list, "/colors#cards");
-    clickOn(list, "/components#cards", { metaKey: true });
+    it("leaves the dialog alone for another page or another tab", () => {
+      const { dialog, list } = setup();
+      clickOn(list, "/colors#cards");
+      clickOn(list, "/components#cards", { metaKey: true });
 
-    expect(dialog.close).not.toHaveBeenCalled();
+      expect(dialog.close).not.toHaveBeenCalled();
+    });
   });
 });

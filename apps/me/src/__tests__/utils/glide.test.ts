@@ -54,6 +54,8 @@ describe("springAt", () => {
   });
 
   it("never passes the target, however fast it was thrown at it", () => {
+    expect.assertions(252);
+
     for (let elapsed = 0; elapsed <= 1000; elapsed += 8) {
       expect(springAt(100, -20, elapsed).offset).toBeGreaterThanOrEqual(0);
       expect(springAt(-100, 20, elapsed).offset).toBeLessThanOrEqual(0);
@@ -76,9 +78,9 @@ describe("glide", () => {
   let track: { scrollLeft: number; scrollTo: (options: ScrollToOptions) => void };
 
   // Runs the frames a glide asked for, 16ms apart, until it asks for no more.
-  const run = (limit = 200) => {
+  const run = (limit = 200): void => {
     let now = 0;
-    for (let count = 0; count < limit && frames.length > 0; count++) {
+    for (let count = 0; count < limit && frames.length > 0; count += 1) {
       now += 16;
       frames.shift()?.(now);
     }
@@ -161,7 +163,7 @@ describe("glide", () => {
 
   it("does not run backwards on a frame stamped before the call", () => {
     vi.spyOn(performance, "now").mockReturnValue(100);
-    glide(track, 400, 0, () => {});
+    glide(track, 400, 0, vi.fn<() => void>());
     frames.shift()?.(90);
 
     expect(track.scrollLeft).toBe(0);

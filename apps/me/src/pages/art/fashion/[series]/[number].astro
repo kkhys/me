@@ -23,7 +23,7 @@ type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 const { sheet, prev, next } = Astro.props;
 const { series, image } = sheet;
 
-const label = (target: FashionSheet<unknown>) =>
+const label = (target: FashionSheet<unknown>): string =>
   `${target.series.title} ${padNumber(target.image.number)}`;
 
 const ogImage = await buildOgImage(image.src);

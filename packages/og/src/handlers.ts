@@ -8,6 +8,15 @@ interface FaviconAsset {
   generate: () => Promise<string | Buffer>;
 }
 
+interface FaviconPath {
+  params: { file: string };
+}
+
+interface FaviconRoutes {
+  getStaticPaths: () => FaviconPath[];
+  GET: APIRoute;
+}
+
 /**
  * Builds a dev-only favicon endpoint for a `[file].ts` route. Favicon assets
  * ship as static files in production, so getStaticPaths emits no paths in
@@ -21,7 +30,7 @@ export const createFaviconRoutes = (
   // Vite inlines a real boolean, but Bun's ImportMeta types env values as
   // strings; compare the text so a literal "false" cannot read as truthy.
   { prod = String(import.meta.env.PROD) === "true" }: { prod?: boolean | undefined } = {},
-) => {
+): FaviconRoutes => {
   const generators = createFaviconGenerators(gradient);
   const files: Record<string, FaviconAsset> = {
     "icon.svg": { contentType: "image/svg+xml", generate: generators.IconSvg },
@@ -31,7 +40,7 @@ export const createFaviconRoutes = (
     "apple-touch-icon.png": { contentType: "image/png", generate: generators.AppleTouchIconPng },
   };
 
-  const getStaticPaths = () =>
+  const getStaticPaths = (): FaviconPath[] =>
     prod ? [] : Object.keys(files).map((file) => ({ params: { file } }));
 
   const GET: APIRoute = async ({ params }) => {

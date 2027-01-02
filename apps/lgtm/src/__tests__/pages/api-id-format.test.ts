@@ -23,7 +23,9 @@ vi.mock("astro:content", () => ({
 }));
 
 vi.mock("#/components/lgtm-image", () => ({
-  LgtmImage: vi.fn<() => Promise<Buffer>>(() => Promise.resolve(Buffer.from("mock-image-data"))),
+  renderLgtmImage: vi.fn<() => Promise<Buffer>>(() =>
+    Promise.resolve(Buffer.from("mock-image-data")),
+  ),
   formatForEntry: (entry: { data: { animated: boolean } }) =>
     entry.data.animated ? "webp" : "avif",
   CONTENT_TYPES: { avif: "image/avif", webp: "image/webp" },

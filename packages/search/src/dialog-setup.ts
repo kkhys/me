@@ -4,7 +4,7 @@ import { cycleIndex, isToggleShortcut } from "./keyboard";
 import { loadPagefind } from "./loader";
 import { createSearchRunner } from "./runner";
 import type { SearchRunnerConfig, SearchStage } from "./runner";
-import type { PagefindSearchFragment, PagefindSearchOptions } from "./types";
+import type { PagefindModule, PagefindSearchFragment, PagefindSearchOptions } from "./types";
 
 export const requireElement = <T extends Element>(
   root: ParentNode,
@@ -22,7 +22,7 @@ export const isHTMLElement = (element: Element): element is HTMLElement =>
   element instanceof HTMLElement;
 
 /** Fills `element` with parsed excerpt parts as text nodes plus real `<mark>`s. */
-export const renderExcerptParts = (element: HTMLElement, parts: readonly ExcerptPart[]) => {
+export const renderExcerptParts = (element: HTMLElement, parts: readonly ExcerptPart[]): void => {
   element.replaceChildren(
     ...parts.map(({ text, marked }) => {
       if (!marked) {
@@ -36,7 +36,7 @@ export const renderExcerptParts = (element: HTMLElement, parts: readonly Excerpt
 };
 
 /** Fills `element` with the excerpt as text nodes plus real `<mark>`s. */
-export const renderExcerpt = (element: HTMLElement, excerpt: string) => {
+export const renderExcerpt = (element: HTMLElement, excerpt: string): void => {
   renderExcerptParts(element, parseExcerpt(excerpt));
 };
 
@@ -57,6 +57,8 @@ export interface SearchDialogApi {
   runSearch: () => void;
   openDialog: () => void;
 }
+
+const withoutHash = (href: string): string | undefined => href.split("#", 1)[0];
 
 /**
  * Wires the shared dialog shell: Pagefind loading and warm-up, the search
@@ -100,7 +102,8 @@ export const setupSearchDialog = (
 
   let composing = false;
 
-  const load = () => loadPagefind(options.bundlePath, { excerptLength: options.excerptLength });
+  const load = (): Promise<PagefindModule> =>
+    loadPagefind(options.bundlePath, { excerptLength: options.excerptLength });
 
   // Scrolling the button into view presses it, so the list grows on its own;
   // the button stays for keyboard users, engines without the observer, and
@@ -109,7 +112,7 @@ export const setupSearchDialog = (
   // the button, without fetching a second page for every query on a tall
   // (phone) scroller.
   const observer =
-    "IntersectionObserver" in window
+    "IntersectionObserver" in globalThis
       ? new IntersectionObserver(
           (entries) => {
             if (entries.some((entry) => entry.isIntersecting)) {
@@ -123,8 +126,8 @@ export const setupSearchDialog = (
   // Best-effort warm-up on hover/open. The failure is swallowed here so that
   // hovering in a dev server without a build neither logs "Search failed"
   // nor writes to the status line; the next real search reports it.
-  const warmUp = () => {
-    load().catch(() => {});
+  const warmUp = (): void => {
+    load().catch(() => undefined);
   };
 
   const runner = createSearchRunner(
@@ -170,11 +173,11 @@ export const setupSearchDialog = (
 
   let lastSearch = Promise.resolve();
   let searchToFollow: Promise<void> | undefined;
-  const cancelFollow = () => {
+  const cancelFollow = (): void => {
     searchToFollow = undefined;
   };
 
-  const runSearch = () => {
+  const runSearch = (): void => {
     cancelFollow();
     // The runner catches everything it expects; anything left is a bug.
     lastSearch = runner.search(input.value, options.searchOptions?.()).catch((error: unknown) => {
@@ -182,7 +185,7 @@ export const setupSearchDialog = (
     });
   };
 
-  const followFirstResult = async () => {
+  const followFirstResult = async (): Promise<void> => {
     const search = lastSearch;
     searchToFollow = search;
     await search;
@@ -192,20 +195,20 @@ export const setupSearchDialog = (
     list.querySelector<HTMLAnchorElement>(".search-result")?.click();
   };
 
-  const focusableItems = () => [
+  const focusableItems = (): HTMLElement[] => [
     input,
     ...list.querySelectorAll<HTMLAnchorElement>(".search-result"),
     ...(more.hidden === false ? [more] : []),
   ];
 
-  const onOpened = () => {
+  const onOpened = (): void => {
     // `select()` on its own is not specified to move focus into the input.
     input.focus();
     input.select();
     warmUp();
   };
 
-  const openDialog = () => {
+  const openDialog = (): void => {
     if (dialog.open) {
       return;
     }
@@ -266,8 +269,9 @@ export const setupSearchDialog = (
       return;
     }
     const items = focusableItems();
+    const candidates: readonly (Element | null)[] = items;
     const index = cycleIndex(
-      items.findIndex((item) => item === document.activeElement),
+      candidates.indexOf(document.activeElement),
       event.key === "ArrowDown" ? 1 : -1,
       items.length,
     );
@@ -352,8 +356,6 @@ export const setupSearchDialog = (
 
   return { input, runSearch, openDialog };
 };
-
-const withoutHash = (href: string) => href.split("#", 1)[0];
 
 /** Finds the dialog by id and runs `setupSearchDialog`, logging a miss. */
 export const mountSearchDialog = (

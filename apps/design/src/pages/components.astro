@@ -425,7 +425,7 @@ const scrollbarSnippet = `::-webkit-scrollbar {
   /* Stage controls: each control only touches the stage it sits in. */
   for (const input of document.querySelectorAll<HTMLInputElement>("[data-stage-width]")) {
     const stage = input.closest<HTMLElement>("[data-stage]");
-    const apply = () => stage?.style.setProperty("--narrow", `${input.value}rem`);
+    const apply = (): void => stage?.style.setProperty("--narrow", `${input.value}rem`);
     input.addEventListener("input", apply);
     apply();
   }

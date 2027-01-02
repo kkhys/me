@@ -12,13 +12,15 @@ import { ulid } from "ulid";
 import type { NoteSummary } from "./note-format";
 
 /** Invalid input from the client, as opposed to an unexpected server failure. */
-export class NoteValidationError extends Error {}
+export class NoteValidationError extends Error {
+  public override name = "NoteValidationError";
+}
 
 const DATE_TIME_PATTERN =
   /^(?<year>\d{4})-(?<month>\d{2})-(?<day>\d{2}) (?<hour>\d{2}):(?<minute>\d{2}):(?<second>\d{2})$/u;
 const TAG_PATTERN = /^[a-z0-9_]+$/u;
 const ULID_PATTERN = /^[0-9a-hjkmnp-tv-z]{26}$/u;
-const IMAGE_FILE_PATTERN = /\.(jpg|png)$/u;
+const IMAGE_FILE_PATTERN = /\.(?:jpg|png)$/u;
 
 export type NoteImageExt = "jpg" | "png";
 
@@ -44,9 +46,9 @@ export interface CreateNoteInput {
   images?: NoteImageInput[] | undefined;
 }
 
-export type { NoteSummary };
+export type { NoteSummary } from "./note-format";
 
-const pad = (n: number) => String(n).padStart(2, "0");
+const pad = (value: number): string => String(value).padStart(2, "0");
 
 export const formatDateTime = (date: Date): string =>
   `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}` +
@@ -86,13 +88,13 @@ interface ParsedNoteFile {
 }
 
 const parseNoteFile = (content: string): ParsedNoteFile | undefined => {
-  const [, head, body] = /^---\n([\s\S]*?)\n---\n?([\s\S]*)$/u.exec(content) ?? [];
-  if (head === undefined || body === undefined) {
+  const groups = /^---\n(?<head>[\s\S]*?)\n---\n?(?<body>[\s\S]*)$/u.exec(content)?.groups;
+  if (groups?.head === undefined || groups.body === undefined) {
     return undefined;
   }
 
   const frontmatter = new Map<string, string>();
-  for (const line of head.split("\n")) {
+  for (const line of groups.head.split("\n")) {
     // Only top-level scalars matter here; nested blocks (`images:`) are
     // read by the note app's loader, not by the studio feed.
     if (line.startsWith(" ") || line.startsWith("-")) {
@@ -105,7 +107,7 @@ const parseNoteFile = (content: string): ParsedNoteFile | undefined => {
     frontmatter.set(line.slice(0, separator).trim(), line.slice(separator + 1).trim());
   }
 
-  return { frontmatter, body: body.trim() };
+  return { frontmatter, body: groups.body.trim() };
 };
 
 interface ImageFrontmatter {
@@ -220,9 +222,9 @@ export const createNote = (baseDir: string, input: CreateNoteInput): NoteSummary
     "utf8",
   );
 
-  files.forEach(({ image, name }) => {
+  for (const { image, name } of files) {
     writeFileSync(join(noteDir, name), image.data);
-  });
+  }
 
   return {
     dirName,

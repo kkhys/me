@@ -27,7 +27,7 @@ const { ids } = Astro.props;
   const ids: unknown = JSON.parse(document.querySelector("#random-posts")?.textContent ?? "[]");
 
   if (link && Array.isArray(ids) && ids.length > 0) {
-    const draw = () => {
+    const draw = (): void => {
       link.href = `/blog/posts/${ids[Math.floor(Math.random() * ids.length)]}`;
     };
 

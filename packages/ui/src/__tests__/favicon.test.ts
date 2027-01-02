@@ -1,5 +1,6 @@
 import { Buffer } from "node:buffer";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import type { Mock } from "vite-plus/test";
 import type { getFavicon as loadedGetFavicon } from "../favicon";
 
 // PNG magic number, padded so signature checks read past the header.
@@ -16,7 +17,7 @@ const SVG_TEXT = '<svg xmlns="http://www.w3.org/2000/svg"><rect /></svg>';
 // package type-checks against bun's lib, which has no DOM globals.
 type ResponseBody = ConstructorParameters<typeof Response>[0];
 
-const mockFetch = (body: ResponseBody, init?: ResponseInit) => {
+const mockFetch = (body: ResponseBody, init?: ResponseInit): Mock<typeof fetch> => {
   const spy = vi.fn<typeof fetch>().mockResolvedValue(new Response(body, init));
   vi.stubGlobal("fetch", spy);
   return spy;

@@ -19,13 +19,15 @@ const dist = (files: string[]): URL => {
   return pathToFileURL(`${root}/`);
 };
 
-afterEach(() => {
+const removeDirs = (): void => {
   for (const dir of dirs.splice(0)) {
     rmSync(dir, { recursive: true, force: true });
   }
-});
+};
 
 describe("countIndexablePages", () => {
+  afterEach(removeDirs);
+
   it("counts the English post pages once a build has them", async () => {
     const dir = dist([
       "blog/posts/b1dl3tp.html",

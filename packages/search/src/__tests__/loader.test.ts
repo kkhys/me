@@ -3,7 +3,7 @@ import { loadPagefind } from "../loader";
 
 /* A `/pagefind/pagefind.js` stand-in: `import()` of a data URL runs the
    module source, so each test writes the module it wants loaded. */
-const moduleUrl = (source: string) =>
+const moduleUrl = (source: string): string =>
   `data:text/javascript;charset=utf-8,${encodeURIComponent(source)}`;
 
 const counting = `
@@ -14,11 +14,11 @@ const counting = `
   export const debouncedSearch = async () => null;
 `;
 
-afterEach(() => {
-  vi.restoreAllMocks();
-});
-
 describe("loadPagefind", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   it("imports, configures and initialises the bundle once per path", async () => {
     const bundlePath = `${moduleUrl(counting)}#`;
     const url = `${bundlePath}pagefind.js`;

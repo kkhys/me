@@ -206,7 +206,10 @@ import { searchConfig } from "#/features/search/config";
 
   let sortMode = readSortMode();
 
-  const renderResult = (fragment: PagefindSearchFragment, template: HTMLTemplateElement) => {
+  const renderResult = (
+    fragment: PagefindSearchFragment,
+    template: HTMLTemplateElement,
+  ): DocumentFragment => {
     const node = template.content.cloneNode(true) as DocumentFragment;
     const date = fragment.meta[metaKeys.date];
     if (import.meta.env.DEV && !date) {
@@ -264,7 +267,7 @@ import { searchConfig } from "#/features/search/config";
   const sortToggle = document.querySelector<HTMLElement>(`#${searchConfig.dialogId} .search-sort`);
   if (api && sortToggle) {
     const buttons = [...sortToggle.querySelectorAll<HTMLButtonElement>("button[data-sort]")];
-    const applySortMode = (mode: SortMode) => {
+    const applySortMode = (mode: SortMode): void => {
       sortMode = mode;
       for (const button of buttons) {
         button.setAttribute("aria-pressed", String(button.dataset["sort"] === mode));

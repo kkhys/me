@@ -74,18 +74,21 @@ const toStored = (metadata: Metadata): StoredEntry | undefined => {
   };
 };
 
+const readJson = (path: string): unknown => {
+  try {
+    return JSON.parse(readFileSync(path, "utf8"));
+  } catch {
+    return undefined;
+  }
+};
+
 /**
  * Missing file, unreadable JSON and malformed entries all degrade to "nothing
  * cached": fixture builds skip the submodule entirely, and a half-written file
  * must not take the build down.
  */
 export const readLinkMetadata = (path: string = LINK_METADATA_PATH): Record<string, Metadata> => {
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(readFileSync(path, "utf8"));
-  } catch {
-    return {};
-  }
+  const parsed = readJson(path);
   if (!isRecord(parsed)) {
     return {};
   }
@@ -107,7 +110,8 @@ export const writeLinkMetadata = (
 ): void => {
   const stored: Record<string, StoredEntry> = {};
   for (const url of Object.keys(entries).toSorted()) {
-    const entry = toStored(entries[url]!);
+    const metadata = entries[url];
+    const entry = metadata && toStored(metadata);
     if (entry) {
       stored[url] = entry;
     }

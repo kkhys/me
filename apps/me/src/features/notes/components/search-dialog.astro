@@ -139,7 +139,10 @@ import { searchConfig } from "#/features/notes/config/search";
 
   const { metaKeys, filter } = searchConfig;
 
-  const renderResult = (fragment: PagefindSearchFragment, template: HTMLTemplateElement) => {
+  const renderResult = (
+    fragment: PagefindSearchFragment,
+    template: HTMLTemplateElement,
+  ): DocumentFragment => {
     const node = template.content.cloneNode(true) as DocumentFragment;
     const href = toResultHref(fragment.url);
     const authorName = fragment.meta[metaKeys.author];

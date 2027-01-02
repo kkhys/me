@@ -116,7 +116,10 @@ import { searchConfig } from "#/utils/search";
   import type { PagefindSearchFragment } from "@kkhys/search/types";
   import { searchConfig } from "#/utils/search";
 
-  const renderResult = (fragment: PagefindSearchFragment, template: HTMLTemplateElement) => {
+  const renderResult = (
+    fragment: PagefindSearchFragment,
+    template: HTMLTemplateElement,
+  ): DocumentFragment => {
     const node = template.content.cloneNode(true) as DocumentFragment;
     const pageTitle = fragment.meta["title"];
     if (import.meta.env.DEV && !pageTitle) {

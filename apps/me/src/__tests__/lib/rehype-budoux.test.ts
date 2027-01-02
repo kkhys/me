@@ -3,7 +3,7 @@ import { toHtml } from "hast-util-to-html";
 import { describe, expect, it } from "vite-plus/test";
 import { rehypeBudoux } from "#/lib/rehype-budoux";
 
-const process = (html: string, options?: { targetTagNames?: string[] }) => {
+const process = (html: string, options?: { targetTagNames?: string[] }): string => {
   const tree = fromHtml(html, { fragment: true });
   rehypeBudoux(options ?? {})(tree);
   return toHtml(tree);

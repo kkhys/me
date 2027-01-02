@@ -71,8 +71,10 @@ export const readWeather = (response: unknown): Weather | undefined => {
     return undefined;
   }
 
+  const clear = isDay === 0 ? "moon" : "sun";
+
   return {
-    kind: kind === "clear" ? (isDay === 0 ? "moon" : "sun") : kind,
+    kind: kind === "clear" ? clear : kind,
     temperature: Math.round(temperature),
   };
 };

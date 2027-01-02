@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import path from "node:path";
+import { resolve } from "node:path";
 import { describe, expect, it } from "vite-plus/test";
 
 // note-images.astro sizes the gallery through :global() selectors that reach
@@ -7,18 +7,22 @@ import { describe, expect, it } from "vite-plus/test";
 // class (it once shipped .blur-load-wrapper), so pin every reached class to
 // one BlurImage actually emits.
 const noteImages = readFileSync(
-  path.resolve(__dirname, "../../../../features/notes/components/note-images.astro"),
+  resolve(import.meta.dirname, "../../../../features/notes/components/note-images.astro"),
   "utf8",
 );
 const blurImage = readFileSync(
-  path.resolve(__dirname, "../../../../../node_modules/@kkhys/ui/src/blur-image.astro"),
+  resolve(import.meta.dirname, "../../../../../node_modules/@kkhys/ui/src/blur-image.astro"),
   "utf8",
 );
 
-const globalClasses = [...noteImages.matchAll(/:global\(\.([\w-]+)/gu)].map((m) => m[1]);
+const globalClasses = [...noteImages.matchAll(/:global\(\.(?<name>[\w-]+)/gu)].map(
+  (match) => match.groups?.name,
+);
 const emittedClasses = new Set(
-  [...blurImage.matchAll(/class(?::list)?=(?:"([^"]*)"|\{\[\s*"([^"]*)")/gu)].flatMap((m) =>
-    (m[1] ?? m[2] ?? "").split(/\s+/u).filter(Boolean),
+  [
+    ...blurImage.matchAll(/class(?::list)?=(?:"(?<plain>[^"]*)"|\{\[\s*"(?<list>[^"]*)")/gu),
+  ].flatMap((attribute) =>
+    (attribute.groups?.plain ?? attribute.groups?.list ?? "").split(/\s+/u).filter(Boolean),
   ),
 );
 

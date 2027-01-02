@@ -34,15 +34,17 @@ const cacheFile = (contents?: string): string => {
   return path;
 };
 
-afterEach(() => {
+const removeDirs = (): void => {
   for (const dir of dirs.splice(0)) {
     rmSync(dir, { recursive: true, force: true });
   }
-});
+};
 
 const IMAGE = "https://example.com/og.png";
 
 describe("readLinkMetadata", () => {
+  afterEach(removeDirs);
+
   it("should expand a stored entry into the fetcher's shape", () => {
     const path = cacheFile(
       JSON.stringify({
@@ -116,6 +118,8 @@ const readStored = (path: string): object => {
 };
 
 describe("writeLinkMetadata", () => {
+  afterEach(removeDirs);
+
   it("should sort by URL and keep only the image src", () => {
     const path = cacheFile();
     writeLinkMetadata(

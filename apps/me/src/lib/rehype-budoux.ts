@@ -17,7 +17,7 @@ export const rehypeBudoux =
   }: {
     targetTagNames?: string[];
   } = {}) =>
-  (tree: Root) => {
+  (tree: Root): void => {
     visit(tree, "element", (node, index, parent) => {
       if (typeof index !== "number" || !isTargetNode(node, targetTagNames)) {
         return undefined;

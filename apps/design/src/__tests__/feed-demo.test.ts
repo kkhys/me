@@ -32,6 +32,8 @@ describe("feedDemoPage", () => {
   });
 
   it("gives every item a line of text", () => {
+    expect.hasAssertions();
+
     for (const item of FEED_DEMO_ITEMS) {
       expect(item.text).not.toBe("");
     }

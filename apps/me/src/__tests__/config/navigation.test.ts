@@ -14,6 +14,8 @@ describe("navItems", () => {
   // The nav components render every item as a same-tab link with an active
   // state; an off-site href would ship without target/rel.
   it("lists only in-site paths", () => {
+    expect.hasAssertions();
+
     for (const { href } of navItems) {
       expect(href.startsWith("/")).toBe(true);
       expect(href.startsWith("//")).toBe(false);
@@ -36,6 +38,8 @@ describe("navItemsByLocale", () => {
 
 describe("siteNameHrefs", () => {
   it("leads to an in-site path in every language", () => {
+    expect.hasAssertions();
+
     for (const locale of locales) {
       expect(siteNameHrefs[locale].startsWith("/")).toBe(true);
     }

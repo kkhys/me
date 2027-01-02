@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vite-plus/test";
 import { excerpts, noteExcerpt, ownNotes } from "#/features/home/utils/notes";
 
-const note = (body: string | undefined, isBot = false) => ({ body, data: { isBot } });
+const note = (
+  body: string | undefined,
+  isBot = false,
+): { body: string | undefined; data: { isBot: boolean } } => ({ body, data: { isBot } });
 
 describe("noteExcerpt", () => {
   it("joins the lines and drops addresses", () => {

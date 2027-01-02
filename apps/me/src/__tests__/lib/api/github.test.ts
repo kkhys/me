@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import type { getContributions } from "#/lib/api/github";
 
 describe("getLastUpdatedTimeByFile", () => {
   let getLastUpdatedTimeByFile: (
@@ -29,7 +30,7 @@ describe("getLastUpdatedTimeByFile", () => {
   });
 
   it("returns undefined for empty array response", async () => {
-    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const warnSpy = vi.spyOn(console, "warn").mockReturnValue(undefined);
     vi.mocked(fetch).mockResolvedValueOnce(Response.json([]));
 
     const result = await getLastUpdatedTimeByFile("me-content/blog/empty.mdx");
@@ -40,13 +41,15 @@ describe("getLastUpdatedTimeByFile", () => {
   });
 
   it("returns undefined and warns on HTTP error", async () => {
-    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const warnSpy = vi.spyOn(console, "warn").mockReturnValue(undefined);
     vi.mocked(fetch).mockResolvedValueOnce(new Response(null, { status: 404 }));
 
     const result = await getLastUpdatedTimeByFile("me-content/blog/error.mdx");
 
     expect(result.lastUpdatedTime).toBeUndefined();
-    expect(warnSpy).toHaveBeenCalled();
+    expect(warnSpy).toHaveBeenCalledWith(
+      "Failed to fetch last updated time for me-content/blog/error.mdx: 404",
+    );
 
     warnSpy.mockRestore();
   });
@@ -81,7 +84,20 @@ describe("getLastUpdatedTimeByFile", () => {
 
 const TOKEN = { GITHUB_ACCESS_TOKEN: "test-token" };
 
-const calendar = (weeks: string[][]) => ({
+interface CalendarBody {
+  data: {
+    user: {
+      contributionsCollection: {
+        contributionCalendar: {
+          totalContributions: number;
+          weeks: { contributionDays: { contributionLevel: string }[] }[];
+        };
+      };
+    };
+  };
+}
+
+const calendar = (weeks: string[][]): CalendarBody => ({
   data: {
     user: {
       contributionsCollection: {
@@ -96,10 +112,13 @@ const calendar = (weeks: string[][]) => ({
   },
 });
 
-const load = async (env: { GITHUB_ACCESS_TOKEN: string | undefined } = TOKEN) => {
+const load = async (
+  env: { GITHUB_ACCESS_TOKEN: string | undefined } = TOKEN,
+): Promise<typeof getContributions> => {
   vi.resetModules();
   vi.doMock("astro:env/server", () => env);
-  return (await import("#/lib/api/github")).getContributions;
+  const github = await import("#/lib/api/github");
+  return github.getContributions;
 };
 
 describe("getContributions", () => {
@@ -143,29 +162,32 @@ describe("getContributions", () => {
   });
 
   it("returns undefined and warns on an HTTP error", async () => {
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const warn = vi.spyOn(console, "warn").mockReturnValue(undefined);
     vi.mocked(fetch).mockResolvedValueOnce(new Response(null, { status: 401 }));
 
     await expect((await load())("kkhys")).resolves.toBeUndefined();
-    expect(warn).toHaveBeenCalled();
+    expect(warn).toHaveBeenCalledWith("Failed to fetch contributions of kkhys: 401");
   });
 
   it("returns undefined and warns on an unexpected body", async () => {
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const warn = vi.spyOn(console, "warn").mockReturnValue(undefined);
     vi.mocked(fetch).mockResolvedValueOnce(
       Response.json({ errors: [{ message: "Bad credentials" }] }),
     );
 
     await expect((await load())("kkhys")).resolves.toBeUndefined();
-    expect(warn).toHaveBeenCalled();
+    expect(warn).toHaveBeenCalledWith("No contribution data found for kkhys");
   });
 
   it("returns undefined and warns when the request fails", async () => {
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const warn = vi.spyOn(console, "warn").mockReturnValue(undefined);
     vi.mocked(fetch).mockRejectedValueOnce(new Error("offline"));
 
     await expect((await load())("kkhys")).resolves.toBeUndefined();
-    expect(warn).toHaveBeenCalled();
+    expect(warn).toHaveBeenCalledWith(
+      "Failed to fetch contributions of kkhys:",
+      new Error("offline"),
+    );
   });
 
   it("asks once per user", async () => {

@@ -1,4 +1,5 @@
-const stripCdata = (text: string): string => text.replace(/^<!\[CDATA\[([\s\S]*?)\]\]>$/u, "$1");
+const stripCdata = (text: string): string =>
+  text.replace(/^<!\[CDATA\[(?<text>[\s\S]*?)\]\]>$/u, "$<text>");
 
 const XML_ENTITIES = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" } as const;
 
@@ -8,7 +9,7 @@ const XML_ENTITIES = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" } as con
 // as `&apos;`.
 const decodeEntities = (text: string): string =>
   text.replaceAll(
-    /&(?:(amp|lt|gt|quot|apos)|#(\d+)|#[xX]([\da-fA-F]+));/gu,
+    /&(?:(?<name>amp|lt|gt|quot|apos)|#(?<decimal>\d+)|#[xX](?<hex>[\da-fA-F]+));/gu,
     // The pattern leaves exactly one of name, decimal and hex set.
     (
       reference: string,

@@ -8,7 +8,7 @@ const MIN_LOADING_MS = 500;
 
 // Keep the loading indicator visible for at least 500ms so fast responses
 // don't flash it.
-const ensureMinDelay = async (startTime: number) => {
+const ensureMinDelay = async (startTime: number): Promise<void> => {
   const remainingTime = Math.max(0, MIN_LOADING_MS - (Date.now() - startTime));
   if (remainingTime > 0) {
     await new Promise((resolve) => {
@@ -55,17 +55,17 @@ export const initInfiniteScroll = (
   const totalPages = Math.trunc(Number(nonEmptyOr(container.dataset.totalPages, "1")));
   let isLoading = false;
 
-  const showLoading = () => {
+  const showLoading = (): void => {
     loadingIndicator.classList.remove("hidden");
     loadingIndicator.setAttribute("aria-busy", "true");
   };
 
-  const hideLoading = () => {
+  const hideLoading = (): void => {
     loadingIndicator.classList.add("hidden");
     loadingIndicator.setAttribute("aria-busy", "false");
   };
 
-  const showMessage = (role: "status" | "alert", text: string) => {
+  const showMessage = (role: "status" | "alert", text: string): void => {
     const span = root.ownerDocument.createElement("span");
     span.setAttribute("role", role);
     span.textContent = text;
@@ -74,19 +74,19 @@ export const initInfiniteScroll = (
     loadingIndicator.classList.remove("hidden");
   };
 
-  const showEndMessage = () => {
+  const showEndMessage = (): void => {
     trigger.remove();
     showMessage("status", endMessage);
   };
 
-  const pageUrl = (page: number) => {
+  const pageUrl = (page: number): string => {
     if (page === 1) {
       return basePath;
     }
     return basePath === "/" ? `/${page}` : `${basePath}/${page}`;
   };
 
-  const loadMore = async () => {
+  const loadMore = async (observer: IntersectionObserver): Promise<void> => {
     const nextPage = currentPage + 1;
 
     if (nextPage > totalPages) {
@@ -139,15 +139,13 @@ export const initInfiniteScroll = (
     }
   };
 
-  const observer = new IntersectionObserver(
-    (entries) => {
+  new IntersectionObserver(
+    (entries, observer) => {
       const [firstEntry] = entries;
       if (firstEntry && firstEntry.isIntersecting && !isLoading && currentPage < totalPages) {
-        void loadMore();
+        void loadMore(observer);
       }
     },
     { rootMargin: "200px" },
-  );
-
-  observer.observe(trigger);
+  ).observe(trigger);
 };

@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import { readFeedCache, writeFeedCache } from "#/lib/api/feed-cache";
 import { getOnNewConnection } from "#/lib/api/fresh-connection";
 import { parseLatestVideo } from "#/lib/api/youtube";
+import type { getLatestVideo, Video } from "#/lib/api/youtube";
 
 vi.mock("#/lib/api/fresh-connection", () => ({
   getOnNewConnection: vi.fn<typeof getOnNewConnection>(),
@@ -12,16 +13,17 @@ vi.mock("#/lib/api/feed-cache", () => ({
   writeFeedCache: vi.fn<typeof writeFeedCache>(),
 }));
 
-const feed = (entries: string) => `<feed><title>Channel</title>${entries}</feed>`;
-const entry = (id: string, title: string) =>
+const feed = (entries: string): string => `<feed><title>Channel</title>${entries}</feed>`;
+const entry = (id: string, title: string): string =>
   `<entry><id>yt:video:${id}</id><yt:videoId>${id}</yt:videoId><title>${title}</title></entry>`;
 
-const load = async () => {
+const load = async (): Promise<typeof getLatestVideo> => {
   vi.resetModules();
-  return (await import("#/lib/api/youtube")).getLatestVideo;
+  const youtube = await import("#/lib/api/youtube");
+  return youtube.getLatestVideo;
 };
 
-const latest = async () => {
+const latest = async (): Promise<Video | undefined> => {
   const video = (await load())("UC1");
   await vi.runAllTimersAsync();
   return video;
@@ -59,7 +61,7 @@ describe("getLatestVideo", () => {
       "fetch",
       vi.fn(() => Promise.resolve(sharpThumbnailExists)),
     );
-    vi.spyOn(console, "warn").mockImplementation(() => {});
+    vi.spyOn(console, "warn").mockReturnValue(undefined);
     vi.mocked(getOnNewConnection).mockReset().mockResolvedValue(answered);
     vi.mocked(readFeedCache).mockReset().mockReturnValue(null);
     vi.mocked(writeFeedCache).mockReset();
@@ -94,7 +96,9 @@ describe("getLatestVideo", () => {
   it("keeps the small thumbnail when YouTube has no sharp one", async () => {
     vi.mocked(fetch).mockResolvedValue(new Response(null, { status: 404 }));
 
-    expect((await latest())?.thumbnail).toBe("https://i.ytimg.com/vi/abc/mqdefault.jpg");
+    const video = await latest();
+
+    expect(video?.thumbnail).toBe("https://i.ytimg.com/vi/abc/mqdefault.jpg");
   });
 
   it("keeps the video, with the small thumbnail, when the check cannot be made", async () => {
@@ -144,7 +148,7 @@ describe("getLatestVideo", () => {
 
     await expect(latest()).resolves.toBeUndefined();
     expect(getOnNewConnection).toHaveBeenCalledTimes(5);
-    expect(console.warn).toHaveBeenCalled();
+    expect(console.warn).toHaveBeenCalledWith("Failed to fetch the videos of UC1: 503");
   });
 
   it("does not ask again for an answer that will not change", async () => {
@@ -152,7 +156,7 @@ describe("getLatestVideo", () => {
 
     await expect(latest()).resolves.toBeUndefined();
     expect(getOnNewConnection).toHaveBeenCalledOnce();
-    expect(console.warn).toHaveBeenCalled();
+    expect(console.warn).toHaveBeenCalledWith("Failed to fetch the videos of UC1: 404");
   });
 
   it("asks again when the answer is no feed, and does not keep it", async () => {
@@ -238,6 +242,9 @@ describe("getLatestVideo", () => {
     });
 
     await expect(latest()).resolves.toMatchObject({ id: "abc" });
-    expect(console.warn).toHaveBeenCalled();
+    expect(console.warn).toHaveBeenCalledWith(
+      "Failed to keep the videos of UC1:",
+      new Error("EACCES"),
+    );
   });
 });

@@ -6,7 +6,7 @@ import satori from "satori";
 import sharp from "sharp";
 import { TITLE } from "#/config/constants";
 
-export const OpengraphImage = async () => {
+export const OpengraphImage = async (): Promise<Buffer<ArrayBuffer>> => {
   const BBHBartleRegular = await readFile("./src/assets/BBHBartle-Regular.ttf");
 
   const textColor = "#FEFEFE";

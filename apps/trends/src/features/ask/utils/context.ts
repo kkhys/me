@@ -71,7 +71,7 @@ export const packBlocks = (blocks: readonly Block[], budgetTokens: number): Pack
   const byPriority = indexed.toSorted(
     (a, b) => a.block.priority - b.block.priority || a.index - b.index,
   );
-  const cost = (block: Block, tier: number) =>
+  const cost = (block: Block, tier: number): number =>
     estimateTokens(block.variants[tier] ?? "") + (block.ref ? NUMBER_TOKENS : 0);
 
   const tiers = new Map<number, number>();

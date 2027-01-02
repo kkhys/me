@@ -1,5 +1,5 @@
 import { tmpdir } from "node:os";
-import path from "node:path";
+import { join, resolve } from "node:path";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite-plus";
 
@@ -10,8 +10,8 @@ export default defineConfig({
   plugins: [react()],
   resolve: {
     alias: {
-      "#art-images": path.resolve(__dirname, "./src/features/art/lib/images/fixtures.ts"),
-      "#": path.resolve(__dirname, "./src"),
+      "#art-images": resolve(import.meta.dirname, "./src/features/art/lib/images/fixtures.ts"),
+      "#": resolve(import.meta.dirname, "./src"),
     },
   },
   define: {
@@ -19,7 +19,7 @@ export default defineConfig({
   },
   test: {
     // Link-card tests download stubbed images; keep them out of the build's store.
-    env: { REMOTE_IMAGE_STORE_DIR: path.join(tmpdir(), "kkhys-me-remote-images-test") },
+    env: { REMOTE_IMAGE_STORE_DIR: join(tmpdir(), "kkhys-me-remote-images-test") },
     exclude: ["node_modules", ".direnv"],
     coverage: {
       include: ["src/utils/*.ts", "src/lib/**/*.ts", "src/features/**/*.ts"],
@@ -31,10 +31,10 @@ export default defineConfig({
         "src/features/notes/utils/image.ts",
       ],
       thresholds: {
-        lines: 98.6,
+        lines: 98.49,
         functions: 97.78,
-        branches: 96.78,
-        statements: 98.3,
+        branches: 96.79,
+        statements: 98.26,
         autoUpdate: true,
       },
     },

@@ -1,10 +1,15 @@
 import { describe, expect, it } from "vite-plus/test";
 
 import { questionTokens, rankItems, tokenize } from "#/features/ask/utils/rank";
+import type { Rankable } from "#/features/ask/utils/rank";
 
 type Field = "original" | "category" | "source" | "group" | "detail";
 
-const row = (title: string, summary = "", extra: Partial<Record<Field, string>> = {}) => ({
+const row = (
+  title: string,
+  summary = "",
+  extra: Partial<Record<Field, string>> = {},
+): Rankable => ({
   title,
   summary,
   original: extra.original ?? "",
@@ -69,7 +74,7 @@ describe("rankItems", () => {
   it("returns only rows that share a token with the question, best first", () => {
     const ranked = rankItems("Rust について", items, 10);
 
-    expect(ranked.map((r) => r.title)).toStrictEqual([
+    expect(ranked.map((result) => result.title)).toStrictEqual([
       "Rust 2.0 がリリース",
       "ニュース",
       "Go のジェネリクス",
@@ -77,17 +82,21 @@ describe("rankItems", () => {
   });
 
   it("matches Japanese by bigram", () => {
-    expect(rankItems("静的サイト", items, 10).map((r) => r.title)).toStrictEqual([
+    expect(rankItems("静的サイト", items, 10).map((result) => result.title)).toStrictEqual([
       "Astro 7 の新機能",
     ]);
   });
 
   it("is case-insensitive for Latin words", () => {
-    expect(rankItems("ASTRO", items, 10).map((r) => r.title)).toStrictEqual(["Astro 7 の新機能"]);
+    expect(rankItems("ASTRO", items, 10).map((result) => result.title)).toStrictEqual([
+      "Astro 7 の新機能",
+    ]);
   });
 
   it("honours the limit", () => {
-    expect(rankItems("Rust", items, 1).map((r) => r.title)).toStrictEqual(["Rust 2.0 がリリース"]);
+    expect(rankItems("Rust", items, 1).map((result) => result.title)).toStrictEqual([
+      "Rust 2.0 がリリース",
+    ]);
     expect(rankItems("Rust", items, 0)).toStrictEqual([]);
   });
 
@@ -106,7 +115,7 @@ describe("rankItems", () => {
       row("ベンチマーク", "モデルの比較"),
     ];
 
-    expect(rankItems("Kimi モデル", rows, 10).map((r) => r.title)).toStrictEqual([
+    expect(rankItems("Kimi モデル", rows, 10).map((result) => result.title)).toStrictEqual([
       "Kimi の高速版",
       "Kimi K3.1 Pro",
     ]);
@@ -119,10 +128,9 @@ describe("rankItems", () => {
       row("Qiita の記事", "", { group: "日本" }),
     ];
 
-    expect(rankItems("日本で話題の記事は？", rows, 10).map((r) => r.title)).toStrictEqual([
-      "Zenn の記事",
-      "Qiita の記事",
-    ]);
+    expect(rankItems("日本で話題の記事は？", rows, 10).map((result) => result.title)).toStrictEqual(
+      ["Zenn の記事", "Qiita の記事"],
+    );
   });
 
   it("keeps page order between equal scores", () => {

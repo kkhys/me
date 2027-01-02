@@ -38,7 +38,7 @@ const [light, dark] = await Promise.all(
   const time = document.querySelector("[data-tokyo-time]");
 
   if (time) {
-    const tick = () => {
+    const tick = (): void => {
       const now = Date.now();
       time.textContent = formatTokyoTime(new Date(now));
       setTimeout(tick, msUntilNextMinute(now));

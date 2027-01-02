@@ -42,7 +42,9 @@ const isSvg = metadata?.format === "svg";
 const path = isSvg ? undefined : sourcePath(metadata);
 const placeholder =
   path === undefined
-    ? (await getImage({ ...(rest as UnresolvedImageTransform), width: 20 })).src
+    ? await getImage({ ...(rest as UnresolvedImageTransform), width: 20 }).then(
+        (image) => image.src,
+      )
     : await blurDataUri(path);
 
 const imageProps = {
@@ -69,17 +71,16 @@ const pictureProps = {
 // files. The client picks one by hand; see utils/image-zoom.ts.
 const ZOOM_WIDTHS = [1920, 2560, 3840];
 const zoomable = zoom && metadata !== null;
-const zoomSrcset =
+const zoomImage =
   zoom && metadata !== null && !isSvg
-    ? (
-        await getImage({
-          src: metadata,
-          format: "avif",
-          quality: 80,
-          widths: [...widths, ...ZOOM_WIDTHS, intrinsicWidth],
-        })
-      ).srcSet.attribute
+    ? await getImage({
+        src: metadata,
+        format: "avif",
+        quality: 80,
+        widths: [...widths, ...ZOOM_WIDTHS, intrinsicWidth],
+      })
     : undefined;
+const zoomSrcset = zoomImage?.srcSet.attribute;
 
 // The picture sits in a button when it can be zoomed. The button's label
 // replaces the image's alt for assistive tech, so it carries the alt along.

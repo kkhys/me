@@ -11,7 +11,7 @@ export interface PhotoMonth<TImage> {
   entries: PhotoEntry<TImage>[];
 }
 
-const ENTRY_PATH_PATTERN = /\/(\d{4}-\d{2}-\d{2})\/(\d+)\.jpg$/u;
+const ENTRY_PATH_PATTERN = /\/(?<date>\d{4}-\d{2}-\d{2})\/(?<fileNumber>\d+)\.jpg$/u;
 
 /**
  * Turn glob-loaded photos into entries ordered newest first, with
@@ -23,11 +23,11 @@ export const buildEntries = <TImage>(
 ): PhotoEntry<TImage>[] =>
   Object.entries(modules)
     .map(([path, mod]) => {
-      const match = ENTRY_PATH_PATTERN.exec(path);
-      if (match?.[1] === undefined || match[2] === undefined) {
+      const groups = ENTRY_PATH_PATTERN.exec(path)?.groups;
+      if (groups?.date === undefined || groups.fileNumber === undefined) {
         return null;
       }
-      return { src: mod.default, date: match[1], fileNumber: match[2] };
+      return { src: mod.default, date: groups.date, fileNumber: groups.fileNumber };
     })
     .filter((entry) => entry !== null)
     // Compare the file number numerically: "10" sorts before "2" as text.

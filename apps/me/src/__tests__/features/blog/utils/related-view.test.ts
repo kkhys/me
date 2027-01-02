@@ -7,25 +7,25 @@ interface FakeEntry {
 }
 
 class FakeIntersectionObserver {
-  static instances: FakeIntersectionObserver[] = [];
-  readonly observed = new Set<object>();
+  public static instances: FakeIntersectionObserver[] = [];
+  public readonly observed = new Set<object>();
+  public readonly callback: (entries: FakeEntry[], observer: FakeIntersectionObserver) => void;
 
-  constructor(
-    readonly callback: (entries: FakeEntry[], observer: FakeIntersectionObserver) => void,
-  ) {
+  public constructor(callback: (entries: FakeEntry[], observer: FakeIntersectionObserver) => void) {
+    this.callback = callback;
     FakeIntersectionObserver.instances.push(this);
   }
 
-  observe(element: object) {
+  public observe(element: object): void {
     this.observed.add(element);
   }
 
-  unobserve(element: object) {
+  public unobserve(element: object): void {
     this.observed.delete(element);
   }
 
   // Like the real observer, reports only the elements still observed.
-  notify(isIntersecting: boolean) {
+  public notify(isIntersecting: boolean): void {
     if (this.observed.size === 0) {
       return;
     }
@@ -36,7 +36,7 @@ class FakeIntersectionObserver {
   }
 }
 
-const lastObserver = () => {
+const lastObserver = (): FakeIntersectionObserver => {
   const observer = FakeIntersectionObserver.instances.at(-1);
   if (!observer) {
     throw new Error("no observer was created");
@@ -53,7 +53,7 @@ describe("trackRelatedView", () => {
   beforeEach(() => {
     FakeIntersectionObserver.instances = [];
     vi.stubGlobal("IntersectionObserver", FakeIntersectionObserver);
-    vi.stubGlobal("window", { umami: { track } });
+    vi.stubGlobal("umami", { track });
     vi.stubGlobal("document", { querySelector });
   });
 
@@ -84,7 +84,7 @@ describe("trackRelatedView", () => {
   });
 
   it("does not throw when the tracker is not loaded", () => {
-    vi.stubGlobal("window", {});
+    vi.stubGlobal("umami", undefined);
     trackRelatedView();
     const observer = lastObserver();
 

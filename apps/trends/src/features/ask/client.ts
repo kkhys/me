@@ -52,7 +52,10 @@ const isQuotaError = (error: unknown): boolean =>
   error !== null &&
   Reflect.get(error, "name") === "QuotaExceededError";
 
-const pump = async (stream: ReadableStream<string>, onChunk: (chunk: string) => void) => {
+const pump = async (
+  stream: ReadableStream<string>,
+  onChunk: (chunk: string) => void,
+): Promise<void> => {
   const reader = stream.getReader();
   try {
     for (;;) {
@@ -88,7 +91,7 @@ export const createAskClient = ({
   const systemPrompt = buildSystemPrompt(dates);
   let basePromise: Promise<LanguageModelSession> | undefined;
 
-  const prepareBase = () => {
+  const prepareBase = (): Promise<LanguageModelSession> => {
     // A failed create (download refused, hardware) is not cached, so the next
     // click can try again.
     basePromise ??= languageModel
@@ -117,13 +120,14 @@ export const createAskClient = ({
     const material = await retriever.retrieve(question, scope);
     signal?.throwIfAborted();
 
-    const session = await (await prepareBase()).clone();
+    const base = await prepareBase();
+    const session = await base.clone();
     try {
       const free = readFreeTokens(session);
       const reserve = askConfig.answerReserveTokens + estimateTokens(question);
       const budget = Math.max(0, (free ?? askConfig.fallbackBudgetTokens) - reserve);
       let packed: PackedBlocks = packBlocks(material.blocks, budget);
-      const message = () =>
+      const message = (): string =>
         buildQuestionMessage({ period: material.period, references: packed.text, question });
 
       // The estimate is deliberately coarse; let the engine count when it can,
@@ -155,16 +159,16 @@ export const createAskClient = ({
     }
   };
 
-  const destroy = () => {
+  const destroy = (): void => {
     basePromise
       ?.then((base) => {
         base.destroy();
       })
-      .catch(() => {});
+      .catch(() => undefined);
     basePromise = undefined;
   };
 
-  const prepare = async () => {
+  const prepare = async (): Promise<void> => {
     await prepareBase();
   };
 

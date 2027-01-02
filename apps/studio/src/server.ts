@@ -32,14 +32,14 @@ const guarded =
       : new Response("Forbidden", { status: 403 });
 
 const DIR_NAME_PATTERN = /^\d{8}_\d{6}$/u;
-const IMAGE_NAME_PATTERN = /^\d{2}\.(jpg|png)$/u;
+const IMAGE_NAME_PATTERN = /^\d{2}\.(?:jpg|png)$/u;
 
 const IMAGE_EXT_BY_MIME: Record<string, NoteImageInput["ext"]> = {
   "image/jpeg": "jpg",
   "image/png": "png",
 };
 
-const errorResponse = (error: unknown, status = 400) =>
+const errorResponse = (error: unknown, status = 400): Response =>
   Response.json({ error: error instanceof Error ? error.message : String(error) }, { status });
 
 const formField = (form: FormData, name: string): string | undefined => {
@@ -65,7 +65,8 @@ const refreshLinkMetadata = async (): Promise<string | undefined> => {
 // are left out of the check; their checkouts are what a deploy is meant to
 // publish.
 const deployBlocker = async (): Promise<string | undefined> => {
-  const branch = (await $`git -C ${REPO_ROOT} branch --show-current`.text()).trim();
+  const branchOutput = await $`git -C ${REPO_ROOT} branch --show-current`.text();
+  const branch = branchOutput.trim();
   if (branch !== "main") {
     return `the repository is on ${branch || "a detached HEAD"}, not main`;
   }
@@ -84,7 +85,7 @@ const failureReason = (error: unknown): string => {
   return error instanceof Error ? error.message : String(error);
 };
 
-const syncTimestamp = () =>
+const syncTimestamp = (): string =>
   new Date()
     .toLocaleString("ja-JP", {
       timeZone: "Asia/Tokyo",
@@ -187,7 +188,7 @@ const server = Bun.serve({
 
         // Before the status check: a refresh can be the only change to commit.
         const metadataError = await refreshLinkMetadata();
-        const note = (message: string) =>
+        const note = (message: string): string =>
           metadataError !== undefined && metadataError !== ""
             ? `${message} (link metadata refresh failed: ${metadataError})`
             : message;

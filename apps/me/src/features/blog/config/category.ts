@@ -30,8 +30,8 @@ export const categories = [
 
 export const categoryTitles = categories.map(({ title }) => title);
 
-export const getCategoryBySlug = (slug: string) =>
+export const getCategoryBySlug = (slug: string): (typeof categories)[number] | undefined =>
   categories.find((category) => category.slug === slug);
 
-export const getCategoryByTitle = (title: string) =>
+export const getCategoryByTitle = (title: string): (typeof categories)[number] | undefined =>
   categories.find((category) => category.title === title);

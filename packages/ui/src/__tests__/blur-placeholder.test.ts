@@ -2,14 +2,16 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import sharp from "sharp";
+import type { Sharp } from "sharp";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 import { blurDataUri, sourcePath } from "../blur-placeholder";
 
 const PREFIX = "data:image/webp;base64,";
 
-const decode = (dataUri: string) => sharp(Buffer.from(dataUri.slice(PREFIX.length), "base64"));
+const decode = (dataUri: string): Sharp =>
+  sharp(Buffer.from(dataUri.slice(PREFIX.length), "base64"));
 
-const solid = (width: number, height: number) =>
+const solid = (width: number, height: number): Sharp =>
   sharp({ create: { width, height, channels: 3, background: "#3366cc" } });
 
 describe("blurDataUri", () => {
@@ -48,7 +50,10 @@ describe("blurDataUri", () => {
     const first = blurDataUri(path);
 
     expect(blurDataUri(path)).toBe(first);
-    expect((await first).startsWith(PREFIX)).toBe(true);
+
+    const dataUri = await first;
+
+    expect(dataUri.startsWith(PREFIX)).toBe(true);
   });
 
   it("rejects a source sharp cannot decode", async () => {

@@ -6,7 +6,11 @@ import {
   readWeather,
 } from "#/features/home/utils/tokyo";
 
-const forecast = (temperature: unknown, code: unknown, isDay: unknown = 1) => ({
+interface Forecast {
+  current: { temperature_2m: unknown; weather_code: unknown; is_day: unknown };
+}
+
+const forecast = (temperature: unknown, code: unknown, isDay: unknown = 1): Forecast => ({
   current: { temperature_2m: temperature, weather_code: code, is_day: isDay },
 });
 

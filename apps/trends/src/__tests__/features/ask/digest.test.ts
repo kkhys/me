@@ -1,11 +1,9 @@
 import { describe, expect, it } from "vite-plus/test";
 
 import { buildAskDigest } from "#/features/ask/utils/digest";
-import type { AskRun } from "#/features/ask/utils/digest";
+import type { AskRun, RunItem } from "#/features/ask/utils/digest";
 
-const item = (
-  overrides: Partial<AskRun["markets"][number]["services"][number]["items"][number]>,
-) => ({
+const item = (overrides: Partial<RunItem>): RunItem => ({
   title: "Title",
   title_ja: "",
   url: "https://example.com/a",
@@ -159,6 +157,6 @@ describe("buildAskDigest", () => {
   });
 
   it("does not mutate the run's market order", () => {
-    expect(run.markets.map((m) => m.id)).toStrictEqual(["japan", "global"]);
+    expect(run.markets.map((market) => market.id)).toStrictEqual(["japan", "global"]);
   });
 });

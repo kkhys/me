@@ -6,7 +6,7 @@ let cachedParser: HTMLProcessingParserType | null = null;
 
 const { document } = parseHTML("<!doctype html><html lang='ja'></html>");
 
-export const getBudouxParser = () => {
+export const getBudouxParser = (): HTMLProcessingParserType => {
   if (!cachedParser) {
     const wbr = document.createElement("wbr");
     cachedParser = new HTMLProcessingParser(jaModel, {
@@ -34,11 +34,11 @@ const ALPHANUMERIC = /^(?![\uFF00-\uFFEF])[\p{sc=Latin}\p{sc=Greek}\p{sc=Cyrilli
 const MAY_NEED_GAP =
   /[^\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}]<wbr>|<wbr>[^\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}]/u;
 
-const needsGap = (before: string, after: string) =>
+const needsGap = (before: string, after: string): boolean =>
   (IDEOGRAPH.test(before) && ALPHANUMERIC.test(after)) ||
   (ALPHANUMERIC.test(before) && IDEOGRAPH.test(after));
 
-const collectTextAndBreaks = (node: Node, out: Node[]) => {
+const collectTextAndBreaks = (node: Node, out: ChildNode[]): void => {
   for (const child of node.childNodes) {
     if (child.nodeName === "WBR") {
       out.push(child);
@@ -55,8 +55,8 @@ const collectTextAndBreaks = (node: Node, out: Node[]) => {
  * text or digits, so CSS can restore the `text-autospace` gap the break
  * suppresses. Safe to run again on its own output.
  */
-export const restoreAutospace = (root: Element) => {
-  const nodes: Node[] = [];
+export const restoreAutospace = (root: Element): void => {
+  const nodes: ChildNode[] = [];
   collectTextAndBreaks(root, nodes);
 
   for (const [index, node] of nodes.entries()) {
@@ -80,11 +80,11 @@ export const restoreAutospace = (root: Element) => {
     gap.className = AUTOSPACE_CLASS;
     gap.textContent = before;
     prev.textContent = text.slice(0, -before.length);
-    parent.insertBefore(gap, prev.nextSibling);
+    prev.after(gap);
   }
 };
 
-export const budouxProcess = (html: string) => {
+export const budouxProcess = (html: string): string => {
   const translated = getBudouxParser().translateHTMLString(html);
   if (!MAY_NEED_GAP.test(translated)) {
     return translated;

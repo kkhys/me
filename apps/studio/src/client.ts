@@ -10,7 +10,7 @@ import type { NoteSummary } from "./note-format";
 const FEED_PAGE_SIZE = 20;
 const SITE_URL = "https://kkhys.me/notes";
 
-const $ = <T extends HTMLElement>(id: string, type: new () => T): T => {
+const getElement = <T extends HTMLElement>(id: string, type: new () => T): T => {
   const element = document.querySelector(`#${id}`);
   if (!element) {
     throw new Error(`Missing element: #${id}`);
@@ -26,28 +26,28 @@ const stringField = (data: unknown, key: string): string | undefined => {
   return typeof value === "string" ? value : undefined;
 };
 
-const form = $("compose", HTMLFormElement);
-const bodyInput = $("body", HTMLTextAreaElement);
-const counter = $("counter", HTMLSpanElement);
-const createdAtInput = $("created-at", HTMLInputElement);
-const tagInput = $("tag", HTMLInputElement);
-const tagList = $("tag-list", HTMLDataListElement);
-const isDraftInput = $("is-draft", HTMLInputElement);
-const hideLinkCardInput = $("hide-link-card", HTMLInputElement);
-const imagesInput = $("images", HTMLInputElement);
-const previews = $("previews", HTMLDivElement);
-const replyBanner = $("reply-banner", HTMLDivElement);
-const replyLabel = $("reply-label", HTMLSpanElement);
-const replyExcerpt = $("reply-excerpt", HTMLSpanElement);
-const replyClear = $("reply-clear", HTMLButtonElement);
-const postButton = $("post", HTMLButtonElement);
-const message = $("message", HTMLParagraphElement);
-const statusLabel = $("status", HTMLSpanElement);
-const syncButton = $("sync", HTMLButtonElement);
-const deployInput = $("deploy", HTMLInputElement);
-const feed = $("feed", HTMLOListElement);
-const loadMoreButton = $("load-more", HTMLButtonElement);
-const searchInput = $("search", HTMLInputElement);
+const form = getElement("compose", HTMLFormElement);
+const bodyInput = getElement("body", HTMLTextAreaElement);
+const counter = getElement("counter", HTMLSpanElement);
+const createdAtInput = getElement("created-at", HTMLInputElement);
+const tagInput = getElement("tag", HTMLInputElement);
+const tagList = getElement("tag-list", HTMLDataListElement);
+const isDraftInput = getElement("is-draft", HTMLInputElement);
+const hideLinkCardInput = getElement("hide-link-card", HTMLInputElement);
+const imagesInput = getElement("images", HTMLInputElement);
+const previews = getElement("previews", HTMLDivElement);
+const replyBanner = getElement("reply-banner", HTMLDivElement);
+const replyLabel = getElement("reply-label", HTMLSpanElement);
+const replyExcerpt = getElement("reply-excerpt", HTMLSpanElement);
+const replyClear = getElement("reply-clear", HTMLButtonElement);
+const postButton = getElement("post", HTMLButtonElement);
+const message = getElement("message", HTMLParagraphElement);
+const statusLabel = getElement("status", HTMLSpanElement);
+const syncButton = getElement("sync", HTMLButtonElement);
+const deployInput = getElement("deploy", HTMLInputElement);
+const feed = getElement("feed", HTMLOListElement);
+const loadMoreButton = getElement("load-more", HTMLButtonElement);
+const searchInput = getElement("search", HTMLInputElement);
 
 let notes: NoteSummary[] = [];
 let attachedImages: { file: File; alt: string }[] = [];
@@ -65,41 +65,42 @@ const updateCounter = (): void => {
 };
 
 const renderPreviews = (): void => {
-  previews.replaceChildren();
-  attachedImages.forEach((attachment, index) => {
-    const item = document.createElement("figure");
-    item.className = "compose__preview";
+  previews.replaceChildren(
+    ...attachedImages.map((attachment, index) => {
+      const item = document.createElement("figure");
+      item.className = "compose__preview";
 
-    const img = document.createElement("img");
-    img.src = URL.createObjectURL(attachment.file);
-    img.alt = attachment.file.name;
-    img.addEventListener("load", () => {
-      URL.revokeObjectURL(img.src);
-    });
+      const img = document.createElement("img");
+      img.src = URL.createObjectURL(attachment.file);
+      img.alt = attachment.file.name;
+      img.addEventListener("load", () => {
+        URL.revokeObjectURL(img.src);
+      });
 
-    const remove = document.createElement("button");
-    remove.type = "button";
-    remove.className = "compose__preview-remove";
-    remove.setAttribute("aria-label", `Remove image ${index + 1}`);
-    remove.textContent = "×";
-    remove.addEventListener("click", () => {
-      attachedImages = attachedImages.filter((_, i) => i !== index);
-      renderPreviews();
-    });
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "compose__preview-remove";
+      remove.setAttribute("aria-label", `Remove image ${index + 1}`);
+      remove.textContent = "×";
+      remove.addEventListener("click", () => {
+        attachedImages = attachedImages.filter((_, i) => i !== index);
+        renderPreviews();
+      });
 
-    const alt = document.createElement("input");
-    alt.type = "text";
-    alt.className = "compose__input compose__preview-alt";
-    alt.placeholder = "Alt text";
-    alt.value = attachment.alt;
-    alt.setAttribute("aria-label", `Alt text for image ${index + 1}`);
-    alt.addEventListener("input", () => {
-      attachment.alt = alt.value;
-    });
+      const alt = document.createElement("input");
+      alt.type = "text";
+      alt.className = "compose__input compose__preview-alt";
+      alt.placeholder = "Alt text";
+      alt.value = attachment.alt;
+      alt.setAttribute("aria-label", `Alt text for image ${index + 1}`);
+      alt.addEventListener("input", () => {
+        attachment.alt = alt.value;
+      });
 
-    item.append(img, remove, alt);
-    previews.append(item);
-  });
+      item.append(img, remove, alt);
+      return item;
+    }),
+  );
 };
 
 const addImages = (files: Iterable<File>): void => {

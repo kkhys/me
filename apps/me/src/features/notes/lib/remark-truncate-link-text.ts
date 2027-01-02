@@ -3,7 +3,7 @@ import { visit } from "unist-util-visit";
 
 const MAX_LENGTH = 60;
 
-export const truncateLinkText = (url: string) => {
+export const truncateLinkText = (url: string): string => {
   try {
     const urlObj = new URL(url);
     const { hostname } = urlObj;
@@ -33,19 +33,21 @@ export const truncateLinkText = (url: string) => {
   }
 };
 
-export const remarkTruncateLinkText = () => (tree: Root) => {
-  visit(tree, "link", (node) => {
-    if (!/^https?:\/\//iu.test(node.url)) {
-      return;
-    }
-
-    const [firstChild] = node.children;
-    if (node.children.length === 1 && firstChild?.type === "text") {
-      const originalText = firstChild.value;
-
-      if (/^https?:\/\//iu.test(originalText)) {
-        firstChild.value = truncateLinkText(node.url);
+export const remarkTruncateLinkText =
+  () =>
+  (tree: Root): void => {
+    visit(tree, "link", (node) => {
+      if (!/^https?:\/\//iu.test(node.url)) {
+        return;
       }
-    }
-  });
-};
+
+      const [firstChild] = node.children;
+      if (node.children.length === 1 && firstChild?.type === "text") {
+        const originalText = firstChild.value;
+
+        if (/^https?:\/\//iu.test(originalText)) {
+          firstChild.value = truncateLinkText(node.url);
+        }
+      }
+    });
+  };

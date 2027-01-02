@@ -9,107 +9,105 @@ import { visit } from "unist-util-visit";
 // working directory Astro runs the build from (cache lives at apps/me/.cache).
 const CACHE_DIR = join(import.meta.dirname, "..", "..", ".cache", "mermaid");
 
-const getMermaidHash = (source: string) =>
+const getMermaidHash = (source: string): string =>
   createHash("sha256").update(source).digest("hex").slice(0, 16);
 
 const extractDimensions = (svg: string): { width: string; height: string } | undefined => {
-  const widthMatch = /width="([^"]+)"/u.exec(svg);
-  const heightMatch = /height="([^"]+)"/u.exec(svg);
-  if (widthMatch?.[1] === undefined || heightMatch?.[1] === undefined) {
+  const width = /width="(?<width>[^"]+)"/u.exec(svg)?.groups?.width;
+  const height = /height="(?<height>[^"]+)"/u.exec(svg)?.groups?.height;
+  if (width === undefined || height === undefined) {
     return undefined;
   }
-  return {
-    width: widthMatch[1],
-    height: heightMatch[1],
-  };
+  return { width, height };
 };
 
-export const rehypeMermaidCached = () => (tree: Root) => {
-  visit(tree, "element", (node: Element, index, parent) => {
-    if (node.tagName !== "pre" || index === undefined || !parent || !("children" in parent)) {
-      return;
-    }
-
-    const codeEl = node.children.find(
-      (child): child is Element => child.type === "element" && child.tagName === "code",
+const readCachedSvgs = (hash: string): { lightSvg: string; darkSvg: string } => {
+  try {
+    return {
+      lightSvg: readFileSync(`${CACHE_DIR}/${hash}-light.svg`, "utf8"),
+      darkSvg: readFileSync(`${CACHE_DIR}/${hash}-dark.svg`, "utf8"),
+    };
+  } catch {
+    throw new Error(
+      `Mermaid cache not found for hash ${hash}. Run "pnpm render:mermaid" to generate cached SVGs.`,
     );
-
-    if (!codeEl) {
-      return;
-    }
-
-    const classNames = codeEl.properties.className;
-    if (!Array.isArray(classNames) || !classNames.includes("language-mermaid")) {
-      return;
-    }
-
-    const source = codeEl.children
-      .filter((c): c is { type: "text"; value: string } => c.type === "text")
-      .map((c) => c.value)
-      .join("");
-
-    const trimmedSource = source.trim();
-    if (!trimmedSource) {
-      return;
-    }
-
-    const hash = getMermaidHash(trimmedSource);
-    const lightPath = `${CACHE_DIR}/${hash}-light.svg`;
-    const darkPath = `${CACHE_DIR}/${hash}-dark.svg`;
-
-    let lightSvg: string;
-    let darkSvg: string;
-
-    try {
-      lightSvg = readFileSync(lightPath, "utf8");
-      darkSvg = readFileSync(darkPath, "utf8");
-    } catch {
-      throw new Error(
-        `Mermaid cache not found for hash ${hash}. Run "pnpm render:mermaid" to generate cached SVGs.`,
-      );
-    }
-
-    const lightDims = extractDimensions(lightSvg);
-    const darkDims = extractDimensions(darkSvg);
-
-    const lightDataUri = svgToMiniDataURI(lightSvg);
-    const darkSrcset = svgToMiniDataURI.toSrcset(darkSvg);
-
-    const sourceEl: Element = {
-      type: "element",
-      tagName: "source",
-      properties: {
-        media: "(prefers-color-scheme: dark)",
-        srcSet: darkSrcset,
-        ...(darkDims && {
-          width: darkDims.width,
-          height: darkDims.height,
-        }),
-      },
-      children: [],
-    };
-
-    const imgEl: Element = {
-      type: "element",
-      tagName: "img",
-      properties: {
-        alt: "",
-        src: lightDataUri,
-        ...(lightDims && {
-          width: lightDims.width,
-          height: lightDims.height,
-        }),
-      },
-      children: [],
-    };
-
-    const pictureEl: Element = {
-      type: "element",
-      tagName: "picture",
-      properties: {},
-      children: [sourceEl, imgEl],
-    };
-
-    parent.children[index] = pictureEl;
-  });
+  }
 };
+
+export const rehypeMermaidCached =
+  () =>
+  (tree: Root): void => {
+    visit(tree, "element", (node: Element, index, parent) => {
+      if (node.tagName !== "pre" || index === undefined || !parent || !("children" in parent)) {
+        return;
+      }
+
+      const codeEl = node.children.find(
+        (child): child is Element => child.type === "element" && child.tagName === "code",
+      );
+
+      if (!codeEl) {
+        return;
+      }
+
+      const classNames = codeEl.properties.className;
+      if (!Array.isArray(classNames) || !classNames.includes("language-mermaid")) {
+        return;
+      }
+
+      const source = codeEl.children
+        .filter((child): child is { type: "text"; value: string } => child.type === "text")
+        .map((child) => child.value)
+        .join("");
+
+      const trimmedSource = source.trim();
+      if (!trimmedSource) {
+        return;
+      }
+
+      const { lightSvg, darkSvg } = readCachedSvgs(getMermaidHash(trimmedSource));
+
+      const lightDims = extractDimensions(lightSvg);
+      const darkDims = extractDimensions(darkSvg);
+
+      const lightDataUri = svgToMiniDataURI(lightSvg);
+      const darkSrcset = svgToMiniDataURI.toSrcset(darkSvg);
+
+      const sourceEl: Element = {
+        type: "element",
+        tagName: "source",
+        properties: {
+          media: "(prefers-color-scheme: dark)",
+          srcSet: darkSrcset,
+          ...(darkDims && {
+            width: darkDims.width,
+            height: darkDims.height,
+          }),
+        },
+        children: [],
+      };
+
+      const imgEl: Element = {
+        type: "element",
+        tagName: "img",
+        properties: {
+          alt: "",
+          src: lightDataUri,
+          ...(lightDims && {
+            width: lightDims.width,
+            height: lightDims.height,
+          }),
+        },
+        children: [],
+      };
+
+      const pictureEl: Element = {
+        type: "element",
+        tagName: "picture",
+        properties: {},
+        children: [sourceEl, imgEl],
+      };
+
+      parent.children[index] = pictureEl;
+    });
+  };

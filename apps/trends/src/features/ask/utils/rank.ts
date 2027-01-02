@@ -27,22 +27,22 @@ const PARTICLES = new Set("のはがをにでとへもやかね");
 const cjkGrams = (run: string): string[] => {
   const chars = Array.from(run);
   const grams: string[] = [];
-  chars.forEach((a, i) => {
+  for (const [i, a] of chars.entries()) {
     if (HAN.test(a)) {
       grams.push(a);
     }
     const b = chars[i + 1];
     if (b === undefined) {
-      return;
+      continue;
     }
     if (PARTICLES.has(a) || PARTICLES.has(b)) {
-      return;
+      continue;
     }
     if (HIRAGANA.test(a) && HIRAGANA.test(b)) {
-      return;
+      continue;
     }
     grams.push(a + b);
-  });
+  }
   return grams;
 };
 
@@ -128,13 +128,13 @@ export const rankItems = <T extends Rankable>(
   const scored = items
     .map((item, index) => {
       const document = documents[index];
-      const score = query.reduce((total, token) => {
+      let score = 0;
+      for (const token of query) {
         const frequency = document?.get(token) ?? 0;
-        if (frequency === 0) {
-          return total;
+        if (frequency !== 0) {
+          score += (idf.get(token) ?? 0) * (frequency / (frequency + 1));
         }
-        return total + (idf.get(token) ?? 0) * (frequency / (frequency + 1));
-      }, 0);
+      }
       return { item, index, score };
     })
     .filter(({ score }) => score > 0)

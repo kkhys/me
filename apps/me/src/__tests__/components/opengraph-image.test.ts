@@ -16,7 +16,7 @@ interface Region {
 
 // A region with no text in it is a single flat colour. stats() reads the
 // input image and ignores extract(), so the crop is materialised first.
-const hasInk = async (image: Buffer, region: Region) => {
+const hasInk = async (image: Buffer, region: Region): Promise<boolean> => {
   const crop = await sharp(image).extract(region).png().toBuffer();
   const { channels } = await sharp(crop).stats();
   return channels.some(({ min, max }) => min !== max);
@@ -30,7 +30,13 @@ const margins: Region[] = [
   { left: WIDTH - PADDING, top: 0, width: PADDING, height: HEIGHT },
 ];
 
-const measure = async (image: Buffer) => {
+interface Measurement {
+  size: number[];
+  text: boolean;
+  margins: boolean[];
+}
+
+const measure = async (image: Buffer): Promise<Measurement> => {
   const { width, height } = await sharp(image).metadata();
   return {
     size: [width, height],

@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import type { Mock } from "vite-plus/test";
 
 const SITE = "https://example.com";
 
@@ -29,7 +30,9 @@ const translations = [
   },
 ];
 
-const loadModule = ({ nodeEnv = "production" }: { nodeEnv?: string } = {}) => {
+const loadModule = ({ nodeEnv = "production" }: { nodeEnv?: string } = {}): Promise<
+  typeof import("#/features/blog/utils/own-post")
+> => {
   vi.doMock("astro:env/client", () => ({ NODE_ENV: nodeEnv }));
   vi.doMock("astro:content", () => ({
     getCollection: vi.fn<(name: string) => Promise<unknown[]>>((name) =>
@@ -40,7 +43,7 @@ const loadModule = ({ nodeEnv = "production" }: { nodeEnv?: string } = {}) => {
 };
 
 /** Answers every probe with `status`, and records what was asked for. */
-const mockFetch = (status: number) => {
+const mockFetch = (status: number): Mock<typeof fetch> => {
   const spy = vi.fn<typeof fetch>().mockResolvedValue(new Response(null, { status }));
   vi.stubGlobal("fetch", spy);
   return spy;
@@ -213,7 +216,9 @@ describe("own-post", () => {
       vi.stubGlobal("fetch", vi.fn<typeof fetch>().mockRejectedValue(new Error("offline")));
       const { getOwnPostMetadata } = await loadModule();
 
-      expect((await getOwnPostMetadata("b1linked"))?.image).toBeUndefined();
+      const metadata = await getOwnPostMetadata("b1linked");
+
+      expect(metadata?.image).toBeUndefined();
     });
 
     it("probes each post once per build", async () => {

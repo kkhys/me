@@ -6,7 +6,7 @@ describe("sortRunsByDateDesc", () => {
   it("sorts newest first", () => {
     const runs = [{ id: "2026-08-08" }, { id: "2026-08-10" }, { id: "2026-08-09" }];
 
-    expect(sortRunsByDateDesc(runs).map((r) => r.id)).toStrictEqual([
+    expect(sortRunsByDateDesc(runs).map((run) => run.id)).toStrictEqual([
       "2026-08-10",
       "2026-08-09",
       "2026-08-08",
@@ -17,13 +17,13 @@ describe("sortRunsByDateDesc", () => {
     const runs = [{ id: "2026-08-08" }, { id: "2026-08-10" }];
     sortRunsByDateDesc(runs);
 
-    expect(runs.map((r) => r.id)).toStrictEqual(["2026-08-08", "2026-08-10"]);
+    expect(runs.map((run) => run.id)).toStrictEqual(["2026-08-08", "2026-08-10"]);
   });
 
   it("sorts across month and year boundaries", () => {
     const runs = [{ id: "2025-12-31" }, { id: "2026-01-01" }, { id: "2026-02-01" }];
 
-    expect(sortRunsByDateDesc(runs).map((r) => r.id)).toStrictEqual([
+    expect(sortRunsByDateDesc(runs).map((run) => run.id)).toStrictEqual([
       "2026-02-01",
       "2026-01-01",
       "2025-12-31",

@@ -229,6 +229,8 @@ export type TagTitle = (typeof tags)[number]["title"];
 
 export const allTagTitles = tags.map(({ title }) => title);
 
-export const getTagBySlug = (slug: string) => tags.find((tag) => tag.slug === slug);
+export const getTagBySlug = (slug: string): (typeof tags)[number] | undefined =>
+  tags.find((tag) => tag.slug === slug);
 
-export const getTagByTitle = (title: string) => tags.find((tag) => tag.title === title);
+export const getTagByTitle = (title: string): (typeof tags)[number] | undefined =>
+  tags.find((tag) => tag.title === title);

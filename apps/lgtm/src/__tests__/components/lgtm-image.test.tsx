@@ -4,7 +4,7 @@
 import type { CollectionEntry } from "astro:content";
 import sharp from "sharp";
 import { describe, expect, it, vi } from "vite-plus/test";
-import { formatForEntry, LgtmImage } from "#/components/lgtm-image";
+import { formatForEntry, renderLgtmImage } from "#/components/lgtm-image";
 
 vi.stubEnv("USE_FIXTURE_DATA", "true");
 
@@ -38,10 +38,10 @@ describe("formatForEntry", () => {
   });
 });
 
-describe("lgtmImage", () => {
+describe("renderLgtmImage", () => {
   describe("still source", () => {
     it("should generate AVIF output", async () => {
-      const buffer = await LgtmImage(createStillEntry(), 400);
+      const buffer = await renderLgtmImage(createStillEntry(), 400);
 
       const metadata = await sharp(buffer).metadata();
 
@@ -50,14 +50,14 @@ describe("lgtmImage", () => {
     });
 
     it.each([400, 800, 1000, 1200])("should resize to %ipx width", async (width) => {
-      const buffer = await LgtmImage(createStillEntry(), width);
+      const buffer = await renderLgtmImage(createStillEntry(), width);
       const metadata = await sharp(buffer).metadata();
 
       expect(metadata.width).toBe(width);
     });
 
     it("should maintain aspect ratio when resizing", async () => {
-      const buffer = await LgtmImage(createStillEntry(), 400);
+      const buffer = await renderLgtmImage(createStillEntry(), 400);
       const metadata = await sharp(buffer).metadata();
 
       expect(metadata.width).toBe(400);
@@ -65,7 +65,7 @@ describe("lgtmImage", () => {
     });
 
     it("should default to 400px width", async () => {
-      const buffer = await LgtmImage(createStillEntry());
+      const buffer = await renderLgtmImage(createStillEntry());
       const metadata = await sharp(buffer).metadata();
 
       expect(metadata.width).toBe(400);
@@ -74,7 +74,7 @@ describe("lgtmImage", () => {
 
   describe("animated source", () => {
     it("should produce animated WebP", async () => {
-      const buffer = await LgtmImage(createAnimatedEntry(), 400);
+      const buffer = await renderLgtmImage(createAnimatedEntry(), 400);
 
       const metadata = await sharp(buffer, { animated: true }).metadata();
 
@@ -91,20 +91,20 @@ describe("lgtmImage", () => {
         data: { image: "nonexistent.jpg", animated: false, description: "nothing" },
       });
 
-      await expect(LgtmImage(entry, 400)).rejects.toThrow(Error);
+      await expect(renderLgtmImage(entry, 400)).rejects.toThrow(Error);
     });
   });
 
   describe("output validation", () => {
     it("should generate valid image buffer", async () => {
-      const buffer = await LgtmImage(createStillEntry(), 400);
+      const buffer = await renderLgtmImage(createStillEntry(), 400);
 
       expect(buffer).toBeInstanceOf(Buffer);
       expect(buffer.length).toBeGreaterThan(0);
     });
 
     it("should apply text overlay to image", async () => {
-      const buffer = await LgtmImage(createStillEntry(), 400);
+      const buffer = await renderLgtmImage(createStillEntry(), 400);
 
       const stats = await sharp(buffer).stats();
 

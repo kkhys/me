@@ -5,7 +5,7 @@ export interface Work<TImage> extends Caption {
   src: TImage;
 }
 
-const WORK_PATH_PATTERN = /\/works\/([^/]+)\.jpg$/u;
+const WORK_PATH_PATTERN = /\/works\/(?<slug>[^/]+)\.jpg$/u;
 
 /** The image for a caption is `works/<slug>.jpg`. */
 export const buildWorks = <TImage>(
@@ -14,7 +14,7 @@ export const buildWorks = <TImage>(
 ): Work<TImage>[] => {
   const images = new Map<string, TImage>();
   for (const [path, mod] of Object.entries(modules)) {
-    const slug = WORK_PATH_PATTERN.exec(path)?.[1];
+    const slug = WORK_PATH_PATTERN.exec(path)?.groups?.slug;
     if (slug !== undefined) {
       images.set(slug, mod.default);
     }

@@ -22,7 +22,9 @@ vi.mock("astro:content", () => ({
 }));
 
 vi.mock("#/components/lgtm-image", () => ({
-  LgtmImage: vi.fn<() => Promise<Buffer>>(() => Promise.resolve(Buffer.from("mock-image-data"))),
+  renderLgtmImage: vi.fn<() => Promise<Buffer>>(() =>
+    Promise.resolve(Buffer.from("mock-image-data")),
+  ),
   formatForEntry: (entry: { data: { animated: boolean } }) =>
     entry.data.animated ? "webp" : "avif",
   CONTENT_TYPES: { avif: "image/avif", webp: "image/webp" },
@@ -35,6 +37,8 @@ describe("[id]-[size].[format].ts API Route", () => {
 
   describe("getStaticPaths", () => {
     it("should generate one path per entry per size with format derived from animated flag", async () => {
+      expect.assertions(7);
+
       const paths = await getStaticPaths();
 
       // 2 entries × 3 sizes
@@ -94,8 +98,8 @@ describe("[id]-[size].[format].ts API Route", () => {
       expect(cacheControl).toContain("immutable");
     });
 
-    it("should call LgtmImage with the parsed width", async () => {
-      const { LgtmImage } = await import("#/components/lgtm-image");
+    it("should call renderLgtmImage with the parsed width", async () => {
+      const { renderLgtmImage } = await import("#/components/lgtm-image");
 
       const context = apiContext({
         params: { id: stillEntry.id, size: "1200", format: "avif" },
@@ -104,7 +108,10 @@ describe("[id]-[size].[format].ts API Route", () => {
 
       await GET(context);
 
-      expect(LgtmImage).toHaveBeenCalledWith(expect.objectContaining({ id: stillEntry.id }), 1200);
+      expect(renderLgtmImage).toHaveBeenCalledWith(
+        expect.objectContaining({ id: stillEntry.id }),
+        1200,
+      );
     });
   });
 });

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 import { buildEntries, groupByMonth } from "#/features/photos/utils/entries";
 
-const modules = (paths: string[]) =>
+const modules = (paths: string[]): Record<string, { default: string }> =>
   Object.fromEntries(paths.map((path) => [path, { default: path }]));
 
 describe("buildEntries", () => {

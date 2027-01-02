@@ -22,9 +22,13 @@ const WIDTHS = [640, 900, 1344, 2016];
 // so it can grow until the source runs out of pixels (Astro drops the widths
 // beyond it). Same format and quality as the inline avif candidates, so the
 // shared widths resolve to the same files.
-const zoomSrcset = (
-  await getImage({ src, format: "avif", quality: 80, widths: [...WIDTHS, src.width] })
-).srcSet.attribute;
+const { srcSet } = await getImage({
+  src,
+  format: "avif",
+  quality: 80,
+  widths: [...WIDTHS, src.width],
+});
+const zoomSrcset = srcSet.attribute;
 ---
 
 {/* The number never changes (see buildEntries), so it is the photo's anchor. */}

@@ -30,11 +30,11 @@ const OKLCH = new RegExp(
   "iu",
 );
 
-const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
+const clamp01 = (value: number): number => Math.min(1, Math.max(0, value));
 
 /* `99.4% / 100` is 0.9940000000000001 in binary; round the division so
    parsed tokens compare cleanly. */
-const fraction = (value: string, isPercent: boolean) =>
+const fraction = (value: string, isPercent: boolean): number =>
   isPercent ? Math.round(Number(value) * 1e8) / 1e10 : Number(value);
 
 /** Parses an absolute `oklch(L C H [/ A])`; L and A accept `%` or 0–1. */
@@ -43,15 +43,15 @@ export const parseOklch = (value: string): Oklch | null => {
   if (groups?.l === undefined || groups.c === undefined || groups.h === undefined) {
     return null;
   }
-  const l = fraction(groups.l, groups.lUnit === "%");
+  const lightness = fraction(groups.l, groups.lUnit === "%");
   const alpha = groups.a === undefined ? 1 : fraction(groups.a, groups.aUnit === "%");
-  return { l: clamp01(l), c: Number(groups.c), h: Number(groups.h), alpha: clamp01(alpha) };
+  return { l: clamp01(lightness), c: Number(groups.c), h: Number(groups.h), alpha: clamp01(alpha) };
 };
 
-const linearToGamma = (channel: number) =>
+const linearToGamma = (channel: number): number =>
   channel <= 0.0031308 ? 12.92 * channel : 1.055 * channel ** (1 / 2.4) - 0.055;
 
-const gammaToLinear = (channel: number) =>
+const gammaToLinear = (channel: number): number =>
   channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
 
 /** OKLCH → gamma-encoded sRGB, channels clamped to the sRGB gamut. */
@@ -146,7 +146,7 @@ export const toColorVars = (declarations: readonly TokenDeclaration[]): ColorVar
 
 const VAR = /var\((?<name>--[\w-]+)\)/gu;
 const RELATIVE_OKLCH = new RegExp(
-  String.raw`^oklch\(\s*from\s+(?<origin>.+?)\s+l\s+c\s+h\s*(?:/\s*(?<a>${NUMBER})(?<aUnit>%)?\s*)?\)$`,
+  String.raw`^oklch\(\s*from\s+.+?\s+l\s+c\s+h\s*(?:/\s*(?<a>${NUMBER})(?<aUnit>%)?\s*)?\)$`,
   "iu",
 );
 
@@ -159,12 +159,12 @@ const relativeOrigin = (value: string): { origin: string; rest: string } | null 
     return null;
   }
   let depth = 0;
-  for (let i = prefix[0].length; i < value.length; i++) {
+  for (let i = prefix[0].length; i < value.length; i += 1) {
     const character = value[i];
     if (character === "(") {
-      depth++;
+      depth += 1;
     } else if (character === ")") {
-      depth--;
+      depth -= 1;
     } else if (/\s/u.test(character ?? "") && depth === 0) {
       return { origin: value.slice(prefix[0].length, i), rest: value.slice(i) };
     }

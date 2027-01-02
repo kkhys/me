@@ -1,4 +1,4 @@
-const IMAGE_PATTERN = /!\[[^\]]*\]\(\.\/([^\s)]+)/u;
+const IMAGE_PATTERN = /!\[[^\]]*\]\(\.\/(?<file>[^\s)]+)/u;
 
 /**
  * Where a post's cover lives, relative to the project root. A post has no
@@ -8,7 +8,7 @@ const IMAGE_PATTERN = /!\[[^\]]*\]\(\.\/([^\s)]+)/u;
 export const coverPath = (
   filePath: string | undefined,
   body: string | undefined,
-  file: string | undefined = body?.match(IMAGE_PATTERN)?.[1],
+  file: string | undefined = body?.match(IMAGE_PATTERN)?.groups?.file,
 ): string | undefined => {
   if (filePath === undefined || filePath === "" || file === undefined || file === "") {
     return undefined;

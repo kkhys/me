@@ -29,7 +29,7 @@ export interface ConventionGroup {
 
 const REPO = "https://github.com/kkhys/me/blob/main";
 
-export const sourceUrl = (path: string, line: number) => `${REPO}/${path}#L${line}`;
+export const sourceUrl = (path: string, line: number): string => `${REPO}/${path}#L${line}`;
 
 export const at = (path: string, line: number): Evidence => ({ path, line });
 
@@ -51,7 +51,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
           at("apps/trends/src/components/source-toc.astro", 157),
         ],
         deviation:
-          "me のトップページのタイルは、ページを開いたときに 0.5s の @keyframes で順に現れる。状態の変化ではなく登場の演出で、transition では書けない(apps/me/src/features/home/components/bento-tile.astro:82)。pointer を乗せたタイルの icon と cover は 0.32s、行き過ぎて戻る easing で動き、画像だけのタイルの写真は 0.6s かけて拡大する(apps/me/src/features/home/components/bento-icon.astro:35)。",
+          "me のトップページのタイルは、ページを開いたときに 0.5s の @keyframes で順に現れる。状態の変化ではなく登場の演出で、transition では書けない(apps/me/src/features/home/components/bento-tile.astro:86)。pointer を乗せたタイルの icon と cover は 0.32s、行き過ぎて戻る easing で動き、画像だけのタイルの写真は 0.6s かけて拡大する(apps/me/src/features/home/components/bento-icon.astro:35)。",
       },
       {
         rule: "blur-up の解除は例外なく filter 250ms ease-in-out",
@@ -59,9 +59,9 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
           "5 アプリと共有パッケージで同一の値。プレースホルダは幅 20px、ぼかしは blur(36px)。",
         values: ["transition: filter 250ms ease-in-out", "filter: blur(36px)", "width: 20"],
         evidence: [
-          at("packages/ui/src/link-card.astro", 271),
-          at("apps/me/src/components/ui/image/image.astro", 180),
-          at("packages/ui/src/blur-image.astro", 100),
+          at("packages/ui/src/link-card.astro", 267),
+          at("apps/me/src/components/ui/image/image.astro", 181),
+          at("packages/ui/src/blur-image.astro", 102),
           at("apps/lgtm/src/pages/[...page].astro", 227),
         ],
       },
@@ -71,10 +71,10 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         values: ["scale(0.99)", "scale(0.98)", "scale(0.95)", "scale(0.9)"],
         evidence: [
           at("packages/styles/components.css", 33),
-          at("packages/ui/src/link-card.astro", 164),
+          at("packages/ui/src/link-card.astro", 160),
           at("apps/me/src/features/blog/components/ui/tag-cloud.astro", 59),
           at("apps/lgtm/src/pages/[...page].astro", 150),
-          at("apps/lgtm/src/pages/[id].astro", 223),
+          at("apps/lgtm/src/pages/[id].astro", 224),
         ],
       },
       {
@@ -95,13 +95,13 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
           "8 箇所で完全一致。ベタ塗りの --c-surface はメニュー項目など「明確に選択する」要素だけに使う。",
         values: ["background-color: oklch(from var(--c-surface) l c h / 50%)"],
         evidence: [
-          at("packages/ui/src/link-card.astro", 183),
+          at("packages/ui/src/link-card.astro", 179),
           at("apps/me/src/features/blog/components/ui/entry-list.astro", 116),
           at("apps/me/src/features/notes/components/search-dialog.astro", 53),
           at("apps/trends/src/pages/archive.astro", 72),
         ],
         deviation:
-          "me のトップページのタイルのうち地色を持つものは、hover で同じ色相を濃くする。無彩色の --c-surface を重ねると地色が濁るため(apps/me/src/features/home/components/bento-tile.astro:135)。",
+          "me のトップページのタイルのうち地色を持つものは、hover で同じ色相を濃くする。無彩色の --c-surface を重ねると地色が濁るため(apps/me/src/features/home/components/bento-tile.astro:139)。",
       },
       {
         rule: "popover / dialog の開閉は入り口と出口の両端を必ず対で宣言する",
@@ -116,7 +116,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         evidence: [
           at("packages/search/src/dialog.astro", 107),
           at("apps/me/src/components/ui/site-nav.astro", 185),
-          at("apps/me/src/features/blog/components/ui/pagination.astro", 276),
+          at("apps/me/src/features/blog/components/ui/pagination.astro", 277),
         ],
       },
       {
@@ -146,7 +146,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
           at("apps/me/src/layouts/art-layout.astro", 22),
         ],
         deviation:
-          "me のギャラリーとズームは、ドラッグを離した後の移動を CSS の transition でも scroll-behavior でもなく、手の速度から始まるバネでフレームごとにスクロールする。base.css の一括指定が届かないので、自分で prefers-reduced-motion を見て即座に移動する(apps/me/src/utils/glide.ts:70)。",
+          "me のギャラリーとズームは、ドラッグを離した後の移動を CSS の transition でも scroll-behavior でもなく、手の速度から始まるバネでフレームごとにスクロールする。base.css の一括指定が届かないので、自分で prefers-reduced-motion を見て即座に移動する(apps/me/src/utils/glide.ts:74)。",
       },
     ],
   },
@@ -224,7 +224,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         evidence: [
           at("packages/styles/tokens.css", 6),
           at("apps/me/src/styles/prose.css", 2),
-          at("apps/me/src/features/notes/components/thread-post.astro", 242),
+          at("apps/me/src/features/notes/components/thread-post.astro", 243),
         ],
       },
       {
@@ -235,8 +235,8 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
           at("apps/me/src/features/blog/components/ui/entry-list.astro", 136),
           at("apps/me/src/features/notes/components/post-header.astro", 91),
           at("apps/trends/src/components/item-row.astro", 129),
-          at("apps/me/src/features/art/components/art-figure.astro", 88),
-          at("apps/me/src/features/photos/components/photo-image.astro", 88),
+          at("apps/me/src/features/art/components/art-figure.astro", 92),
+          at("apps/me/src/features/photos/components/photo-image.astro", 92),
           at("apps/lgtm/src/components/legal-layout.astro", 104),
         ],
       },
@@ -245,8 +245,8 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         values: ["font-family: var(--font-mono)"],
         evidence: [
           at("packages/styles/tokens.css", 36),
-          at("apps/me/src/features/photos/components/photo-image.astro", 86),
-          at("apps/me/src/features/blog/components/ui/pagination.astro", 197),
+          at("apps/me/src/features/photos/components/photo-image.astro", 90),
+          at("apps/me/src/features/blog/components/ui/pagination.astro", 198),
         ],
       },
       {
@@ -271,14 +271,14 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
       {
         rule: "letter-spacing は原則 0。例外は mono キャプションの 0.02em",
         values: ["letter-spacing: 0.02em"],
-        evidence: [at("apps/me/src/features/photos/components/photo-image.astro", 91)],
+        evidence: [at("apps/me/src/features/photos/components/photo-image.astro", 95)],
       },
       {
         rule: "行送りは UI が --lh-sm、読み物が --lh-base、prose 本文だけ 2",
         values: ["--lh-sm: 1.5", "--lh-base: 1.75", "line-height: 2"],
         evidence: [
           at("packages/styles/tokens.css", 18),
-          at("apps/me/src/features/notes/components/thread-post.astro", 243),
+          at("apps/me/src/features/notes/components/thread-post.astro", 244),
           at("apps/me/src/styles/prose.css", 17),
         ],
       },
@@ -305,7 +305,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         evidence: [
           at("apps/me/src/layouts/base-layout.astro", 128),
           at("apps/me/src/components/ui/site-footer.astro", 56),
-          at("apps/trends/src/components/digest-view.astro", 106),
+          at("apps/trends/src/components/digest-view.astro", 108),
         ],
       },
       {
@@ -313,7 +313,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         values: ["(width >= 640px)", "(width >= 768px)", "(width >= 1280px)"],
         evidence: [
           at("apps/me/src/layouts/base-layout.astro", 134),
-          at("apps/me/src/pages/art/index.astro", 189),
+          at("apps/me/src/pages/art/index.astro", 191),
         ],
       },
       {
@@ -321,7 +321,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         values: ["position: fixed", "top: 13rem", "right: 2rem"],
         evidence: [
           at("apps/me/src/layouts/blog-layout.astro", 210),
-          at("apps/trends/src/components/digest-view.astro", 88),
+          at("apps/trends/src/components/digest-view.astro", 90),
           at("apps/me/src/features/blog/components/ui/toc.astro", 41),
         ],
       },
@@ -332,7 +332,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         values: ["--space-1: 0.25rem", "--space-3: 0.75rem", "--space-8: 2rem", "--space-12: 3rem"],
         evidence: [
           at("apps/me/src/layouts/blog-layout.astro", 353),
-          at("apps/me/src/features/notes/components/thread-post.astro", 261),
+          at("apps/me/src/features/notes/components/thread-post.astro", 262),
         ],
       },
       {
@@ -349,7 +349,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
           "メディアクエリの代替ではない。alert ブロック、design のステージ列、link-card の画像幅の上限(cqi)と狭いカードの行高。",
         evidence: [
           at("apps/me/src/features/blog/components/ui/blocks/alert-block.astro", 39),
-          at("packages/ui/src/link-card.astro", 156),
+          at("packages/ui/src/link-card.astro", 152),
         ],
       },
     ],
@@ -365,12 +365,12 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         values: ["blurDataUri(path)", "filter: blur(36px)"],
         evidence: [
           at("packages/ui/src/blur-placeholder.ts", 28),
-          at("packages/ui/src/blur-image.astro", 51),
+          at("packages/ui/src/blur-image.astro", 50),
           at("apps/me/src/components/ui/image/image.astro", 43),
           at("apps/lgtm/src/pages/[...page].astro", 34),
         ],
         deviation:
-          "link-card の og:image はリモートで、ビルド中に取得しないため URL 参照のまま: packages/ui/src/link-card.astro:62",
+          "link-card の og:image はリモートで、ビルド中に取得しないため URL 参照のまま: packages/ui/src/link-card.astro:61",
       },
       {
         rule: "解除ハンドラは onload と onerror の両方をインライン属性で付ける",
@@ -378,8 +378,8 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         values: ['blurLoadHandlers(".blur-load")'],
         evidence: [
           at("packages/ui/src/blur-load.ts", 11),
-          at("packages/ui/src/blur-image.astro", 81),
-          at("apps/me/src/components/ui/image/image.astro", 51),
+          at("packages/ui/src/blur-image.astro", 83),
+          at("apps/me/src/components/ui/image/image.astro", 53),
         ],
       },
       {
@@ -395,28 +395,28 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
           "Astro の <Picture> は全幅をフォールバック形式でも書き出す。AVIF 非対応のブラウザしか取りに来ないファイルがビルド出力の 3 割を占め、Cloudflare Pages の上限 20,000 ファイルを超えたので、AvifPicture(@kkhys/ui)で <picture> を組む。",
         values: ['format="avif"', "quality={80}", "widths={[...]}", 'sizes="..."'],
         evidence: [
-          at("packages/ui/src/picture-sources.ts", 26),
+          at("packages/ui/src/picture-sources.ts", 35),
           at("apps/me/src/components/ui/image/image.astro", 32),
-          at("apps/me/src/features/photos/components/photo-image.astro", 37),
-          at("apps/me/src/features/art/components/art-figure.astro", 59),
-          at("packages/ui/src/link-card.astro", 136),
+          at("apps/me/src/features/photos/components/photo-image.astro", 41),
+          at("apps/me/src/features/art/components/art-figure.astro", 63),
+          at("packages/ui/src/link-card.astro", 132),
         ],
       },
       {
         rule: "遅延読み込みは loading=lazy と decoding=async を対で。優先画像は eager + fetchpriority=high",
         values: ['loading="lazy" decoding="async"', 'loading="eager" fetchpriority="high"'],
         evidence: [
-          at("packages/ui/src/link-card.astro", 102),
+          at("packages/ui/src/link-card.astro", 98),
           at("apps/lgtm/src/pages/[...page].astro", 91),
-          at("packages/ui/src/blur-image.astro", 79),
+          at("packages/ui/src/blur-image.astro", 81),
         ],
       },
       {
         rule: "CLS 回避のため aspect-ratio を CSS 変数で流し込む",
         values: ["aspect-ratio: var(--aspect-ratio)"],
         evidence: [
-          at("apps/me/src/components/ui/image/image.astro", 150),
-          at("packages/ui/src/link-card.astro", 256),
+          at("apps/me/src/components/ui/image/image.astro", 151),
+          at("packages/ui/src/link-card.astro", 252),
         ],
       },
       {
@@ -425,8 +425,8 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
           "二重読み上げを避ける。me の図版はキャプションと alt が同文のときだけ空にする(figureAlt)。",
         values: ['alt=""'],
         evidence: [
-          at("apps/me/src/features/art/components/art-figure.astro", 54),
-          at("packages/ui/src/link-card.astro", 90),
+          at("apps/me/src/features/art/components/art-figure.astro", 58),
+          at("packages/ui/src/link-card.astro", 86),
           at("apps/me/src/utils/image-alt.ts", 6),
         ],
       },
@@ -478,10 +478,10 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
           at("apps/me/src/features/search/components/search-button.astro", 17),
           at("packages/search/src/dialog.astro", 27),
           at("apps/me/src/components/ui/site-nav.astro", 37),
-          at("apps/me/src/features/blog/components/ui/pagination.astro", 65),
+          at("apps/me/src/features/blog/components/ui/pagination.astro", 66),
         ],
         deviation:
-          "me の画像ズームはスクリプトで開く。拡大サイズと読み込むファイルを画面の devicePixelRatio から決める必要があり、dialog 自体も初回クリックで生成する(apps/me/src/components/ui/image/image-zoom.astro:588)。",
+          "me の画像ズームはスクリプトで開く。拡大サイズと読み込むファイルを画面の devicePixelRatio から決める必要があり、dialog 自体も初回クリックで生成する(apps/me/src/components/ui/image/image-zoom.astro:594)。",
       },
       {
         rule: "モーダル dialog の ::backdrop は 30% の yin スクリムに blur(8px) を重ねる",
@@ -501,7 +501,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         values: ["@supports not (anchor-name: --x)", "@position-try"],
         evidence: [
           at("apps/me/src/components/ui/site-nav.astro", 140),
-          at("apps/me/src/features/blog/components/ui/pagination.astro", 202),
+          at("apps/me/src/features/blog/components/ui/pagination.astro", 203),
           at("apps/me/src/layouts/blog-layout.astro", 282),
         ],
       },
@@ -523,8 +523,8 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
       {
         rule: "クリック可能なカードは user-select: none",
         evidence: [
-          at("packages/ui/src/link-card.astro", 157),
-          at("apps/me/src/components/ui/image/image.astro", 130),
+          at("packages/ui/src/link-card.astro", 153),
+          at("apps/me/src/components/ui/image/image.astro", 131),
         ],
       },
       {
@@ -541,7 +541,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         values: ["opacity: 0.5", "opacity: 0.25", "pointer-events: none"],
         evidence: [
           at("packages/styles/components.css", 37),
-          at("apps/me/src/features/blog/components/ui/pagination.astro", 180),
+          at("apps/me/src/features/blog/components/ui/pagination.astro", 181),
         ],
       },
     ],
@@ -581,7 +581,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
       {
         rule: "装飾アイコンは aria-hidden、意味を持つものは親に aria-label",
         evidence: [
-          at("apps/me/src/features/notes/components/thread-post.astro", 81),
+          at("apps/me/src/features/notes/components/thread-post.astro", 82),
           at("apps/me/src/components/ui/site-nav.astro", 40),
           at("apps/me/src/features/blog/components/ui/blocks/alert-block.astro", 30),
         ],
@@ -608,9 +608,9 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         values: ["pageSize: 10", "さらに表示", "rootMargin: 0px 0px 100px 0px"],
         evidence: [
           at("packages/search/src/dialog.astro", 58),
-          at("packages/search/src/runner.ts", 198),
-          at("packages/search/src/dialog-setup.ts", 113),
-          at("packages/search/src/dialog-setup.ts", 141),
+          at("packages/search/src/runner.ts", 208),
+          at("packages/search/src/dialog-setup.ts", 116),
+          at("packages/search/src/dialog-setup.ts", 144),
         ],
       },
       {
@@ -620,8 +620,8 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         values: ["pickSubResult", "toSectionHref"],
         evidence: [
           at("packages/search/src/sub-result.ts", 15),
-          at("apps/design/src/components/search-dialog.astro", 126),
-          at("apps/trends/src/features/search/components/search-dialog.astro", 222),
+          at("apps/design/src/components/search-dialog.astro", 129),
+          at("apps/trends/src/features/search/components/search-dialog.astro", 225),
         ],
       },
       {
@@ -728,12 +728,12 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         rule: "影とグローはダークでだけ効かせ、ライトでは透明に落とす",
         evidence: [
           at("apps/me/src/features/blog/components/ui/toc.astro", 94),
-          at("apps/me/src/components/ui/image/image.astro", 136),
+          at("apps/me/src/components/ui/image/image.astro", 137),
         ],
       },
       {
         rule: "外部由来の画像(favicon)はダークでもライト地を敷く",
-        evidence: [at("packages/ui/src/link-card.astro", 234)],
+        evidence: [at("packages/ui/src/link-card.astro", 230)],
       },
       {
         rule: "box-shadow は原則 --shadow-sm だけ。多層の落ち影はモーダルとポップオーバーの 3 箇所に限る",
@@ -773,7 +773,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         evidence: [
           at("apps/me/src/features/blog/components/ui/blocks/heading.astro", 28),
           at("apps/trends/src/components/source-card.astro", 63),
-          at("apps/me/src/pages/art/index.astro", 177),
+          at("apps/me/src/pages/art/index.astro", 179),
         ],
       },
       {
@@ -787,7 +787,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         rule: "行数を切るときは text-overflow ではなく -webkit-line-clamp",
         values: ["-webkit-line-clamp: 2", "-webkit-line-clamp: 1"],
         evidence: [
-          at("packages/ui/src/link-card.astro", 205),
+          at("packages/ui/src/link-card.astro", 201),
           at("apps/me/src/features/blog/components/ui/toc.astro", 185),
           at("apps/trends/src/components/source-toc.astro", 178),
         ],

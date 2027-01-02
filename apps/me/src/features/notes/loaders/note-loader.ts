@@ -65,11 +65,11 @@ type FeedLogger = LoaderContext["logger"];
 // Fetch the feed XML, using a TTL cache + conditional requests to avoid
 // re-downloading unchanged feeds on every build. Returns undefined only when
 // the feed is unreachable and no cached copy exists.
-async function fetchFeedXml(
+const fetchFeedXml = async (
   feedUrl: string,
   cacheKey: string,
   logger: FeedLogger,
-): Promise<string | undefined> {
+): Promise<string | undefined> => {
   const cached = readFeedCache(cacheKey);
   const now = Date.now();
 
@@ -133,7 +133,7 @@ async function fetchFeedXml(
   });
   logger.info(`Fetched fresh feed ${feedUrl}`);
   return xml;
-}
+};
 
 interface BotEntry {
   id: string;
@@ -144,7 +144,7 @@ interface BotEntry {
 // Shared upsert sequence for bot-generated entries (RSS feeds, OSS projects):
 // prune stale ids under the prefix, then parse, digest, and render each entry,
 // skipping unchanged ones so cached renders survive rebuilds.
-async function upsertBotEntries(
+const upsertBotEntries = async (
   context: LoaderContext,
   renderer: MarkdownRenderer,
   {
@@ -158,7 +158,7 @@ async function upsertBotEntries(
     label: string;
     entries: BotEntry[];
   },
-): Promise<void> {
+): Promise<void> => {
   const { store, logger } = context;
 
   const prefix = `${idPrefix}-`;
@@ -188,7 +188,7 @@ async function upsertBotEntries(
 
       // Skip rendering if the entry hasn't changed
       if (store.get(entry.id)?.digest === digest) {
-        loaded++;
+        loaded += 1;
         continue;
       }
 
@@ -200,7 +200,7 @@ async function upsertBotEntries(
         rendered: { html: code, metadata },
         digest,
       });
-      loaded++;
+      loaded += 1;
     } catch (error) {
       logger.warn(
         `Skipping ${label} entry ${entry.id}: ${error instanceof Error ? error.message : String(error)}`,
@@ -209,13 +209,13 @@ async function upsertBotEntries(
   }
 
   logger.info(`Loaded ${loaded} ${label} entries`);
-}
+};
 
-async function loadRssFeed(
+const loadRssFeed = async (
   context: LoaderContext,
   renderer: MarkdownRenderer,
   { feedUrl, author, idPrefix }: RssFeedSource,
-): Promise<void> {
+): Promise<void> => {
   const { logger } = context;
 
   try {
@@ -241,9 +241,9 @@ async function loadRssFeed(
       `Failed to fetch RSS feed ${feedUrl}: ${error instanceof Error ? error.message : String(error)}`,
     );
   }
-}
+};
 
-export function noteLoader(): Loader {
+export const noteLoader = (): Loader => {
   const useFixtures = process.env.USE_FIXTURE_DATA === "true";
   const globLoader = glob({
     pattern: "**/index.md",
@@ -294,4 +294,4 @@ export function noteLoader(): Loader {
       }
     },
   };
-}
+};

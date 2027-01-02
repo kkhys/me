@@ -9,7 +9,11 @@ import { loadFont } from "#/utils/font-loader";
 
 const parser = getBudouxParser();
 
-export const opengraphImage = async ({ title }: { title: string }) => {
+export const opengraphImage = async ({
+  title,
+}: {
+  title: string;
+}): Promise<Buffer<ArrayBuffer>> => {
   const interSemiBold = await loadFont("./src/assets/NotoSerifJP-SemiBold.ttf");
 
   const svg = await satori(

@@ -72,7 +72,8 @@ export const getLinkedPostIds = (body: string): readonly string[] => {
 
 const isDeployed = async (url: string): Promise<boolean> => {
   try {
-    return (await fetch(url, { method: "HEAD" })).ok;
+    const response = await fetch(url, { method: "HEAD" });
+    return response.ok;
   } catch {
     return false;
   }
@@ -80,14 +81,19 @@ const isDeployed = async (url: string): Promise<boolean> => {
 
 type Entries = Promise<Map<string, CollectionEntry<"blog">>>;
 
-const byId = async (entries: Promise<CollectionEntry<"blog">[]>): Entries =>
-  new Map((await entries).map((entry) => [entry.id, entry]));
+const byId = async (entries: Promise<CollectionEntry<"blog">[]>): Entries => {
+  const list = await entries;
+  return new Map(list.map((entry) => [entry.id, entry]));
+};
 
 const entriesByLocale: Partial<Record<Locale, Entries>> = {};
 
 // The English card shows the translation: its title, and its body for the
 // description. A post without one has no English page to link to.
-const findEntry = async (id: string, locale: Locale) => {
+const findEntry = async (
+  id: string,
+  locale: Locale,
+): Promise<CollectionEntry<"blog"> | undefined> => {
   entriesByLocale[locale] ??= byId(
     locale === defaultLocale
       ? getPublicBlogEntries()
@@ -97,7 +103,8 @@ const findEntry = async (id: string, locale: Locale) => {
           ),
         ),
   );
-  return (await entriesByLocale[locale]).get(id);
+  const entries = await entriesByLocale[locale];
+  return entries.get(id);
 };
 
 const resolveOwnPostMetadata = async (

@@ -46,14 +46,14 @@ export const extractDescription = (
   text = text.replaceAll(/!\[.*?\]\(.*?\)/gu, "");
 
   // Convert links to text only
-  text = text.replaceAll(/\[([^\]]*)\]\(.*?\)/gu, "$1");
+  text = text.replaceAll(/\[(?<text>[^\]]*)\]\(.*?\)/gu, "$<text>");
 
   // Remove inline code
   text = text.replaceAll(/`[^`]+`/gu, "");
 
   // Remove bold/italic markers
-  text = text.replaceAll(/\*{1,3}(.*?)\*{1,3}/gu, "$1");
-  text = text.replaceAll(/_{1,3}(.*?)_{1,3}/gu, "$1");
+  text = text.replaceAll(/\*{1,3}(?<text>.*?)\*{1,3}/gu, "$<text>");
+  text = text.replaceAll(/_{1,3}(?<text>.*?)_{1,3}/gu, "$<text>");
 
   // Remove horizontal rules
   text = text.replaceAll(/^[-*_]{3,}$/gmu, "");
@@ -61,11 +61,11 @@ export const extractDescription = (
   // Remove HTML tags. A single pass already strips every `<…>` pair, but
   // CodeQL (js/incomplete-multi-character-sanitization) only accepts a
   // replace that runs to a fixpoint, so loop rather than suppress the alert.
-  let previous: string;
-  do {
+  let previous = "";
+  while (text !== previous) {
     previous = text;
     text = text.replaceAll(/<[^>]+>/gu, "");
-  } while (text !== previous);
+  }
 
   // Remove footnote references
   text = text.replaceAll(/\[\^[^\]]*\]/gu, "");

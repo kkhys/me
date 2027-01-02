@@ -52,20 +52,23 @@ export interface Ripple {
 export const addRipple = (ripples: readonly Ripple[], ripple: Ripple): Ripple[] => {
   const next = [...ripples, ripple];
   while (next.length > RIPPLE_SLOTS) {
-    const oldest = next.reduce((a, b) => (a.born <= b.born ? a : b));
-    next.splice(next.indexOf(oldest), 1);
+    const oldestBorn = Math.min(...next.map(({ born }) => born));
+    next.splice(
+      next.findIndex(({ born }) => born === oldestBorn),
+      1,
+    );
   }
   return next;
 };
 
 /** Drop ripples that have fully faded. */
 export const pruneRipples = (ripples: readonly Ripple[], time: number): Ripple[] =>
-  ripples.filter((r) => time < r.born + RIPPLE_LIFETIME);
+  ripples.filter((ripple) => time < ripple.born + RIPPLE_LIFETIME);
 
 /** Pack ripples into vec4 slots for the shader; unused slots stay inactive. */
 export const packRipples = (ripples: readonly Ripple[], out: Float32Array): Float32Array => {
   out.fill(0);
-  for (let i = 0; i < Math.min(ripples.length, RIPPLE_SLOTS); i++) {
+  for (let i = 0; i < Math.min(ripples.length, RIPPLE_SLOTS); i += 1) {
     const ripple = ripples[i];
     if (!ripple) {
       continue;

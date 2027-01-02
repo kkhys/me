@@ -31,21 +31,24 @@ export const parseCaptionYaml = (text: string): Record<string, unknown>[] => {
   });
 };
 
-/**
- * Read and validate a caption file up front. Astro's `file()` loader catches
- * parser errors, logs one line, and yields an empty collection, so a throw
- * here is what actually stops the build — and names a missing submodule.
- */
-export const readCaptionFile = (path: string): Record<string, unknown>[] => {
-  let text: string;
+const readText = (path: string): string => {
   try {
-    text = readFileSync(path, "utf8");
+    return readFileSync(path, "utf8");
   } catch (error) {
     throw new Error(
       `Cannot read ${path}. Initialize the art-content submodule or set USE_FIXTURE_DATA=true.`,
       { cause: error },
     );
   }
+};
+
+/**
+ * Read and validate a caption file up front. Astro's `file()` loader catches
+ * parser errors, logs one line, and yields an empty collection, so a throw
+ * here is what actually stops the build — and names a missing submodule.
+ */
+export const readCaptionFile = (path: string): Record<string, unknown>[] => {
+  const text = readText(path);
   try {
     return parseCaptionYaml(text);
   } catch (error) {

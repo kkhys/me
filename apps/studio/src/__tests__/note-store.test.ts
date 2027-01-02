@@ -15,14 +15,6 @@ import { createNote, formatDateTime, listNotes } from "../note-store";
 
 let baseDir: string;
 
-beforeEach(() => {
-  baseDir = mkdtempSync(join(tmpdir(), "studio-note-"));
-});
-
-afterEach(() => {
-  rmSync(baseDir, { recursive: true, force: true });
-});
-
 const writeNoteFixture = (dirName: string, content: string, images: string[] = []): void => {
   const dir = join(baseDir, dirName);
   mkdirSync(dir, { recursive: true });
@@ -33,6 +25,14 @@ const writeNoteFixture = (dirName: string, content: string, images: string[] = [
 };
 
 describe("createNote", () => {
+  beforeEach(() => {
+    baseDir = mkdtempSync(join(tmpdir(), "studio-note-"));
+  });
+
+  afterEach(() => {
+    rmSync(baseDir, { recursive: true, force: true });
+  });
+
   it("creates a directory with frontmatter and body", () => {
     const note = createNote(baseDir, {
       body: "Hello, world.",
@@ -198,6 +198,14 @@ describe("createNote", () => {
 });
 
 describe("listNotes", () => {
+  beforeEach(() => {
+    baseDir = mkdtempSync(join(tmpdir(), "studio-note-"));
+  });
+
+  afterEach(() => {
+    rmSync(baseDir, { recursive: true, force: true });
+  });
+
   it("returns an empty list for a missing directory", () => {
     expect(listNotes(join(baseDir, "nope"))).toStrictEqual([]);
   });

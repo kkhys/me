@@ -1,7 +1,5 @@
 declare global {
-  interface Window {
-    umami?: { track: (event: string, data?: Record<string, string | number>) => void };
-  }
+  var umami: { track: (event: string, data?: Record<string, string | number>) => void } | undefined;
 }
 
 /**
@@ -35,7 +33,7 @@ export const trackOutboundLinks = (): void => {
     const anchor = event.target.closest<HTMLAnchorElement>("a[href]:not([data-umami-event])");
     const host = anchor === null ? undefined : outboundHost(anchor.href, location.origin);
     if (host !== undefined && host !== "") {
-      window.umami?.track("outbound", { host });
+      globalThis.umami?.track("outbound", { host });
     }
   });
 };

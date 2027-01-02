@@ -11,7 +11,7 @@ export const emojiSvg = async ({
 }: {
   emoji: string;
   isColored?: boolean;
-}) => {
+}): Promise<string> => {
   const firstEmoji = getFirstGrapheme(emoji);
 
   const selectedFont = isColored

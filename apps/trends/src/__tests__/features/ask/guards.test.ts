@@ -112,7 +112,7 @@ describe("isAskMonth", () => {
   });
 
   it("rejects fields of another type", () => {
-    const withDay = (fields: object) => ({ ...month, days: [{ ...day, ...fields }] });
+    const withDay = (fields: object): AskMonth => ({ ...month, days: [{ ...day, ...fields }] });
 
     expect(isAskMonth({ ...month, days: {} })).toBe(false);
     expect(isAskMonth(withDay({ total: "3" }))).toBe(false);

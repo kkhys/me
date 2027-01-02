@@ -69,12 +69,12 @@ describe("addRipple", () => {
 
   it("caps the total at the slot count, dropping the oldest", () => {
     let ripples: Ripple[] = [];
-    for (let i = 1; i <= RIPPLE_SLOTS + 3; i++) {
+    for (let i = 1; i <= RIPPLE_SLOTS + 3; i += 1) {
       ripples = addRipple(ripples, ripple(i));
     }
 
     expect(ripples).toHaveLength(RIPPLE_SLOTS);
-    expect(Math.min(...ripples.map((r) => r.born))).toBe(4);
+    expect(Math.min(...ripples.map(({ born }) => born))).toBe(4);
   });
 });
 
@@ -90,6 +90,8 @@ describe("pruneRipples", () => {
 
 describe("packRipples", () => {
   it("packs ripples into vec4 slots with their strength", () => {
+    expect.hasAssertions();
+
     const out = new Float32Array(RIPPLE_SLOTS * FLOATS_PER_RIPPLE);
     packRipples([{ x: 0.5, y: 0.25, born: 2, strength: 0.35 }], out);
 
@@ -98,7 +100,7 @@ describe("packRipples", () => {
     expect(out[2]).toBeCloseTo(2);
     expect(out[3]).toBeCloseTo(0.35);
 
-    for (let i = FLOATS_PER_RIPPLE; i < out.length; i++) {
+    for (let i = FLOATS_PER_RIPPLE; i < out.length; i += 1) {
       expect(out[i]).toBe(0);
     }
   });
@@ -107,12 +109,14 @@ describe("packRipples", () => {
     const out = new Float32Array(RIPPLE_SLOTS * FLOATS_PER_RIPPLE).fill(9);
     packRipples([], out);
 
-    expect([...out].every((v) => v === 0)).toBe(true);
+    expect([...out].every((value) => value === 0)).toBe(true);
   });
 });
 
 describe("shader sources", () => {
   it("declares the attributes and uniforms the component binds", () => {
+    expect.assertions(11);
+
     expect(VERTEX_SHADER_SOURCE).toContain("a_position");
 
     for (const name of [

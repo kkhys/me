@@ -50,8 +50,11 @@ describe("findByPath", () => {
   });
 });
 
-const post = (id: number, cover?: string) => ({ id, cover });
-const ids = (posts: { id: number }[]) => posts.map(({ id }) => id);
+const post = (id: number, cover?: string): { id: number; cover: string | undefined } => ({
+  id,
+  cover,
+});
+const ids = (posts: { id: number }[]): number[] => posts.map(({ id }) => id);
 
 describe("layoutPosts", () => {
   it("gives the large tile to the newest post with a cover", () => {

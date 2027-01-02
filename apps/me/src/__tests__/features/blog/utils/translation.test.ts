@@ -49,7 +49,11 @@ interface Source {
   translation: string | undefined;
 }
 
-const load = (posts: Post[], translations: Translation[], sources: Source[] = []) => {
+const load = (
+  posts: Post[],
+  translations: Translation[],
+  sources: Source[] = [],
+): Promise<typeof import("#/features/blog/utils/translation")> => {
   vi.doMock("#/features/blog/utils/read-post-sources", () => ({
     readContentPostSources: () => sources,
   }));
@@ -111,14 +115,17 @@ describe("translations", () => {
     const posts = [post("a"), post("d", { status: "draft" })];
     const { getTranslatedPosts } = await load(posts, [translation("a"), translation("d")]);
 
-    expect((await getTranslatedPosts()).map((pair) => pair.post.id)).toStrictEqual(["a"]);
+    const pairs = await getTranslatedPosts();
+
+    expect(pairs.map((pair) => pair.post.id)).toStrictEqual(["a"]);
   });
 
   it("puts a post under its English title and keeps the rest of its data", async () => {
     const posts = [post("a"), post("b", { category: "Life" })];
     const { getTranslatedPosts, withEnglishTitle } = await load(posts, [translation("b")]);
 
-    const english = (await getTranslatedPosts()).map((pair) => withEnglishTitle(pair));
+    const pairs = await getTranslatedPosts();
+    const english = pairs.map((pair) => withEnglishTitle(pair));
 
     expect(english.map(({ id, data }) => [id, data.title, data.category])).toStrictEqual([
       ["b", "Post b", "Life"],
@@ -151,7 +158,9 @@ describe("translations", () => {
       [translation("a")],
     );
 
-    expect((await getCheckedTranslations()).map((pair) => pair.post.id)).toStrictEqual(["a"]);
+    const checked = await getCheckedTranslations();
+
+    expect(checked.map((pair) => pair.post.id)).toStrictEqual(["a"]);
     await expect(getTranslatedPosts()).resolves.toStrictEqual([]);
   });
 
