@@ -131,7 +131,7 @@ exports[`cited source lines > still say what they said when they were cited 1`] 
   ],
   "apps/me/src/features/art/components/pager.astro": [
     "&:hover {",
-    "<nav class="pager" aria-label="前後の作品">",
+    "<nav class="pager" aria-label={t(localeOf(Astro.url.pathname)).adjacentWorks}>",
   ],
   "apps/me/src/features/blog/components/link-handler.astro": [
     "<a href={href} target="_blank" rel="noreferrer" class="external-link" {...rest}>",
