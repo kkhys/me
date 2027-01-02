@@ -1,6 +1,13 @@
 import type { CollectionEntry } from "astro:content";
 import type { BlogPosting, Person, WebSite, WithContext } from "schema-dts";
 
+import {
+  defaultLocale,
+  languageTags,
+  type Locale,
+  localizePath,
+  taxonomyName,
+} from "#/config/i18n";
 import { me, siteConfig } from "#/config/site";
 import { BASE_URL } from "#/utils/base-url";
 import { getCategoryByTitle } from "#/features/blog/config/category";
@@ -34,8 +41,10 @@ export const getBlogPostingSchema = ({
   id,
   data,
   description,
+  locale = defaultLocale,
 }: Pick<CollectionEntry<"blog">, "id" | "data"> & {
   description: string;
+  locale?: Locale | undefined;
 }): WithContext<BlogPosting> => {
   const categoryObject = getCategoryByTitle(data.category);
 
@@ -43,28 +52,35 @@ export const getBlogPostingSchema = ({
     throw new Error(`Category not found: ${data.category}`);
   }
 
+  const url = `${BASE_URL}${localizePath(`/blog/posts/${id}`, locale)}`;
+
   return {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
     headline: data.title,
-    url: `${BASE_URL}/blog/posts/${id}`,
+    url,
     mainEntityOfPage: {
       "@type": "WebPage",
-      "@id": `${BASE_URL}/blog/posts/${id}`,
+      "@id": url,
     },
     image: {
       "@type": "ImageObject",
-      url: `${BASE_URL}/api/og/${id}.png`,
+      url: `${BASE_URL}${localizePath(`/api/og/${id}.png`, locale)}`,
     },
     description,
     publisher: personSchema,
     author: personSchema,
     datePublished: data.publishedAt.toISOString(),
     dateModified: data.updatedAt?.toISOString() ?? data.publishedAt.toISOString(),
-    articleSection: categoryObject.label,
+    articleSection: taxonomyName(categoryObject, locale),
     ...(data.tags && {
-      keywords: data.tags.map((tag) => getTagByTitle(tag)?.label || tag).join(", "),
+      keywords: data.tags
+        .map((title) => {
+          const tag = getTagByTitle(title);
+          return tag ? taxonomyName(tag, locale) : title;
+        })
+        .join(", "),
     }),
-    inLanguage: "ja-JP",
+    inLanguage: languageTags[locale],
   };
 };

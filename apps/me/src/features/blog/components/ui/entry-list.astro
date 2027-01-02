@@ -4,6 +4,7 @@ import Budoux from "@kkhys/ui/budoux.astro";
 import MoveUpRightIcon from "@kkhys/ui/icons/move-up-right.svg";
 import EmojiEyeCatch from "#/components/ui/emoji-eye-catch.astro";
 import SiteIcon from "#/features/blog/components/ui/site-icon.astro";
+import { localeOf, localizePath, t } from "#/config/i18n";
 import type { ListEntry } from "#/features/blog/utils/entry";
 import { convertDateToString } from "#/utils/date";
 
@@ -14,6 +15,9 @@ interface Props extends HTMLAttributes<"div"> {
 }
 
 const { entries, class: className, showDate = false, umamiEvent, ...rest } = Astro.props;
+
+const locale = localeOf(Astro.url.pathname);
+const labels = t(locale);
 ---
 
 {entries.length ? (
@@ -39,7 +43,7 @@ const { entries, class: className, showDate = false, umamiEvent, ...rest } = Ast
               <Budoux>
                 <p class="palt">
                   {entry.title}
-                  <span class="sr-only">(新しいタブで開く)</span>
+                  <span class="sr-only">({labels.opensInNewTab})</span>
                   <MoveUpRightIcon class="entry-external-icon" />
                 </p>
               </Budoux>
@@ -55,7 +59,7 @@ const { entries, class: className, showDate = false, umamiEvent, ...rest } = Ast
 
       return (
         <a
-          href={`/blog/posts/${entry.id}`}
+          href={localizePath(`/blog/posts/${entry.id}`, locale)}
           class="entry-item"
           data-umami-event={umamiEvent}
           data-umami-event-position={position}
@@ -74,7 +78,7 @@ const { entries, class: className, showDate = false, umamiEvent, ...rest } = Ast
           )}
           {entry.status === "draft" && (
             <span class="entry-draft">
-              <span class="sr-only">下書き</span>
+              <span class="sr-only">{labels.draft}</span>
             </span>
           )}
         </a>
@@ -83,7 +87,7 @@ const { entries, class: className, showDate = false, umamiEvent, ...rest } = Ast
   </div>
 ) : (
   <div class={className} {...rest}>
-    <p>ブログ記事がありません。</p>
+    <p>{labels.noPosts}</p>
   </div>
 )}
 

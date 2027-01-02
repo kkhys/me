@@ -1,8 +1,23 @@
+import { defaultLocale, type Locale } from "#/config/i18n";
+
+// English takes more characters to say as much.
+const maxLengths = { ja: 120, en: 160 } as const satisfies Record<Locale, number>;
+
+// A full stop ends a sentence only before a space: "Next.js" has one too.
+const sentenceEnds = {
+  ja: /[。、！？!?]/gu,
+  en: /[.!?](?=\s)/gu,
+} as const satisfies Record<Locale, RegExp>;
+
 /**
  * Extracts a plain-text description from an MDX body string.
  * Strips Markdown/MDX syntax and truncates at a punctuation boundary.
  */
-export const extractDescription = (body: string, maxLength = 120): string => {
+export const extractDescription = (
+  body: string,
+  locale: Locale = defaultLocale,
+  maxLength: number = maxLengths[locale],
+): string => {
   if (!body.trim()) return "";
 
   let text = body;
@@ -66,22 +81,16 @@ export const extractDescription = (body: string, maxLength = 120): string => {
   // Truncate at a punctuation boundary within the latter half
   const searchStart = Math.floor(maxLength / 2);
   const candidate = text.slice(0, maxLength);
-  const punctuationPattern = /[。、！？!?]/gu;
-  let lastIndex = -1;
+  const lastIndex = [...candidate.matchAll(sentenceEnds[locale])]
+    .map(({ index }) => index)
+    .findLast((index) => index >= searchStart);
 
-  for (
-    let match = punctuationPattern.exec(candidate);
-    match !== null;
-    match = punctuationPattern.exec(candidate)
-  ) {
-    if (match.index >= searchStart) {
-      lastIndex = match.index;
-    }
-  }
-
-  if (lastIndex >= 0) {
+  if (lastIndex !== undefined) {
     return text.slice(0, lastIndex + 1);
   }
 
-  return text.slice(0, maxLength);
+  // Japanese has no word boundary to look for.
+  const lastSpace = locale === "en" ? candidate.lastIndexOf(" ") : -1;
+
+  return lastSpace >= searchStart ? `${candidate.slice(0, lastSpace)}…` : candidate;
 };

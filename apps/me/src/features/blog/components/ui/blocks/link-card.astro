@@ -2,7 +2,8 @@
 import { type Favicon, getFavicon } from "@kkhys/ui/favicon";
 import LinkCard from "@kkhys/ui/link-card.astro";
 import type { HTMLAttributes } from "astro/types";
-import { getOwnPostId, getOwnPostMetadata } from "#/features/blog/utils/own-post";
+import { coverImageAlt, localeOf, t } from "#/config/i18n";
+import { getOwnPost, getOwnPostMetadata } from "#/features/blog/utils/own-post";
 import { getMetadata } from "#/lib/api/metadata";
 import { BASE_URL } from "#/utils/base-url";
 
@@ -13,9 +14,13 @@ interface Props extends HTMLAttributes<"a"> {
 const props = Astro.props;
 
 const isExternal = !props.href.startsWith(BASE_URL);
-const ownPostId = getOwnPostId(props.href);
-const ownPost = ownPostId ? await getOwnPostMetadata(ownPostId) : undefined;
+const ownPostAddress = getOwnPost(props.href);
+const ownPostId = ownPostAddress?.id;
+const ownPost = ownPostAddress
+  ? await getOwnPostMetadata(ownPostAddress.id, ownPostAddress.locale)
+  : undefined;
 const { title, image, icon } = ownPost ?? (await getMetadata(props.href));
+const locale = localeOf(Astro.url.pathname);
 
 const favicon: Favicon = icon ? await getFavicon(icon) : { kind: "none" };
 ---
@@ -31,4 +36,6 @@ const favicon: Favicon = icon ? await getFavicon(icon) : { kind: "none" };
   imageSrc={image?.src}
   favicon={favicon}
   external={isExternal}
+  newTabLabel={t(locale).opensInNewTab}
+  imageAlt={title ? coverImageAlt[locale](title) : ""}
 />

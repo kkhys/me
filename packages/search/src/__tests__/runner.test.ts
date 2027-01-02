@@ -3,6 +3,7 @@ import {
   createSearchRunner,
   formatErrorStatus,
   formatResultStatus,
+  type SearchRunnerConfig,
   type SearchStage,
 } from "../runner";
 import type {
@@ -74,7 +75,10 @@ const deferred = <T>() => {
   return { promise, resolve, reject };
 };
 
-const createHarness = (pagefind: Partial<PagefindModule>) => {
+const createHarness = (
+  pagefind: Partial<PagefindModule>,
+  config: SearchRunnerConfig = searchConfig,
+) => {
   const module: PagefindModule = {
     options: vi.fn<PagefindModule["options"]>(() => Promise.resolve()),
     init: vi.fn<PagefindModule["init"]>(() => Promise.resolve()),
@@ -90,7 +94,7 @@ const createHarness = (pagefind: Partial<PagefindModule>) => {
     setHasMore: vi.fn<(hasMore: boolean) => void>(),
     onError: vi.fn<(stage: SearchStage, error: unknown) => void>(),
   };
-  const runner = createSearchRunner(deps, searchConfig);
+  const runner = createSearchRunner(deps, config);
   return { module, deps, run: runner.search, loadMore: runner.loadMore };
 };
 
@@ -272,6 +276,25 @@ describe("createSearchRunner", () => {
     expect(deps.render).toHaveBeenCalledWith([]);
     expect(deps.setStatus).toHaveBeenCalledWith(formatErrorStatus("load"));
     expect(deps.setHasMore).toHaveBeenCalledWith(false);
+  });
+
+  it("writes the status and error lines a page in another language hands it", async () => {
+    const english = {
+      ...searchConfig,
+      formatStatus: ({ total }: { total: number }) => `${total} results`,
+      errorStatus: { reload: "reload the page", render: "could not draw" },
+    };
+
+    const found = createHarness({ debouncedSearch: respond([result("/a.html")]) }, english);
+    await found.run("q");
+    expect(found.deps.setStatus).toHaveBeenLastCalledWith("1 results");
+
+    const failed = createHarness({}, english);
+    failed.deps.loadPagefind.mockRejectedValue(new Error("offline"));
+    await failed.run("q");
+    expect(failed.deps.setStatus).toHaveBeenLastCalledWith("reload the page");
+    expect(formatErrorStatus("fragments", english.errorStatus)).toBe("reload the page");
+    expect(formatErrorStatus("render", english.errorStatus)).toBe("could not draw");
   });
 
   it("treats a rejected search (missing index) as a load-class failure", async () => {

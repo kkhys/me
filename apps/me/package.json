@@ -16,6 +16,7 @@
     "playwright-install": "pnpm dlx playwright-core install chromium",
     "render:mermaid": "bun run scripts/render-mermaid.ts",
     "create:entry": "bun run scripts/create-entry.ts",
+    "translations": "bun run scripts/translations.ts",
     "notes:link-metadata": "bun run scripts/refresh-notes-link-metadata.ts",
     "deploy": "bun run scripts/deploy.ts"
   },
@@ -65,7 +66,7 @@
     "satori": "catalog:",
     "schema-dts": "2.1.0",
     "typescript": "catalog:",
-    "unified": "11.0.5",
+    "unified": "11.0.6",
     "unist-util-visit": "catalog:",
     "vite-plus": "catalog:",
     "vitest": "catalog:",

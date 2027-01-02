@@ -1,7 +1,23 @@
 ---
+import {
+  defaultLocale,
+  nativeLanguageNames,
+  type Locale,
+  localeOf,
+  localizePath,
+} from "#/config/i18n";
 import { me } from "#/config/site";
 
+interface Props {
+  /** The same page in the other language, when there is one. */
+  otherLanguage?: { locale: Locale; path: string } | undefined;
+}
+
+const { otherLanguage } = Astro.props;
+
 const currentYear = new Date().getFullYear();
+const locale = localeOf(Astro.url.pathname);
+const untranslatedHreflang = locale === defaultLocale ? undefined : defaultLocale;
 ---
 
 <footer class="site-footer">
@@ -11,15 +27,27 @@ const currentYear = new Date().getFullYear();
         © {currentYear} {me.name}
       </span>
       <div class="footer-meta-links">
-        <a href="/copyright" class="footer-link">
+        <a href="/copyright" class="footer-link" hreflang={untranslatedHreflang}>
           Copyright
         </a>
-        <a href="/privacy" class="footer-link">
+        <a href="/privacy" class="footer-link" hreflang={untranslatedHreflang}>
           Privacy
         </a>
-        <a href="/rss.xml" class="footer-link" data-astro-prefetch="false">
+        <a href={localizePath("/rss.xml", locale)} class="footer-link" data-astro-prefetch="false">
           RSS
         </a>
+        {otherLanguage && (
+          <a
+            href={otherLanguage.path}
+            class="footer-link"
+            lang={otherLanguage.locale}
+            hreflang={otherLanguage.locale}
+            data-umami-event="language-switch"
+            data-umami-event-target={otherLanguage.locale}
+          >
+            {nativeLanguageNames[otherLanguage.locale]}
+          </a>
+        )}
       </div>
     </div>
   </div>

@@ -29,6 +29,17 @@ export interface SearchRunnerConfig {
   debounceMs: number;
   /** What a result is called in the status line, e.g. 記事 / ノート. */
   noun: string;
+  /** The status line of a page in another language; `formatResultStatus` with `noun` otherwise. */
+  formatStatus?: ((status: ResultStatusInput) => string) | undefined;
+  /** The error lines of a page in another language; the Japanese ones otherwise. */
+  errorStatus?: ErrorStatus | undefined;
+}
+
+export interface ErrorStatus {
+  /** Said of a failure that only a reload recovers from. */
+  reload: string;
+  /** Said when the results were found and could not be drawn. */
+  render: string;
 }
 
 export interface SearchRunnerHandle {
@@ -57,20 +68,19 @@ export const formatResultStatus = (
   return failed > 0 ? `${count}（${failed} 件を読み込めませんでした）` : count;
 };
 
-const RELOAD_STATUS = "検索を読み込めませんでした。ページを再読み込みしてください";
-
 // Nothing short of a reload recovers the first three stages: a failed module
 // fetch stays in the browser's module map, a missing index rejects every
 // search, and Pagefind keeps rejected fragment loads in its own cache. A
 // render failure is a template bug, so no advice is offered.
-const errorStatus: Record<SearchStage, string> = {
-  load: RELOAD_STATUS,
-  search: RELOAD_STATUS,
-  fragments: RELOAD_STATUS,
+const japaneseErrorStatus: ErrorStatus = {
+  reload: "検索を読み込めませんでした。ページを再読み込みしてください",
   render: "検索結果を表示できませんでした",
 };
 
-export const formatErrorStatus = (stage: SearchStage): string => errorStatus[stage];
+export const formatErrorStatus = (
+  stage: SearchStage,
+  { reload, render }: ErrorStatus = japaneseErrorStatus,
+): string => (stage === "render" ? render : reload);
 
 // The hits of one search and how far down them the list has been rendered.
 interface ResultState {
@@ -98,22 +108,25 @@ const loadBatch = async (results: readonly PagefindSearchResult[], from: number,
 
 export const createSearchRunner = (
   deps: SearchRunnerDeps,
-  { pageSize, debounceMs, noun }: SearchRunnerConfig,
+  {
+    pageSize,
+    debounceMs,
+    noun,
+    formatStatus = (status) => formatResultStatus(status, noun),
+    errorStatus,
+  }: SearchRunnerConfig,
 ): SearchRunnerHandle => {
   let requestId = 0;
   let current: ResultState | undefined;
 
   const publish = (state: ResultState) => {
     deps.setStatus(
-      formatResultStatus(
-        {
-          query: state.query,
-          total: state.results.length,
-          shown: state.shown,
-          failed: state.failed,
-        },
-        noun,
-      ),
+      formatStatus({
+        query: state.query,
+        total: state.results.length,
+        shown: state.shown,
+        failed: state.failed,
+      }),
     );
     deps.setHasMore(state.consumed < state.results.length);
   };
@@ -123,7 +136,7 @@ export const createSearchRunner = (
     deps.onError(stage, error);
     // Status first: if the render itself is what failed, clearing the list
     // may throw again, and the status line must not be left on the old query.
-    deps.setStatus(formatErrorStatus(stage));
+    deps.setStatus(formatErrorStatus(stage, errorStatus));
     deps.setHasMore(false);
     deps.render([]);
   };

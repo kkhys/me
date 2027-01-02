@@ -5,6 +5,7 @@ import type { ImageMetadata, UnresolvedImageTransform } from "astro";
 import AvifPicture from "@kkhys/ui/avif-picture.astro";
 import { blurLoadHandlers } from "@kkhys/ui/blur-load";
 import { blurDataUri, sourcePath } from "@kkhys/ui/blur-placeholder";
+import { localeOf, t, zoomLabel } from "#/config/i18n";
 import { figureAlt } from "#/utils/image-alt";
 import ImageZoom from "./image-zoom.astro";
 import type { CustomImageProps } from "./types";
@@ -81,11 +82,12 @@ const zoomSrcset =
 
 // The picture sits in a button when it can be zoomed. The button's label
 // replaces the image's alt for assistive tech, so it carries the alt along.
+const locale = localeOf(Astro.url.pathname);
 const Frame = zoomable ? "button" : "div";
 const frameProps = zoomable
   ? {
       type: "button" as const,
-      "aria-label": rest.alt ? `拡大表示: ${rest.alt}` : "画像を拡大表示",
+      "aria-label": rest.alt ? zoomLabel[locale](rest.alt) : t(locale).zoomImage,
       "data-zoom": "",
       "data-zoom-srcset": zoomSrcset,
     }
