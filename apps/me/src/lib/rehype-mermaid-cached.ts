@@ -26,21 +26,17 @@ const extractDimensions = (svg: string): { width: string; height: string } | und
 // One image per scheme, each shown in its scheme alone (`.scheme-*`,
 // global.css): a <source media> would go by the system and miss the reader's
 // own choice of scheme.
-const image = (scheme: "light" | "dark", svg: string): Element => {
-  const dims = extractDimensions(svg);
-
-  return {
-    type: "element",
-    tagName: "img",
-    properties: {
-      className: [`scheme-${scheme}`],
-      alt: "",
-      src: svgToMiniDataURI(svg),
-      ...(dims && { width: dims.width, height: dims.height }),
-    },
-    children: [],
-  };
-};
+const image = (scheme: "light" | "dark", svg: string): Element => ({
+  type: "element",
+  tagName: "img",
+  properties: {
+    className: [`scheme-${scheme}`],
+    alt: "",
+    src: svgToMiniDataURI(svg),
+    ...extractDimensions(svg),
+  },
+  children: [],
+});
 
 const readCachedSvgs = (hash: string): { lightSvg: string; darkSvg: string } => {
   try {
