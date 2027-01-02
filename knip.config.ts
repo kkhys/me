@@ -26,10 +26,6 @@ const config: KnipConfig = {
       // `scripts/deploy.ts` runs it as a program, through `pnpm exec`
       ignoreDependencies: ["wrangler"],
     },
-    "apps/studio": {
-      // The page the server imports; it loads `client.ts` and the styles
-      entry: ["src/index.html"],
-    },
     "apps/trends": {
       // `astro.config.ts` keeps it out of the bundle by name; the code reaches
       // it through `@kkhys/og`
