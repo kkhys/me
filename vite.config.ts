@@ -91,79 +91,75 @@ export default defineConfig({
       // The names inside the braces. The statements stay as written: sorting
       // them (oxfmt's `sortImports`) reorders the CSS the Astro pages emit
       "eslint/sort-imports": ["error", { ignoreDeclarationSort: true, ignoreCase: true }],
+      // An export is declared where it is defined (`export const`), not
+      // gathered in one statement at the end of the file
+      "import/group-exports": "off",
+      "import/exports-last": "off",
+      // A comment may open with an identifier or a file name, which keeps its
+      // case
+      "eslint/capitalized-comments": "off",
+      // Hooks are how the tests reset mocks and modules between cases
+      "vitest/no-hooks": "off",
+      // `../` is the way to a module where no alias resolves: in the packages
+      // and in the plugins `astro.config.ts` loads
+      "import/no-relative-parent-imports": "off",
+      // `continue` is the guard clause of a loop; without it the body nests
+      "eslint/no-continue": "off",
+      // A timer or an event becomes a promise through `new Promise`
+      "promise/avoid-new": "off",
+      // A memoised promise is built with `.then` so every caller gets the same
+      // one, and a call left to run ends in `.catch`. The callbacks rule also
+      // reports any parameter named `callback`
+      "promise/prefer-await-to-callbacks": "off",
+      "promise/prefer-await-to-then": "off",
+      // `oxc/no-map-spread` asks for `Object.assign` inside a `.map` callback,
+      // which this rule rejects
+      "eslint/prefer-object-spread": "off",
+      // TypeScript reports a read before the assignment. The rule would only add
+      // `= undefined` to state that starts empty
+      "eslint/init-declarations": "off",
+      // It reports any top-level call, in every file. Tests get it back below
+      "vitest/require-hook": "off",
       // One declaration per statement: the default joins them into one
       "eslint/one-var": ["error", "never"],
 
-      // Not enforced yet: these report on code written before every category
-      // was on. Each follow-up PR of this stack fixes a group and deletes its
-      // lines, or moves a rule above with the reason it stays off.
-      "eslint/capitalized-comments": "off",
-      "eslint/class-methods-use-this": "off",
+      // Coordinates, indexes and comparator arguments, the `t` that looks up a
+      // UI string, an unused `_`, and type parameters keep their one letter
+      "eslint/id-length": [
+        "error",
+        { exceptions: ["x", "y", "i", "j", "a", "b", "t", "_", "T", "P"], properties: "never" },
+      ],
+      // An Astro endpoint exports its handler as `GET`
+      "eslint/new-cap": ["error", { capIsNewExceptions: ["GET"] }],
+      // A build step or a client script reports a problem it survives
+      "eslint/no-console": ["error", { allow: ["warn", "error"] }],
+      // A callback passed straight to a call takes its type from the parameter
+      "typescript/explicit-function-return-type": ["error", { allowExpressions: true }],
+      // `node:path` is imported by name, like every other module
+      "unicorn/import-style": [
+        "error",
+        { styles: { "node:path": { default: false, named: true } } },
+      ],
+      // Where an `expect` sits in a callback or a loop it can be skipped
+      // unseen, so those tests state how many assertions run
+      "vitest/prefer-expect-assertions": [
+        "error",
+        { onlyFunctionsWithExpectInCallback: true, onlyFunctionsWithExpectInLoop: true },
+      ],
+
+      // Not enforced yet. The size rules have no limit chosen for this repo
       "eslint/complexity": "off",
-      "eslint/func-style": "off",
-      // Needs `exceptions` for the names coordinates, indexes and comparators go
-      // by, then the other one-letter names spelled out
-      "eslint/id-length": "off",
-      "eslint/init-declarations": "off",
       "eslint/max-params": "off",
       "eslint/max-statements": "off",
-      "eslint/new-cap": "off",
-      "eslint/no-bitwise": "off",
-      "eslint/no-console": "off",
-      "eslint/no-continue": "off",
-      "eslint/no-empty-function": "off",
       "eslint/no-magic-numbers": "off",
-      "eslint/no-nested-ternary": "off",
-      "eslint/no-plusplus": "off",
-      "eslint/no-script-url": "off",
-      "eslint/no-template-curly-in-string": "off",
-      "eslint/no-use-before-define": "off",
-      "eslint/prefer-named-capture-group": "off",
-      "eslint/prefer-object-spread": "off",
-      "import/exports-last": "off",
-      "import/group-exports": "off",
-      "import/no-default-export": "off",
-      "import/no-relative-parent-imports": "off",
-      "import/unambiguous": "off",
-      "promise/avoid-new": "off",
-      "promise/catch-or-return": "off",
-      "promise/param-names": "off",
-      "promise/prefer-await-to-callbacks": "off",
-      "promise/prefer-await-to-then": "off",
-      "promise/prefer-catch": "off",
-      "typescript/explicit-function-return-type": "off",
-      "typescript/explicit-member-accessibility": "off",
-      "typescript/explicit-module-boundary-types": "off",
-      "typescript/no-empty-interface": "off",
-      "typescript/no-empty-object-type": "off",
-      "typescript/no-non-null-assertion": "off",
-      "typescript/parameter-properties": "off",
-      // Needs `allow` for DOM and third-party types, which cannot be made readonly
-      "typescript/prefer-readonly-parameter-types": "off",
-      // Needs an override for the memoised loaders: they hand every caller the
-      // promise they cache, and an `async` wrapper would return a new one per call
-      "typescript/promise-function-async": "off",
-      "unicorn/custom-error-definition": "off",
-      "unicorn/import-style": "off",
       "unicorn/max-nested-calls": "off",
-      "unicorn/no-array-for-each": "off",
-      "unicorn/no-array-reduce": "off",
-      "unicorn/no-await-expression-member": "off",
-      "unicorn/no-nested-ternary": "off",
-      "unicorn/no-process-exit": "off",
-      "unicorn/no-unreadable-array-destructuring": "off",
-      "unicorn/prefer-array-index-of": "off",
-      "unicorn/prefer-export-from": "off",
-      "unicorn/prefer-global-this": "off",
-      "unicorn/prefer-modern-dom-apis": "off",
-      "unicorn/prefer-module": "off",
-      "unicorn/prefer-response-static-json": "off",
       "vitest/max-expects": "off",
-      "vitest/no-hooks": "off",
-      "vitest/prefer-called-with": "off",
-      "vitest/prefer-expect-assertions": "off",
-      "vitest/require-hook": "off",
-      "vitest/require-top-level-describe": "off",
+      // DOM and third-party types cannot be made readonly, so it needs an
+      // `allow` list before it can run
+      "typescript/prefer-readonly-parameter-types": "off",
+      // `async` changes when a function throws and which promise it returns,
+      // and the memoised loaders must return the promise they cache
+      "typescript/promise-function-async": "off",
     },
     ignorePatterns: [
       "**/*-content/**",
@@ -172,6 +168,55 @@ export default defineConfig({
       "apps/trends/src/content/runs/**",
     ],
     overrides: [
+      {
+        // The frontmatter of a page answers with a top-level `return`, and a
+        // `<script>` is a module even without an import
+        files: ["**/*.astro"],
+        rules: { "unicorn/prefer-module": "off", "import/unambiguous": "off" },
+      },
+      {
+        // `is:inline` scripts are shipped as written: JavaScript has no place
+        // for a return type
+        files: [
+          "apps/trends/src/components/seen-filter.astro",
+          "apps/design/src/components/theme-init.astro",
+        ],
+        rules: { "typescript/explicit-function-return-type": "off" },
+      },
+      {
+        // Astro, Vite, Vitest and Playwright read the default export
+        files: ["**/*.config.ts"],
+        rules: { "import/no-default-export": "off" },
+      },
+      {
+        // Command-line programs: they print their output and end with a code
+        files: ["**/scripts/**"],
+        rules: { "eslint/no-console": "off", "unicorn/no-process-exit": "off" },
+      },
+      {
+        // The release CLI logs to the terminal
+        files: ["packages/release/src/index.ts"],
+        rules: { "eslint/no-console": "off" },
+      },
+      {
+        // A seeded generator, and the test of a mouse button in `event.buttons`
+        files: [
+          "apps/me/src/features/blog/utils/rings.ts",
+          "apps/me/src/features/notes/components/note-images.astro",
+          "apps/me/src/components/ui/image/image-zoom.astro",
+        ],
+        rules: { "eslint/no-bitwise": "off" },
+      },
+      {
+        // A test types the module it loads per case by `typeof import()`, and
+        // may feed the code a `javascript:` URL it must refuse
+        files: ["**/*.test.ts", "**/*.test.tsx"],
+        rules: {
+          "vitest/require-hook": "error",
+          "typescript/consistent-type-imports": ["error", { disallowTypeAnnotations: false }],
+          "eslint/no-script-url": "off",
+        },
+      },
       {
         // Playwright specs, which Vitest never collects
         files: ["apps/design/vrt/**"],

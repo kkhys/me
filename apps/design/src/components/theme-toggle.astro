@@ -19,7 +19,7 @@ const options = [
   const KEY = "theme";
   const root = document.documentElement;
 
-  const read = () => {
+  const read = (): string => {
     try {
       return localStorage.getItem(KEY) ?? "system";
     } catch {
@@ -27,7 +27,7 @@ const options = [
     }
   };
 
-  const write = (value: string) => {
+  const write = (value: string): void => {
     try {
       if (value === "system") {
         localStorage.removeItem(KEY);
@@ -39,7 +39,7 @@ const options = [
     }
   };
 
-  const apply = (value: string) => {
+  const apply = (value: string): void => {
     if (value === "light" || value === "dark") {
       root.dataset["theme"] = value;
     } else {

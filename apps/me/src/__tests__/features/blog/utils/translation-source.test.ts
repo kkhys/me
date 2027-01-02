@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vite-plus/test";
 import { reportTranslations, sourceHash } from "#/features/blog/utils/translation-source";
 
-const post = (overrides: { title?: string; tags?: string; body?: string; status?: string } = {}) =>
+const post = (
+  overrides: { title?: string; tags?: string; body?: string; status?: string } = {},
+): string =>
   [
     "---",
     `title: ${overrides.title ?? "記事"}`,
@@ -16,12 +18,15 @@ const post = (overrides: { title?: string; tags?: string; body?: string; status?
     "",
   ].join("\n");
 
-const translation = (hash: string) =>
+const translation = (hash: string): string =>
   ["---", "title: A post", "slug: b1abcde", `sourceHash: ${hash}`, "---", "", "The body.", ""].join(
     "\n",
   );
 
-const statusOf = (source: string, english: string | undefined) =>
+const statusOf = (
+  source: string,
+  english: string | undefined,
+): ReturnType<typeof reportTranslations>[number]["status"] | undefined =>
   reportTranslations([{ directoryName: "2026-01-01", post: source, translation: english }])[0]
     ?.status;
 
@@ -40,6 +45,8 @@ describe("sourceHash", () => {
   });
 
   it("never reads as a number in YAML", () => {
+    expect.assertions(5);
+
     for (const body of ["a", "b", "c", "d", "e"]) {
       expect(sourceHash(post({ body }))).toMatch(/^s[0-9a-f]{15}$/u);
     }

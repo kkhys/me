@@ -7,14 +7,14 @@ import {
   reportTranslationBodies,
   structureDifferences,
 } from "#/features/blog/utils/translation-structure";
-import rehypeSlugWithCustomId from "#/lib/rehype-slug-with-custom-id";
+import { rehypeSlugWithCustomId } from "#/lib/rehype-slug-with-custom-id";
 
 const SITE = "https://example.com";
 
-const file = (body: string, frontmatter = "title: A post\nslug: b1abcde") =>
+const file = (body: string, frontmatter = "title: A post\nslug: b1abcde"): string =>
   `---\n${frontmatter}\n---\n${body}`;
 
-const differences = (post: string, translation: string) =>
+const differences = (post: string, translation: string): string[] =>
   structureDifferences(parseBody(file(post)), parseBody(file(translation)));
 
 const post = [
@@ -54,9 +54,9 @@ const translated = post
   .replace("- 一つ目", "- First")
   .replace("- 二つ目", "- Second");
 
-const code = (inside: string) => ["````md", inside, "````"].join("\n");
+const code = (inside: string): string => ["````md", inside, "````"].join("\n");
 
-const callout = (inside: string) => `<Callout>\n${inside}\n</Callout>`;
+const callout = (inside: string): string => `<Callout>\n${inside}\n</Callout>`;
 
 describe("structureDifferences", () => {
   it("finds none in a translation that keeps the post's shape", () => {
@@ -143,7 +143,7 @@ describe("structureDifferences", () => {
   });
 });
 
-const renderedHeadingIds = (body: string) => {
+const renderedHeadingIds = (body: string): unknown[] => {
   const tree = toHast(parseBody(file(body)));
   if (tree.type !== "root") {
     throw new Error("the body did not become a root");
@@ -190,9 +190,10 @@ describe("headingsOf", () => {
 describe("brokenHeadingLinks", () => {
   const target = parseBody(file("## Setup\n\n## Usage"));
   const [setup = ""] = headingsOf(target).keys();
-  const headingsAt = (slug: string, english: boolean) =>
+  const headingsAt = (slug: string, english: boolean): Map<string, string> | undefined =>
     slug === "b1known" && english ? headingsOf(target) : undefined;
-  const broken = (body: string) => brokenHeadingLinks(parseBody(file(body)), SITE, headingsAt);
+  const broken = (body: string): string[] =>
+    brokenHeadingLinks(parseBody(file(body)), SITE, headingsAt);
 
   it("passes a fragment that is a heading of the page it names", () => {
     expect(broken(`[setup](/en/blog/posts/b1known#${setup})`)).toStrictEqual([]);
@@ -233,9 +234,10 @@ describe("brokenHeadingLinks", () => {
 });
 
 describe("reportTranslationBodies", () => {
-  const japanese = (slug: string, body: string) =>
+  const japanese = (slug: string, body: string): string =>
     file(body, `title: 記事\nstatus: published\nslug: ${slug}`);
-  const english = (slug: string, body: string) => file(body, `title: A post\nslug: ${slug}`);
+  const english = (slug: string, body: string): string =>
+    file(body, `title: A post\nslug: ${slug}`);
   const [usage = ""] = headingsOf(parseBody(file("## Usage"))).keys();
   const [japaneseUsage = ""] = headingsOf(parseBody(file("## 使い方"))).keys();
 

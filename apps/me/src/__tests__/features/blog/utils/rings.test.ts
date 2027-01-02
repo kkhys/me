@@ -3,10 +3,18 @@ import type { CollectionEntry } from "astro:content";
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import type { RingPost } from "#/features/blog/utils/rings";
 
-const loadModule = () => {
+const loadModule = (): Promise<typeof import("#/features/blog/utils/rings")> => {
   vi.doMock("astro:content", () => ({ getCollection: vi.fn<() => Promise<never[]>>() }));
   vi.doMock("astro:env/client", () => ({ NODE_ENV: "production" }));
   return import("#/features/blog/utils/rings");
+};
+
+const defined = <T>(value: T | null | undefined): T => {
+  if (value === null || value === undefined) {
+    throw new Error("expected a value");
+  }
+
+  return value;
 };
 
 const post = (id: string, publishedAt: string, links: string[] = []): RingPost => ({
@@ -17,7 +25,7 @@ const post = (id: string, publishedAt: string, links: string[] = []): RingPost =
   links,
 });
 
-const day = (date: number) => String(date).padStart(2, "0");
+const day = (date: number): string => String(date).padStart(2, "0");
 
 const burst = Array.from({ length: 10 }, (_, index) =>
   post(`burst-${index}`, `2020-06-${day(index + 1)}`, ["burst-0", "burst-9"]),
@@ -33,26 +41,32 @@ const posts: RingPost[] = [
   post("newest", "2023-12-28", ["recent"]),
 ];
 
-const numbersIn = (svg: string, pattern: RegExp) =>
-  [...svg.matchAll(pattern)].map((match) => match.slice(1).map(Number));
+type Point = [x: number, y: number];
+type Pebble = [x: number, y: number, size: number];
 
-const pebblesOf = (svg: string) =>
-  numbersIn(
-    svg,
-    /transform="translate\(([\d.]+) ([\d.]+)\)"><circle class="hit" r="[\d.]+"\/><circle class="pebble" r="([\d.]+)"\/>/gu,
-  );
+const pebblesOf = (svg: string): Pebble[] =>
+  [
+    ...svg.matchAll(
+      /transform="translate\((?<x>[\d.]+) (?<y>[\d.]+)\)"><circle class="hit" r="[\d.]+"\/><circle class="pebble" r="(?<size>[\d.]+)"\/>/gu,
+    ),
+  ].map(({ groups }) => [Number(groups?.x), Number(groups?.y), Number(groups?.size)]);
 
-const pathPoints = (path: string) => {
+const pathPoints = (path: string): Point[] => {
   let x = 0;
   let y = 0;
 
-  return [...path.matchAll(/([Ml])(-?[\d.]+) ?(-?[\d.]+)/gu)].map(([, command, dx, dy]) => {
-    const origin = command === "M" ? [0, 0] : [x, y];
-    x = origin[0]! + Number(dx);
-    y = origin[1]! + Number(dy);
+  return [...path.matchAll(/(?<command>[Ml])(?<dx>-?[\d.]+) ?(?<dy>-?[\d.]+)/gu)].map(
+    ({ groups }) => {
+      if (groups?.command === "M") {
+        x = 0;
+        y = 0;
+      }
+      x += Number(groups?.dx);
+      y += Number(groups?.dy);
 
-    return [x, y];
-  });
+      return [x, y];
+    },
+  );
 };
 
 const entry = (id: string, body?: string): CollectionEntry<"blog"> => ({
@@ -71,30 +85,30 @@ const entry = (id: string, body?: string): CollectionEntry<"blog"> => ({
 const CENTER = 346;
 const TAU = 2 * Math.PI;
 
-const linesOf = (svg: string) =>
-  [...svg.matchAll(/class="(?:ring|grain|ring bark)" d="([^"]+)"/gu)].map((match) =>
-    pathPoints(match[1]!),
+const linesOf = (svg: string): Point[][] =>
+  [...svg.matchAll(/class="(?:ring|grain|ring bark)" d="(?<path>[^"]+)"/gu)].map((match) =>
+    pathPoints(defined(match.groups?.path)),
   );
 
-const reachOf = ([x, y]: number[]) => Math.hypot(x! - CENTER, y! - CENTER);
+const reachOf = ([x, y]: Point): number => Math.hypot(x - CENTER, y - CENTER);
 
 // A line's points are evenly spaced by angle, starting at angle 0.
-const reachAtAngle = (line: number[][], angle: number) => {
+const reachAtAngle = (line: Point[], angle: number): number => {
   const position = (angle / TAU) * line.length;
-  const before = line[Math.floor(position) % line.length]!;
-  const after = line[Math.ceil(position) % line.length]!;
+  const before = defined(line[Math.floor(position) % line.length]);
+  const after = defined(line[Math.ceil(position) % line.length]);
 
   return reachOf(before) + (reachOf(after) - reachOf(before)) * (position % 1);
 };
 
-const read = (file: string) =>
+const read = (file: string): string =>
   readFileSync(new URL(`../../../../../../../packages/styles/${file}`, import.meta.url), "utf8");
 
-const paletteValue = (palette: string, name: string) => {
+const paletteValue = (palette: string, name: string): string => {
   const raw = new RegExp(`--uchu-${name}-raw: ([^;]+);`, "u").exec(palette);
   const direct = new RegExp(`--uchu-${name}: oklch\\(([^)]+)\\);`, "u").exec(palette);
 
-  return `oklch(${(raw ?? direct)![1]})`;
+  return `oklch(${defined(raw ?? direct)[1]})`;
 };
 
 describe("rings-map", () => {
@@ -110,6 +124,8 @@ describe("rings-map", () => {
     });
 
     it("puts one pebble per post, and no two closer than a stone's width", async () => {
+      expect.hasAssertions();
+
       const { createRings } = await loadModule();
       const pebbles = pebblesOf(createRings(posts));
 
@@ -117,14 +133,14 @@ describe("rings-map", () => {
 
       for (const [index, [x, y]] of pebbles.entries()) {
         for (const [otherX, otherY] of pebbles.slice(index + 1)) {
-          expect(Math.hypot(x! - otherX!, y! - otherY!)).toBeGreaterThanOrEqual(7.8);
+          expect(Math.hypot(x - otherX, y - otherY)).toBeGreaterThanOrEqual(7.8);
         }
       }
     });
 
     it("draws a larger pebble for a post with more links", async () => {
       const { createRings } = await loadModule();
-      const [hub, , , lone] = pebblesOf(
+      const pebbles = pebblesOf(
         createRings([
           post("hub", "2021-01-10", ["one", "two"]),
           post("one", "2021-04-10"),
@@ -133,7 +149,7 @@ describe("rings-map", () => {
         ]),
       );
 
-      expect(hub![2]).toBeGreaterThan(lone![2]!);
+      expect(defined(pebbles[0])[2]).toBeGreaterThan(defined(pebbles[3])[2]);
     });
 
     it("joins each linked pair with one faint line, whichever way the links run", async () => {
@@ -164,26 +180,30 @@ describe("rings-map", () => {
     });
 
     it("never lets two lines cross", async () => {
+      expect.hasAssertions();
+
       const { createRings } = await loadModule();
       const lines = linesOf(createRings(posts));
 
       for (const [index, outer] of lines.slice(1).entries()) {
         for (const [step, point] of outer.entries()) {
           expect(reachOf(point)).toBeGreaterThan(
-            reachAtAngle(lines[index]!, (step / outer.length) * TAU),
+            reachAtAngle(defined(lines[index]), (step / outer.length) * TAU),
           );
         }
       }
     });
 
     it("runs no line over a stone, alone or in a burst", async () => {
+      expect.hasAssertions();
+
       const { createRings } = await loadModule();
       const base = createRings(posts);
       const pebbles = pebblesOf(base);
 
       for (const [x, y] of linesOf(base).flat()) {
         for (const [stoneX, stoneY, size] of pebbles) {
-          expect(Math.hypot(x! - stoneX!, y! - stoneY!)).toBeGreaterThan(size!);
+          expect(Math.hypot(x - stoneX, y - stoneY)).toBeGreaterThan(size);
         }
       }
     });
@@ -207,10 +227,12 @@ describe("rings-map", () => {
       const base = createRings(posts);
 
       expect(
-        [...base.matchAll(/class="year"[^>]*>(\d+)</gu)].map((match) => match[1]),
+        [...base.matchAll(/class="year"[^>]*>(?<year>\d+)</gu)].map((match) => match.groups?.year),
       ).toStrictEqual(["2020", "2021", "2022", "2023"]);
       expect(
-        [...base.matchAll(/class="month"[^>]*>([A-Z][a-z]{2})</gu)].map((match) => match[1]),
+        [...base.matchAll(/class="month"[^>]*>(?<month>[A-Z][a-z]{2})</gu)].map(
+          (match) => match.groups?.month,
+        ),
       ).toStrictEqual([
         "Jan",
         "Feb",
@@ -228,9 +250,13 @@ describe("rings-map", () => {
     });
 
     it("keeps every line inside the picture", async () => {
+      expect.hasAssertions();
+
       const { createRings, RINGS_SIZE } = await loadModule();
       const base = createRings(posts);
-      const points = [...base.matchAll(/ d="([^"]+)"/gu)].flatMap((match) => pathPoints(match[1]!));
+      const points = [...base.matchAll(/ d="(?<path>[^"]+)"/gu)].flatMap((match) =>
+        pathPoints(defined(match.groups?.path)),
+      );
 
       expect(points.length).toBeGreaterThan(1000);
 
@@ -248,7 +274,7 @@ describe("rings-map", () => {
 
       expect(base.match(/class="ring"/gu)).toHaveLength(4);
       expect(base.match(/class="ring bark"/gu)).toHaveLength(1);
-      expect(base.match(/class="grain"/gu)!.length).toBeGreaterThan(20);
+      expect(base.match(/class="grain"/gu)?.length).toBeGreaterThan(20);
     });
   });
 
@@ -268,6 +294,8 @@ describe("rings-map", () => {
 
   describe("tints (RINGS_TINTS)", () => {
     it("tints each category with its own colour of the palette", async () => {
+      expect.hasAssertions();
+
       const { RINGS_TINTS } = await loadModule();
       const { categoryTitles } = await import("#/features/blog/config/category");
 
@@ -297,13 +325,15 @@ describe("rings-map", () => {
       "carries the light and dark values of --c-%s",
       async (name) => {
         const { RINGS_COLORS } = await loadModule();
-        const token = new RegExp(
-          `--c-${name}: light-dark\\(var\\(--uchu-([\\w-]+)\\), var\\(--uchu-([\\w-]+)\\)\\)`,
-          "u",
-        ).exec(read("tokens.css"))!;
+        const token = defined(
+          new RegExp(
+            `--c-${name}: light-dark\\(var\\(--uchu-([\\w-]+)\\), var\\(--uchu-([\\w-]+)\\)\\)`,
+            "u",
+          ).exec(read("tokens.css")),
+        );
 
-        expect(RINGS_COLORS.light[name]).toBe(paletteValue(read("uchu.css"), token[1]!));
-        expect(RINGS_COLORS.dark[name]).toBe(paletteValue(read("uchu.css"), token[2]!));
+        expect(RINGS_COLORS.light[name]).toBe(paletteValue(read("uchu.css"), defined(token[1])));
+        expect(RINGS_COLORS.dark[name]).toBe(paletteValue(read("uchu.css"), defined(token[2])));
       },
     );
   });

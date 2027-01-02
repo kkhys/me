@@ -1,7 +1,8 @@
 import type { Root, RootContent } from "mdast";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
-import remarkEnglishPostLinks, {
+import {
   englishPostSlug,
+  remarkEnglishPostLinks,
   translatedSlugsOf,
 } from "#/lib/remark-english-post-links";
 
@@ -13,21 +14,21 @@ const link = (url: string): RootContent => ({
   children: [{ type: "link", url, children: [{ type: "text", value: "text" }] }],
 });
 
-const checkFile = (path: string | undefined, children: RootContent[]) => {
+const checkFile = (path: string | undefined, children: RootContent[]): void => {
   const tree: Root = { type: "root", children };
   remarkEnglishPostLinks({ site: SITE, translatedSlugs: () => new Set(["b1done"]) })(tree, {
     path,
   });
 };
 
-const check = (children: RootContent[]) => {
+const check = (children: RootContent[]): void => {
   checkFile(ENGLISH_FILE, children);
 };
 
-const post = (slug: string, status: string) =>
+const post = (slug: string, status: string): string =>
   `---\ntitle: 記事\nstatus: ${status}\nslug: ${slug}\n---\n本文`;
 
-const translationOf = (slug: string) => `---\ntitle: A post\nslug: ${slug}\n---\nText`;
+const translationOf = (slug: string): string => `---\ntitle: A post\nslug: ${slug}\n---\nText`;
 
 const linkTo = (slug: string): Root => ({
   type: "root",

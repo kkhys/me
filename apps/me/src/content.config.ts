@@ -1,6 +1,7 @@
 import { fileURLToPath } from "node:url";
 import { defineCollection } from "astro:content";
 import { file, glob } from "astro/loaders";
+import type { Loader } from "astro/loaders";
 import { z } from "astro/zod";
 import { me } from "#/config/site";
 import { resolveContentBase, useFixtureData } from "#/features/art/config/content-path";
@@ -141,7 +142,9 @@ const zennPosts = defineCollection({
 // The gallery at /art: captions from the `art-content` submodule (or fixtures).
 const artBase = resolveContentBase(useFixtureData());
 
-const captionCollection = (rootRelativePath: string) => {
+const captionCollection = (
+  rootRelativePath: string,
+): ReturnType<typeof defineCollection<typeof orderedCaptionSchema, Loader>> => {
   readCaptionFile(fileURLToPath(new URL(`../${rootRelativePath}`, import.meta.url)));
   return defineCollection({
     loader: file(rootRelativePath, { parser: parseCaptionYaml }),
@@ -171,7 +174,7 @@ const notes = defineCollection({
     images: z
       .array(
         z.object({
-          file: z.string().regex(/^\d{2}\.(jpg|png)$/u),
+          file: z.string().regex(/^\d{2}\.(?:jpg|png)$/u),
           alt: z.string(),
         }),
       )

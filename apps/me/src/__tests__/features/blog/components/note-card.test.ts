@@ -1,9 +1,9 @@
 import { readFileSync } from "node:fs";
-import path from "node:path";
+import { resolve } from "node:path";
 import { describe, expect, it } from "vite-plus/test";
 
-const read = (file: string) =>
-  readFileSync(path.resolve(__dirname, "../../../../features", file), "utf8");
+const read = (file: string): string =>
+  readFileSync(resolve(import.meta.dirname, "../../../../features", file), "utf8");
 
 const noteCard = read("blog/components/ui/blocks/note-card.astro");
 const threadPost = read("notes/components/thread-post.astro");
@@ -11,13 +11,18 @@ const postHeader = read("notes/components/post-header.astro");
 
 // Every class a :global() selector names, :is() lists included, but for the
 // card's own, which the prose resets carry inside :where().
-const globalClasses = [...noteCard.matchAll(/:global\(([^{]+)\{/gu)]
-  .flatMap((m) => [...(m[1] ?? "").matchAll(/\.([\w-]+)/gu)].map((c) => c[1]))
+const globalClasses = [...noteCard.matchAll(/:global\((?<selectors>[^{]+)\{/gu)]
+  .flatMap((rule) =>
+    [...(rule.groups?.selectors ?? "").matchAll(/\.(?<name>[\w-]+)/gu)].map(
+      (match) => match.groups?.name,
+    ),
+  )
   .filter((className) => className !== "note-card");
 const emittedClasses = new Set(
   [threadPost, postHeader].flatMap((source) =>
-    [...source.matchAll(/class(?::list)?=(?:"([^"]*)"|\{\[\s*"([^"]*)")/gu)].flatMap((m) =>
-      (m[1] ?? m[2] ?? "").split(/\s+/u).filter(Boolean),
+    [...source.matchAll(/class(?::list)?=(?:"(?<plain>[^"]*)"|\{\[\s*"(?<list>[^"]*)")/gu)].flatMap(
+      (attribute) =>
+        (attribute.groups?.plain ?? attribute.groups?.list ?? "").split(/\s+/u).filter(Boolean),
     ),
   ),
 );

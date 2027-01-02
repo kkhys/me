@@ -38,10 +38,13 @@ export const pairTranslations = <Post extends { id: string }, Translation extend
   });
 };
 
-export const withEnglishTitle = ({ post, translation }: TranslatedPost): CollectionEntry<"blog"> =>
-  Object.assign({}, post, {
-    data: Object.assign({}, post.data, { title: translation.data.title }),
-  });
+export const withEnglishTitle = ({
+  post,
+  translation,
+}: TranslatedPost): CollectionEntry<"blog"> => ({
+  ...post,
+  data: { ...post.data, title: translation.data.title },
+});
 
 // The collection pairs a translation with the post of its slug and keeps one
 // of two translations that share a slug, so it cannot tell a translation

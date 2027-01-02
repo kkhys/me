@@ -38,7 +38,11 @@ const SPRING = 0.015;
  * towards the target beyond what the spring absorbs is cut down to that, so
  * the glide never passes the target and comes back.
  */
-export const springAt = (distance: number, velocity: number, elapsed: number) => {
+export const springAt = (
+  distance: number,
+  velocity: number,
+  elapsed: number,
+): { offset: number; velocity: number } => {
   const raw = velocity + SPRING * distance;
   const slope = raw * distance < 0 ? 0 : raw;
   const decay = Math.exp(-SPRING * elapsed);

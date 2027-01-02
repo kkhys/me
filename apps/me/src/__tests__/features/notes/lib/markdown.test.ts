@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vite-plus/test";
 import { noteMarkdownProcessor } from "#/features/notes/lib/markdown";
 
-const render = async (content: string) => {
+const render = async (content: string): Promise<string> => {
   const renderer = await noteMarkdownProcessor.createRenderer({ syntaxHighlight: false });
-  return (await renderer.render(content)).code;
+  const { code } = await renderer.render(content);
+  return code;
 };
 
 describe("noteMarkdownProcessor", () => {

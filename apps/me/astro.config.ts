@@ -17,17 +17,17 @@ import { verifyPagefindIndex } from "./src/features/search/verify-index";
 import { imageAssetsPrefix, imagesOnR2 } from "./src/lib/image-host";
 import { ogGradients } from "./src/lib/og-gradient-files";
 import { expressiveCodeOptions } from "./src/lib/expressive-code";
-import rehypeBudoux from "./src/lib/rehype-budoux";
-import rehypeEnglishFootnotes from "./src/lib/rehype-english-footnotes";
-import rehypeMermaidCached from "./src/lib/rehype-mermaid-cached";
-import rehypePriorityImage from "./src/lib/rehype-priority-image";
-import rehypeSlugWithCustomId from "./src/lib/rehype-slug-with-custom-id";
-import remarkBlockQuoteAlert from "./src/lib/remark-blockquote-alert";
-import remarkEnglishPostLinks from "./src/lib/remark-english-post-links";
-import remarkFootnoteTitle from "./src/lib/remark-footnote-title";
-import remarkLinkCard from "./src/lib/remark-link-card";
-import remarkUnwrapImages from "./src/lib/remark-unwrap-images";
-import remarkYoutubeBlock from "./src/lib/remark-youtube-block";
+import { rehypeBudoux } from "./src/lib/rehype-budoux";
+import { rehypeEnglishFootnotes } from "./src/lib/rehype-english-footnotes";
+import { rehypeMermaidCached } from "./src/lib/rehype-mermaid-cached";
+import { rehypePriorityImage } from "./src/lib/rehype-priority-image";
+import { rehypeSlugWithCustomId } from "./src/lib/rehype-slug-with-custom-id";
+import { remarkBlockQuoteAlert } from "./src/lib/remark-blockquote-alert";
+import { remarkEnglishPostLinks } from "./src/lib/remark-english-post-links";
+import { remarkFootnoteTitle } from "./src/lib/remark-footnote-title";
+import { remarkLinkCard } from "./src/lib/remark-link-card";
+import { remarkUnwrapImages } from "./src/lib/remark-unwrap-images";
+import { remarkYoutubeBlock } from "./src/lib/remark-youtube-block";
 
 // Pages that exist but that nothing links to: noindex in their own head, and
 // kept out of the sitemap here, since a noindex page in the sitemap is

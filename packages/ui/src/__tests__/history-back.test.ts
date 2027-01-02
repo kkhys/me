@@ -1,11 +1,19 @@
 import { parseHTML } from "linkedom";
 import { describe, expect, it, vi } from "vite-plus/test";
+import type { Mock } from "vite-plus/test";
 import { cameFromThisSite, initHistoryBack } from "../history-back";
 import type { HistoryBackWindow } from "../history-back";
 
 const ORIGIN = "https://notes.example";
 
-const fakeWindow = ({ referrer = `${ORIGIN}/`, length = 2 } = {}) => {
+type Click = Event &
+  MouseEventInit &
+  Required<Pick<MouseEventInit, "button" | "metaKey" | "ctrlKey" | "shiftKey" | "altKey">>;
+
+const fakeWindow = ({ referrer = `${ORIGIN}/`, length = 2 } = {}): {
+  win: HistoryBackWindow;
+  back: Mock<() => void>;
+} => {
   const back = vi.fn<() => void>();
   const win: HistoryBackWindow = {
     document: { referrer },
@@ -15,7 +23,9 @@ const fakeWindow = ({ referrer = `${ORIGIN}/`, length = 2 } = {}) => {
   return { win, back };
 };
 
-const mount = (attrs = 'data-history-back-label="戻る"') => {
+const mount = (
+  attrs = 'data-history-back-label="戻る"',
+): { link: HTMLAnchorElement; click: (init?: MouseEventInit) => Click } => {
   const { document, Event } = parseHTML(
     `<html><body><a href="/" class="back-button" aria-label="ホームへ戻る" ${attrs}></a></body></html>`,
   );
@@ -24,7 +34,7 @@ const mount = (attrs = 'data-history-back-label="戻る"') => {
     throw new Error("fixture has no back link");
   }
   // linkedom has no MouseEvent, so the mouse fields ride on a plain Event.
-  const click = (init: MouseEventInit = {}) => {
+  const click = (init: MouseEventInit = {}): Click => {
     const event = Object.assign(new Event("click", { bubbles: true, cancelable: true }), {
       button: 0,
       metaKey: false,

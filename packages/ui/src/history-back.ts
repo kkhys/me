@@ -29,7 +29,7 @@ export const initHistoryBack = (
   link: HTMLAnchorElement | null = document.querySelector<HTMLAnchorElement>(
     "a[data-history-back-label]",
   ),
-  win: HistoryBackWindow = window,
+  win: HistoryBackWindow = globalThis,
 ): void => {
   const label = link?.dataset.historyBackLabel;
   if (!link || label === undefined || label === "" || !cameFromThisSite(win)) {

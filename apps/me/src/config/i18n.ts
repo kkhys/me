@@ -107,7 +107,7 @@ const en: Record<keyof typeof ja, string> = {
 
 const ui = { ja, en } satisfies Record<Locale, typeof ja>;
 
-export const t = (locale: Locale) => ui[locale];
+export const t = (locale: Locale): (typeof ui)[Locale] => ui[locale];
 
 export const pageStatus = {
   ja: (current: number, last: number) => `${last} ページ中 ${current} ページ目。ページを選ぶ`,

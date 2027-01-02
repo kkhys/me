@@ -1,7 +1,7 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it, vi } from "vite-plus/test";
 
 import { createAskClient } from "#/features/ask/client";
-import type { AskQuestion } from "#/features/ask/client";
+import type { AskClient, AskQuestion } from "#/features/ask/client";
 import { askConfig } from "#/features/ask/config";
 import type { Retriever } from "#/features/ask/retrieval";
 import type {
@@ -17,6 +17,7 @@ import {
   packBlocks,
   rowBlock,
 } from "#/features/ask/utils/context";
+import type { Block } from "#/features/ask/utils/context";
 import { rankItems } from "#/features/ask/utils/rank";
 
 interface FakeSession extends LanguageModelSession {
@@ -35,7 +36,13 @@ interface FakeConfig {
   progress?: number[];
 }
 
-const createFake = (config: FakeConfig = {}) => {
+interface Fake {
+  languageModel: LanguageModelStatic;
+  created: LanguageModelCreateOptions[];
+  sessions: FakeSession[];
+}
+
+const createFake = (config: FakeConfig = {}): Fake => {
   const created: LanguageModelCreateOptions[] = [];
   const sessions: FakeSession[] = [];
 
@@ -48,7 +55,8 @@ const createFake = (config: FakeConfig = {}) => {
       get contextUsage() {
         return config.contextUsage === undefined
           ? undefined
-          : config.contextUsage + session.prompts.reduce((n, p) => n + estimateTokens(p), 0);
+          : config.contextUsage +
+              session.prompts.reduce((total, prompt) => total + estimateTokens(prompt), 0);
       },
       ...(config.measure === true
         ? { measureContextUsage: (input: string) => Promise.resolve(estimateTokens(input)) }
@@ -122,7 +130,7 @@ const digest: AskDigest = {
 };
 
 /* The day-scope retriever over `digest`, as mount.ts would wire it. */
-const blocksFor = (question: string) =>
+const blocksFor = (question: string): Block[] =>
   rankItems(question, digest.items, askConfig.maxReferences).map((row, rank) =>
     rowBlock(row, digest.date, rank, {
       detailed: rank < askConfig.detailedReferences,
@@ -134,24 +142,27 @@ const blocksFor = (question: string) =>
 
 const retriever: Retriever = {
   retrieve: (question) => Promise.resolve({ period: digest.date, blocks: blocksFor(question) }),
-  warm: () => {},
+  warm: vi.fn<Retriever["warm"]>(),
 };
 
 const dates = { firstDate: "2026-05-01", date: "2026-10-24" };
 
-const create = (languageModel: LanguageModelStatic) =>
+const create = (languageModel: LanguageModelStatic): AskClient =>
   createAskClient({ languageModel, retriever, dates });
 
-const q = (question: string): AskQuestion => ({ question, scope: "day" });
+const dayQuestion = (question: string): AskQuestion => ({ question, scope: "day" });
 
 /** What a row costs the packer: its text plus the `[n] ` prefix. */
-const cost = (text: string) => estimateTokens(text) + 2;
+const cost = (text: string): number => estimateTokens(text) + 2;
 
 /* A Prompt API whose first `create()` is refused, as a missing user
    activation or a download error would be, and which works from then on. */
-const refused = () => Promise.reject(new DOMException("no activation", "NotAllowedError"));
+const refused = (): Promise<never> =>
+  Promise.reject(new DOMException("no activation", "NotAllowedError"));
 
-const refusingOnce = (languageModel: LanguageModelStatic) => {
+const refusingOnce = (
+  languageModel: LanguageModelStatic,
+): { languageModel: LanguageModelStatic; attempts: () => number } => {
   let attempts = 0;
   const once: LanguageModelStatic = {
     ...languageModel,
@@ -163,7 +174,9 @@ const refusingOnce = (languageModel: LanguageModelStatic) => {
   return { languageModel: once, attempts: () => attempts };
 };
 
-const collect = () => {
+const ignoreChunk = vi.fn<(chunk: string) => void>();
+
+const collect = (): { chunks: string[]; onChunk: (chunk: string) => void } => {
   const chunks: string[] = [];
   return {
     chunks,
@@ -201,7 +214,7 @@ describe("createAskClient", () => {
     const client = create(fake.languageModel);
     const { chunks, onChunk } = collect();
 
-    const refs = await client.ask(q("Rust について"), onChunk);
+    const refs = await client.ask(dayQuestion("Rust について"), onChunk);
 
     expect(chunks).toStrictEqual(["Rust", " です"]);
     expect(refs.map((ref) => ref.href)).toStrictEqual([
@@ -222,14 +235,14 @@ describe("createAskClient", () => {
     const fake = createFake();
     const client = create(fake.languageModel);
 
-    await client.ask(q("Rust"), () => {});
-    await client.ask(q("Astro"), () => {});
+    await client.ask(dayQuestion("Rust"), ignoreChunk);
+    await client.ask(dayQuestion("Astro"), ignoreChunk);
 
     expect(fake.created).toHaveLength(1);
     expect(fake.sessions).toHaveLength(3);
     expect(fake.sessions[0]?.prompts).toStrictEqual([]);
-    expect(fake.sessions.slice(1).map((s) => s.prompts.length)).toStrictEqual([1, 1]);
-    expect(fake.sessions.map((s) => s.destroyed)).toStrictEqual([false, true, true]);
+    expect(fake.sessions.slice(1).map((session) => session.prompts.length)).toStrictEqual([1, 1]);
+    expect(fake.sessions.map((session) => session.destroyed)).toStrictEqual([false, true, true]);
   });
 
   it("packs the rows into the room the session reports", async () => {
@@ -242,7 +255,7 @@ describe("createAskClient", () => {
     const fake = createFake({ contextWindow: reserve + first + second - 1, contextUsage: 0 });
     const client = create(fake.languageModel);
 
-    const refs = await client.ask(q(question), () => {});
+    const refs = await client.ask(dayQuestion(question), ignoreChunk);
 
     expect(refs.map((ref) => ref.href)).toStrictEqual(["#japan-zenn-1", "#japan-zenn-4"]);
   });
@@ -263,7 +276,7 @@ describe("createAskClient", () => {
     const fake = createFake({ contextWindow: reserve + whole - 1, contextUsage: 0, measure: true });
     const client = create(fake.languageModel);
 
-    const refs = await client.ask(q(question), () => {});
+    const refs = await client.ask(dayQuestion(question), ignoreChunk);
 
     expect(blocksFor(question)).toHaveLength(3);
     expect(refs.map((ref) => ref.href)).toStrictEqual(["#japan-zenn-1", "#japan-zenn-3"]);
@@ -273,7 +286,7 @@ describe("createAskClient", () => {
     const fake = createFake({ rejectAbove: 40 });
     const client = create(fake.languageModel);
 
-    const refs = await client.ask(q("Rust"), () => {});
+    const refs = await client.ask(dayQuestion("Rust"), ignoreChunk);
 
     expect(refs.map((ref) => ref.href)).toStrictEqual(["#japan-zenn-1"]);
     expect(fake.sessions[1]?.prompts).toHaveLength(2);
@@ -283,7 +296,7 @@ describe("createAskClient", () => {
     const fake = createFake({ rejectAbove: 0 });
     const client = create(fake.languageModel);
 
-    await expect(client.ask(q("これは"), () => {})).rejects.toMatchObject({
+    await expect(client.ask(dayQuestion("これは"), ignoreChunk)).rejects.toMatchObject({
       name: "QuotaExceededError",
     });
   });
@@ -292,7 +305,7 @@ describe("createAskClient", () => {
     const fake = createFake({ rejectAbove: 0 });
     const client = create(fake.languageModel);
 
-    await expect(client.ask(q("これは"), () => {})).rejects.toBeDefined();
+    await expect(client.ask(dayQuestion("これは"), ignoreChunk)).rejects.toBeDefined();
 
     expect(fake.sessions[1]?.destroyed).toBe(true);
   });
@@ -303,7 +316,9 @@ describe("createAskClient", () => {
     const controller = new AbortController();
     controller.abort();
 
-    await expect(client.ask(q("Rust"), () => {}, controller.signal)).rejects.toMatchObject({
+    await expect(
+      client.ask(dayQuestion("Rust"), ignoreChunk, controller.signal),
+    ).rejects.toMatchObject({
       name: "AbortError",
     });
   });
@@ -323,10 +338,10 @@ describe("createAskClient", () => {
     const fake = createFake();
     const client = create(fake.languageModel);
 
-    await client.ask(q("Rust"), () => {});
+    await client.ask(dayQuestion("Rust"), ignoreChunk);
     client.destroy();
     await Promise.resolve();
 
-    expect(fake.sessions.map((s) => s.destroyed)).toStrictEqual([true, true]);
+    expect(fake.sessions.map((session) => session.destroyed)).toStrictEqual([true, true]);
   });
 });

@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
+import type { Mock } from "vite-plus/test";
 import {
   assertIndexCoversPages,
   countFiles,
@@ -48,9 +49,9 @@ describe("assertIndexCoversPages", () => {
   });
 });
 
-const isHtml = (name: string) => name.endsWith(".html");
+const isHtml = (name: string): boolean => name.endsWith(".html");
 
-const runHook = async (dir: URL) => {
+const runHook = async (dir: URL): Promise<{ info: Mock<(message: string) => void> }> => {
   const hook = verifyPagefindIndex({
     noun: "post pages",
     countPages: (out) => countFiles(new URL("posts/", out), isHtml),
@@ -63,7 +64,13 @@ const runHook = async (dir: URL) => {
 describe("verifyPagefindIndex", () => {
   const dirs: string[] = [];
 
-  const buildDir = async ({ posts, entry }: { posts: number; entry?: string | undefined }) => {
+  const buildDir = async ({
+    posts,
+    entry,
+  }: {
+    posts: number;
+    entry?: string | undefined;
+  }): Promise<URL> => {
     const dir = await mkdtemp(join(tmpdir(), "verify-pagefind-"));
     dirs.push(dir);
     await mkdir(join(dir, "posts"));

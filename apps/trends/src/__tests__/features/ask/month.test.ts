@@ -1,11 +1,9 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import type { AskRun } from "#/features/ask/utils/digest";
+import type { AskRun, RunItem } from "#/features/ask/utils/digest";
 import { buildAskDay, buildAskMonth, topCategory } from "#/features/ask/utils/month";
 
-const item = (
-  overrides: Partial<AskRun["markets"][number]["services"][number]["items"][number]>,
-) => ({
+const item = (overrides: Partial<RunItem>): RunItem => ({
   title: "Title",
   title_ja: "",
   url: "https://example.com/a",

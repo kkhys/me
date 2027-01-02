@@ -22,7 +22,7 @@ const pages = [
 /* build.format "file" leaves `.html` (and `index.html`) on the pathname
    during the build. */
 const currentPath = Astro.url.pathname.replace(/(?:index)?\.html$/u, "").replace(/\/$/u, "") || "/";
-const isCurrent = (href: string) => href === currentPath;
+const isCurrent = (href: string): boolean => href === currentPath;
 ---
 
 <aside class="sidebar">

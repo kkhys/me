@@ -9,16 +9,16 @@ export const isEnglishFile = (path: string | undefined): boolean =>
 
 // remark-rehype takes one back-link label for every file it converts, so an
 // English file gets its own afterwards.
-const rehypeEnglishFootnotes = () => (tree: Root, file: { path?: string | undefined }) => {
-  if (!isEnglishFile(file.path)) {
-    return;
-  }
-
-  visit(tree, "element", (node) => {
-    if (node.properties.dataFootnoteBackref !== undefined) {
-      node.properties.ariaLabel = t("en").footnoteBack;
+export const rehypeEnglishFootnotes =
+  () =>
+  (tree: Root, file: { path?: string | undefined }): void => {
+    if (!isEnglishFile(file.path)) {
+      return;
     }
-  });
-};
 
-export default rehypeEnglishFootnotes;
+    visit(tree, "element", (node) => {
+      if (node.properties.dataFootnoteBackref !== undefined) {
+        node.properties.ariaLabel = t("en").footnoteBack;
+      }
+    });
+  };

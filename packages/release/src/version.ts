@@ -15,7 +15,7 @@ export const resolveReleaseVersion = (baseVersion: string, existingTags: string[
 
   let suffixCounter = 2;
   while (tags.has(`${baseVersion}-${suffixCounter}`)) {
-    suffixCounter++;
+    suffixCounter += 1;
   }
   return `${baseVersion}-${suffixCounter}`;
 };

@@ -6,15 +6,15 @@ import { DESCRIPTION_FILE, readDescription } from "#/loaders/lgtm-dir-loader";
 
 let entryDir: string;
 
-beforeEach(() => {
-  entryDir = mkdtempSync(join(tmpdir(), "lgtm-entry-"));
-});
-
-afterEach(() => {
-  rmSync(entryDir, { recursive: true, force: true });
-});
-
 describe("readDescription", () => {
+  beforeEach(() => {
+    entryDir = mkdtempSync(join(tmpdir(), "lgtm-entry-"));
+  });
+
+  afterEach(() => {
+    rmSync(entryDir, { recursive: true, force: true });
+  });
+
   it("returns the trimmed description", async () => {
     writeFileSync(join(entryDir, DESCRIPTION_FILE), "a cat asleep on a keyboard\n", "utf8");
 

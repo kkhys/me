@@ -79,7 +79,10 @@ describe("createResolvedCache", () => {
   it("caches the resolved value (not the Promise)", async () => {
     const cache = createResolvedCache<string>();
     let callCount = 0;
-    const fetcher = () => Promise.resolve(`value-${++callCount}`);
+    const fetcher = (): Promise<string> => {
+      callCount += 1;
+      return Promise.resolve(`value-${callCount}`);
+    };
 
     const r1 = await cache("key", fetcher);
     const r2 = await cache("key", fetcher);

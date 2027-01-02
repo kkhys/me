@@ -1,6 +1,7 @@
 ---
 import { getCollection } from "astro:content";
 import type { CollectionEntry } from "astro:content";
+import type { GetStaticPaths } from "astro";
 import ArrowLeftIcon from "@kkhys/ui/icons/arrow-left.svg";
 import { blurDataUri } from "@kkhys/ui/blur-placeholder";
 import CheckIcon from "@kkhys/ui/icons/check.svg";
@@ -13,17 +14,17 @@ import { TITLE } from "#/config/constants";
 import Layout from "#/layouts/layout.astro";
 import { lgtmAlt } from "#/utils/alt";
 
-export const getStaticPaths = async () => {
+interface Props {
+  entry: CollectionEntry<"lgtm">;
+}
+
+export const getStaticPaths = (async () => {
   const lgtmEntries = await getCollection("lgtm");
   return lgtmEntries.map((entry) => ({
     params: { id: entry.id },
     props: { entry },
   }));
-};
-
-interface Props {
-  entry: CollectionEntry<"lgtm">;
-}
+}) satisfies GetStaticPaths;
 
 const { entry } = Astro.props;
 const { id } = entry;
@@ -291,7 +292,7 @@ const ogImageUrl = new URL(`/api/og/${id}.png`, Astro.site).href;
     const copyButtons = document.querySelectorAll(".copy-format-button");
     const status = document.querySelector("#copy-status");
 
-    copyButtons.forEach((button) => {
+    for (const button of copyButtons) {
       button.addEventListener("click", async () => {
         const { id } = (button as HTMLElement).dataset;
         const { format } = (button as HTMLElement).dataset;
@@ -315,6 +316,6 @@ const ogImageUrl = new URL(`/api/og/${id}.png`, Astro.site).href;
           console.error("Failed to copy:", error);
         }
       });
-    });
+    }
   });
 </script>

@@ -4,7 +4,7 @@ import { bech32m } from "bech32";
 // `data` is `string`, not node:crypto's `BinaryLike`: every caller hashes
 // heading text, and `BinaryLike` widens to `ArrayBuffer`, which the newer
 // @types/node that @kkhys/og pulls into this program rejects in `Hash.update`.
-export const generateBech32m = (data: string, prefix: string) => {
+export const generateBech32m = (data: string, prefix: string): string => {
   const hashAlgorithm = "sha512";
   const encoding = "hex";
   const slugLength = 7;

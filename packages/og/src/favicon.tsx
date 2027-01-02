@@ -1,7 +1,7 @@
 /** @jsxImportSource react */
 /** @jsxRuntime automatic */
 
-import type { ReactElement } from "react";
+import type { JSX, ReactElement } from "react";
 import satori from "satori";
 import sharp from "sharp";
 
@@ -15,7 +15,15 @@ interface SatoriOptions {
   height: number;
 }
 
-const createIconElement = (gradient: string, options?: IconStyleOptions) => {
+interface FaviconGenerators {
+  IconSvg: () => Promise<string>;
+  Icon192Png: () => Promise<Buffer>;
+  Icon512Png: () => Promise<Buffer>;
+  IconMaskPng: () => Promise<Buffer>;
+  AppleTouchIconPng: () => Promise<Buffer>;
+}
+
+const createIconElement = (gradient: string, options?: IconStyleOptions): JSX.Element => {
   const { width = "100%", height = "100%" } = options ?? {};
 
   return (
@@ -40,14 +48,14 @@ const createIconElement = (gradient: string, options?: IconStyleOptions) => {
   );
 };
 
-const generateSvg = (element: ReactElement, options: SatoriOptions) =>
+const generateSvg = (element: ReactElement, options: SatoriOptions): Promise<string> =>
   satori(element, {
     width: options.width,
     height: options.height,
     fonts: [],
   });
 
-const convertSvgToPng = (svg: string) => sharp(Buffer.from(svg)).png().toBuffer();
+const convertSvgToPng = (svg: string): Promise<Buffer> => sharp(Buffer.from(svg)).png().toBuffer();
 
 /**
  * Renders a circular gradient icon via satori as an SVG string. The `gradient`
@@ -75,7 +83,7 @@ const generateIconPng = async (
  * supplies its own gradient; the route factory in handlers.ts exposes the
  * result as dev-only endpoints.
  */
-export const createFaviconGenerators = (gradient: string) => ({
+export const createFaviconGenerators = (gradient: string): FaviconGenerators => ({
   IconSvg: () => generateIconSvg(gradient, { width: 500, height: 500 }),
   Icon192Png: () => generateIconPng(gradient, { width: 192, height: 192 }),
   Icon512Png: () => generateIconPng(gradient, { width: 512, height: 512 }),

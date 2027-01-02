@@ -99,7 +99,7 @@ describe("getMetadata", () => {
     });
 
     it("should fetch and return site metadata", async () => {
-      const fetchSiteMetadata = (await import("fetch-site-metadata")).default;
+      const { default: fetchSiteMetadata } = await import("fetch-site-metadata");
       vi.mocked(fetchSiteMetadata).mockResolvedValue(mockMetadata);
 
       const { getMetadata } = await import("#/features/notes/lib/metadata");
@@ -116,7 +116,7 @@ describe("getMetadata", () => {
     });
 
     it("should cache fetched metadata", async () => {
-      const fetchSiteMetadata = (await import("fetch-site-metadata")).default;
+      const { default: fetchSiteMetadata } = await import("fetch-site-metadata");
       vi.mocked(fetchSiteMetadata).mockResolvedValue(mockMetadata);
 
       const { getMetadata } = await import("#/features/notes/lib/metadata");
@@ -129,7 +129,7 @@ describe("getMetadata", () => {
     });
 
     it("should return fallback metadata when fetch fails", async () => {
-      const fetchSiteMetadata = (await import("fetch-site-metadata")).default;
+      const { default: fetchSiteMetadata } = await import("fetch-site-metadata");
       vi.mocked(fetchSiteMetadata).mockRejectedValue(new Error("Network error"));
 
       const { getMetadata } = await import("#/features/notes/lib/metadata");
@@ -139,7 +139,7 @@ describe("getMetadata", () => {
     });
 
     it("should not cache fallback metadata when fetch fails", async () => {
-      const fetchSiteMetadata = (await import("fetch-site-metadata")).default;
+      const { default: fetchSiteMetadata } = await import("fetch-site-metadata");
       vi.mocked(fetchSiteMetadata).mockRejectedValue(new Error("Network error"));
 
       const { getMetadata } = await import("#/features/notes/lib/metadata");
@@ -165,7 +165,7 @@ describe("getMetadata", () => {
         icon: undefined,
       };
 
-      const fetchSiteMetadata = (await import("fetch-site-metadata")).default;
+      const { default: fetchSiteMetadata } = await import("fetch-site-metadata");
       vi.mocked(fetchSiteMetadata)
         .mockResolvedValueOnce(mockMetadata1)
         .mockResolvedValueOnce(mockMetadata2);
@@ -183,7 +183,7 @@ describe("getMetadata", () => {
     it("should answer from the committed cache without fetching", async () => {
       const { readLinkMetadata } = await import("#/features/notes/lib/link-metadata-cache");
       vi.mocked(readLinkMetadata).mockReturnValueOnce({ "https://cached.com": mockMetadata });
-      const fetchSiteMetadata = (await import("fetch-site-metadata")).default;
+      const { default: fetchSiteMetadata } = await import("fetch-site-metadata");
 
       const { getMetadata } = await import("#/features/notes/lib/metadata");
       const result = await getMetadata("https://cached.com");
@@ -195,7 +195,7 @@ describe("getMetadata", () => {
     it("should fetch a URL the cache does not cover", async () => {
       const { readLinkMetadata } = await import("#/features/notes/lib/link-metadata-cache");
       vi.mocked(readLinkMetadata).mockReturnValueOnce({ "https://cached.com": mockMetadata });
-      const fetchSiteMetadata = (await import("fetch-site-metadata")).default;
+      const { default: fetchSiteMetadata } = await import("fetch-site-metadata");
       vi.mocked(fetchSiteMetadata).mockResolvedValue(mockMetadataMinimal);
 
       const { getMetadata } = await import("#/features/notes/lib/metadata");
@@ -206,7 +206,7 @@ describe("getMetadata", () => {
     });
 
     it("should handle fetch success after previous failure for different URL", async () => {
-      const fetchSiteMetadata = (await import("fetch-site-metadata")).default;
+      const { default: fetchSiteMetadata } = await import("fetch-site-metadata");
       vi.mocked(fetchSiteMetadata)
         .mockRejectedValueOnce(new Error("Network error"))
         .mockResolvedValueOnce(mockMetadataMinimal);

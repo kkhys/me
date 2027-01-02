@@ -32,7 +32,7 @@ export const observeActiveHeading = ({
   const visibleIds = new Set<string>();
   let activeId: string | null = null;
 
-  const setActive = (id: string | null) => {
+  const setActive = (id: string | null): void => {
     if (id === activeId) {
       return;
     }

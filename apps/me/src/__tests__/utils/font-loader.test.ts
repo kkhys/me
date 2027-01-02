@@ -1,7 +1,7 @@
-import path from "node:path";
+import { resolve } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
-const fixturePath = path.resolve(__dirname, "../../__fixtures__/sample.txt");
+const fixturePath = resolve(import.meta.dirname, "../../__fixtures__/sample.txt");
 
 describe("loadFont", () => {
   afterEach(() => {

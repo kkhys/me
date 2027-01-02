@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
+import type { Mock } from "vite-plus/test";
 import { shuffleArray } from "#/utils/shuffle";
 
-const stubPicks = (length: number, ...picks: number[]) => {
+const stubPicks = (length: number, ...picks: number[]): Mock<() => number> => {
   const random = vi.spyOn(Math, "random");
   for (const [step, pick] of picks.entries()) {
     random.mockReturnValueOnce((pick + 0.5) / (length - step));

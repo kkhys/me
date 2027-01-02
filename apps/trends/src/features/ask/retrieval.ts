@@ -5,7 +5,7 @@ import type {
   PagefindSearchResult,
 } from "@kkhys/search/types";
 import { askConfig } from "#/features/ask/config";
-import type { AskItem, AskScope } from "#/features/ask/types";
+import type { AskDay, AskItem, AskScope } from "#/features/ask/types";
 import {
   dayBlock,
   heroBlocks,
@@ -100,12 +100,12 @@ export const createRetriever = (deps: RetrieverDeps): Retriever => {
   const loadDay = memo((date) => loadJson(askConfig.endpoint(date), isAskDigest));
   const loadMonth = memo((month) => loadJson(askConfig.monthEndpoint(month), isAskMonth));
 
-  const loadDays = async (range: DateRange) => {
+  const loadDays = async (range: DateRange): Promise<AskDay[]> => {
     const months = await Promise.all(monthsOf(range).map((month) => loadMonth(month)));
     return months.flatMap((month) => month.days).filter((day) => inRange(day.date, range));
   };
 
-  const rowHref = (date: string, anchor: string) =>
+  const rowHref = (date: string, anchor: string): string =>
     date === deps.date ? `#${anchor}` : `/${date}#${anchor}`;
 
   const rowBlocks = (rows: readonly DatedItem[]): Block[] =>
@@ -151,10 +151,11 @@ export const createRetriever = (deps: RetrieverDeps): Retriever => {
         const fragments: PagefindSearchFragment[] = await Promise.all(
           page.results.map((result) => result.data()),
         );
+        const date = fragments
+          .map((fragment) => fragment.meta[searchConfig.metaKeys.date])
+          .find((value) => value !== undefined);
         const anchors = new Set<string>();
-        let date: string | undefined;
         for (const fragment of fragments) {
-          date ??= fragment.meta[searchConfig.metaKeys.date];
           for (const section of fragment.sub_results) {
             if (isItemSection(section) && section.anchor) {
               anchors.add(section.anchor.id);
@@ -177,7 +178,7 @@ export const createRetriever = (deps: RetrieverDeps): Retriever => {
     const digests = await Promise.all(hits.map((hit) => loadDay(hit.date)));
     const matched: DatedItem[] = [];
     const all: DatedItem[] = [];
-    digests.forEach((digest, i) => {
+    for (const [i, digest] of digests.entries()) {
       const anchors = hits[i]?.anchors ?? new Set<string>();
       for (const item of digest.items) {
         const row = withDate(item, digest.date);
@@ -186,7 +187,7 @@ export const createRetriever = (deps: RetrieverDeps): Retriever => {
           matched.push(row);
         }
       }
-    });
+    }
     // A hit in a day's hero names no row; fall back to the whole day.
     const candidates = matched.length > 0 ? matched : all;
     const ranked = rankItems(question, candidates, askConfig.maxReferences);
@@ -250,16 +251,16 @@ export const createRetriever = (deps: RetrieverDeps): Retriever => {
     // and after the table and highlights for a trend (the numbers are).
     const dayPriority = trend ? 200 : 0;
     const highlightPriority = trend ? 1 : 100;
-    topHighlights(days, askConfig.topHighlights).forEach((highlight, i) => {
+    for (const [i, highlight] of topHighlights(days, askConfig.topHighlights).entries()) {
       blocks.push(highlightBlock(highlight, highlightPriority + i, 2000 + i));
-    });
+    }
     if (scope !== "all") {
       // Newest first in priority: when days must be dropped, the oldest go.
-      days.forEach((day, i) => {
+      for (const [i, day] of days.entries()) {
         blocks.push(
           dayBlock(day, dayPriority + (days.length - 1 - i), 1000 + i, askConfig.dayHighlights),
         );
-      });
+      }
     }
     return { period, blocks };
   };
@@ -273,15 +274,15 @@ export const createRetriever = (deps: RetrieverDeps): Retriever => {
     },
     warm(scope) {
       if (scope === "day") {
-        loadDay(deps.date).catch(() => {});
+        loadDay(deps.date).catch(() => undefined);
         return;
       }
       // Only the months, not the previous period's: a trend question is the
       // less common one, and the Pagefind warm-up covers the topic path.
       for (const month of monthsOf(scopeRange(scope, deps.date, deps.firstDate))) {
-        loadMonth(month).catch(() => {});
+        loadMonth(month).catch(() => undefined);
       }
-      deps.loadPagefind().catch(() => {});
+      deps.loadPagefind().catch(() => undefined);
     },
   };
 };

@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
+import type { Mock } from "vite-plus/test";
 import { parseZennFeed, zennLoader } from "#/lib/loaders/zenn";
 
 const buildItem = ({
@@ -9,15 +10,32 @@ const buildItem = ({
   title?: string;
   link?: string;
   pubDate?: string;
-} = {}) =>
+} = {}): string =>
   `<item><title>${title}</title><description><![CDATA[本文]]></description><link>${link}</link><guid isPermaLink="true">${link}</guid><pubDate>${pubDate}</pubDate></item>`;
 
-const buildFeed = (items: string[]) =>
+const buildFeed = (items: string[]): string =>
   `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>feed</title>${items.join(
     "",
   )}</channel></rss>`;
 
-const createContext = (metavalues: Record<string, string> = {}) => {
+interface ContextStandIn {
+  store: { clear: Mock<() => void>; set: Mock<(entry: unknown) => boolean> };
+  meta: {
+    get: Mock<(key: string) => string | undefined>;
+    set: Mock<(key: string, value: string) => void>;
+    delete: Mock<(key: string) => void>;
+    has: Mock<(key: string) => boolean>;
+  };
+  parseData: <TData>(props: { data: TData }) => Promise<Awaited<TData>>;
+  generateDigest: Mock<() => string>;
+  logger: {
+    info: Mock<(message: string) => void>;
+    warn: Mock<(message: string) => void>;
+    error: Mock<(message: string) => void>;
+  };
+}
+
+const createContext = (metavalues: Record<string, string> = {}): ContextStandIn => {
   const metaStore = new Map<string, string>(Object.entries(metavalues));
   return {
     store: {
@@ -44,10 +62,17 @@ const createContext = (metavalues: Record<string, string> = {}) => {
   };
 };
 
+interface ResponseStandIn {
+  ok: boolean;
+  status: number;
+  text: () => Promise<string>;
+  headers: { get: (key: string) => string | null };
+}
+
 const okResponse = (
   body: string,
   lastModified: string | null = "Sun, 31 May 2026 05:56:28 GMT",
-) => ({
+): ResponseStandIn => ({
   ok: true,
   status: 200,
   text: () => Promise.resolve(body),

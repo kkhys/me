@@ -5,7 +5,7 @@ describe("displacement", () => {
   const WIDTH = 60;
   const HEIGHT = 40;
   const map = displacement(WIDTH, HEIGHT, 10);
-  const at = (x: number, y: number) => {
+  const at = (x: number, y: number): Record<"x" | "y" | "blue" | "alpha", number | undefined> => {
     const i = (y * WIDTH + x) * 4;
     return { x: map[i], y: map[i + 1], blue: map[i + 2], alpha: map[i + 3] };
   };
@@ -38,26 +38,35 @@ describe("displacement", () => {
 
 describe("initLiquidGlass", () => {
   class FakeElement {
-    dataset: Record<string, string> = {};
-    style = {
+    public dataset: Record<string, string> = {};
+    public style = {
       properties: new Map<string, string>(),
-      setProperty: vi.fn<(k: string, v: string) => void>(),
+      setProperty: vi.fn<(name: string, value: string) => void>(),
     };
-    children: FakeElement[] = [];
+    public children: FakeElement[] = [];
+    public offsetWidth: number;
+    public readonly offsetHeight: number;
+    public readonly radius: string;
+    public readonly blur: string;
+    public readonly glass: boolean;
 
-    constructor(
-      public offsetWidth: number,
-      readonly offsetHeight: number,
-      readonly radius = "8px",
-      readonly blur = "2px",
-      readonly glass = true,
-    ) {}
+    public constructor(
+      offsetWidth: number,
+      offsetHeight: number,
+      { radius = "8px", blur = "2px", glass = true } = {},
+    ) {
+      this.offsetWidth = offsetWidth;
+      this.offsetHeight = offsetHeight;
+      this.radius = radius;
+      this.blur = blur;
+      this.glass = glass;
+    }
 
-    matches() {
+    public matches(): boolean {
       return this.glass;
     }
 
-    querySelectorAll() {
+    public querySelectorAll(): FakeElement[] {
       return this.children;
     }
   }
@@ -70,7 +79,7 @@ describe("initLiquidGlass", () => {
   let initial: FakeElement[];
   let init: () => void;
 
-  const load = async (chromium: boolean) => {
+  const load = async (chromium: boolean): Promise<void> => {
     observed = [];
     appended = [];
     removed = [];
@@ -80,6 +89,7 @@ describe("initLiquidGlass", () => {
       "navigator",
       chromium ? { userAgentData: { brands: [{ brand: "Chromium" }] } } : {},
     );
+    const ignore = vi.fn<() => void>();
     // The three stubs below are called with `new`, which an arrow function refuses.
     vi.stubGlobal("ImageData", function ImageData(this: { data: unknown }, data: unknown) {
       this.data = data;
@@ -109,22 +119,21 @@ describe("initLiquidGlass", () => {
         mutate = (addedNodes) => {
           callback([{ addedNodes }]);
         };
-        this.observe = () => {};
+        this.observe = ignore;
       },
     );
-    const svg = () => ({
-      id: "",
-      innerHTML: "",
-      style: {},
-      setAttribute: () => {},
-      append: (filter: { id: string; innerHTML: string }) => appended.push(filter),
-      remove(this: { id: string }) {
-        removed.push(this.id);
-      },
-    });
     vi.stubGlobal("document", {
-      body: { append: () => {} },
-      createElementNS: svg,
+      body: { append: vi.fn<() => void>() },
+      createElementNS: () => ({
+        id: "",
+        innerHTML: "",
+        style: {},
+        setAttribute: vi.fn<() => void>(),
+        append: (filter: { id: string; innerHTML: string }) => appended.push(filter),
+        remove(this: { id: string }) {
+          removed.push(this.id);
+        },
+      }),
       createElement: () => ({
         getContext: () => null,
         toDataURL: () => "data:image/png;base64,MAP",
@@ -173,8 +182,8 @@ describe("initLiquidGlass", () => {
     const [first, same, rounder, denser] = [
       new FakeElement(100, 26),
       new FakeElement(100, 26),
-      new FakeElement(100, 26, "9999px"),
-      new FakeElement(100, 26, "8px", "6px"),
+      new FakeElement(100, 26, { radius: "9999px" }),
+      new FakeElement(100, 26, { blur: "6px" }),
     ];
     await load(true);
     init();
@@ -202,10 +211,9 @@ describe("initLiquidGlass", () => {
 
     vi.advanceTimersByTime(150);
 
-    expect(appended.map(({ innerHTML }) => /width="(\d+)"/u.exec(innerHTML)?.[1])).toStrictEqual([
-      "100",
-      "140",
-    ]);
+    expect(
+      appended.map(({ innerHTML }) => /width="(?<width>\d+)"/u.exec(innerHTML)?.groups?.width),
+    ).toStrictEqual(["100", "140"]);
     expect(piece.style.setProperty).toHaveBeenLastCalledWith("--lg-filter", "url(#liquid-glass-1)");
     expect(removed).toStrictEqual(["liquid-glass-0"]);
 
@@ -238,7 +246,10 @@ describe("initLiquidGlass", () => {
   });
 
   it("reads a percentage corner as a part of the box", async () => {
-    const [round, same] = [new FakeElement(40, 40, "50%"), new FakeElement(40, 40, "20px")];
+    const [round, same] = [
+      new FakeElement(40, 40, { radius: "50%" }),
+      new FakeElement(40, 40, { radius: "20px" }),
+    ];
     await load(true);
     init();
     resize([round, same]);
@@ -248,7 +259,7 @@ describe("initLiquidGlass", () => {
   });
 
   it("bends a small piece no further than half its short side", async () => {
-    const dot = new FakeElement(20, 20, "", "");
+    const dot = new FakeElement(20, 20, { radius: "", blur: "" });
     await load(true);
     init();
     resize([dot, {}]);
@@ -262,7 +273,7 @@ describe("initLiquidGlass", () => {
     init();
     const late = new FakeElement(40, 20);
     const inner = new FakeElement(24, 24);
-    const wrapper = new FakeElement(300, 200, "0px", "0", false);
+    const wrapper = new FakeElement(300, 200, { radius: "0px", blur: "0", glass: false });
     wrapper.children = [inner];
     mutate([late, wrapper, { nodeType: 3 }]);
 

@@ -1,6 +1,6 @@
 import type { Paragraph, Root } from "mdast";
 import { assert, describe, expect, it } from "vite-plus/test";
-import remarkFootnoteTitle from "#/lib/remark-footnote-title";
+import { remarkFootnoteTitle } from "#/lib/remark-footnote-title";
 
 const makeTree = (children: Root["children"]): Root => ({
   type: "root",

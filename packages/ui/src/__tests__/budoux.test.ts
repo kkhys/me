@@ -32,13 +32,13 @@ describe("budouxProcess", () => {
   });
 });
 
-const restore = (html: string) => {
+const restore = (html: string): string => {
   const { document } = parseHTML(`<!doctype html><html><body>${html}</body></html>`);
   restoreAutospace(document.body);
   return document.body.innerHTML;
 };
 
-const gap = (char: string) => `<span class="budoux-autospace">${char}</span>`;
+const gap = (char: string): string => `<span class="budoux-autospace">${char}</span>`;
 
 describe("restoreAutospace", () => {
   it("marks the character before a break between Japanese and Latin text", () => {
@@ -58,6 +58,8 @@ describe("restoreAutospace", () => {
   });
 
   it("leaves breaks that get no autospace untouched", () => {
+    expect.assertions(7);
+
     for (const html of [
       "今日は<wbr>いい天気",
       "GitHub<wbr>Actions",

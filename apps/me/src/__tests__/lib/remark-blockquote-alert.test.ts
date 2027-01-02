@@ -1,6 +1,6 @@
 import type { Blockquote, Root } from "mdast";
 import { assert, describe, expect, it } from "vite-plus/test";
-import remarkBlockQuoteAlert from "#/lib/remark-blockquote-alert";
+import { remarkBlockQuoteAlert } from "#/lib/remark-blockquote-alert";
 
 const makeAlertBlockquote = (alertText: string, bodyText?: string): Blockquote => {
   const textValue =

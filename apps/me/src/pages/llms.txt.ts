@@ -8,7 +8,7 @@ import { BASE_URL } from "#/utils/base-url";
 const blogEntries = await getPublicBlogEntries();
 const features = getFeatures(import.meta.env.DEV);
 
-const getLlmsTxt = () => `# ${siteConfig.title}'s website
+const getLlmsTxt = (): string => `# ${siteConfig.title}'s website
 
 ## Blog
 

@@ -22,12 +22,12 @@ import {
   readLinkMetadata,
   writeLinkMetadata,
 } from "../src/features/notes/lib/link-metadata-cache";
-import remarkEscapeSyntax from "../src/features/notes/lib/remark-escape-syntax";
-import remarkExtractLink from "../src/features/notes/lib/remark-extract-link";
+import { remarkEscapeSyntax } from "../src/features/notes/lib/remark-escape-syntax";
+import { remarkExtractLink } from "../src/features/notes/lib/remark-extract-link";
 
 const NOTE_DIR = fileURLToPath(new URL("../notes-content/notes", import.meta.url));
 
-const FRONTMATTER = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?/u;
+const FRONTMATTER = /^---\r?\n(?<frontmatter>[\s\S]*?)\r?\n---\r?\n?/u;
 const HIDE_LINK_CARD = /^hideLinkCard:\s*true\s*$/mu;
 
 // Same plugins the build runs ahead of link extraction, so a note whose body
@@ -42,6 +42,14 @@ const firstExternalLink = async (body: string): Promise<string | undefined> => {
   return typeof link === "string" ? link : undefined;
 };
 
+const readNote = (directoryName: string): string | undefined => {
+  try {
+    return readFileSync(join(NOTE_DIR, directoryName, "index.md"), "utf8");
+  } catch {
+    return undefined;
+  }
+};
+
 const noteLinks = async (): Promise<Set<string>> => {
   const links = new Set<string>();
 
@@ -50,15 +58,13 @@ const noteLinks = async (): Promise<Set<string>> => {
       continue;
     }
 
-    let source: string;
-    try {
-      source = readFileSync(join(NOTE_DIR, entry.name, "index.md"), "utf8");
-    } catch {
+    const source = readNote(entry.name);
+    if (source === undefined) {
       continue;
     }
 
     const match = FRONTMATTER.exec(source);
-    if (match && HIDE_LINK_CARD.test(match[1] ?? "")) {
+    if (match && HIDE_LINK_CARD.test(match.groups?.frontmatter ?? "")) {
       continue;
     }
 

@@ -35,7 +35,7 @@ import type { Plugin, Processor } from "unified";
  * // Output: \# Heading
  * ```
  */
-const remarkEscapeSyntax: Plugin<[], Root> = function remarkEscapeSyntax(this: Processor) {
+export const remarkEscapeSyntax: Plugin<[], Root> = function remarkEscapeSyntax(this: Processor) {
   // remark() registers remark-parse before user plugins, so the parser
   // function is always set by the time this plugin runs (unified 11 has no
   // Parser classes anymore).
@@ -55,28 +55,40 @@ const remarkEscapeSyntax: Plugin<[], Root> = function remarkEscapeSyntax(this: P
     });
 
     // 2. Escape inline code
-    text = text.replaceAll(/`([^`]+)`/gu, "\\`$1\\`");
+    text = text.replaceAll(/`(?<code>[^`]+)`/gu, "\\`$<code>\\`");
 
     // 3. Restore code blocks (convert ``` to \```)
-    text = text.replaceAll(/___CODEBLOCK_(\d+)___/gu, (_, index) =>
-      // Index always exists as it references saved codeBlocks
-      codeBlocks[Math.trunc(Number(index))]!.replaceAll("```", "\\```"),
-    );
+    text = text.replaceAll(/___CODEBLOCK_(?<index>\d+)___/gu, (placeholder, index) => {
+      const codeBlock = codeBlocks[Math.trunc(Number(index))];
+      if (codeBlock === undefined) {
+        throw new Error(`No code block was saved for ${placeholder}`);
+      }
+      return codeBlock.replaceAll("```", "\\```");
+    });
 
     // 4. Escape headings
-    text = text.replaceAll(/^(#{1,6})\s/gmu, String.raw`\$1 `);
+    text = text.replaceAll(/^(?<hashes>#{1,6})\s/gmu, String.raw`\$<hashes> `);
 
     // 5. Escape blockquotes
-    text = text.replaceAll(/^(\s*)>\s/gmu, String.raw`$1\> `);
+    text = text.replaceAll(/^(?<indent>\s*)>\s/gmu, String.raw`$<indent>\> `);
 
     // 6. Escape horizontal rules (before list markers)
-    text = text.replaceAll(/^(\s*)([-*_])\2{2,}\s*$/gmu, String.raw`$1\$2$2$2`);
+    text = text.replaceAll(
+      /^(?<indent>\s*)(?<marker>[-*_])\k<marker>{2,}\s*$/gmu,
+      String.raw`$<indent>\$<marker>$<marker>$<marker>`,
+    );
 
     // 7. Escape unordered lists
-    text = text.replaceAll(/^(\s*)([*\-+])\s/gmu, String.raw`$1\$2 `);
+    text = text.replaceAll(
+      /^(?<indent>\s*)(?<marker>[*\-+])\s/gmu,
+      String.raw`$<indent>\$<marker> `,
+    );
 
     // 8. Escape ordered lists
-    text = text.replaceAll(/^(\s*)(\d+)\.\s/gmu, String.raw`$1$2\. `);
+    text = text.replaceAll(
+      /^(?<indent>\s*)(?<number>\d+)\.\s/gmu,
+      String.raw`$<indent>$<number>\. `,
+    );
 
     // Note: Bold (**, __), italic (*, _), and strikethrough (~~) cannot be escaped
     // because remark interprets backslashes multiple times
@@ -85,5 +97,3 @@ const remarkEscapeSyntax: Plugin<[], Root> = function remarkEscapeSyntax(this: P
     return originalParse.call(this, text, file);
   };
 };
-
-export default remarkEscapeSyntax;

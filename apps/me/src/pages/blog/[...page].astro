@@ -1,5 +1,5 @@
 ---
-import type { GetStaticPathsOptions } from "astro";
+import type { GetStaticPaths } from "astro";
 import { countPerPage } from "#/config/constant";
 import { hasTaxonomyPages, localeOf, t } from "#/config/i18n";
 import BlogIndex from "#/features/blog/components/ui/blog-index.astro";
@@ -7,13 +7,14 @@ import { withCacheKey } from "#/features/blog/utils/cache-key";
 import { getPublicListEntries, toListEntries } from "#/features/blog/utils/entry";
 import { getTranslatedPosts, withEnglishTitle } from "#/features/blog/utils/translation";
 
-export const getStaticPaths = async ({ paginate, routePattern }: GetStaticPathsOptions) => {
+export const getStaticPaths = (async ({ paginate, routePattern }) => {
+  const translated = localeOf(routePattern) === "en" ? await getTranslatedPosts() : undefined;
   const entries =
-    localeOf(routePattern) === "en"
-      ? toListEntries((await getTranslatedPosts()).map((pair) => withEnglishTitle(pair)))
-      : await getPublicListEntries();
+    translated === undefined
+      ? await getPublicListEntries()
+      : toListEntries(translated.map((pair) => withEnglishTitle(pair)));
   return withCacheKey(paginate(entries, { pageSize: countPerPage }));
-};
+}) satisfies GetStaticPaths;
 
 const { page } = Astro.props;
 const locale = localeOf(Astro.url.pathname);

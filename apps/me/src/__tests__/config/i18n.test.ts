@@ -88,6 +88,8 @@ describe("localizePath", () => {
 
 describe("ui strings", () => {
   it("has a non-empty string for every key in every language", () => {
+    expect.hasAssertions();
+
     for (const locale of locales) {
       expect(Object.values(t(locale)).every((value) => value.length > 0)).toBe(true);
       expect(nativeLanguageNames[locale].length).toBeGreaterThan(0);

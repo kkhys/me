@@ -331,6 +331,12 @@
     steps: HTMLButtonElement[];
   }
 
+  interface Measurement {
+    from: DOMRect;
+    size: ReturnType<typeof zoomedSize>;
+    best: ZoomCandidate | undefined;
+  }
+
   let viewer: Viewer | undefined;
   // One slide per trigger of the opened one's `[data-zoom-group]`; a trigger
   // outside any group is a group of one.
@@ -348,7 +354,7 @@
   let stopGlide: (() => void) | undefined;
 
   /** Stops a glide where it is; true when there was one. */
-  const halt = () => {
+  const halt = (): boolean => {
     if (!stopGlide) {
       return false;
     }
@@ -357,10 +363,10 @@
     return true;
   };
 
-  const absolute = (url: string) => new URL(url, document.baseURI).href;
+  const absolute = (url: string): string => new URL(url, document.baseURI).href;
 
   // Decodes off screen first, so the swap never shows a half-loaded image.
-  const upgrade = async (slide: Slide, candidate: ZoomCandidate) => {
+  const upgrade = async (slide: Slide, candidate: ZoomCandidate): Promise<void> => {
     const token = generation;
     const loader = new Image();
     loader.src = candidate.url;
@@ -379,7 +385,7 @@
 
   // Where a slide's thumbnail sits, how large it zooms inside `stage`, and
   // the file that size calls for.
-  const measure = ({ trigger, thumb }: Slide, stage: DOMRect) => {
+  const measure = ({ trigger, thumb }: Slide, stage: DOMRect): Measurement => {
     const candidates = parseSrcset(trigger.dataset.zoomSrcset ?? "");
     const loaded = thumb.getBoundingClientRect();
     const from = loaded.width > 0 && loaded.height > 0 ? loaded : trigger.getBoundingClientRect();
@@ -399,7 +405,7 @@
   // Gives a slide its first file: the one its thumbnail already shows, which
   // is decoded, so it appears at once. A thumbnail still waiting for its lazy
   // load has none, and goes straight to the file the zoomed size calls for.
-  const load = (slide: Slide | undefined, stage: DOMRect) => {
+  const load = (slide: Slide | undefined, stage: DOMRect): void => {
     if (!slide || slide.image.hasAttribute("src")) {
       return;
     }
@@ -416,15 +422,15 @@
       )?.width ?? 0;
   };
 
-  const loadAround = (index: number, stage: DOMRect) => {
+  const loadAround = (index: number, stage: DOMRect): void => {
     for (const near of [index - 1, index, index + 1]) {
       load(slides[near], stage);
     }
   };
 
-  const centreOf = ({ frame }: Slide) => frame.offsetLeft + frame.offsetWidth / 2;
+  const centreOf = ({ frame }: Slide): number => frame.offsetLeft + frame.offsetWidth / 2;
 
-  const nearestSlide = (track: HTMLElement) =>
+  const nearestSlide = (track: HTMLElement): number =>
     nearestIndex(
       slides.map((slide) => centreOf(slide)),
       track.scrollLeft + track.clientWidth / 2,
@@ -432,7 +438,7 @@
 
   // Scrolls a slide to the centre; false when it is already there, so no
   // scroll, and no settling after one, will follow.
-  const centre = ({ track }: Viewer, index: number, behavior: ScrollBehavior = "auto") => {
+  const centre = ({ track }: Viewer, index: number, behavior: ScrollBehavior = "auto"): boolean => {
     const slide = slides[index];
     if (!slide) {
       return false;
@@ -443,7 +449,7 @@
     return moves;
   };
 
-  const render = ({ bar, status, steps }: Viewer) => {
+  const render = ({ bar, status, steps }: Viewer): void => {
     bar.hidden = slides.length < 2;
     status.textContent = `${position + 1} / ${slides.length}`;
     for (const step of steps) {
@@ -454,7 +460,7 @@
 
   // Points the opening and the closing transition at the thumbnail of the
   // slide in the centre.
-  const aim = ({ dialog }: Viewer, stage: DOMRect) => {
+  const aim = ({ dialog }: Viewer, stage: DOMRect): void => {
     const current = slides[position];
     if (!current) {
       return;
@@ -469,14 +475,14 @@
     }
   };
 
-  const sharpen = (slide: Slide, stage: DOMRect) => {
+  const sharpen = (slide: Slide, stage: DOMRect): void => {
     const { best } = measure(slide, stage);
     if (best && best.width > slide.shownWidth) {
       void upgrade(slide, best);
     }
   };
 
-  const layout = (animate: boolean) => {
+  const layout = (animate: boolean): void => {
     if (!viewer) {
       return;
     }
@@ -512,7 +518,7 @@
 
   // Called when the track comes to rest, wherever the scroll came from: a
   // press, a swipe, the first layout.
-  const settle = () => {
+  const settle = (): void => {
     // Every move of a drag is a finished scroll of its own, and so is every
     // frame of the glide after it.
     if (!viewer?.dialog.open || drag?.moved || stopGlide) {
@@ -541,7 +547,7 @@
 
   // With a `velocity` (px/ms of scroll, from a drag) the strip glides there
   // from that speed; without one the track scrolls by itself.
-  const goTo = (index: number, velocity?: number) => {
+  const goTo = (index: number, velocity?: number): void => {
     const slide = slides[index];
     if (!viewer || !slide) {
       return;
@@ -563,16 +569,16 @@
     });
   };
 
-  const onResize = () => layout(false);
+  const onResize = (): void => layout(false);
 
   // A pinch resizes the visual viewport only; the window stays as it is.
-  const onPinch = () => {
+  const onPinch = (): void => {
     viewer?.dialog.toggleAttribute("data-pinched", (window.visualViewport?.scale ?? 1) > 1);
   };
 
   const labels = t(localeOf(location.pathname));
 
-  const createStep = (direction: -1 | 1) => {
+  const createStep = (direction: -1 | 1): HTMLButtonElement => {
     const step = document.createElement("button");
     step.type = "button";
     step.className = "btn btn--ghost image-zoom-step";
@@ -604,16 +610,16 @@
     bar.className = "image-zoom-bar glass";
     bar.append(previous, status, next);
 
-    const hasScrollEnd = "onscrollend" in window;
-    let settleTimer = 0;
+    const hasScrollEnd = "onscrollend" in globalThis;
+    let settleTimer: ReturnType<typeof setTimeout> | undefined;
     if (hasScrollEnd) {
       track.addEventListener("scrollend", settle);
     } else {
       track.addEventListener(
         "scroll",
         () => {
-          window.clearTimeout(settleTimer);
-          settleTimer = window.setTimeout(settle, 120);
+          globalThis.clearTimeout(settleTimer);
+          settleTimer = globalThis.setTimeout(settle, 120);
         },
         { passive: true },
       );
@@ -637,7 +643,7 @@
         track.setPointerCapture(event.pointerId);
       }
     });
-    const release = (event: PointerEvent) => {
+    const release = (event: PointerEvent): void => {
       const held = drag;
       drag = undefined;
       if (!held?.moved) {
@@ -646,7 +652,7 @@
       // The click that ends a drag must not close the dialog. It comes right
       // after this event if it comes at all, hence the timer.
       suppressClick = true;
-      window.setTimeout(() => {
+      globalThis.setTimeout(() => {
         suppressClick = false;
       }, 0);
       goTo(
@@ -717,7 +723,7 @@
       goTo(position + (event.key === "ArrowRight" ? 1 : -1));
     });
     dialog.addEventListener("close", () => {
-      generation++;
+      generation += 1;
       drag = undefined;
       halt();
       delete track.dataset.dragging;
@@ -740,7 +746,7 @@
     }
 
     viewer ??= createViewer();
-    generation++;
+    generation += 1;
     const group = button.closest("[data-zoom-group]");
     slides = [...(group?.querySelectorAll<HTMLElement>("[data-zoom]") ?? [button])].flatMap(
       (trigger) => {

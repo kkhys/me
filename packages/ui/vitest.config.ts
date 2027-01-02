@@ -1,18 +1,18 @@
 import { tmpdir } from "node:os";
-import path from "node:path";
+import { join } from "node:path";
 import { defineConfig } from "vite-plus";
 
 export default defineConfig({
   test: {
     // Link-card tests download stubbed images; keep them out of the build's store.
-    env: { REMOTE_IMAGE_STORE_DIR: path.join(tmpdir(), "kkhys-ui-remote-images-test") },
+    env: { REMOTE_IMAGE_STORE_DIR: join(tmpdir(), "kkhys-ui-remote-images-test") },
     coverage: {
       include: ["src/**/*.ts"],
       thresholds: {
-        lines: 90.88,
+        lines: 91.1,
         functions: 90.14,
-        branches: 89.13,
-        statements: 90.57,
+        branches: 89.2,
+        statements: 90.78,
         autoUpdate: true,
       },
     },

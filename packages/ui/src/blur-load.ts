@@ -8,7 +8,7 @@
  *
  * @param selector CSS selector of the ancestor carrying the blur.
  */
-export const blurLoadHandlers = (selector: string) => {
+export const blurLoadHandlers = (selector: string): { onload: string; onerror: string } => {
   const reveal = `this.closest('${selector}')?.classList.add('image-loaded')`;
   return { onload: reveal, onerror: reveal };
 };

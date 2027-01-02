@@ -3,6 +3,8 @@ import { IMAGE_TILES, POST_COVERS, SLIDE_COUNT } from "#/features/home/config/ti
 
 describe("image tiles and post covers (IMAGE_TILES, POST_COVERS)", () => {
   it("give every image a box coverSources can size by", () => {
+    expect.hasAssertions();
+
     for (const { ratio, desktop, mobile } of [
       ...Object.values(IMAGE_TILES),
       ...Object.values(POST_COVERS),

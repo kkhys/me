@@ -13,8 +13,10 @@ export const getOnNewConnection = (
 ): Promise<{ status: number; body: string }> =>
   new Promise((resolve, reject) => {
     get(url, { agent: false, signal: AbortSignal.timeout(timeoutMs) }, (response) => {
-      text(response).then((body) => {
-        resolve({ status: response.statusCode ?? 0, body });
-      }, reject);
+      text(response)
+        .then((body) => {
+          resolve({ status: response.statusCode ?? 0, body });
+        })
+        .catch(reject);
     }).on("error", reject);
   });

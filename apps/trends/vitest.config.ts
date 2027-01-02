@@ -1,10 +1,10 @@
-import path from "node:path";
+import { resolve } from "node:path";
 import { defineConfig } from "vite-plus";
 
 export default defineConfig({
   resolve: {
     alias: {
-      "#": path.resolve(__dirname, "./src"),
+      "#": resolve(import.meta.dirname, "./src"),
     },
   },
   test: {
@@ -12,10 +12,10 @@ export default defineConfig({
     coverage: {
       include: ["src/utils/*.ts", "src/features/**/*.ts"],
       thresholds: {
-        lines: 72.39,
-        functions: 79.9,
+        lines: 72.59,
+        functions: 79.81,
         branches: 75.62,
-        statements: 73.47,
+        statements: 73.27,
         autoUpdate: true,
       },
     },

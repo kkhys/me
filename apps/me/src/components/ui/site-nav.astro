@@ -9,7 +9,7 @@ const labels = t(locale);
 const navItems: readonly NavItem[] = navItemsByLocale[locale];
 const pathname = normalizePathname(Astro.url.pathname);
 
-const isActive = (href: string) =>
+const isActive = (href: string): boolean =>
   href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
 ---
 

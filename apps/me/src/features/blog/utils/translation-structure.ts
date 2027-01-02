@@ -29,7 +29,9 @@ const counted: Record<string, string> = {
 
 const shapeOf = (tree: Root): Map<string, number> => {
   const shape = new Map<string, number>();
-  const count = (part: string, by = 1) => shape.set(part, (shape.get(part) ?? 0) + by);
+  const count = (part: string, by = 1): void => {
+    shape.set(part, (shape.get(part) ?? 0) + by);
+  };
 
   visit(tree, (node) => {
     if (node.type === "heading") {
@@ -94,7 +96,7 @@ export const brokenHeadingLinks = (
       ? ["", undefined]
       : [address.fragment, headingsAt(address.slug, address.english)];
   };
-  const check = ({ url }: { url: string }) => {
+  const check = ({ url }: { url: string }): void => {
     const [fragment, headings] = headingsNamedBy(url);
     if (headings === undefined || !isHeadingId(fragment) || headings.has(fragment)) {
       return;
@@ -110,7 +112,7 @@ export const brokenHeadingLinks = (
   return broken;
 };
 
-const isReadable = (status: string) => status === "current" || status === "stale";
+const isReadable = (status: string): boolean => status === "current" || status === "stale";
 
 export const reportTranslationBodies = (sources: PostSource[], site: string): string[] => {
   const entries = sources.flatMap((source) =>
@@ -123,7 +125,7 @@ export const reportTranslationBodies = (sources: PostSource[], site: string): st
     bodies.set(file, body);
     return body;
   };
-  const headingsAt = (slug: string, english: boolean) => {
+  const headingsAt = (slug: string, english: boolean): Map<string, string> | undefined => {
     const entry = bySlug.get(slug);
     if (entry === undefined) {
       return undefined;

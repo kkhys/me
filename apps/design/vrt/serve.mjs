@@ -27,11 +27,12 @@ const respond = async (req, res) => {
   const path = normalize(new URL(req.url ?? "/", "http://localhost").pathname);
   /* Cloudflare Pages resolves extensionless URLs to `.html`; mirror that so
      in-page links and the preview iframes work against dist/ too. */
-  const file = path.endsWith("/")
-    ? `${path}index.html`
-    : extname(path) === ""
-      ? `${path}.html`
-      : path;
+  let file = path;
+  if (path.endsWith("/")) {
+    file = `${path}index.html`;
+  } else if (extname(path) === "") {
+    file = `${path}.html`;
+  }
   try {
     const body = await readFile(join(ROOT, file));
     res.writeHead(200, { "content-type": TYPES.get(extname(file)) ?? "application/octet-stream" });

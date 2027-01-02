@@ -18,9 +18,11 @@ export const pickSubResult = (
 ): PagefindSubResult | undefined => {
   const preferred = prefer === undefined ? [] : fragment.sub_results.filter(prefer);
   const candidates = preferred.length > 0 ? preferred : fragment.sub_results;
-  return candidates.reduce<PagefindSubResult | undefined>(
-    (best, candidate) =>
-      best === undefined || weightOf(candidate) > weightOf(best) ? candidate : best,
-    undefined,
-  );
+  let best: PagefindSubResult | undefined;
+  for (const candidate of candidates) {
+    if (best === undefined || weightOf(candidate) > weightOf(best)) {
+      best = candidate;
+    }
+  }
+  return best;
 };

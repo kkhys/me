@@ -7,7 +7,7 @@ vi.mock("astro:content", () => ({
   getCollection: vi.fn<typeof getCollection>(),
 }));
 
-const setNotePinned = (notes: typeof mockNotes, targetId: string) =>
+const setNotePinned = (notes: typeof mockNotes, targetId: string): typeof mockNotes =>
   notes.map((note) =>
     note.data.id === targetId ? { ...note, data: { ...note.data, isPinned: true } } : note,
   );

@@ -14,7 +14,7 @@ interface Frontmatter {
   slug: string;
 }
 
-const getTodayDate = () => {
+const getTodayDate = (): string => {
   const today = new Date();
   const [datePart] = today.toISOString().split("T");
   if (datePart === undefined || datePart === "") {
@@ -23,7 +23,7 @@ const getTodayDate = () => {
   return datePart;
 };
 
-const validateDateFormat = (dateString: string) => {
+const validateDateFormat = (dateString: string): boolean => {
   const dateRegex = /^\d{4}-\d{2}-\d{2}$/u;
   if (!dateRegex.test(dateString)) {
     return false;
@@ -44,9 +44,9 @@ const prompt = (question: string): Promise<string> =>
 const selectCategory = async (): Promise<CategoryTitle> => {
   console.log("\nカテゴリーを選択してください:");
 
-  categories.forEach((category, index) => {
+  for (const [index, category] of categories.entries()) {
     console.log(`${index + 1}. ${category.emoji} ${category.title} (${category.label})`);
-  });
+  }
 
   const choice = await prompt(`選択してください (1-${categories.length}): `);
   const choiceIndex = Math.trunc(Number(choice)) - 1;
@@ -62,7 +62,7 @@ const selectCategory = async (): Promise<CategoryTitle> => {
   return categories[0].title;
 };
 
-const inputPublishedDate = async () => {
+const inputPublishedDate = async (): Promise<string> => {
   const defaultDate = getTodayDate();
   const input = await prompt("公開日を入力してください (yyyy-mm-dd形式、空白で今日の日付): ");
 
@@ -79,13 +79,13 @@ const inputPublishedDate = async () => {
   return input;
 };
 
-const checkFileExists = (filePath: string) => {
+const checkFileExists = (filePath: string): void => {
   if (existsSync(filePath)) {
     throw new Error(`ファイルが既に存在します: ${filePath}`);
   }
 };
 
-const generateMDXContent = (frontmatter: Frontmatter) => {
+const generateMDXContent = (frontmatter: Frontmatter): string => {
   if (!validateDateFormat(frontmatter.publishedAt)) {
     throw new Error(`Invalid date format: ${frontmatter.publishedAt}. Expected format: yyyy-mm-dd`);
   }
@@ -103,7 +103,7 @@ slug: ${frontmatter.slug}
 `;
 };
 
-const main = async () => {
+const main = async (): Promise<void> => {
   console.log("📝 新しいブログ記事を作成します\n");
 
   try {

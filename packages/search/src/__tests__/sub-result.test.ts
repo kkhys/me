@@ -51,7 +51,7 @@ describe("pickSubResult", () => {
   });
 });
 
-const isRow = (section: PagefindSubResult) => section.anchor?.element === "h4";
+const isRow = (section: PagefindSubResult): boolean => section.anchor?.element === "h4";
 const row = (title: string, weights: number[], anchor: string): PagefindSubResult => ({
   ...subResult(title, weights, anchor),
   anchor: { element: "h4", id: anchor, location: 0 },

@@ -14,7 +14,9 @@ const getImage = vi.hoisted(() =>
     Promise.resolve({
       src: `/_astro/photo.${format}`,
       srcSet: {
-        attribute: (widths ?? []).map((w) => `/_astro/photo_${w}.${format} ${w}w`).join(", "),
+        attribute: (widths ?? [])
+          .map((width) => `/_astro/photo_${width}.${format} ${width}w`)
+          .join(", "),
       },
       attributes,
     }),
@@ -30,11 +32,11 @@ const image = (format: ImageMetadata["format"]): ImageMetadata => ({
   format,
 });
 
-beforeEach(() => {
-  getImage.mockClear();
-});
-
 describe("pictureSources", () => {
+  beforeEach(() => {
+    getImage.mockClear();
+  });
+
   it("lists every width in avif and keeps sizes on the source", async () => {
     const { source } = await pictureSources({
       src: image("jpg"),

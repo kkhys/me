@@ -30,7 +30,7 @@ export const parseSrcset = (srcset: string): ZoomCandidate[] =>
     .split(",")
     .flatMap((entry) => {
       const [url, descriptor] = entry.trim().split(/\s+/u);
-      const width = Number(/^(\d+)w$/u.exec(descriptor ?? "")?.[1]);
+      const width = Number(/^(?<width>\d+)w$/u.exec(descriptor ?? "")?.groups?.width);
       return url !== undefined && url !== "" && width > 0 ? [{ url, width }] : [];
     })
     .toSorted((a, b) => a.width - b.width);
@@ -116,7 +116,11 @@ export const dragTarget = ({
     : clampIndex(from - Math.sign(travel), count);
 
 /** Transform that lays a `size` box centred in `stage` over `thumb` (FLIP). */
-export const flipTransform = (thumb: Box, size: Size, stage: Box) => ({
+export const flipTransform = (
+  thumb: Box,
+  size: Size,
+  stage: Box,
+): { x: number; y: number; scale: number } => ({
   x: thumb.left + thumb.width / 2 - (stage.left + stage.width / 2),
   y: thumb.top + thumb.height / 2 - (stage.top + stage.height / 2),
   scale: size.width > 0 ? thumb.width / size.width : 1,

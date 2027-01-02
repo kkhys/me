@@ -25,14 +25,14 @@ import { isBareExternalLink } from "./mdast-util-node-is";
  */
 const extractYoutubeId = (url: string): string | null => {
   const patterns = [
-    /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([a-zA-Z0-9_-]{11})/iu,
-    /youtube\.com\/watch\?.*v=([a-zA-Z0-9_-]{11})/iu,
+    /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)(?<id>[a-zA-Z0-9_-]{11})/iu,
+    /youtube\.com\/watch\?.*v=(?<id>[a-zA-Z0-9_-]{11})/iu,
   ];
 
   for (const pattern of patterns) {
-    const match = url.match(pattern);
-    if (match?.[1] !== undefined) {
-      return match[1];
+    const id = url.match(pattern)?.groups?.id;
+    if (id !== undefined) {
+      return id;
     }
   }
 
@@ -64,38 +64,38 @@ const extractYoutubeId = (url: string): string | null => {
  * <youtube-block videoId="kpz_U8wHpa8" />
  * ```
  */
-const remarkYoutubeBlock = () => (tree: Root) => {
-  visit(tree, "paragraph", (node, index, parent) => {
-    if (!parent || typeof index !== "number" || node.children.length !== 1) {
-      return;
-    }
+export const remarkYoutubeBlock =
+  () =>
+  (tree: Root): void => {
+    visit(tree, "paragraph", (node, index, parent) => {
+      if (!parent || typeof index !== "number" || node.children.length !== 1) {
+        return;
+      }
 
-    const [child] = node.children;
+      const [child] = node.children;
 
-    if (!isBareExternalLink(child)) {
-      return;
-    }
+      if (!isBareExternalLink(child)) {
+        return;
+      }
 
-    const videoId = extractYoutubeId(child.url);
+      const videoId = extractYoutubeId(child.url);
 
-    if (videoId === null) {
-      return;
-    }
+      if (videoId === null) {
+        return;
+      }
 
-    // Replace a paragraph with an MDX JSX element
-    parent.children[index] = {
-      type: "mdxJsxFlowElement",
-      name: "youtube-block",
-      attributes: [
-        {
-          type: "mdxJsxAttribute",
-          name: "videoId",
-          value: videoId,
-        },
-      ],
-      children: [],
-    };
-  });
-};
-
-export default remarkYoutubeBlock;
+      // Replace a paragraph with an MDX JSX element
+      parent.children[index] = {
+        type: "mdxJsxFlowElement",
+        name: "youtube-block",
+        attributes: [
+          {
+            type: "mdxJsxAttribute",
+            name: "videoId",
+            value: videoId,
+          },
+        ],
+        children: [],
+      };
+    });
+  };

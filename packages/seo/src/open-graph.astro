@@ -57,13 +57,9 @@ const {
 const resolvedDescription = truncateDescription(description, descriptionMaxLength, ellipsis);
 const ogUrl = new URL(normalizePathname(Astro.url.pathname), Astro.site).href;
 const secureUrl =
-  image === undefined
-    ? undefined
-    : secureUrlMode === "always"
-      ? image
-      : image.startsWith("https://")
-        ? image
-        : undefined;
+  image !== undefined && (secureUrlMode === "always" || image.startsWith("https://"))
+    ? image
+    : undefined;
 ---
 
 <meta property="og:type" content={type} />

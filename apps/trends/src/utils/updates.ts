@@ -14,6 +14,8 @@ interface ProductRef {
 export const splitProducts = <T extends ProductRef>(
   products: readonly T[],
 ): { active: T[]; quiet: string[] } => ({
-  active: products.filter((p) => p.items.length > 0 || p.status !== "ok"),
-  quiet: products.filter((p) => p.items.length === 0 && p.status === "ok").map((p) => p.label),
+  active: products.filter((product) => product.items.length > 0 || product.status !== "ok"),
+  quiet: products
+    .filter((product) => product.items.length === 0 && product.status === "ok")
+    .map((product) => product.label),
 });

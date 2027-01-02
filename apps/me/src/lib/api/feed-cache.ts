@@ -20,24 +20,15 @@ const isFeedCache = (value: unknown): value is FeedCache =>
   isRecord(value) && typeof value.xml === "string" && typeof value.fetchedAt === "number";
 
 export const readFeedCache = (key: string): FeedCache | null => {
-  let raw: string;
   try {
-    raw = readFileSync(cachePath(key), "utf8");
+    const parsed: unknown = JSON.parse(readFileSync(cachePath(key), "utf8"));
+    return isFeedCache(parsed) ? parsed : null;
   } catch {
-    // Cache miss (file does not exist yet) is expected, not an error.
+    // Cache miss (file does not exist yet) is expected, not an error. A corrupt
+    // cache file is treated as a miss too, so the feed is simply re-fetched and
+    // the file overwritten, rather than breaking the build.
     return null;
   }
-
-  // A corrupt cache file is treated as a miss so the feed is simply re-fetched
-  // and the file overwritten, rather than breaking the build.
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(raw);
-  } catch {
-    return null;
-  }
-
-  return isFeedCache(parsed) ? parsed : null;
 };
 
 export const writeFeedCache = (key: string, cache: FeedCache): void => {

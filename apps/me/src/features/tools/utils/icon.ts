@@ -1,5 +1,5 @@
 /** Indexes an eager `import.meta.glob` of icon files by file name, without the extension. */
-export const byFileName = <T>(modules: Readonly<Record<string, { default: T }>>) =>
+export const byFileName = <T>(modules: Readonly<Record<string, { default: T }>>): Map<string, T> =>
   new Map(
     Object.entries(modules).map(([path, module]) => [
       path.slice(path.lastIndexOf("/") + 1, path.lastIndexOf(".")),
@@ -16,7 +16,7 @@ export const pickIcon = <T>(
   { name, icon, category }: { name: string; icon?: string | undefined; category: string },
   icons: ReadonlyMap<string, T>,
   glyphs: ReadonlyMap<string, T>,
-) => {
+): T => {
   const found = icon === undefined ? glyphs.get(category) : icons.get(icon);
   if (found === undefined) {
     throw new Error(

@@ -47,8 +47,10 @@ export const assertIndexCoversPages = ({ indexed, pages, noun }: IndexCoverage):
 };
 
 /** Number of entries of the directory `dir` whose name passes `isPage`. */
-export const countFiles = async (dir: URL, isPage: (name: string) => boolean): Promise<number> =>
-  (await readdir(dir)).filter((name) => isPage(name)).length;
+export const countFiles = async (dir: URL, isPage: (name: string) => boolean): Promise<number> => {
+  const names = await readdir(dir);
+  return names.filter((name) => isPage(name)).length;
+};
 
 export interface VerifyIndexOptions {
   /** What the indexable pages are called in the messages, e.g. "post pages". */
@@ -65,25 +67,36 @@ interface BuildDoneOptions {
   logger: Pick<AstroIntegrationLogger, "info">;
 }
 
+interface VerifyIndexIntegration {
+  name: string;
+  hooks: { "astro:build:done": (options: BuildDoneOptions) => Promise<void> };
+}
+
+const readEntryFile = async (entryUrl: URL): Promise<string> => {
+  try {
+    return await readFile(entryUrl, "utf8");
+  } catch (error) {
+    throw new Error(
+      `Pagefind index check: ${entryUrl.pathname} is missing; did astro-pagefind fail?`,
+      { cause: error },
+    );
+  }
+};
+
 // astro-pagefind logs an indexing failure and returns, so `astro build` still
 // exits 0 and a `dist` with no `/pagefind/` would deploy. Registered after it
 // in `integrations`, this hook turns that into a failed build. The bundle path
 // is fixed by astro-pagefind (`<outDir>/pagefind`).
-export const verifyPagefindIndex = ({ noun, countPages }: VerifyIndexOptions) =>
+export const verifyPagefindIndex = ({
+  noun,
+  countPages,
+}: VerifyIndexOptions): VerifyIndexIntegration =>
   ({
     name: "verify-pagefind-index",
     hooks: {
       "astro:build:done": async ({ dir, logger }: BuildDoneOptions) => {
         const entryUrl = new URL("pagefind/pagefind-entry.json", dir);
-        let raw: string;
-        try {
-          raw = await readFile(entryUrl, "utf8");
-        } catch (error) {
-          throw new Error(
-            `Pagefind index check: ${entryUrl.pathname} is missing; did astro-pagefind fail?`,
-            { cause: error },
-          );
-        }
+        const raw = await readEntryFile(entryUrl);
         const entry: unknown = JSON.parse(raw);
         if (!isPagefindEntry(entry)) {
           throw new Error(

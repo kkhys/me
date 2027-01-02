@@ -44,8 +44,10 @@ export const highlightAnchors = (
 
   for (const highlight of highlights) {
     const row =
-      rows.find((r) => r.url === highlight.url && r.label === highlight.service_label) ??
-      rows.find((r) => r.url === highlight.url);
+      rows.find(
+        (candidate) =>
+          candidate.url === highlight.url && candidate.label === highlight.service_label,
+      ) ?? rows.find((candidate) => candidate.url === highlight.url);
 
     if (row) {
       anchors.set(highlight.url, row.anchor);

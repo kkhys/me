@@ -5,8 +5,10 @@ import type {
   PagefindSearchResult,
 } from "@kkhys/search/types";
 import { describe, expect, it, vi } from "vite-plus/test";
+import type { Mock } from "vite-plus/test";
 
 import { createRetriever } from "#/features/ask/retrieval";
+import type { Retriever } from "#/features/ask/retrieval";
 import type { AskDay, AskDigest, AskItem, AskMonth } from "#/features/ask/types";
 import { shiftDate } from "#/features/ask/utils/scope";
 
@@ -80,11 +82,18 @@ const response = (results: PagefindSearchResult[]): PagefindIndexesSearchResults
   timings: { preload: 0, search: 0, total: 0 },
 });
 
+interface Harness {
+  retriever: Retriever;
+  fetchJson: Mock<(url: string) => Promise<unknown>>;
+  search: Mock<PagefindModule["search"]>;
+  loadPagefind: Mock<() => Promise<PagefindModule>>;
+}
+
 const harness = (
   files: Record<string, unknown>,
   hits: Record<string, PagefindSearchResult[]> = {},
   date = DATE,
-) => {
+): Harness => {
   const fetchJson = vi.fn<(url: string) => Promise<unknown>>((url) => {
     const file = files[url];
     return file === undefined ? Promise.reject(new Error(`404 ${url}`)) : Promise.resolve(file);

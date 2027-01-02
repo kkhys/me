@@ -14,11 +14,10 @@ const imageModules = import.meta.glob<{ default: ImageMetadata }>(
 const imageMap = new Map<string, ImageMetadata>(
   Object.entries(imageModules)
     .map(([path, module]) => {
-      const match = /\/notes\/(.+)$/u.exec(path);
-      if (!match) {
+      const key = /\/notes\/(?<key>.+)$/u.exec(path)?.groups?.key;
+      if (key === undefined) {
         return null;
       }
-      const [, key] = match;
       return [key, module.default] as const;
     })
     .filter((entry): entry is readonly [string, ImageMetadata] => entry !== null),

@@ -90,16 +90,16 @@ export const mountAskDialog = (
   let client: AskClient | undefined;
   let inFlight: AbortController | undefined;
 
-  const setStatus = (text: string) => {
+  const setStatus = (text: string): void => {
     status.textContent = text;
   };
 
-  const fail = (error: unknown, text: string) => {
+  const fail = (error: unknown, text: string): void => {
     setStatus(text);
     console.error("ask-dialog", error);
   };
 
-  const getClient = () => {
+  const getClient = (): AskClient => {
     client ??= createAskClient({
       languageModel,
       retriever,
@@ -111,7 +111,7 @@ export const mountAskDialog = (
     return client;
   };
 
-  const showSetup = (visible: boolean) => {
+  const showSetup = (visible: boolean): void => {
     setup.hidden = !visible;
     form.hidden = visible;
     for (const group of suggestionGroups) {
@@ -119,7 +119,7 @@ export const mountAskDialog = (
     }
   };
 
-  const prepare = async () => {
+  const prepare = async (): Promise<void> => {
     if (ready) {
       return;
     }
@@ -135,7 +135,7 @@ export const mountAskDialog = (
     }
   };
 
-  const setBusy = (controller: AbortController | undefined) => {
+  const setBusy = (controller: AbortController | undefined): void => {
     inFlight = controller;
     send.hidden = controller !== undefined;
     stop.hidden = controller === undefined;
@@ -143,7 +143,7 @@ export const mountAskDialog = (
 
   /* The chosen scope lives on the dialog: the CSS shows that scope's
      question examples, and the field's placeholder names it. */
-  const applyScope = (next: AskScope) => {
+  const applyScope = (next: AskScope): void => {
     scope = next;
     dialog.dataset.scope = next;
     for (const button of scopeButtons) {
@@ -155,7 +155,7 @@ export const mountAskDialog = (
     }
   };
 
-  const renderTurn = (question: string) => {
+  const renderTurn = (question: string): { answer: HTMLElement; refs: HTMLElement } => {
     const node = document.importNode(template.content, true);
     requireElement(node, ".ask-q", HTMLElement).textContent = question;
     const answer = requireElement(node, ".ask-a", HTMLElement);
@@ -169,10 +169,10 @@ export const mountAskDialog = (
   /* Chunks arrive faster than frames; one write and one scroll per frame
      keeps a long answer from relayouting on every token. The whole text is
      rewritten each time so Markdown markers split across chunks still go. */
-  const streamInto = (answer: HTMLElement) => {
+  const streamInto = (answer: HTMLElement): { push: (chunk: string) => void; end: () => void } => {
     let text = "";
     let frame: number | undefined;
-    const flush = () => {
+    const flush = (): void => {
       frame = undefined;
       answer.textContent = plainText(text);
       log.scrollTop = log.scrollHeight;
@@ -191,11 +191,11 @@ export const mountAskDialog = (
     };
   };
 
-  const renderRefs = (element: HTMLElement, refs: readonly AskReference[]) => {
+  const renderRefs = (element: HTMLElement, refs: readonly AskReference[]): void => {
     if (refs.length === 0) {
       return;
     }
-    refs.forEach((ref, i) => {
+    for (const [i, ref] of refs.entries()) {
       if (i > 0) {
         element.append("、");
       }
@@ -214,11 +214,11 @@ export const mountAskDialog = (
         });
       }
       element.append(link);
-    });
+    }
     element.hidden = false;
   };
 
-  const submit = async (question: string) => {
+  const submit = async (question: string): Promise<void> => {
     input.value = "";
     const turn = renderTurn(question);
     const stream = streamInto(turn.answer);
@@ -258,7 +258,7 @@ export const mountAskDialog = (
     }
   };
 
-  const onOpened = async () => {
+  const onOpened = async (): Promise<void> => {
     retriever.warm(scope);
     // Asked again on every open until the session exists: Chrome drops the
     // model when the disk runs low and swaps it on an update, and a page can
@@ -360,7 +360,7 @@ export const mountAskDialog = (
 
   // Only the JSON on hover: creating the session would load the model into
   // memory, or start its download, before any intent to ask.
-  const warmCurrent = () => {
+  const warmCurrent = (): void => {
     retriever.warm(scope);
   };
 

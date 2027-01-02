@@ -26,7 +26,9 @@ export interface ExternalEntry {
 
 export type ListEntry = InternalEntry | ExternalEntry;
 
-export const getPublicBlogEntries = async (sort: "asc" | "desc" = "desc") => {
+export const getPublicBlogEntries = async (
+  sort: "asc" | "desc" = "desc",
+): Promise<CollectionEntry<"blog">[]> => {
   const entries = await getCollection("blog");
 
   return entries

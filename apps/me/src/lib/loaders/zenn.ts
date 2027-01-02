@@ -7,7 +7,8 @@ export interface ZennFeedItem {
   publishedAt: Date;
 }
 
-const stripCdata = (value: string): string => value.replace(/^<!\[CDATA\[([\s\S]*?)\]\]>$/u, "$1");
+const stripCdata = (value: string): string =>
+  value.replace(/^<!\[CDATA\[(?<text>[\s\S]*?)\]\]>$/u, "$<text>");
 
 const decodeEntities = (value: string): string =>
   value
@@ -36,7 +37,9 @@ const toSlug = (url: string): string | undefined => url.split("/").findLast(Bool
  * in the feed is ignored.
  */
 export const parseZennFeed = (xml: string): ZennFeedItem[] => {
-  const blocks = [...xml.matchAll(/<item>([\s\S]*?)<\/item>/gu)].map((match) => match[1] ?? "");
+  const blocks = [...xml.matchAll(/<item>(?<block>[\s\S]*?)<\/item>/gu)].map(
+    (match) => match.groups?.block ?? "",
+  );
 
   return blocks.flatMap((block) => {
     const title = getTagText(block, "title");
@@ -66,6 +69,11 @@ type ZennLoaderContext = Pick<LoaderContext, "meta" | "parseData" | "generateDig
   logger: Pick<LoaderContext["logger"], "info" | "warn" | "error">;
 };
 
+interface ZennLoader {
+  name: string;
+  load: (context: ZennLoaderContext) => Promise<void>;
+}
+
 const LAST_MODIFIED_META_KEY = "last-modified";
 
 /**
@@ -80,7 +88,7 @@ const LAST_MODIFIED_META_KEY = "last-modified";
  * Network or parse failures are logged and leave any previously loaded entries
  * untouched rather than failing the build.
  */
-export const zennLoader = ({ feedUrl }: { feedUrl: string }) =>
+export const zennLoader = ({ feedUrl }: { feedUrl: string }): ZennLoader =>
   ({
     name: "zenn-loader",
     load: async (context: ZennLoaderContext): Promise<void> => {

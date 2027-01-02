@@ -11,6 +11,8 @@ describe("toolCategories", () => {
   });
 
   it("uses slugs that are valid in an id", () => {
+    expect.hasAssertions();
+
     for (const { slug } of toolCategories) {
       expect(slug).toMatch(/^[a-z][a-z0-9-]*$/u);
     }

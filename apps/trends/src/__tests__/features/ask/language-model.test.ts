@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it, vi } from "vite-plus/test";
 
 import { getLanguageModel } from "#/features/ask/language-model";
 
@@ -10,7 +10,7 @@ describe("getLanguageModel", () => {
   });
 
   it("accepts the constructor the browser ships", () => {
-    const LanguageModel = Object.assign(() => {}, {
+    const LanguageModel = Object.assign(vi.fn(), {
       availability: () => Promise.resolve("available" as const),
       create: () => Promise.resolve({}),
     });

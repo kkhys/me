@@ -36,25 +36,27 @@ export const gradientPath = (name: string): string => `${GRADIENT_DIRECTORY}${na
 export const ogImagePath = (pathname: string): string => gradientPath(gradientName(pathname));
 
 export const findGradientNames = (text: string): string[] =>
-  [...text.matchAll(REFERENCE)].map((match) => match[1]!);
+  [...text.matchAll(REFERENCE)].map(([reference]) =>
+    reference.slice(GRADIENT_DIRECTORY.length, -".jpg".length),
+  );
 
-const toLinearSrgb = (lightness: number, chroma: number, hue: number) => {
+const toLinearSrgb = (lightness: number, chroma: number, hue: number): number[] => {
   const radians = (hue * Math.PI) / 180;
   const a = chroma * Math.cos(radians);
   const b = chroma * Math.sin(radians);
 
-  const l = (lightness + 0.3963377774 * a + 0.2158037573 * b) ** 3;
-  const m = (lightness - 0.1055613458 * a - 0.0638541728 * b) ** 3;
-  const s = (lightness - 0.0894841775 * a - 1.291485548 * b) ** 3;
+  const long = (lightness + 0.3963377774 * a + 0.2158037573 * b) ** 3;
+  const medium = (lightness - 0.1055613458 * a - 0.0638541728 * b) ** 3;
+  const short = (lightness - 0.0894841775 * a - 1.291485548 * b) ** 3;
 
   return [
-    4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
-    -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
-    -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s,
+    4.0767416621 * long - 3.3077115913 * medium + 0.2309699292 * short,
+    -1.2684380046 * long + 2.6097574011 * medium - 0.3413193965 * short,
+    -0.0041960863 * long - 0.7034186147 * medium + 1.707614701 * short,
   ];
 };
 
-const linearToGamma = (channel: number) =>
+const linearToGamma = (channel: number): number =>
   channel <= 0.0031308 ? 12.92 * channel : 1.055 * channel ** (1 / 2.4) - 0.055;
 
 export const oklchToHex = (lightness: number, chroma: number, hue: number): string => {
@@ -72,17 +74,17 @@ export const oklchToHex = (lightness: number, chroma: number, hue: number): stri
     .join("")}`;
 };
 
-const mix = (from: number, to: number, t: number) => from + (to - from) * t;
-const between = (byte: number, from: number, to: number) => mix(from, to, byte / 255);
+const mix = (from: number, to: number, t: number): number => from + (to - from) * t;
+const between = (byte: number, from: number, to: number): number => mix(from, to, byte / 255);
 
 const STEPS = 16;
 const HORIZON = { lightness: 0.97, chroma: 0.006 };
 const BELT = { centre: 0.45, width: 0.32, lift: 0.012, tint: 0.014 };
 
-const smooth = (t: number) => t * t * (3 - 2 * t);
+const smooth = (t: number): number => t * t * (3 - 2 * t);
 
 /** How much of the belt there is at `t`: all of it at its centre, none from its edges on. */
-const beltAt = (t: number) =>
+const beltAt = (t: number): number =>
   Math.cos((Math.min(1, Math.abs(t - BELT.centre) / BELT.width) * Math.PI) / 2) ** 2;
 
 const pageStops = (name: string): Stop[] => {

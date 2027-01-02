@@ -20,4 +20,4 @@ export type DemoKind = (typeof DEMO_KINDS)[number];
 export const isDemoKind = (value: string | undefined): value is DemoKind =>
   DEMO_KINDS.some((kind) => kind === value);
 
-export const previewPath = (kind: DemoKind) => `/preview/${kind}`;
+export const previewPath = (kind: DemoKind): string => `/preview/${kind}`;

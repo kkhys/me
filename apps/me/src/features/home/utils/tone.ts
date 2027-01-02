@@ -9,6 +9,12 @@ interface Dimensions {
   height: number;
 }
 
+/** A part of an image, in its own pixels. */
+interface Pixels extends Dimensions {
+  left: number;
+  top: number;
+}
+
 /** A part of a tile's box, as fractions of its width and height. */
 export interface Region {
   left: number;
@@ -47,7 +53,7 @@ export const toneOfLuma = (luma: number): Tone => (luma > LIGHT_FROM ? "light" :
  * The pixels of an image that end up behind `region` once the image is
  * cropped to cover a box of `ratio` (width / height) about its centre.
  */
-export const coverRegion = (image: Dimensions, ratio: number, region: Region) => {
+export const coverRegion = (image: Dimensions, ratio: number, region: Region): Pixels => {
   const wider = image.width / image.height > ratio;
   const width = wider ? Math.round(image.height * ratio) : image.width;
   const height = wider ? image.height : Math.round(image.width / ratio);

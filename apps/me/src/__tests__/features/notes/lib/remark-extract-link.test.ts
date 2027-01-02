@@ -1,7 +1,7 @@
 import { remark } from "remark";
 import { describe, expect, it } from "vite-plus/test";
 import { createVFile } from "#/__fixtures__/notes/vfile-helpers";
-import remarkExtractLink from "#/features/notes/lib/remark-extract-link";
+import { remarkExtractLink } from "#/features/notes/lib/remark-extract-link";
 
 const processContent = async (content: string): Promise<unknown> => {
   const result = await remark().use(remarkExtractLink).process(content);

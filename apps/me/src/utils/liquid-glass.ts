@@ -19,9 +19,9 @@ const BASE_THICKNESS = 0.35;
 
 /** How far a ray is bent `rimDepth` of the way in from the edge: 0 at the edge, 1 where the rim has gone flat. */
 const bendAt = (rimDepth: number): number => {
-  const u = 1 - rimDepth;
-  const height = (1 - u ** 4) ** 0.25;
-  const slope = u ** 3 * (1 - u ** 4) ** -0.75;
+  const toFlat = 1 - rimDepth;
+  const height = (1 - toFlat ** 4) ** 0.25;
+  const slope = toFlat ** 3 * (1 - toFlat ** 4) ** -0.75;
   const incidence = Math.atan(slope);
   const refraction = Math.asin(Math.sin(incidence) / REFRACTIVE_INDEX);
   return Math.tan(incidence - refraction) * (height + BASE_THICKNESS);
@@ -43,8 +43,8 @@ export const displacement = (
   const halfX = width / 2;
   const halfY = height / 2;
 
-  for (let y = 0; y < height; y++) {
-    for (let x = 0; x < width; x++) {
+  for (let y = 0; y < height; y += 1) {
+    for (let x = 0; x < width; x += 1) {
       const px = x + 0.5 - halfX;
       const py = y + 0.5 - halfY;
       const qx = Math.abs(px) - (halfX - radius);
@@ -130,7 +130,7 @@ const cornerPx = (corner: string, width: number): number => {
   return corner.endsWith("%") ? (value / 100) * width : value;
 };
 
-const refract = (element: HTMLElement) => {
+const refract = (element: HTMLElement): void => {
   const width = element.offsetWidth;
   const height = element.offsetHeight;
   if (!width || !height) {
@@ -219,7 +219,7 @@ export const initLiquidGlass = (): void => {
       );
     }
   });
-  const watch = (root: ParentNode) => {
+  const watch = (root: ParentNode): void => {
     for (const element of root.querySelectorAll<HTMLElement>(GLASS)) {
       sizes.observe(element);
     }

@@ -11,13 +11,13 @@ const isElement = (node: Element | ElementContent): node is Element => node.type
 const isTargetNode = (node: Element | ElementContent, targetTagNames: string[]): node is Element =>
   isElement(node) ? targetTagNames.includes(node.tagName) : false;
 
-const rehypeBudoux =
+export const rehypeBudoux =
   ({
     targetTagNames = defaultTargetTagNames,
   }: {
     targetTagNames?: string[];
   } = {}) =>
-  (tree: Root) => {
+  (tree: Root): void => {
     visit(tree, "element", (node, index, parent) => {
       if (typeof index !== "number" || !isTargetNode(node, targetTagNames)) {
         return undefined;
@@ -31,5 +31,3 @@ const rehypeBudoux =
       return SKIP;
     });
   };
-
-export default rehypeBudoux;

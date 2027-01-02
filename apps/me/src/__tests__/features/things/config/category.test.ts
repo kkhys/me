@@ -12,6 +12,8 @@ describe("thingCategories", () => {
 
   // The empty string is the "all" filter on the things page.
   it("never uses an empty slug", () => {
+    expect.hasAssertions();
+
     for (const { slug } of thingCategories) {
       expect(slug).not.toBe("");
     }

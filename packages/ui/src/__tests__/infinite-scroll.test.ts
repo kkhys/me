@@ -15,38 +15,39 @@ const EMPTY_RECT: DOMRectReadOnly = {
 };
 
 class FakeIntersectionObserver implements IntersectionObserver {
-  static instances: FakeIntersectionObserver[] = [];
-  readonly observed = new Set<Element>();
-  readonly root = null;
-  readonly rootMargin: string;
-  readonly scrollMargin = "0px";
-  readonly thresholds = [0];
+  public static instances: FakeIntersectionObserver[] = [];
+  public readonly observed = new Set<Element>();
+  public readonly root = null;
+  public readonly rootMargin: string;
+  public readonly scrollMargin = "0px";
+  public readonly thresholds = [0];
+  public readonly callback: IntersectionObserverCallback;
+  public readonly options: IntersectionObserverInit | undefined;
+  public readonly takeRecords = vi.fn<() => IntersectionObserverEntry[]>(() => []);
 
-  constructor(
-    readonly callback: IntersectionObserverCallback,
-    readonly options: IntersectionObserverInit | undefined,
+  public constructor(
+    callback: IntersectionObserverCallback,
+    options: IntersectionObserverInit | undefined,
   ) {
+    this.callback = callback;
+    this.options = options;
     this.rootMargin = options?.rootMargin ?? "0px";
     FakeIntersectionObserver.instances.push(this);
   }
 
-  observe(element: Element) {
+  public observe(element: Element): void {
     this.observed.add(element);
   }
 
-  unobserve(element: Element) {
+  public unobserve(element: Element): void {
     this.observed.delete(element);
   }
 
-  disconnect() {
+  public disconnect(): void {
     this.observed.clear();
   }
 
-  takeRecords(): IntersectionObserverEntry[] {
-    return [];
-  }
-
-  intersect(element: Element) {
+  public intersect(element: Element): void {
     this.callback(
       [
         {
@@ -64,9 +65,9 @@ class FakeIntersectionObserver implements IntersectionObserver {
   }
 }
 
-const items = (ids: number[]) => ids.map((id) => `<li>${id}</li>`).join("");
+const items = (ids: number[]): string => ids.map((id) => `<li>${id}</li>`).join("");
 
-const feed = (current: number, total: number, ids: number[]) =>
+const feed = (current: number, total: number, ids: number[]): string =>
   `<ol id="feed" data-current-page="${current}" data-total-pages="${total}" data-base-path="/feed">${items(ids)}</ol>`;
 
 const rootMarkup = `<div class="infinite-scroll-root" data-container-id="feed" data-end-message="the end" data-error-message="failed">
@@ -79,7 +80,7 @@ const pages: Record<string, string> = {
   "/feed/3": `<html><body>${feed(3, 3, [7, 8, 9])}</body></html>`,
 };
 
-const mount = (total = 3) => {
+const mount = (total = 3): { document: Document; root: HTMLElement } => {
   const { document } = parseHTML(
     `<html><body><div class="scroller">${feed(1, total, [1, 2, 3])}${rootMarkup}</div></body></html>`,
   );
@@ -90,7 +91,7 @@ const mount = (total = 3) => {
   return { document, root };
 };
 
-const lastObserver = () => {
+const lastObserver = (): FakeIntersectionObserver => {
   const observer = FakeIntersectionObserver.instances.at(-1);
   if (!observer) {
     throw new Error("no observer was created");
@@ -98,10 +99,10 @@ const lastObserver = () => {
   return observer;
 };
 
-const ids = (document: Document) =>
+const ids = (document: Document): string[] =>
   [...document.querySelectorAll("#feed > li")].map((li) => li.textContent);
 
-const scrollerOf = (document: Document) => {
+const scrollerOf = (document: Document): HTMLElement => {
   const element = document.querySelector<HTMLElement>(".scroller");
   if (!element) {
     throw new Error("fixture has no scroller");
@@ -109,7 +110,7 @@ const scrollerOf = (document: Document) => {
   return element;
 };
 
-const triggerOf = (document: Document) => {
+const triggerOf = (document: Document): Element => {
   const element = document.querySelector("#scroll-trigger");
   if (!element) {
     throw new Error("fixture has no trigger");
@@ -117,7 +118,7 @@ const triggerOf = (document: Document) => {
   return element;
 };
 
-const indicator = (document: Document) => {
+const indicator = (document: Document): HTMLElement => {
   const element = document.querySelector<HTMLElement>("#loading-indicator");
   if (!element) {
     throw new Error("fixture has no indicator");
@@ -126,7 +127,7 @@ const indicator = (document: Document) => {
 };
 
 /** Lets the fetch settle, then runs out the 500ms minimum spinner time. */
-const settle = async () => {
+const settle = async (): Promise<void> => {
   await vi.advanceTimersByTimeAsync(0);
   await vi.advanceTimersByTimeAsync(500);
 };
@@ -142,23 +143,23 @@ const fetchMock = vi.fn<FetchLike>((url) => {
   );
 });
 
-beforeEach(() => {
-  vi.useFakeTimers();
-  FakeIntersectionObserver.instances = [];
-  fetchMock.mockClear();
-  vi.stubGlobal("IntersectionObserver", FakeIntersectionObserver);
-  vi.stubGlobal("DOMParser", DOMParser);
-  vi.stubGlobal("fetch", fetchMock);
-  vi.spyOn(console, "error").mockImplementation(() => {});
-});
-
-afterEach(() => {
-  vi.unstubAllGlobals();
-  vi.restoreAllMocks();
-  vi.useRealTimers();
-});
-
 describe("initInfiniteScroll", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    FakeIntersectionObserver.instances = [];
+    fetchMock.mockClear();
+    vi.stubGlobal("IntersectionObserver", FakeIntersectionObserver);
+    vi.stubGlobal("DOMParser", DOMParser);
+    vi.stubGlobal("fetch", fetchMock);
+    vi.spyOn(console, "error").mockReturnValue(undefined);
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+    vi.useRealTimers();
+  });
+
   it("watches the trigger 200px ahead of the viewport", () => {
     const { document, root } = mount();
     initInfiniteScroll(root);

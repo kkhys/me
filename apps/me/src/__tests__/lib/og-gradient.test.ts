@@ -10,14 +10,17 @@ import {
   oklchToHex,
 } from "#/lib/og-gradient";
 
-const stops = (svg: string) =>
+const stops = (svg: string): { offset: number; color: string | undefined }[] =>
   [...svg.matchAll(/<stop offset="(?<offset>[^"]+)" stop-color="(?<color>[^"]+)"\/>/gu)].map(
     (match) => ({ offset: Number(match.groups?.offset), color: match.groups?.color }),
   );
 
 // How far a decoded pixel is from a colour, summed over its channels: JPEG does not keep it exact.
-const distance = (pixel: Uint8Array, [red, green, blue]: [number, number, number]) =>
-  Math.abs(pixel[0]! - red) + Math.abs(pixel[1]! - green) + Math.abs(pixel[2]! - blue);
+const distance = (pixel: Uint8Array, [red, green, blue]: [number, number, number]): number => {
+  const [first = 0, second = 0, third = 0] = pixel;
+
+  return Math.abs(first - red) + Math.abs(second - green) + Math.abs(third - blue);
+};
 
 const paths = Array.from({ length: 5000 }, (_, index) => `/notes/posts/${index}`);
 

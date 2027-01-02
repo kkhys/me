@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vite-plus/test";
+import type { Mock } from "vite-plus/test";
 import { createSearchRunner, formatErrorStatus, formatResultStatus } from "../runner";
-import type { SearchRunnerConfig, SearchStage } from "../runner";
+import type { SearchRunner, SearchRunnerConfig, SearchRunnerDeps, SearchStage } from "../runner";
 import type {
   PagefindIndexesSearchResults,
   PagefindModule,
@@ -34,16 +35,17 @@ const response = (results: PagefindSearchResult[]): PagefindIndexesSearchResults
   timings: { preload: 0, search: 0, total: 0 },
 });
 
-const urls = (from: number, to: number) =>
+const urls = (from: number, to: number): string[] =>
   Array.from({ length: to - from }, (_, i) => `/${from + i}.html`);
 
-const fragmentsOf = (from: number, to: number) => urls(from, to).map((url) => fragment(url));
+const fragmentsOf = (from: number, to: number): PagefindSearchFragment[] =>
+  urls(from, to).map((url) => fragment(url));
 
 /** `length` hits whose `data()` records its URL; `override` swaps the load of an index. */
 const trackedResults = (
   length: number,
   override: Record<number, () => Promise<PagefindSearchFragment>> = {},
-) => {
+): { loaded: string[]; results: PagefindSearchResult[] } => {
   const loaded: string[] = [];
   const results = Array.from({ length }, (_, i) =>
     result(`/${i}.html`, () => {
@@ -54,26 +56,23 @@ const trackedResults = (
   return { loaded, results };
 };
 
-const respond = (results: PagefindSearchResult[]) =>
+const respond = (results: PagefindSearchResult[]): Mock<PagefindModule["debouncedSearch"]> =>
   vi.fn<PagefindModule["debouncedSearch"]>().mockResolvedValue(response(results));
 
-const rejectWith = (error: unknown) =>
+const rejectWith = (error: unknown): Mock<PagefindModule["debouncedSearch"]> =>
   vi.fn<PagefindModule["debouncedSearch"]>().mockRejectedValue(error);
 
-const deferred = <T>() => {
-  let resolve!: (value: T) => void;
-  let reject!: (reason: unknown) => void;
-  const promise = new Promise<T>((res, rej) => {
-    resolve = res;
-    reject = rej;
-  });
-  return { promise, resolve, reject };
-};
+interface Harness {
+  module: PagefindModule;
+  deps: { [Name in keyof SearchRunnerDeps]: Mock<SearchRunnerDeps[Name]> };
+  run: SearchRunner;
+  loadMore: () => Promise<void>;
+}
 
 const createHarness = (
   pagefind: Partial<PagefindModule>,
   config: SearchRunnerConfig = searchConfig,
-) => {
+): Harness => {
   const module: PagefindModule = {
     options: vi.fn<PagefindModule["options"]>(() => Promise.resolve()),
     init: vi.fn<PagefindModule["init"]>(() => Promise.resolve()),
@@ -99,7 +98,7 @@ const startSuperseded = async (
   first: string,
   second: string,
   pending: Promise<PagefindIndexesSearchResults | null>,
-) => {
+): Promise<Harness & { older: Promise<void> }> => {
   const debouncedSearch = vi
     .fn<PagefindModule["debouncedSearch"]>()
     .mockReturnValueOnce(pending)
@@ -141,6 +140,8 @@ describe("formatResultStatus", () => {
 
 describe("formatErrorStatus", () => {
   it("advises a reload for every stage whose failure Pagefind or the browser caches", () => {
+    expect.assertions(3);
+
     for (const stage of ["load", "search", "fragments"] as const) {
       expect(formatErrorStatus(stage)).toMatch(/再読み込み/u);
     }
@@ -207,7 +208,7 @@ describe("createSearchRunner", () => {
   });
 
   it("drops a superseded response even when Pagefind still returns it", async () => {
-    const first = deferred<PagefindIndexesSearchResults | null>();
+    const first = Promise.withResolvers<PagefindIndexesSearchResults | null>();
     const { deps, older } = await startSuperseded("old", "new", first.promise);
 
     expect(deps.render).toHaveBeenLastCalledWith([fragment("/new.html")]);
@@ -220,7 +221,7 @@ describe("createSearchRunner", () => {
   });
 
   it("drops a late search failure once a newer request has rendered", async () => {
-    const first = deferred<PagefindIndexesSearchResults | null>();
+    const first = Promise.withResolvers<PagefindIndexesSearchResults | null>();
     const { deps, older } = await startSuperseded("old", "new", first.promise);
 
     first.reject(new Error("index"));
@@ -232,7 +233,7 @@ describe("createSearchRunner", () => {
   });
 
   it("drops slow fragments once a newer request has rendered", async () => {
-    const first = deferred<PagefindSearchFragment>();
+    const first = Promise.withResolvers<PagefindSearchFragment>();
     const { deps, older } = await startSuperseded(
       "old",
       "new",
@@ -249,7 +250,7 @@ describe("createSearchRunner", () => {
   });
 
   it("drops a late fragment failure once a newer request has rendered", async () => {
-    const first = deferred<PagefindSearchFragment>();
+    const first = Promise.withResolvers<PagefindSearchFragment>();
     const { deps, older } = await startSuperseded(
       "old",
       "new",
@@ -264,7 +265,7 @@ describe("createSearchRunner", () => {
   });
 
   it("invalidates an in-flight search when the input is cleared", async () => {
-    const first = deferred<PagefindIndexesSearchResults | null>();
+    const first = Promise.withResolvers<PagefindIndexesSearchResults | null>();
     const { deps, older } = await startSuperseded("old", "", first.promise);
 
     expect(deps.render).toHaveBeenCalledExactlyOnceWith([]);
@@ -420,7 +421,7 @@ describe("loadMore", () => {
   });
 
   it("drops a batch that lands after a newer search has rendered", async () => {
-    const pending = deferred<PagefindSearchFragment>();
+    const pending = Promise.withResolvers<PagefindSearchFragment>();
     const { results } = trackedResults(15, { 10: () => pending.promise });
     const debouncedSearch = vi
       .fn<PagefindModule["debouncedSearch"]>()
@@ -442,7 +443,7 @@ describe("loadMore", () => {
   });
 
   it("loads one batch at a time", async () => {
-    const pending = deferred<PagefindSearchFragment>();
+    const pending = Promise.withResolvers<PagefindSearchFragment>();
     const { loaded, results } = trackedResults(30, { 10: () => pending.promise });
     const { deps, run, loadMore } = createHarness({ debouncedSearch: respond(results) });
     await run("q");

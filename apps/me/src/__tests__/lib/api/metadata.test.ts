@@ -1,5 +1,6 @@
 import type fetchSiteMetadata from "fetch-site-metadata";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import type { Mock } from "vite-plus/test";
 
 interface SiteMetadata {
   title: string | undefined;
@@ -10,7 +11,7 @@ interface SiteMetadata {
 
 // A fresh Response per call: the scrape reads the page to check its status
 // before the image probe runs, and a body can only be read once.
-const mockImageResponse = (bytes: Uint8Array<ArrayBuffer>) => {
+const mockImageResponse = (bytes: Uint8Array<ArrayBuffer>): void => {
   vi.stubGlobal(
     "fetch",
     vi.fn<typeof fetch>(() =>
@@ -25,7 +26,7 @@ const mockImageResponse = (bytes: Uint8Array<ArrayBuffer>) => {
 };
 
 /** Routes each fetch by URL so a test can serve a page and an image at once. */
-const mockFetchByUrl = (routes: (url: string) => Response) => {
+const mockFetchByUrl = (routes: (url: string) => Response): Mock<typeof fetch> => {
   const spy = vi
     .fn<typeof fetch>()
     .mockImplementation((input) =>
@@ -35,7 +36,7 @@ const mockFetchByUrl = (routes: (url: string) => Response) => {
   return spy;
 };
 
-const concatBytes = (...parts: Uint8Array[]) => {
+const concatBytes = (...parts: Uint8Array[]): Uint8Array<ArrayBuffer> => {
   const merged = new Uint8Array(parts.reduce((total, part) => total + part.length, 0));
   let offset = 0;
   for (const part of parts) {
@@ -47,10 +48,10 @@ const concatBytes = (...parts: Uint8Array[]) => {
 
 /** 「楽天」 in EUC-JP, the encoding item.rakuten.co.jp still serves. */
 const RAKUTEN_EUC_JP = new Uint8Array([0xb3, 0xda, 0xc5, 0xb7]);
-const ascii = (text: string) => new TextEncoder().encode(text);
+const ascii = (text: string): Uint8Array<ArrayBuffer> => new TextEncoder().encode(text);
 
 /** Builds an EUC-JP page whose og:title / og:description are 「楽天」. */
-const eucJpPage = () =>
+const eucJpPage = (): Uint8Array<ArrayBuffer> =>
   concatBytes(
     ascii('<html><head><meta charset="EUC-JP"><meta property="og:title" content="'),
     RAKUTEN_EUC_JP,

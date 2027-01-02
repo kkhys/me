@@ -30,12 +30,16 @@ const {
   ...rest
 } = Astro.props;
 
-const Tag = href ? "a" : button ? "button" : "div";
+const boxTag = button ? "button" : "div";
+const Tag = href ? "a" : boxTag;
 
 const link = href
-  ? external
-    ? { href, target: "_blank", rel: externalRel(href) }
-    : { href, "data-astro-prefetch": "hover" }
+  ? {
+      href,
+      ...(external
+        ? { target: "_blank", rel: externalRel(href) }
+        : { "data-astro-prefetch": "hover" }),
+    }
   : {};
 const tracked =
   Tag === "div" ? {} : { "data-umami-event": "home-bento", "data-umami-event-target": track };

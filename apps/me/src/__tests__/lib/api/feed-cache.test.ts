@@ -20,11 +20,11 @@ const validCache: FeedCache = {
   xml: "<rss></rss>",
 };
 
-beforeEach(() => {
-  vi.clearAllMocks();
-});
-
 describe("readFeedCache", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
   it("should return null on cache miss (file not found)", () => {
     mockReadFileSync.mockImplementation(() => {
       throw Object.assign(new Error("ENOENT"), { code: "ENOENT" });
@@ -53,6 +53,10 @@ describe("readFeedCache", () => {
 });
 
 describe("writeFeedCache", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
   it("should create the cache directory and serialize the entry", () => {
     writeFeedCache("zenn", validCache);
 

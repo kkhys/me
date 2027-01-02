@@ -7,12 +7,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import { gradientName, ogImagePath } from "#/lib/og-gradient";
 import { ogGradients } from "#/lib/og-gradient-files";
 
-const page = (pathname: string) =>
+const page = (pathname: string): string =>
   `<meta property="og:image" content="https://example.com${ogImagePath(pathname)}">`;
 
 type Hook = (options: unknown) => unknown;
 const isHook = (value: unknown): value is Hook => typeof value === "function";
-const hook = (name: string) => {
+const hook = (name: string): Hook => {
   const [, found] = Object.entries(ogGradients().hooks).find(([key]) => key === name) ?? [];
   if (!isHook(found)) {
     throw new Error(`the integration has no ${name} hook`);
@@ -73,13 +73,20 @@ describe("og-gradient-files", () => {
         next: () => void,
       ) => void;
 
-      const middleware = () => {
+      const middleware = (): Middleware => {
         const use = vi.fn<(middleware: Middleware) => void>();
         hook("astro:server:setup")({ server: { middlewares: { use } } });
-        return use.mock.calls[0]![0];
+        const [[registered] = []] = use.mock.calls;
+        if (registered === undefined) {
+          throw new Error("the hook registered no middleware");
+        }
+
+        return registered;
       };
 
       it("draws a gradient when it is asked for", async () => {
+        expect.hasAssertions();
+
         const setHeader = vi.fn<(name: string, value: string) => void>();
         const next = vi.fn<() => void>();
         const end = vi.fn<(body?: Buffer) => void>();
@@ -88,14 +95,17 @@ describe("og-gradient-files", () => {
         await vi.waitFor(() => {
           expect(end).toHaveBeenCalledOnce();
         });
-        const body = end.mock.calls[0]![0]!;
+        const [[body] = []] = end.mock.calls;
+        const { format } = await sharp(body).metadata();
 
         expect(setHeader).toHaveBeenCalledExactlyOnceWith("Content-Type", "image/jpeg");
-        expect((await sharp(body).metadata()).format).toBe("jpeg");
+        expect(format).toBe("jpeg");
         expect(next).not.toHaveBeenCalled();
       });
 
       it("answers 500 when the image cannot be sent", async () => {
+        expect.hasAssertions();
+
         const response = {
           statusCode: 200,
           setHeader: () => {

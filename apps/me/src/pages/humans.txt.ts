@@ -2,14 +2,14 @@ import type { APIRoute } from "astro";
 import { me } from "#/config/site";
 
 const lastUpdateDate = new Date();
-const pad = (n: number) => n.toString().padStart(2, "0");
+const pad = (value: number): string => value.toString().padStart(2, "0");
 const lastUpdate = [
   lastUpdateDate.getFullYear(),
   pad(lastUpdateDate.getMonth() + 1),
   pad(lastUpdateDate.getDate()),
 ].join("-");
 
-const getHumansTxt = () => `# TXT for Human Beings
+const getHumansTxt = (): string => `# TXT for Human Beings
 
   ###
    ##

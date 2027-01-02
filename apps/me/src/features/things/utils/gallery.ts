@@ -2,7 +2,7 @@
    arithmetic of the viewer carousel. The DOM wiring lives in
    pages/things.astro. */
 
-export const countByCategory = (items: readonly { category: string }[]) => {
+export const countByCategory = (items: readonly { category: string }[]): Map<string, number> => {
   const counts = new Map<string, number>();
   for (const { category } of items) {
     counts.set(category, (counts.get(category) ?? 0) + 1);
@@ -22,7 +22,7 @@ export const pairWithPhotos = <
 >(
   things: readonly T[],
   modules: Readonly<Record<string, { default: P }>>,
-) => {
+): { thing: T; photo: P }[] => {
   const photos = new Map(
     Object.entries(modules).map(([path, module]) => [
       path.slice(path.lastIndexOf("/") + 1, -".jpg".length),
@@ -50,13 +50,13 @@ export const pairWithPhotos = <
 };
 
 /** Position as the viewer counter prints it: 1 → "01". */
-export const formatIndex = (position: number) => String(position).padStart(2, "0");
+export const formatIndex = (position: number): string => String(position).padStart(2, "0");
 
-export const clampIndex = (index: number, length: number) =>
+export const clampIndex = (index: number, length: number): number =>
   Math.max(0, Math.min(index, length - 1));
 
 /** Index of the slide whose start offset is closest to the scroll position; -1 when there are none. */
-export const nearestIndex = (offsets: readonly number[], position: number) => {
+export const nearestIndex = (offsets: readonly number[], position: number): number => {
   let nearest = -1;
   let distance = Number.POSITIVE_INFINITY;
   for (const [index, offset] of offsets.entries()) {
@@ -70,12 +70,11 @@ export const nearestIndex = (offsets: readonly number[], position: number) => {
 };
 
 /** The thing a URL fragment points at, or undefined when it names none of them. */
-export const thingIdFromHash = (hash: string, ids: ReadonlySet<string>) => {
-  let id: string;
+export const thingIdFromHash = (hash: string, ids: ReadonlySet<string>): string | undefined => {
   try {
-    id = decodeURIComponent(hash.replace(/^#/u, ""));
+    const id = decodeURIComponent(hash.replace(/^#/u, ""));
+    return ids.has(id) ? id : undefined;
   } catch {
     return undefined;
   }
-  return ids.has(id) ? id : undefined;
 };

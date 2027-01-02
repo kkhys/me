@@ -1,5 +1,5 @@
 ---
-import type { PaginateFunction } from "astro";
+import type { GetStaticPaths } from "astro";
 import type { BreadcrumbList, WithContext } from "schema-dts";
 import JsonLd from "#/components/seo/json-ld.astro";
 import { countPerPage } from "#/config/constant";
@@ -9,7 +9,7 @@ import { withCacheKey } from "#/features/blog/utils/cache-key";
 import { getPublicListEntries } from "#/features/blog/utils/entry";
 import { BASE_URL } from "#/utils/base-url";
 
-export const getStaticPaths = async ({ paginate }: { paginate: PaginateFunction }) => {
+export const getStaticPaths = (async ({ paginate }) => {
   const entries = await getPublicListEntries();
   const tags = [...new Set(entries.flatMap((entry) => entry.tags ?? []))];
   return tags.flatMap((tag) => {
@@ -23,7 +23,7 @@ export const getStaticPaths = async ({ paginate }: { paginate: PaginateFunction 
       }),
     );
   });
-};
+}) satisfies GetStaticPaths;
 
 const { page } = Astro.props;
 const { tag: tagSlug } = Astro.params;

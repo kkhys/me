@@ -5,7 +5,7 @@ import { reportTranslations } from "../features/blog/utils/translation-source";
 import type { PostSource } from "../features/blog/utils/translation-source";
 import { isEnglishFile } from "./rehype-english-footnotes";
 
-const POST_PATH = /^\/(en\/)?blog\/posts\/([a-z0-9]+)\/?$/u;
+const POST_PATH = /^\/(?<english>en\/)?blog\/posts\/(?<slug>[a-z0-9]+)\/?$/u;
 
 /** What an address names, when it is a post of this site: the post, the language of the page, the fragment. */
 export const postAddress = (
@@ -17,7 +17,7 @@ export const postAddress = (
   }
 
   const { origin, pathname, hash } = new URL(url, site);
-  const [, english, slug] = POST_PATH.exec(pathname) ?? [];
+  const { english, slug } = POST_PATH.exec(pathname)?.groups ?? {};
 
   return origin === new URL(site).origin && slug !== undefined
     ? { slug, english: english !== undefined, fragment: hash.slice(1) }
@@ -48,15 +48,15 @@ interface Options {
 // leads to a 404, and as a card it is drawn as "Not Found". The links are read
 // off the tree the page is rendered from, so what counts as a link here is
 // what the reader can follow.
-const remarkEnglishPostLinks =
+export const remarkEnglishPostLinks =
   ({ site, translatedSlugs = () => translatedSlugsOf(readContentPostSources()) }: Options) =>
-  (tree: Root, file: { path?: string | undefined }) => {
+  (tree: Root, file: { path?: string | undefined }): void => {
     if (!isEnglishFile(file.path)) {
       return;
     }
 
     const linked = new Set<string>();
-    const collect = ({ url }: { url: string }) => {
+    const collect = ({ url }: { url: string }): void => {
       const slug = englishPostSlug(url, site);
       if (slug !== undefined) {
         linked.add(slug);
@@ -77,5 +77,3 @@ const remarkEnglishPostLinks =
       );
     }
   };
-
-export default remarkEnglishPostLinks;

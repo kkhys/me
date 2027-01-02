@@ -27,7 +27,15 @@ const createEntry = (
   };
 };
 
-const loadModule = () => {
+const first = (entries: Entry[]): Entry => {
+  const [entry] = entries;
+  if (entry === undefined) {
+    throw new Error("no entries");
+  }
+  return entry;
+};
+
+const loadModule = (): Promise<typeof import("#/features/blog/utils/cache-key")> => {
   vi.doMock("astro:env/client", () => ({ NODE_ENV: "production" }));
   vi.doMock("astro:content", () => ({ getCollection: vi.fn<() => Promise<never[]>>() }));
   return import("#/features/blog/utils/cache-key");
@@ -90,15 +98,15 @@ describe("getPostCacheKey", () => {
     const { getPostCacheKey } = await loadModule();
     const entries = [target, sibling, unrelated];
 
-    expect(getPostCacheKey(entries, entries[0]!, [])).toBe(
-      getPostCacheKey(entries, entries[0]!, []),
+    expect(getPostCacheKey(entries, first(entries), [])).toBe(
+      getPostCacheKey(entries, first(entries), []),
     );
   });
 
   it("changes when the entry body or a related post's displayed data changes", async () => {
     const { getPostCacheKey } = await loadModule();
     const entries = [target, sibling, unrelated];
-    const base = getPostCacheKey(entries, entries[0]!, []);
+    const base = getPostCacheKey(entries, first(entries), []);
 
     const edited = [
       createEntry("target", { digest: "d-target-2", tags: ["React"] }),
@@ -106,7 +114,7 @@ describe("getPostCacheKey", () => {
       unrelated,
     ];
 
-    expect(getPostCacheKey(edited, edited[0]!, [])).not.toBe(base);
+    expect(getPostCacheKey(edited, first(edited), [])).not.toBe(base);
 
     const renamedSibling = [
       target,
@@ -114,13 +122,13 @@ describe("getPostCacheKey", () => {
       unrelated,
     ];
 
-    expect(getPostCacheKey(renamedSibling, renamedSibling[0]!, [])).not.toBe(base);
+    expect(getPostCacheKey(renamedSibling, first(renamedSibling), [])).not.toBe(base);
   });
 
   it("changes when a new related post appears but not when an unrelated post changes", async () => {
     const { getPostCacheKey } = await loadModule();
     const entries = [target, sibling, unrelated];
-    const base = getPostCacheKey(entries, entries[0]!, []);
+    const base = getPostCacheKey(entries, first(entries), []);
 
     const withNewRelated = [
       target,
@@ -129,7 +137,7 @@ describe("getPostCacheKey", () => {
       createEntry("newcomer", { digest: "d-new", tags: ["React"] }),
     ];
 
-    expect(getPostCacheKey(withNewRelated, withNewRelated[0]!, [])).not.toBe(base);
+    expect(getPostCacheKey(withNewRelated, first(withNewRelated), [])).not.toBe(base);
 
     const unrelatedEdited = [
       target,
@@ -137,27 +145,27 @@ describe("getPostCacheKey", () => {
       createEntry("unrelated", { digest: "d-unrelated-2", category: "Life", title: "renamed" }),
     ];
 
-    expect(getPostCacheKey(unrelatedEdited, unrelatedEdited[0]!, [])).toBe(base);
+    expect(getPostCacheKey(unrelatedEdited, first(unrelatedEdited), [])).toBe(base);
   });
 
   it("ignores body-only edits of a related post", async () => {
     const { getPostCacheKey } = await loadModule();
     const entries = [target, sibling];
-    const base = getPostCacheKey(entries, entries[0]!, []);
+    const base = getPostCacheKey(entries, first(entries), []);
 
     const siblingBodyEdited = [
       target,
       createEntry("sibling", { digest: "d-sibling-2", tags: ["React"] }),
     ];
 
-    expect(getPostCacheKey(siblingBodyEdited, siblingBodyEdited[0]!, [])).toBe(base);
+    expect(getPostCacheKey(siblingBodyEdited, first(siblingBodyEdited), [])).toBe(base);
   });
 
   it("changes when another post gains a link to the entry, not on its other body edits", async () => {
     const { getPostCacheKey } = await loadModule();
     const later = createEntry("later", { digest: "d-later", tags: ["React"] });
     const entries = [target, sibling, later];
-    const base = getPostCacheKey(entries, entries[0]!, []);
+    const base = getPostCacheKey(entries, first(entries), []);
 
     // "later" ties with "sibling" and sorts first by id; the link lifts
     // "sibling" above it.
@@ -171,7 +179,7 @@ describe("getPostCacheKey", () => {
       later,
     ];
 
-    expect(getPostCacheKey(siblingLinksBack, siblingLinksBack[0]!, [])).not.toBe(base);
+    expect(getPostCacheKey(siblingLinksBack, first(siblingLinksBack), [])).not.toBe(base);
 
     const siblingLinksElsewhere = [
       target,
@@ -183,7 +191,7 @@ describe("getPostCacheKey", () => {
       later,
     ];
 
-    expect(getPostCacheKey(siblingLinksElsewhere, siblingLinksElsewhere[0]!, [])).toBe(base);
+    expect(getPostCacheKey(siblingLinksElsewhere, first(siblingLinksElsewhere), [])).toBe(base);
   });
 
   it("changes when the entry's body links to a related post, which then leaves the list", async () => {
@@ -198,8 +206,8 @@ describe("getPostCacheKey", () => {
       sibling,
     ];
 
-    expect(getPostCacheKey(linking, linking[0]!, [])).not.toBe(
-      getPostCacheKey(entries, entries[0]!, []),
+    expect(getPostCacheKey(linking, first(linking), [])).not.toBe(
+      getPostCacheKey(entries, first(entries), []),
     );
   });
 
@@ -209,7 +217,7 @@ describe("getPostCacheKey", () => {
       createEntry(id, { digest: `d-${id}`, tags: ["React"] }),
     );
     const entries = [target, ...shown];
-    const base = getPostCacheKey(entries, entries[0]!, []);
+    const base = getPostCacheKey(entries, first(entries), []);
 
     const withLowerRanked = [
       target,
@@ -217,7 +225,7 @@ describe("getPostCacheKey", () => {
       createEntry("category-only", { digest: "d-category-only" }),
     ];
 
-    expect(getPostCacheKey(withLowerRanked, withLowerRanked[0]!, [])).toBe(base);
+    expect(getPostCacheKey(withLowerRanked, first(withLowerRanked), [])).toBe(base);
 
     const withHigherRanked = [
       target,
@@ -229,22 +237,24 @@ describe("getPostCacheKey", () => {
       }),
     ];
 
-    expect(getPostCacheKey(withHigherRanked, withHigherRanked[0]!, [])).not.toBe(base);
+    expect(getPostCacheKey(withHigherRanked, first(withHigherRanked), [])).not.toBe(base);
   });
 
   it("changes when what a link card to another own post renders changes", async () => {
     const { getPostCacheKey } = await loadModule();
     const entries = [target, sibling];
     const card = { title: "linked", description: "body", icon: "icon.png", image: undefined };
-    const base = getPostCacheKey(entries, entries[0]!, [card]);
+    const base = getPostCacheKey(entries, first(entries), [card]);
 
-    expect(getPostCacheKey(entries, entries[0]!, [{ ...card }])).toBe(base);
-    expect(getPostCacheKey(entries, entries[0]!, [])).not.toBe(base);
-    expect(getPostCacheKey(entries, entries[0]!, [{ ...card, title: "renamed" }])).not.toBe(base);
-    // The og:image of a post published in the same build only exists on the
-    // deployed site from the next build on.
-    expect(getPostCacheKey(entries, entries[0]!, [{ ...card, image: { src: "og.png" } }])).not.toBe(
+    expect(getPostCacheKey(entries, first(entries), [{ ...card }])).toBe(base);
+    expect(getPostCacheKey(entries, first(entries), [])).not.toBe(base);
+    expect(getPostCacheKey(entries, first(entries), [{ ...card, title: "renamed" }])).not.toBe(
       base,
     );
+    // The og:image of a post published in the same build only exists on the
+    // deployed site from the next build on.
+    expect(
+      getPostCacheKey(entries, first(entries), [{ ...card, image: { src: "og.png" } }]),
+    ).not.toBe(base);
   });
 });

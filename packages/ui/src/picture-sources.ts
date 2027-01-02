@@ -8,6 +8,11 @@ export type PictureOptions = Omit<UnresolvedImageTransform, "src" | "format"> & 
   sizes: string;
 };
 
+interface PictureAttributes {
+  source: { type: string; srcset: string; sizes: string };
+  img: { src: string };
+}
+
 /**
  * The avif `<source>` and the one fallback `<img>` of a `<picture>`, as
  * attributes to spread. Everything but `widths` and `sizes` goes to
@@ -20,7 +25,11 @@ export type PictureOptions = Omit<UnresolvedImageTransform, "src" | "format"> & 
  * The fallback here is one file, in the format `<Picture>` would pick, so an
  * image already built keeps its name.
  */
-export const pictureSources = async ({ widths, sizes, ...options }: PictureOptions) => {
+export const pictureSources = async ({
+  widths,
+  sizes,
+  ...options
+}: PictureOptions): Promise<PictureAttributes> => {
   const { format } = options.src;
   const [avif, fallback] = await Promise.all([
     getImage({ ...options, format: "avif", widths }),

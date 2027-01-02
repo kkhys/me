@@ -17,7 +17,7 @@ export const GET: APIRoute = async () => {
     updatedAt: new Date().toISOString(),
   };
 
-  return new Response(JSON.stringify(response), {
+  return Response.json(response, {
     status: 200,
     headers: {
       "Content-Type": "application/json; charset=utf-8",

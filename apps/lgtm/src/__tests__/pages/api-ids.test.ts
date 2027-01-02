@@ -108,6 +108,8 @@ describe("route GET /api/ids.json", () => {
   });
 
   it("should return lowercase ULIDs", async () => {
+    expect.hasAssertions();
+
     const response = await GET(apiContext({ props: {} }));
     const text = await response.text();
     const data = bodySchema.parse(JSON.parse(text));

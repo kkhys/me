@@ -22,13 +22,16 @@ const WIDTHS = [320, 640, 1280];
 // so it can grow until the source runs out of pixels. Same format and quality
 // as the inline candidates, so the shared widths resolve to the same files.
 const frames = await Promise.all(
-  images.map(async ({ file, src }, index) => ({
-    src,
-    alt: noteImageAlt(file, index, alts),
-    zoomSrcset: (
-      await getImage({ src, format: "avif", quality: 80, widths: [...WIDTHS, src.width] })
-    ).srcSet.attribute,
-  })),
+  images.map(async ({ file, src }, index) => {
+    const alt = noteImageAlt(file, index, alts);
+    const { srcSet } = await getImage({
+      src,
+      format: "avif",
+      quality: 80,
+      widths: [...WIDTHS, src.width],
+    });
+    return { src, alt, zoomSrcset: srcSet.attribute };
+  }),
 );
 ---
 
@@ -289,13 +292,13 @@ const frames = await Promise.all(
   import { glide, releaseVelocity } from "#/utils/glide";
   import type { DragSample } from "#/utils/glide";
 
-  const isForward = (step: HTMLElement) => step.dataset.galleryStep === "1";
+  const isForward = (step: HTMLElement): boolean => step.dataset.galleryStep === "1";
 
   /* A custom element, so a gallery the infinite scroll appends wires itself. */
   class NoteGallery extends HTMLElement {
     #teardown: AbortController | undefined;
 
-    connectedCallback() {
+    public connectedCallback(): void {
       const track = this.querySelector<HTMLElement>("[data-gallery-track]");
       const steps = [...this.querySelectorAll<HTMLElement>("[data-gallery-step]")];
       const count = this.querySelector<HTMLElement>("[data-gallery-count]");
@@ -311,10 +314,10 @@ const frames = await Promise.all(
       // on wherever the track is mid-flight.
       let pending: number | undefined;
       let frame = 0;
-      let settleTimer = 0;
+      let settleTimer: ReturnType<typeof setTimeout> | undefined;
 
-      const max = () => track.scrollWidth - track.clientWidth;
-      const starts = () => {
+      const max = (): number => track.scrollWidth - track.clientWidth;
+      const starts = (): number[] => {
         const images = [...track.querySelectorAll<HTMLElement>(":scope > *")];
         const origin = images[0]?.offsetLeft ?? 0;
         return images.map((image) => image.offsetLeft - origin);
@@ -327,7 +330,7 @@ const frames = await Promise.all(
       let stopGlide: (() => void) | undefined;
 
       /** Stops a glide where it is; true when there was one. */
-      const halt = () => {
+      const halt = (): boolean => {
         if (!stopGlide) {
           return false;
         }
@@ -337,7 +340,7 @@ const frames = await Promise.all(
       };
       signal.addEventListener("abort", halt);
 
-      const sync = () => {
+      const sync = (): void => {
         const position = pending ?? track.scrollLeft;
         const end = max();
         const { back, forward } = scrollable(position, end);
@@ -357,7 +360,7 @@ const frames = await Promise.all(
         }
       };
 
-      const settle = () => {
+      const settle = (): void => {
         // Every move of a drag is a finished scroll of its own, and so is
         // every frame of the glide after it.
         if (drag?.moved || stopGlide) {
@@ -416,7 +419,7 @@ const frames = await Promise.all(
         },
         { signal },
       );
-      const release = (event: PointerEvent) => {
+      const release = (event: PointerEvent): void => {
         const held = drag;
         drag = undefined;
         if (!held?.moved) {
@@ -425,7 +428,7 @@ const frames = await Promise.all(
         // The click that ends a drag must not open the zoom. It comes right
         // after this event if it comes at all, hence the timer.
         suppressClick = true;
-        window.setTimeout(() => {
+        globalThis.setTimeout(() => {
           suppressClick = false;
         }, 0);
         const target = dragOffset({
@@ -488,13 +491,13 @@ const frames = await Promise.all(
         { capture: true, signal },
       );
 
-      const hasScrollEnd = "onscrollend" in window;
+      const hasScrollEnd = "onscrollend" in globalThis;
       track.addEventListener(
         "scroll",
         () => {
           if (!hasScrollEnd) {
-            window.clearTimeout(settleTimer);
-            settleTimer = window.setTimeout(settle, 120);
+            globalThis.clearTimeout(settleTimer);
+            settleTimer = globalThis.setTimeout(settle, 120);
           }
           // A scripted scroll already shows where it ends.
           if (pending !== undefined || frame !== 0) {
@@ -517,7 +520,7 @@ const frames = await Promise.all(
       signal.addEventListener("abort", () => observer.disconnect());
     }
 
-    disconnectedCallback() {
+    public disconnectedCallback(): void {
       this.#teardown?.abort();
     }
   }

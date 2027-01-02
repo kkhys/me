@@ -34,7 +34,8 @@ export const categoryCounts = (days: readonly AskDay[]): Map<string, number> => 
 const rankCategories = (counts: Map<string, number>, limit: number): [string, number][] =>
   [...counts].toSorted((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "ja")).slice(0, limit);
 
-const rowTotal = (days: readonly AskDay[]): number => days.reduce((n, day) => n + day.total, 0);
+const rowTotal = (days: readonly AskDay[]): number =>
+  days.reduce((total, day) => total + day.total, 0);
 
 const signed = (delta: number): string => (delta > 0 ? `+${delta}` : String(delta));
 

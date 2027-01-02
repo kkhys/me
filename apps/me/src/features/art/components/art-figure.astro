@@ -34,9 +34,13 @@ const sizes = fitHeight
   ? `min(${Math.round(MAX_HEIGHT_VH * ratio)}vh, 42rem, 100vw)`
   : "(min-width: 672px) 42rem, 100vw";
 
-const zoomSrcset = (
-  await getImage({ src, format: "avif", quality: 80, widths: [...WIDTHS, src.width] })
-).srcSet.attribute;
+const { srcSet } = await getImage({
+  src,
+  format: "avif",
+  quality: 80,
+  widths: [...WIDTHS, src.width],
+});
+const zoomSrcset = srcSet.attribute;
 ---
 
 <figure class="piece">

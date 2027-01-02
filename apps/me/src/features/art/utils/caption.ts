@@ -38,11 +38,11 @@ export interface ContentMismatch {
  * than silently dropping a work.
  */
 export class ContentMismatchError extends Error implements ContentMismatch {
-  readonly kind: CollectionKind;
-  readonly missingImages: readonly string[];
-  readonly orphanImages: readonly string[];
+  public readonly kind: CollectionKind;
+  public readonly missingImages: readonly string[];
+  public readonly orphanImages: readonly string[];
 
-  constructor({ kind, missingImages, orphanImages }: ContentMismatch) {
+  public constructor({ kind, missingImages, orphanImages }: ContentMismatch) {
     const lines = [`Mismatch between ${kind} captions and images.`];
     if (missingImages.length > 0) {
       lines.push(`Captions without an image: ${missingImages.join(", ")}`);

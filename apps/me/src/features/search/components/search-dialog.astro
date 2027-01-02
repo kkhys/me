@@ -213,7 +213,10 @@ const labels = t(locale);
 
   let category: string | undefined;
 
-  const renderResult = (fragment: PagefindSearchFragment, template: HTMLTemplateElement) => {
+  const renderResult = (
+    fragment: PagefindSearchFragment,
+    template: HTMLTemplateElement,
+  ): DocumentFragment => {
     const node = template.content.cloneNode(true) as DocumentFragment;
     const href = toResultHref(fragment.url);
     const title = fragment.meta[metaKeys.title];

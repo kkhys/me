@@ -18,12 +18,12 @@ export const headingId = (children: readonly ({ type: string } | TextNode)[]): s
 
 export const isHeadingId = (fragment: string): boolean => /^h1[a-z0-9]+$/u.test(fragment);
 
-const rehypeSlugWithCustomId = () => (tree: Root) => {
-  visit(tree, "element", (node) => {
-    if (node.tagName && /^h[1-6]$/u.test(node.tagName)) {
-      node.properties = { ...node.properties, id: headingId(node.children) };
-    }
-  });
-};
-
-export default rehypeSlugWithCustomId;
+export const rehypeSlugWithCustomId =
+  () =>
+  (tree: Root): void => {
+    visit(tree, "element", (node) => {
+      if (node.tagName && /^h[1-6]$/u.test(node.tagName)) {
+        node.properties = { ...node.properties, id: headingId(node.children) };
+      }
+    });
+  };

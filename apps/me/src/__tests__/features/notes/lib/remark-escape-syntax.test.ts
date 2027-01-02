@@ -1,8 +1,8 @@
 import { remark } from "remark";
 import { describe, expect, it } from "vite-plus/test";
-import remarkEscapeSyntax from "#/features/notes/lib/remark-escape-syntax";
+import { remarkEscapeSyntax } from "#/features/notes/lib/remark-escape-syntax";
 
-const processMarkdown = async (markdown: string) => {
+const processMarkdown = async (markdown: string): Promise<string> => {
   const result = await remark().use(remarkEscapeSyntax).process(markdown);
   return result.toString();
 };
@@ -19,6 +19,8 @@ describe("remark-escape-syntax", () => {
     });
 
     it("should convert H2-H6 headings to paragraphs with # prefix", async () => {
+      expect.assertions(15);
+
       const inputs = [
         { input: "## Heading 2", prefix: "##" },
         { input: "### Heading 3", prefix: "###" },

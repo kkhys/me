@@ -23,6 +23,8 @@ describe("parseSheetNumber", () => {
   });
 
   it("round-trips with padNumber", () => {
+    expect.assertions(5);
+
     for (const number of [1, 9, 10, 99, 100]) {
       expect(parseSheetNumber(padNumber(number))).toBe(number);
     }

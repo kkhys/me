@@ -4,7 +4,7 @@ import { parseHTML } from "linkedom";
 import { isRasterImage } from "./image-signature";
 import { downloadImage, keepForImageStep } from "./remote-image-store";
 
-export type { Metadata };
+export type { Metadata } from "fetch-site-metadata";
 
 export interface MetadataFetcherOptions {
   /**
@@ -104,8 +104,8 @@ const isGarbled = ({ title, description }: Metadata): boolean =>
   (title?.includes(REPLACEMENT_CHAR) ?? false) ||
   (description?.includes(REPLACEMENT_CHAR) ?? false);
 
-const charsetFromContentType = /charset\s*=\s*"?([^";,\s]+)/iu;
-const charsetFromMeta = /<meta[^>]+charset\s*=\s*["']?([\w.:-]+)/iu;
+const charsetFromContentType = /charset\s*=\s*"?(?<charset>[^";,\s]+)/iu;
+const charsetFromMeta = /<meta[^>]+charset\s*=\s*["']?(?<charset>[\w.:-]+)/iu;
 
 const decodeWithDeclaredCharset = (
   bytes: ArrayBuffer,
@@ -115,7 +115,8 @@ const decodeWithDeclaredCharset = (
   // document is enough to find one without knowing the encoding yet.
   const head = new TextDecoder("latin1").decode(bytes.slice(0, CHARSET_SNIFF_BYTES));
   const charset =
-    charsetFromContentType.exec(contentType ?? "")?.[1] ?? charsetFromMeta.exec(head)?.[1];
+    charsetFromContentType.exec(contentType ?? "")?.groups?.charset ??
+    charsetFromMeta.exec(head)?.groups?.charset;
   if (charset === undefined || /^utf-?8$/iu.test(charset)) {
     return undefined;
   }
@@ -249,10 +250,8 @@ const asVideoId = (value: string | null | undefined): string | undefined =>
   typeof value === "string" && YOUTUBE_VIDEO_ID.test(value) ? value : undefined;
 
 const youtubeVideoId = (url: string): string | undefined => {
-  let parsed: URL;
-  try {
-    parsed = new URL(url);
-  } catch {
+  const parsed = URL.parse(url);
+  if (parsed === null) {
     return undefined;
   }
 

@@ -14,11 +14,11 @@ const BACKLINK_SCORE = 3;
 export const selectRelatedPosts = (
   entries: CollectionEntry<"blog">[],
   entry: CollectionEntry<"blog">,
-) => {
+): CollectionEntry<"blog">[] => {
   const { category, tags, publishedAt } = entry.data;
   // The body has already offered these to the reader.
   const linked = new Set(getLinkedPostIds(entry.body ?? ""));
-  const distance = (post: CollectionEntry<"blog">) =>
+  const distance = (post: CollectionEntry<"blog">): number =>
     Math.abs(post.data.publishedAt.getTime() - publishedAt.getTime());
 
   return (
@@ -48,7 +48,7 @@ export const selectRelatedPosts = (
   );
 };
 
-export const getRelatedPosts = async (id: string) => {
+export const getRelatedPosts = async (id: string): Promise<CollectionEntry<"blog">[]> => {
   const entries = await getPublicBlogEntries();
   const entry = entries.find((post) => post.id === id);
 

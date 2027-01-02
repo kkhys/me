@@ -1,19 +1,19 @@
 import { readdirSync, readFileSync } from "node:fs";
-import path from "node:path";
+import { join, resolve } from "node:path";
 import { describe, expect, it } from "vite-plus/test";
 import { A11Y_GROUPS, GAPS } from "#/data/accessibility";
 import { CONVENTION_GROUPS } from "#/data/conventions";
 import type { Evidence } from "#/data/conventions";
 import { splitSourceRefs } from "#/utils/source-refs";
 
-const REPO_ROOT = path.resolve(__dirname, "../../../..");
-const PAGES = path.resolve(__dirname, "../pages");
+const REPO_ROOT = resolve(import.meta.dirname, "../../../..");
+const PAGES = resolve(import.meta.dirname, "../pages");
 
 const items = [...CONVENTION_GROUPS, ...A11Y_GROUPS].flatMap((group) => group.items);
 const deviations = items.map((item) => item.deviation ?? "");
 const pageSources = readdirSync(PAGES)
   .filter((name) => name.endsWith(".astro"))
-  .map((name) => readFileSync(path.join(PAGES, name), "utf8"));
+  .map((name) => readFileSync(join(PAGES, name), "utf8"));
 const cited: Evidence[] = [
   ...[...items, ...GAPS].flatMap((entry) => entry.evidence),
   ...[...deviations, ...pageSources]
@@ -21,8 +21,8 @@ const cited: Evidence[] = [
     .filter((part) => part.kind === "ref"),
 ];
 
-const lineOf = ({ path: file, line }: Evidence) =>
-  readFileSync(path.join(REPO_ROOT, file), "utf8").split("\n")[line - 1]?.trim() ?? "";
+const lineOf = ({ path: file, line }: Evidence): string =>
+  readFileSync(join(REPO_ROOT, file), "utf8").split("\n")[line - 1]?.trim() ?? "";
 
 /* Keyed by file, without the line numbers: a citation moved to where its
    text went then passes as it is, with no snapshot update. */

@@ -38,13 +38,13 @@ describe("trackOutboundLinks", () => {
   // The tests run without a DOM: an element is whatever `closest` answers with.
   class FakeElement {
     private readonly href: string | undefined;
-    selector = "";
+    public selector = "";
 
-    constructor(href?: string) {
+    public constructor(href?: string) {
       this.href = href;
     }
 
-    closest(selector: string) {
+    public closest(selector: string): { href: string } | null {
       this.selector = selector;
       return this.href === undefined ? null : { href: this.href };
     }
@@ -57,7 +57,7 @@ describe("trackOutboundLinks", () => {
     track = vi.fn<(event: string, data?: Record<string, string>) => void>();
     vi.stubGlobal("Element", FakeElement);
     vi.stubGlobal("location", { origin: ORIGIN });
-    vi.stubGlobal("window", { umami: { track } });
+    vi.stubGlobal("umami", { track });
     vi.stubGlobal("document", {
       addEventListener: (type: string, listener: (event: { target: unknown }) => void) => {
         if (type === "click") {
@@ -97,7 +97,7 @@ describe("trackOutboundLinks", () => {
   });
 
   it("does not throw while the tracker has not loaded", () => {
-    vi.stubGlobal("window", {});
+    vi.stubGlobal("umami", undefined);
 
     expect(() => {
       click(new FakeElement("https://zenn.dev/"));

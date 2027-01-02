@@ -19,7 +19,8 @@ const labels = t(locale);
 // reuse Astro-generated URLs so their format always matches the router.
 const firstUrl = page.url.first ?? page.url.current;
 const base = firstUrl.replace(/\/$/u, "");
-const hrefFor = (n: number) => (n === 1 ? firstUrl : `${base}/${n}`);
+const hrefFor = (pageNumber: number): string =>
+  pageNumber === 1 ? firstUrl : `${base}/${pageNumber}`;
 
 const pages = Array.from({ length: lastPage }, (_, i) => i + 1);
 

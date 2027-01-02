@@ -1,6 +1,6 @@
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
-import path from "node:path";
+import { join } from "node:path";
 import sharp from "sharp";
 import { beforeAll, describe, expect, it } from "vite-plus/test";
 import { IMAGE_TILES, LABEL_BOX } from "#/features/home/config/tile";
@@ -83,8 +83,11 @@ describe("labelTone", () => {
   const box = IMAGE_TILES["2x2"];
   let dir: string;
 
-  const picture = async (name: string, quarter: { left: number; top: number }) => {
-    const file = path.join(dir, name);
+  const picture = async (
+    name: string,
+    quarter: { left: number; top: number },
+  ): Promise<{ width: number; height: number; fsPath: string }> => {
+    const file = join(dir, name);
     await sharp({ create: { ...size, channels: 3, background: "#fff" } })
       .composite([
         {
@@ -99,7 +102,7 @@ describe("labelTone", () => {
   };
 
   beforeAll(() => {
-    dir = mkdtempSync(path.join(tmpdir(), "kkhys-me-tone-"));
+    dir = mkdtempSync(join(tmpdir(), "kkhys-me-tone-"));
   });
 
   it("reads the part of the picture behind the label, not the whole of it", async () => {
@@ -119,7 +122,7 @@ describe("labelTone", () => {
   });
 
   it("has no tone where the image is transparent under the label", async () => {
-    const file = path.join(dir, "lines.png");
+    const file = join(dir, "lines.png");
     await sharp({
       create: { ...size, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } },
     })

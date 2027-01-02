@@ -2,6 +2,7 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import type { Mock } from "vite-plus/test";
 import {
   downloadImage,
   installRemoteImageFetch,
@@ -15,16 +16,17 @@ const BYTES = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 1, 2, 3]);
 
 type FetchCall = (input: string | URL | Request, options?: RequestInit) => Promise<Response>;
 
-const stubFetch = (implementation: FetchCall) => {
+const stubFetch = (implementation: FetchCall): Mock<FetchCall> => {
   const spy = vi.fn<FetchCall>(implementation);
   vi.stubGlobal("fetch", spy);
   return spy;
 };
 
-const answering = (bytes: Uint8Array<ArrayBuffer>, init?: ResponseInit) =>
+const answering = (bytes: Uint8Array<ArrayBuffer>, init?: ResponseInit): Mock<FetchCall> =>
   stubFetch(() => Promise.resolve(new Response(bytes, init)));
 
-const bytesOf = async (response: Response) => new Uint8Array(await response.arrayBuffer());
+const bytesOf = async (response: Response): Promise<Uint8Array<ArrayBuffer>> =>
+  new Uint8Array(await response.arrayBuffer());
 
 describe("remote image store", () => {
   let directory: string;
@@ -32,7 +34,7 @@ describe("remote image store", () => {
   beforeEach(() => {
     directory = mkdtempSync(join(tmpdir(), "remote-image-store-"));
     vi.stubEnv("REMOTE_IMAGE_STORE_DIR", directory);
-    vi.spyOn(console, "warn").mockImplementation(() => {});
+    vi.spyOn(console, "warn").mockReturnValue(undefined);
   });
 
   afterEach(() => {
@@ -140,7 +142,8 @@ describe("remote image store", () => {
     it("answers 304 when the caller already holds the same bytes", async () => {
       answering(new Uint8Array([0]));
       keepForImageStep(URL_A, BYTES);
-      const etag = String((await fetch(URL_A)).headers.get("etag"));
+      const stored = await fetch(URL_A);
+      const etag = String(stored.headers.get("etag"));
 
       const revalidated = await fetch(new Request(URL_A, { headers: { "If-None-Match": etag } }));
 

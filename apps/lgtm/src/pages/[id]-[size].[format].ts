@@ -1,10 +1,10 @@
 import { getCollection } from "astro:content";
-import type { APIRoute, InferGetStaticPropsType } from "astro";
-import { CONTENT_TYPES, formatForEntry, LgtmImage } from "#/components/lgtm-image";
+import type { APIRoute, GetStaticPaths, InferGetStaticPropsType } from "astro";
+import { CONTENT_TYPES, formatForEntry, renderLgtmImage } from "#/components/lgtm-image";
 
 const SIZES = [400, 1000, 1200] as const;
 
-export const getStaticPaths = async () => {
+export const getStaticPaths = (async () => {
   const lgtmEntries = await getCollection("lgtm");
 
   return lgtmEntries.flatMap((entry) =>
@@ -13,14 +13,14 @@ export const getStaticPaths = async () => {
       props: { entry, size },
     })),
   );
-};
+}) satisfies GetStaticPaths;
 
 type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 
 export const GET: APIRoute<Props> = async ({ props }) => {
   const { entry, size } = props;
 
-  const image = await LgtmImage(entry, size);
+  const image = await renderLgtmImage(entry, size);
 
   return new Response(new Uint8Array(image), {
     headers: {

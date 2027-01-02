@@ -14,7 +14,7 @@ const apis = {
 
 // Iterating a string with for...of yields whole code points, so surrogate
 // pairs (e.g. emoji above U+FFFF) stay intact without manual UTF-16 bookkeeping.
-const toCodePoint = (unicodeSurrogates: string) => {
+const toCodePoint = (unicodeSurrogates: string): string => {
   const codePoints: string[] = [];
   for (const char of unicodeSurrogates) {
     const code = char.codePointAt(0);
@@ -25,7 +25,7 @@ const toCodePoint = (unicodeSurrogates: string) => {
   return codePoints.join("-");
 };
 
-export const getIconCode = (char: string) => {
+export const getIconCode = (char: string): string => {
   const U200D = "\u200D";
   const UFE0Fg = /\uFE0F/gu;
   return toCodePoint(char.includes(U200D) ? char : char.replaceAll(UFE0Fg, ""));
@@ -34,7 +34,7 @@ export const getIconCode = (char: string) => {
 // Return the first grapheme cluster, not the first code point. Flags (Regional
 // Indicator pairs) and ZWJ sequences span multiple code points, so naive
 // indexing would split them and yield a broken fragment.
-export const getFirstGrapheme = (value: string) => {
+export const getFirstGrapheme = (value: string): string => {
   const segmenter = new Intl.Segmenter();
   const [first] = segmenter.segment(value);
   return first?.segment ?? value;
@@ -42,19 +42,19 @@ export const getFirstGrapheme = (value: string) => {
 
 const cache = createCache<string | undefined>();
 
-export const loadEmoji = (type: keyof typeof apis, code: string) => {
+export const loadEmoji = (type: keyof typeof apis, code: string): Promise<string | undefined> => {
   const key = `${type}:${code}`;
 
   return cache(key, async () => {
     const api = apis[type];
     const url = typeof api === "function" ? api(code) : `${api}${code.toUpperCase()}.svg`;
 
-    const r = await fetch(url);
+    const response = await fetch(url);
     // A set may not provide every emoji (e.g. fluent omits country flags).
     // Return undefined so callers can fall back to another set.
-    if (!r.ok) {
+    if (!response.ok) {
       return undefined;
     }
-    return r.text();
+    return response.text();
   });
 };

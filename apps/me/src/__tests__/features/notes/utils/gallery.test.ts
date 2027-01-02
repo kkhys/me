@@ -88,7 +88,7 @@ describe("nearestOffset", () => {
 });
 
 // Let go `travel` px from where the track was grabbed.
-const dragged = (from: number, travel: number) =>
+const dragged = (from: number, travel: number): number =>
   dragOffset({ starts, from, position: from - travel, travel, max });
 
 describe("dragOffset", () => {

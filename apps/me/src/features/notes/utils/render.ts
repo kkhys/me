@@ -1,5 +1,6 @@
 import { render } from "astro:content";
 import type { CollectionEntry } from "astro:content";
+import type { AstroComponentFactory } from "astro/runtime/server/index.js";
 
 /**
  * Renders a note and hands back the first external link its body carries, the
@@ -10,7 +11,9 @@ import type { CollectionEntry } from "astro:content";
  * the site's own, if the loader stopped handing notes to theirs. That would
  * drop every link card without a word, hence the throw.
  */
-export const renderNote = async (note: CollectionEntry<"notes">) => {
+export const renderNote = async (
+  note: CollectionEntry<"notes">,
+): Promise<{ Content: AstroComponentFactory; firstExternalLink: string | undefined }> => {
   const { Content, remarkPluginFrontmatter } = await render(note);
   if (!Object.hasOwn(remarkPluginFrontmatter, "firstExternalLink")) {
     throw new Error(`Note ${note.id} was not rendered by the note Markdown pipeline`);

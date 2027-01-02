@@ -24,7 +24,7 @@ export const release = async ({
   repoName,
   repoOwner = "kkhys",
   dryRun = false,
-}: ReleaseOptions) => {
+}: ReleaseOptions): Promise<void> => {
   const githubAccessToken = process.env.GITHUB_ACCESS_TOKEN;
 
   if (!dryRun && (githubAccessToken === undefined || githubAccessToken === "")) {
@@ -44,7 +44,8 @@ export const release = async ({
   const now = new Date();
   const baseVersion = `${now.getFullYear()}.${String(now.getMonth() + 1).padStart(2, "0")}.${String(now.getDate()).padStart(2, "0")}`;
 
-  const existingTags = (await $`git tag`.text()).split("\n");
+  const tagList = await $`git tag`.text();
+  const existingTags = tagList.split("\n");
   const version = resolveReleaseVersion(baseVersion, existingTags);
 
   console.log(`[RELEASE] Creating tag: ${version}`);
@@ -52,7 +53,8 @@ export const release = async ({
     console.log("[DRY-RUN] Mode is ON");
   }
 
-  const currentBranch = (await $`git rev-parse --abbrev-ref HEAD`.text()).trim();
+  const headName = await $`git rev-parse --abbrev-ref HEAD`.text();
+  const currentBranch = headName.trim();
 
   if (dryRun) {
     console.log("[DRY-RUN] Would checkout main");

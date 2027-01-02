@@ -29,7 +29,8 @@ const photos = useFixtureData()
       eager: true,
     });
 
-const postTitles = new Map((await getPublicBlogEntries()).map(({ id, data }) => [id, data.title]));
+const blogEntries = await getPublicBlogEntries();
+const postTitles = new Map(blogEntries.map(({ id, data }) => [id, data.title]));
 const categoryLabels = new Map<string, string>(
   thingCategories.map(({ slug, label }) => [slug, label]),
 );
@@ -130,12 +131,12 @@ const description = "仕事と暮らしで使っているモノの一覧です�
 
   const HERO = "thing-hero";
 
-  const canAnimate = () =>
+  const canAnimate = (): boolean =>
     "startViewTransition" in document &&
-    !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    !globalThis.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   // The photo frame that morphs between a tile and its slide.
-  const frameOf = (element: HTMLElement | undefined) =>
+  const frameOf = (element: HTMLElement | undefined): HTMLElement | undefined =>
     element?.querySelector<HTMLElement>(".blur-image") ?? undefined;
 
   const root = document.querySelector<HTMLElement>("[data-things]");
@@ -162,12 +163,13 @@ const description = "仕事と暮らしで使っているモノの一覧です�
     // The view transition animates the dialog itself; see .viewer[data-instant].
     dialog.toggleAttribute("data-instant", "startViewTransition" in document);
 
-    const visibleSlides = () => slides.filter((slide) => !slide.hidden);
-    const tileOf = (id: string | undefined) => tiles.find(({ dataset }) => dataset.thing === id);
+    const visibleSlides = (): HTMLElement[] => slides.filter((slide) => !slide.hidden);
+    const tileOf = (id: string | undefined): HTMLElement | undefined =>
+      tiles.find(({ dataset }) => dataset.thing === id);
 
     // Morphs one photo frame into the other: both carry the same
     // view-transition-name, one before the DOM update and one after.
-    const morph = (from: HTMLElement, to: HTMLElement, update: () => void) => {
+    const morph = (from: HTMLElement, to: HTMLElement, update: () => void): void => {
       from.style.viewTransitionName = HERO;
       const transition = document.startViewTransition(() => {
         from.style.viewTransitionName = "";
@@ -179,7 +181,7 @@ const description = "仕事と暮らしで使っているモノの一覧です�
       });
     };
 
-    const renderPosition = (index: number) => {
+    const renderPosition = (index: number): void => {
       const { length } = visibleSlides();
       if (currentLabel) {
         currentLabel.textContent = formatIndex(index + 1);
@@ -193,7 +195,7 @@ const description = "仕事と暮らしで使っているモノの一覧です�
       }
     };
 
-    const applyFilter = (category: string) => {
+    const applyFilter = (category: string): void => {
       for (const element of [...tiles, ...slides]) {
         element.hidden = category !== "" && element.dataset.category !== category;
       }
@@ -207,7 +209,7 @@ const description = "仕事と暮らしで使っているモノの一覧です�
       }
     };
 
-    const show = (id: string, animate: boolean) => {
+    const show = (id: string, animate: boolean): void => {
       const slide = slides.find(({ dataset }) => dataset.thing === id);
       if (!slide) {
         return;
@@ -218,7 +220,7 @@ const description = "仕事と暮らしで使っているモノの一覧です�
       }
 
       const wasOpen = dialog.open;
-      const open = () => {
+      const open = (): void => {
         if (!dialog.open) {
           dialog.showModal();
         }
@@ -237,7 +239,7 @@ const description = "仕事と暮らしで使っているモノの一覧です�
       }
     };
 
-    const hide = (animate: boolean) => {
+    const hide = (animate: boolean): void => {
       if (!dialog.open) {
         return;
       }
@@ -245,7 +247,7 @@ const description = "仕事と暮らしで使っているモノの一覧です�
       const slide = visibleSlides()[pending ?? current];
       const tile = tileOf(slide?.dataset.thing);
 
-      const close = () => {
+      const close = (): void => {
         dialog.close();
         // close() hands focus back to the tile that opened the viewer; move it
         // to the thing the visitor ended on instead.
@@ -262,7 +264,7 @@ const description = "仕事と暮らしで使っているモノの一覧です�
       }
     };
 
-    const step = (direction: number) => {
+    const step = (direction: number): void => {
       const list = visibleSlides();
       const origin = pending ?? current;
       const target = clampIndex(origin + direction, list.length);
@@ -275,7 +277,7 @@ const description = "仕事と暮らしで使っているモノの一覧です�
       track.scrollTo({ left: slide.offsetLeft });
     };
 
-    const measure = () => {
+    const measure = (): { index: number; slide: HTMLElement | undefined } => {
       const list = visibleSlides();
       const index = nearestIndex(
         list.map((slide) => slide.offsetLeft),
@@ -284,7 +286,7 @@ const description = "仕事と暮らしで使っているモノの一覧です�
       return { index, slide: list[index] };
     };
 
-    const settle = () => {
+    const settle = (): void => {
       if (!dialog.open) {
         return;
       }
@@ -309,15 +311,15 @@ const description = "仕事と暮らしで使っているモノの一覧です�
     };
 
     let frame = 0;
-    let settleTimer = 0;
-    const hasScrollEnd = "onscrollend" in window;
+    let settleTimer: ReturnType<typeof setTimeout> | undefined;
+    const hasScrollEnd = "onscrollend" in globalThis;
 
     track.addEventListener(
       "scroll",
       () => {
         if (!hasScrollEnd) {
-          window.clearTimeout(settleTimer);
-          settleTimer = window.setTimeout(settle, 120);
+          globalThis.clearTimeout(settleTimer);
+          settleTimer = globalThis.setTimeout(settle, 120);
         }
         // A scripted smooth scroll already shows its target.
         if (pending !== undefined || frame !== 0) {
@@ -338,7 +340,7 @@ const description = "仕事と暮らしで使っているモノの一覧です�
     }
 
     // The visitor took over mid-scroll, so the scripted target no longer holds.
-    const release = () => {
+    const release = (): void => {
       pending = undefined;
     };
     track.addEventListener("pointerdown", release, { passive: true });
@@ -354,7 +356,7 @@ const description = "仕事と暮らしで使っているモノの一覧です�
         if (filter.getAttribute("aria-pressed") === "true") {
           return;
         }
-        const update = () => applyFilter(filter.dataset.filter ?? "");
+        const update = (): void => applyFilter(filter.dataset.filter ?? "");
         if (!canAnimate()) {
           update();
           return;
@@ -428,7 +430,7 @@ const description = "仕事と暮らしで使っているモノの一覧です�
       }
     });
 
-    const route = (animate: boolean) => {
+    const route = (animate: boolean): void => {
       const id = thingIdFromHash(location.hash, ids);
       if (id) {
         show(id, animate);
@@ -437,7 +439,7 @@ const description = "仕事と暮らしで使っているモノの一覧です�
       }
     };
 
-    window.addEventListener("popstate", () => route(true));
+    globalThis.addEventListener("popstate", () => route(true));
     route(false);
   }
 </script>

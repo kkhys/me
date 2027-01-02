@@ -3,7 +3,7 @@ import { highlightAnchors, itemAnchorId } from "#/utils/highlights";
 import { sortMarketsGlobalFirst } from "#/utils/markets";
 import { UPDATES_ID, UPDATES_LABEL } from "#/utils/updates";
 
-interface RunItem {
+export interface RunItem {
   title: string;
   title_ja: string;
   url: string;
@@ -50,9 +50,14 @@ export interface AskRun {
   updates: readonly RunSource<RunUpdate>[];
 }
 
+interface UpdatesGroup {
+  id: string;
+  services: readonly RunSource<RunUpdate>[];
+}
+
 /* The markets in display order plus the updates as one more group, the
    shape `highlightAnchors` resolves highlight URLs against. */
-export const anchorGroups = (run: AskRun) => [
+export const anchorGroups = (run: AskRun): (RunMarket | UpdatesGroup)[] => [
   ...sortMarketsGlobalFirst([...run.markets]),
   { id: UPDATES_ID, services: run.updates },
 ];
@@ -66,7 +71,7 @@ export const buildAskDigest = (run: AskRun): AskDigest => {
 
   for (const market of markets) {
     for (const service of market.services) {
-      service.items.forEach((item, i) => {
+      for (const [i, item] of service.items.entries()) {
         items.push({
           anchor: itemAnchorId(market.id, service.id, i + 1),
           title: item.title_ja || item.title,
@@ -78,12 +83,12 @@ export const buildAskDigest = (run: AskRun): AskDigest => {
           summary: item.summary,
           detail: item.discussion_summary || item.article_summary,
         });
-      });
+      }
     }
   }
 
   for (const product of run.updates) {
-    product.items.forEach((item, i) => {
+    for (const [i, item] of product.items.entries()) {
       items.push({
         anchor: itemAnchorId(UPDATES_ID, product.id, i + 1),
         title: item.title_ja || item.title,
@@ -95,7 +100,7 @@ export const buildAskDigest = (run: AskRun): AskDigest => {
         summary: item.summary,
         detail: item.article_summary,
       });
-    });
+    }
   }
 
   const anchors = highlightAnchors(anchorGroups(run), run.digest.highlights);

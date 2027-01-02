@@ -24,16 +24,17 @@ const getMermaidHash = (source: string): string =>
 
 const extractMermaidBlocks = (content: string): string[] => {
   const blocks: string[] = [];
-  const regex = /```mermaid\n([\s\S]*?)```/gu;
+  const regex = /```mermaid\n(?<source>[\s\S]*?)```/gu;
   for (const match of content.matchAll(regex)) {
-    if (match[1] !== undefined && match[1] !== "") {
-      blocks.push(match[1].trim());
+    const source = match.groups?.source;
+    if (source !== undefined && source !== "") {
+      blocks.push(source.trim());
     }
   }
   return blocks;
 };
 
-const main = async () => {
+const main = async (): Promise<void> => {
   mkdirSync(CACHE_DIR, { recursive: true });
 
   const mdxFiles: string[] = [];
@@ -68,7 +69,7 @@ const main = async () => {
   if (existsSync(CACHE_DIR)) {
     const cachedFiles = readdirSync(CACHE_DIR);
     for (const file of cachedFiles) {
-      const hash = file.replace(/-(light|dark)\.svg$/u, "");
+      const hash = file.replace(/-(?:light|dark)\.svg$/u, "");
       if (!uniqueBlocks.has(hash)) {
         unlinkSync(`${CACHE_DIR}/${file}`);
         console.log(`  Removed stale cache: ${file}`);
@@ -112,7 +113,7 @@ const main = async () => {
   console.log("  Rendering dark theme (batch)...");
   const darkResults = await render(sources, { mermaidConfig: darkConfig });
 
-  for (let i = 0; i < toRender.length; i++) {
+  for (let i = 0; i < toRender.length; i += 1) {
     const block = toRender[i];
     const lightResult = lightResults[i];
     const darkResult = darkResults[i];

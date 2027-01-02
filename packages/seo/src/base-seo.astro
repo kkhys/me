@@ -28,11 +28,8 @@ const {
 
 const resolvedDescription = truncateDescription(description, descriptionMaxLength, ellipsis);
 const canonicalUrl = new URL(normalizePathname(Astro.url.pathname), Astro.site).href;
-const robotsContent = noindex
-  ? robotsNofollow
-    ? "noindex, nofollow"
-    : "noindex"
-  : "index, follow";
+const noindexContent = robotsNofollow ? "noindex, nofollow" : "noindex";
+const robotsContent = noindex ? noindexContent : "index, follow";
 ---
 
 <title>{title}</title>

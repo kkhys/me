@@ -3,12 +3,12 @@ import type { HTMLAttributes } from "astro/types";
 import { categories } from "#/features/blog/config/category";
 import { normalizePathname } from "@kkhys/seo/pathname";
 
-interface Props extends HTMLAttributes<"div"> {}
+type Props = HTMLAttributes<"div">;
 
 const { class: className, ...rest } = Astro.props;
 
 const pathname = normalizePathname(Astro.url.pathname);
-const isBlogRoot = /^\/blog(\/\d+)?$/u.test(pathname);
+const isBlogRoot = /^\/blog(?:\/\d+)?$/u.test(pathname);
 ---
 
 <nav class:list={["category-scroll palt", className]} aria-label="カテゴリ" {...rest}>

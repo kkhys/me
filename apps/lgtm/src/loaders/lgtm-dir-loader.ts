@@ -6,7 +6,7 @@ import sharp from "sharp";
 
 const MEDIA_EXTENSIONS = new Set([".jpg", ".jpeg", ".png", ".webp", ".gif", ".avif"]);
 
-const isMediaFile = (name: string) => {
+const isMediaFile = (name: string): boolean => {
   const dot = name.lastIndexOf(".");
   if (dot === -1) {
     return false;
@@ -33,12 +33,9 @@ export const DESCRIPTION_FILE = "description.txt";
  */
 export const readDescription = async (entryDir: string): Promise<string> => {
   const path = join(entryDir, DESCRIPTION_FILE);
-  let raw: string;
-  try {
-    raw = await readFile(path, "utf8");
-  } catch {
+  const raw = await readFile(path, "utf8").catch(() => {
     throw new Error(`Missing ${DESCRIPTION_FILE} in ${entryDir}`);
-  }
+  });
   const description = raw.trim();
   if (description === "") {
     throw new Error(`Empty ${DESCRIPTION_FILE} in ${entryDir}`);
@@ -51,7 +48,7 @@ const isAnimated = async (filePath: string): Promise<boolean> => {
   return (meta.pages ?? 1) > 1;
 };
 
-const loadEntries = async (baseDir: string, context: LoaderContext) => {
+const loadEntries = async (baseDir: string, context: LoaderContext): Promise<void> => {
   const { store, config, logger } = context;
   store.clear();
 
@@ -100,7 +97,7 @@ export const lgtmDirLoader = ({ base }: { base: string }): Loader => {
       context.watcher?.add(baseDir);
       // A half-added entry (image without its description yet) must not
       // take the dev server down; the build still fails on it.
-      const reload = () => {
+      const reload = (): void => {
         void loadEntries(baseDir, context).catch((error: unknown) => {
           context.logger.error(error instanceof Error ? error.message : String(error));
         });

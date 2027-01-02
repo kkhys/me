@@ -1,9 +1,9 @@
 import { readFileSync } from "node:fs";
-import path from "node:path";
+import { resolve } from "node:path";
 import { describe, expect, it } from "vite-plus/test";
 
-const read = (file: string) =>
-  readFileSync(path.resolve(__dirname, "../../../../features/blog/components", file), "utf8");
+const read = (file: string): string =>
+  readFileSync(resolve(import.meta.dirname, "../../../../features/blog/components", file), "utf8");
 
 const sources = {
   tag: read("ui/tag-cloud.astro"),
@@ -12,7 +12,7 @@ const sources = {
 };
 
 // Either spelling: an attribute on the element, or a key of a spread object.
-const attribute = (name: string, value: string) =>
+const attribute = (name: string, value: string): RegExp =>
   new RegExp(`${name}(?:=|": )${value.replaceAll(/[.*+?^${}()|[\]\\]/gu, String.raw`\$&`)}`, "u");
 
 describe("content-link event", () => {

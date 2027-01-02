@@ -8,7 +8,8 @@ import { findGradientNames, GRADIENT_DIRECTORY, gradientImage, gradientPath } fr
 const WRITE_CONCURRENCY = 16;
 
 const findReferencedGradients = async (root: string): Promise<string[]> => {
-  const pages = (await readdir(root, { recursive: true })).filter((file) => file.endsWith(".html"));
+  const files = await readdir(root, { recursive: true });
+  const pages = files.filter((file) => file.endsWith(".html"));
   const names = new Set<string>();
   for (const page of pages) {
     for (const name of findGradientNames(await readFile(join(root, page), "utf8"))) {
@@ -19,10 +20,10 @@ const findReferencedGradients = async (root: string): Promise<string[]> => {
 };
 
 const writeGradients = async (root: string, names: string[]): Promise<void> => {
-  let next = 0;
+  // One iterator for every worker: each takes the next name nobody has taken.
+  const queue = names.values();
   const worker = async (): Promise<void> => {
-    while (next < names.length) {
-      const name = names[next++]!;
+    for (const name of queue) {
       await writeFile(join(root, gradientPath(name)), await gradientImage(name));
     }
   };

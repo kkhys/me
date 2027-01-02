@@ -33,7 +33,7 @@ const description = "描いた絵とファッションデザインの作品集�
       here, ahead of the check (a history traversal keeps the position it
       restores). Inline, to be registered before the first frame. */}
   <script is:inline>
-    addEventListener("pagereveal", (event) => {
+    addEventListener("pagereveal", async (event) => {
       if (!event.viewTransition) {
         return;
       }
@@ -57,11 +57,13 @@ const description = "描いた絵とファッションデザインの作品集�
         skipped.push([image, image.style.viewTransitionName]);
         image.style.viewTransitionName = "none";
       }
-      event.viewTransition.finished.finally(() => {
+      try {
+        await event.viewTransition.finished;
+      } finally {
         for (const [image, name] of skipped) {
           image.style.viewTransitionName = name;
         }
-      });
+      }
     });
   </script>
 

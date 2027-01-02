@@ -5,7 +5,7 @@
  * A flag set to `isDev` keeps its feature out of every build. To release the
  * feature, delete the flag together with its checks.
  */
-export const getFeatures = (isDev: boolean) => ({
+export const getFeatures = (isDev: boolean): { things: boolean } => ({
   // The /things page (route injected in astro.config.ts) and its llms.txt link.
   things: isDev,
 });

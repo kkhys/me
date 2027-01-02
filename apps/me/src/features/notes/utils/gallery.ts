@@ -26,14 +26,16 @@ export const stepOffset = (
  * Where a track let go at `position` comes to rest: the nearest image start,
  * or the end of the track.
  */
-export const nearestOffset = (starts: readonly number[], position: number, max: number): number =>
-  starts
-    .map((start) => Math.min(start, max))
-    .reduce(
-      (nearest, offset) =>
-        Math.abs(offset - position) < Math.abs(nearest - position) ? offset : nearest,
-      0,
-    );
+export const nearestOffset = (starts: readonly number[], position: number, max: number): number => {
+  let nearest = 0;
+  for (const start of starts) {
+    const offset = Math.min(start, max);
+    if (Math.abs(offset - position) < Math.abs(nearest - position)) {
+      nearest = offset;
+    }
+  }
+  return nearest;
+};
 
 /**
  * The image a track at `position` counts as showing, from 0: the one whose
@@ -85,7 +87,7 @@ export const dragOffset = ({
 };
 
 /** Which ways a track at `position` can still scroll. */
-export const scrollable = (position: number, max: number) => ({
+export const scrollable = (position: number, max: number): { back: boolean; forward: boolean } => ({
   back: position > TOLERANCE,
   forward: position < max - TOLERANCE,
 });

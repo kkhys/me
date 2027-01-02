@@ -91,6 +91,17 @@ const requireEnv = (name: string): string => {
   return value;
 };
 
+const bucketName = optionalEnv("R2_IMAGE_BUCKET") ?? DEFAULT_BUCKET;
+const endpoint =
+  optionalEnv("R2_ENDPOINT") ?? `https://${requireEnv("R2_ACCOUNT_ID")}.r2.cloudflarestorage.com`;
+const bucketUrl = `${endpoint}/${bucketName}`;
+const s3 = new AwsClient({
+  accessKeyId: requireEnv("R2_ACCESS_KEY_ID"),
+  secretAccessKey: requireEnv("R2_SECRET_ACCESS_KEY"),
+  service: "s3",
+  region: "auto",
+});
+
 const run = (command: string, args: string[], env: Record<string, string> = {}): void => {
   const { status } = spawnSync(command, args, {
     cwd: APP_DIR,
@@ -153,7 +164,8 @@ const upload = async (names: string[]): Promise<void> => {
   let done = 0;
   const worker = async (): Promise<void> => {
     while (next < names.length) {
-      const name = names[next++];
+      const name = names[next];
+      next += 1;
       if (name === undefined) {
         return;
       }
@@ -188,7 +200,8 @@ const warm = async (names: string[]): Promise<void> => {
   let next = 0;
   const worker = async (): Promise<void> => {
     while (next < names.length) {
-      const name = names[next++];
+      const name = names[next];
+      next += 1;
       if (name === undefined) {
         return;
       }
@@ -235,17 +248,6 @@ const stage = (files: string[], offPages: Set<string>): number => {
   return count;
 };
 
-const bucketName = optionalEnv("R2_IMAGE_BUCKET") ?? DEFAULT_BUCKET;
-const endpoint =
-  optionalEnv("R2_ENDPOINT") ?? `https://${requireEnv("R2_ACCOUNT_ID")}.r2.cloudflarestorage.com`;
-const bucketUrl = `${endpoint}/${bucketName}`;
-const s3 = new AwsClient({
-  accessKeyId: requireEnv("R2_ACCESS_KEY_ID"),
-  secretAccessKey: requireEnv("R2_SECRET_ACCESS_KEY"),
-  service: "s3",
-  region: "auto",
-});
-
 run("pnpm", ["exec", "astro", "build"], { IMAGES_ON_R2: "true" });
 
 const files = walk(DIST);
@@ -262,7 +264,8 @@ if (plan.bucket.length === 0 && images.length > 0) {
   );
 }
 
-const remote = (await listBucket(`${ASSETS_DIR}/`)).map((key) => key.slice(ASSETS_DIR.length + 1));
+const remoteKeys = await listBucket(`${ASSETS_DIR}/`);
+const remote = remoteKeys.map((key) => key.slice(ASSETS_DIR.length + 1));
 const missing = missingFromBucket(plan.bucket, remote);
 const pagesCount = files.length - plan.offPages.length;
 console.log(

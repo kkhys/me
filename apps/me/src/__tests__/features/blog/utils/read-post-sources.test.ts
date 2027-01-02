@@ -16,14 +16,16 @@ const blog = (files: Record<string, string>): string => {
   return root;
 };
 
-afterEach(() => {
+const cleanUp = (): void => {
   vi.unstubAllEnvs();
   for (const directoryName of directories.splice(0)) {
     rmSync(directoryName, { recursive: true, force: true });
   }
-});
+};
 
 describe("readPostSources", () => {
+  afterEach(cleanUp);
+
   it("reads each post with its translation, in the order of the directories", () => {
     const root = blog({
       "2026-02-01/index.mdx": "second",
@@ -47,6 +49,8 @@ describe("readPostSources", () => {
 });
 
 describe("readContentPostSources", () => {
+  afterEach(cleanUp);
+
   it("reads the fixture posts under USE_FIXTURE_DATA", () => {
     vi.stubEnv("USE_FIXTURE_DATA", "true");
 
