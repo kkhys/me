@@ -13,25 +13,23 @@ const locale = localeOf(Astro.url.pathname);
   <SEO title={t(locale).notFound} noindex slot="seo" />
   <SiteBrand />
   <h1 class="page-title">404</h1>
-  {locale === defaultLocale ? (
-    <Budoux>
-      <div class="prose">
+  <Budoux>
+    <div class="prose">
+      {locale === defaultLocale ? (
         <p>
           ページが見つかりませんでした。<a href="/blog">ブログの一覧</a>か<a href="/">ホーム</a>
           からお探しください。
         </p>
-      </div>
-    </Budoux>
-  ) : (
-    <div class="prose">
-      <p>
-        This page could not be found. Try the <a href="/en/blog">blog</a>, or the{" "}
-        <a href="/" hreflang="ja">
-          Japanese home page
-        </a>
-        .
-      </p>
+      ) : (
+        <p>
+          This page could not be found. Try the <a href="/en/blog">blog</a>, or the{" "}
+          <a href="/" hreflang="ja">
+            Japanese home page
+          </a>
+          .
+        </p>
+      )}
     </div>
-  )}
+  </Budoux>
   <NotFoundArt />
 </BaseLayout>
