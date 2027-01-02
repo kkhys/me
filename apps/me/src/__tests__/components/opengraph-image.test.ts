@@ -49,7 +49,7 @@ describe("opengraphImage", () => {
   it("keeps a one-line title inside the padded frame", async () => {
     const image = await opengraphImage({ title: "デスク構成スナップショット2026" });
 
-    expect(await measure(image)).toEqual(textInsidePadding);
+    await expect(measure(image)).resolves.toStrictEqual(textInsidePadding);
   });
 
   it("wraps a long title instead of running past the frame", async () => {
@@ -57,12 +57,12 @@ describe("opengraphImage", () => {
       title: "ストライプジャケットの製作日記（8/9）｜肩入れと衿ぐり編",
     });
 
-    expect(await measure(image)).toEqual(textInsidePadding);
+    await expect(measure(image)).resolves.toStrictEqual(textInsidePadding);
   });
 });
 
 describe("siteOpengraphImage", () => {
   it("keeps the site name inside the padded frame", async () => {
-    expect(await measure(await siteOpengraphImage())).toEqual(textInsidePadding);
+    await expect(measure(await siteOpengraphImage())).resolves.toStrictEqual(textInsidePadding);
   });
 });

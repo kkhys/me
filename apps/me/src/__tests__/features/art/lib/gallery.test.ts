@@ -36,8 +36,8 @@ describe("loadWorks", () => {
   it("returns works in YAML order with their fixture images", async () => {
     const works = await loadWorks();
 
-    expect(works.map(({ slug }) => slug)).toEqual(["sample-work-2", "sample-work"]);
-    expect(works.map(({ src }) => src)).toEqual([
+    expect(works.map(({ slug }) => slug)).toStrictEqual(["sample-work-2", "sample-work"]);
+    expect(works.map(({ src }) => src)).toStrictEqual([
       expect.stringContaining("sample-work-2"),
       expect.stringContaining("sample-work"),
     ]);
@@ -50,6 +50,6 @@ describe("loadFashionSeries", () => {
     const series = await loadFashionSeries();
 
     expect(series).toHaveLength(1);
-    expect(series[0]?.images.map(({ number }) => number)).toEqual([1, 2]);
+    expect(series[0]?.images.map(({ number }) => number)).toStrictEqual([1, 2]);
   });
 });

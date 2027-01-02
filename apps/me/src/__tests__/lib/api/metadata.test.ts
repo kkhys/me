@@ -81,6 +81,7 @@ describe("getMetadata", () => {
 
     it("returns fallback metadata", async () => {
       const result = await getMetadata("https://example.com");
+
       expect(result.title).toBe("リンク");
       expect(result.description).toBe("外部リンク");
     });
@@ -88,11 +89,12 @@ describe("getMetadata", () => {
     it("caches fallback metadata", async () => {
       const result1 = await getMetadata("https://cached-example.com");
       const result2 = await getMetadata("https://cached-example.com");
+
       expect(result1).toBe(result2);
     });
   });
 
-  describe("CI environment", () => {
+  describe("cI environment", () => {
     beforeEach(async () => {
       vi.resetModules();
       vi.stubEnv("CI", "true");
@@ -113,6 +115,7 @@ describe("getMetadata", () => {
 
     it("returns fallback metadata even in production when CI is set", async () => {
       const result = await getMetadata("https://ci-example.com");
+
       expect(result.title).toBe("リンク");
       expect(result.description).toBe("外部リンク");
     });
@@ -158,6 +161,7 @@ describe("getMetadata", () => {
 
     it("calls fetchSiteMetadata in production", async () => {
       await getMetadata("https://prod-example.com");
+
       expect(mockFetchSiteMetadata).toHaveBeenCalledWith(
         "https://prod-example.com",
         expect.objectContaining({
@@ -168,6 +172,7 @@ describe("getMetadata", () => {
 
     it("returns fetched metadata", async () => {
       const result = await getMetadata("https://prod-example2.com");
+
       expect(result.title).toBe("Example");
     });
 
@@ -175,6 +180,7 @@ describe("getMetadata", () => {
       mockFetchSiteMetadata.mockRejectedValueOnce(new Error("Network error"));
 
       const result = await getMetadata("https://error-example.com");
+
       expect(result.title).toBe("Not Found");
       expect(result.description).toBe("Page not found");
     });
@@ -188,6 +194,7 @@ describe("getMetadata", () => {
       });
 
       const result = await getMetadata("https://svg-example.com");
+
       expect(result.image).toBeUndefined();
     });
 
@@ -204,6 +211,7 @@ describe("getMetadata", () => {
       });
 
       const result = await getMetadata("https://svg-query-example.com");
+
       expect(result.image).toBeUndefined();
     });
 
@@ -216,7 +224,8 @@ describe("getMetadata", () => {
       });
 
       const result = await getMetadata("https://png-example.com");
-      expect(result.image).toEqual({
+
+      expect(result.image).toStrictEqual({
         src: "https://example.com/og.png",
         width: "1",
         height: "1",
@@ -254,7 +263,8 @@ describe("getMetadata", () => {
       });
 
       const result = await getMetadata(src);
-      expect(result.image).toEqual({ src, width: "1", height: "1" });
+
+      expect(result.image).toStrictEqual({ src, width: "1", height: "1" });
     });
 
     it("keeps an og:image whose byte stream ends before a full 16-byte chunk", async () => {
@@ -268,7 +278,8 @@ describe("getMetadata", () => {
       });
 
       const result = await getMetadata("https://short-png-example.com");
-      expect(result.image).toEqual({
+
+      expect(result.image).toStrictEqual({
         src: "https://example.com/short.png",
         width: "1",
         height: "1",
@@ -288,6 +299,7 @@ describe("getMetadata", () => {
       });
 
       const result = await getMetadata("https://missing-image-example.com");
+
       expect(result.image).toBeUndefined();
     });
 
@@ -307,6 +319,7 @@ describe("getMetadata", () => {
       });
 
       const result = await getMetadata("https://fake-image-example.com");
+
       expect(result.image).toBeUndefined();
     });
 
@@ -324,6 +337,7 @@ describe("getMetadata", () => {
       });
 
       const result = await getMetadata("https://unreachable-image-example.com");
+
       expect(result.image).toBeUndefined();
     });
 
@@ -337,7 +351,8 @@ describe("getMetadata", () => {
       });
 
       const result = await getMetadata("https://insecure-image-example.com");
-      expect(result.image).toEqual({
+
+      expect(result.image).toStrictEqual({
         src: "https://example.com/og.png",
         width: "1",
         height: "1",
@@ -355,6 +370,7 @@ describe("getMetadata", () => {
       });
 
       const result = await getMetadata("https://http-only-image-example.com");
+
       expect(result.image).toBeUndefined();
     });
 
@@ -374,6 +390,7 @@ describe("getMetadata", () => {
       });
 
       const result = await getMetadata("https://euc-jp-example.com");
+
       expect(result.title).toBe("楽天");
       expect(result.description).toBe("楽天");
     });
@@ -402,6 +419,7 @@ describe("getMetadata", () => {
       });
 
       const result = await getMetadata("https://capitalized-meta-example.com");
+
       expect(result.title).toBe("楽天");
       expect(result.description).toBe("楽天");
     });
@@ -426,6 +444,7 @@ describe("getMetadata", () => {
       });
 
       const result = await getMetadata("https://euc-jp-title-example.com");
+
       expect(result.title).toBe("楽天");
     });
 
@@ -445,6 +464,7 @@ describe("getMetadata", () => {
       });
 
       const result = await getMetadata("https://utf8-broken-example.com");
+
       expect(result.title).toBe("� broken bytes");
     });
 
@@ -464,6 +484,7 @@ describe("getMetadata", () => {
       });
 
       const result = await getMetadata("https://unknown-charset-example.com");
+
       expect(result.title).toBe("� unknown charset");
     });
 
@@ -477,6 +498,7 @@ describe("getMetadata", () => {
       });
 
       const result = await getMetadata("https://unreachable-page-example.com");
+
       expect(result.title).toBe("Not Found");
     });
 
@@ -492,6 +514,7 @@ describe("getMetadata", () => {
       );
 
       const result = await getMetadata("https://forbidden-example.com");
+
       expect(result.title).toBe("Not Found");
       expect(mockFetchSiteMetadata).not.toHaveBeenCalled();
     });
@@ -506,8 +529,9 @@ describe("getMetadata", () => {
       });
 
       await getMetadata("https://clean-example.com");
+
       // Only the status check; the repair pass reuses those bytes.
-      expect(spy).toHaveBeenCalledTimes(1);
+      expect(spy).toHaveBeenCalledOnce();
     });
   });
 });

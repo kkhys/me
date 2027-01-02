@@ -12,8 +12,8 @@ describe("splitProducts", () => {
   it("renders products with rows as cards", () => {
     const { active, quiet } = splitProducts([product("Claude", "ok", 2)]);
 
-    expect(active.map((p) => p.label)).toEqual(["Claude"]);
-    expect(quiet).toEqual([]);
+    expect(active.map((p) => p.label)).toStrictEqual(["Claude"]);
+    expect(quiet).toStrictEqual([]);
   });
 
   it("collects quiet products by label, in order", () => {
@@ -23,18 +23,18 @@ describe("splitProducts", () => {
       product("Slack", "ok", 0),
     ]);
 
-    expect(active.map((p) => p.label)).toEqual(["Claude"]);
-    expect(quiet).toEqual(["Devin", "Slack"]);
+    expect(active.map((p) => p.label)).toStrictEqual(["Claude"]);
+    expect(quiet).toStrictEqual(["Devin", "Slack"]);
   });
 
   it("keeps a failed product visible even without rows", () => {
     const { active, quiet } = splitProducts([product("Orca", "error", 0)]);
 
-    expect(active.map((p) => p.label)).toEqual(["Orca"]);
-    expect(quiet).toEqual([]);
+    expect(active.map((p) => p.label)).toStrictEqual(["Orca"]);
+    expect(quiet).toStrictEqual([]);
   });
 
   it("handles an empty list", () => {
-    expect(splitProducts([])).toEqual({ active: [], quiet: [] });
+    expect(splitProducts([])).toStrictEqual({ active: [], quiet: [] });
   });
 });

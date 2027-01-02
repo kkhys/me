@@ -10,11 +10,13 @@ describe("trackShortcutOpen", () => {
     const track = vi.fn<NonNullable<Window["umami"]>["track"]>();
     vi.stubGlobal("window", { umami: { track } });
     trackShortcutOpen();
+
     expect(track).toHaveBeenCalledExactlyOnceWith("search-open", { via: "shortcut" });
   });
 
   it("does nothing when the tracker is absent (dev server, blocked script)", () => {
     vi.stubGlobal("window", {});
+
     expect(trackShortcutOpen).not.toThrow();
   });
 });

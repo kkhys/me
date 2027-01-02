@@ -107,7 +107,7 @@ const startSuperseded = async (
   const harness = createHarness({ debouncedSearch });
   const older = harness.run(first);
   await vi.waitFor(() => {
-    expect(debouncedSearch).toHaveBeenCalledTimes(1);
+    expect(debouncedSearch).toHaveBeenCalledOnce();
   });
   await harness.run(second);
   return { ...harness, older };
@@ -155,6 +155,7 @@ describe("createSearchRunner", () => {
   it("clears the UI without touching Pagefind for a blank query", async () => {
     const { deps, run } = createHarness({});
     await run("  　 ");
+
     expect(deps.loadPagefind).not.toHaveBeenCalled();
     expect(deps.render).toHaveBeenCalledWith([]);
     expect(deps.setStatus).toHaveBeenCalledWith("");
@@ -165,6 +166,7 @@ describe("createSearchRunner", () => {
     const debouncedSearch = respond([result("/a.html")]);
     const { deps, run } = createHarness({ debouncedSearch });
     await run(" 分散型　SNS ", { filters: { category: "Tech" } });
+
     expect(debouncedSearch).toHaveBeenCalledWith(
       "分散型 SNS",
       { filters: { category: "Tech" } },
@@ -178,6 +180,7 @@ describe("createSearchRunner", () => {
   it("clears the list and names the normalized query when nothing matched", async () => {
     const { deps, run } = createHarness({ debouncedSearch: respond([]) });
     await run(" foo   bar ");
+
     expect(deps.render).toHaveBeenCalledWith([]);
     expect(deps.setStatus).toHaveBeenLastCalledWith("「foo bar」に一致するノートはありません");
   });
@@ -187,6 +190,7 @@ describe("createSearchRunner", () => {
       debouncedSearch: vi.fn<PagefindModule["debouncedSearch"]>(() => Promise.resolve(null)),
     });
     await run("q");
+
     expect(deps.render).not.toHaveBeenCalled();
     expect(deps.setStatus).not.toHaveBeenCalled();
   });
@@ -195,7 +199,8 @@ describe("createSearchRunner", () => {
     const { loaded, results } = trackedResults(15);
     const { deps, run } = createHarness({ debouncedSearch: respond(results) });
     await run("q");
-    expect(loaded).toEqual(urls(0, 10));
+
+    expect(loaded).toStrictEqual(urls(0, 10));
     expect(deps.render).toHaveBeenCalledWith(fragmentsOf(0, 10));
     expect(deps.setStatus).toHaveBeenLastCalledWith("15 件中 10 件を表示");
     expect(deps.setHasMore).toHaveBeenLastCalledWith(true);
@@ -204,11 +209,13 @@ describe("createSearchRunner", () => {
   it("drops a superseded response even when Pagefind still returns it", async () => {
     const first = deferred<PagefindIndexesSearchResults | null>();
     const { deps, older } = await startSuperseded("old", "new", first.promise);
+
     expect(deps.render).toHaveBeenLastCalledWith([fragment("/new.html")]);
 
     first.resolve(response([result("/old.html")]));
     await older;
-    expect(deps.render).toHaveBeenCalledTimes(1);
+
+    expect(deps.render).toHaveBeenCalledOnce();
     expect(deps.setStatus).toHaveBeenLastCalledWith("1 件");
   });
 
@@ -218,8 +225,9 @@ describe("createSearchRunner", () => {
 
     first.reject(new Error("index"));
     await older;
+
     expect(deps.onError).not.toHaveBeenCalled();
-    expect(deps.render).toHaveBeenCalledTimes(1);
+    expect(deps.render).toHaveBeenCalledOnce();
     expect(deps.setStatus).toHaveBeenLastCalledWith("1 件");
   });
 
@@ -230,11 +238,13 @@ describe("createSearchRunner", () => {
       "new",
       Promise.resolve(response([result("/old.html", () => first.promise)])),
     );
+
     expect(deps.render).toHaveBeenLastCalledWith([fragment("/new.html")]);
 
     first.resolve(fragment("/old.html"));
     await older;
-    expect(deps.render).toHaveBeenCalledTimes(1);
+
+    expect(deps.render).toHaveBeenCalledOnce();
     expect(deps.setStatus).toHaveBeenLastCalledWith("1 件");
   });
 
@@ -248,6 +258,7 @@ describe("createSearchRunner", () => {
 
     first.reject(new Error("network"));
     await older;
+
     expect(deps.onError).not.toHaveBeenCalled();
     expect(deps.setStatus).toHaveBeenLastCalledWith("1 件");
   });
@@ -255,13 +266,15 @@ describe("createSearchRunner", () => {
   it("invalidates an in-flight search when the input is cleared", async () => {
     const first = deferred<PagefindIndexesSearchResults | null>();
     const { deps, older } = await startSuperseded("old", "", first.promise);
-    expect(deps.render).toHaveBeenCalledWith([]);
-    expect(deps.setStatus).toHaveBeenCalledWith("");
+
+    expect(deps.render).toHaveBeenCalledExactlyOnceWith([]);
+    expect(deps.setStatus).toHaveBeenCalledExactlyOnceWith("");
 
     first.resolve(response([result("/old.html")]));
     await older;
-    expect(deps.render).toHaveBeenCalledTimes(1);
-    expect(deps.setStatus).toHaveBeenCalledTimes(1);
+
+    expect(deps.render).toHaveBeenCalledOnce();
+    expect(deps.setStatus).toHaveBeenCalledOnce();
   });
 
   it("reports a bundle load failure with reload advice and clears the list", async () => {
@@ -269,6 +282,7 @@ describe("createSearchRunner", () => {
     const { deps, run } = createHarness({});
     deps.loadPagefind.mockRejectedValue(error);
     await run("q");
+
     expect(deps.onError).toHaveBeenCalledWith("load", error);
     expect(deps.render).toHaveBeenCalledWith([]);
     expect(deps.setStatus).toHaveBeenCalledWith(formatErrorStatus("load"));
@@ -284,11 +298,13 @@ describe("createSearchRunner", () => {
 
     const found = createHarness({ debouncedSearch: respond([result("/a.html")]) }, english);
     await found.run("q");
+
     expect(found.deps.setStatus).toHaveBeenLastCalledWith("1 results");
 
     const failed = createHarness({}, english);
     failed.deps.loadPagefind.mockRejectedValue(new Error("offline"));
     await failed.run("q");
+
     expect(failed.deps.setStatus).toHaveBeenLastCalledWith("reload the page");
     expect(formatErrorStatus("fragments", english.errorStatus)).toBe("reload the page");
     expect(formatErrorStatus("render", english.errorStatus)).toBe("could not draw");
@@ -298,6 +314,7 @@ describe("createSearchRunner", () => {
     const error = new Error("Failed to load the index");
     const { deps, run } = createHarness({ debouncedSearch: rejectWith(error) });
     await run("q");
+
     expect(deps.onError).toHaveBeenCalledWith("search", error);
     expect(deps.setStatus).toHaveBeenCalledWith(formatErrorStatus("search"));
   });
@@ -308,6 +325,7 @@ describe("createSearchRunner", () => {
       debouncedSearch: respond([result("/a.html"), result("/b.html", () => Promise.reject(error))]),
     });
     await run("q");
+
     expect(deps.render).toHaveBeenCalledWith([fragment("/a.html")]);
     expect(deps.onError).toHaveBeenCalledWith("fragments", [error]);
     expect(deps.setStatus).toHaveBeenLastCalledWith(
@@ -321,7 +339,8 @@ describe("createSearchRunner", () => {
       debouncedSearch: respond([result("/a.html", () => Promise.reject(error))]),
     });
     await run("q");
-    expect(deps.onError).toHaveBeenCalledTimes(1);
+
+    expect(deps.onError).toHaveBeenCalledOnce();
     expect(deps.onError.mock.calls[0]?.[0]).toBe("fragments");
     expect(deps.onError.mock.calls[0]?.[1]).toMatchObject({ cause: [error] });
     expect(deps.render).toHaveBeenLastCalledWith([]);
@@ -335,6 +354,7 @@ describe("createSearchRunner", () => {
       throw error;
     });
     await run("q");
+
     expect(deps.onError).toHaveBeenCalledWith("render", error);
     expect(deps.render).toHaveBeenLastCalledWith([]);
     expect(deps.setStatus).toHaveBeenLastCalledWith(formatErrorStatus("render"));
@@ -346,6 +366,7 @@ describe("createSearchRunner", () => {
     deps.render.mockImplementation(() => {
       throw error;
     });
+
     await expect(run("q")).rejects.toBe(error);
     expect(deps.setStatus).toHaveBeenLastCalledWith(formatErrorStatus("render"));
   });
@@ -358,25 +379,29 @@ describe("loadMore", () => {
     await run("q");
 
     await loadMore();
-    expect(loaded).toEqual(urls(0, 20));
+
+    expect(loaded).toStrictEqual(urls(0, 20));
     expect(deps.append).toHaveBeenLastCalledWith(fragmentsOf(10, 20));
     expect(deps.setStatus).toHaveBeenLastCalledWith("25 件中 20 件を表示");
     expect(deps.setHasMore).toHaveBeenLastCalledWith(true);
 
     await loadMore();
+
     expect(deps.append).toHaveBeenLastCalledWith(fragmentsOf(20, 25));
     expect(deps.setStatus).toHaveBeenLastCalledWith("25 件");
     expect(deps.setHasMore).toHaveBeenLastCalledWith(false);
 
     await loadMore();
+
     expect(deps.append).toHaveBeenCalledTimes(2);
     expect(loaded).toHaveLength(25);
-    expect(deps.render).toHaveBeenCalledTimes(1);
+    expect(deps.render).toHaveBeenCalledOnce();
   });
 
   it("does nothing before a search has rendered", async () => {
     const { deps, loadMore } = createHarness({});
     await loadMore();
+
     expect(deps.append).not.toHaveBeenCalled();
     expect(deps.setStatus).not.toHaveBeenCalled();
   });
@@ -386,8 +411,11 @@ describe("loadMore", () => {
     const { deps, run, loadMore } = createHarness({ debouncedSearch: respond(results) });
     await run("q");
     await run("");
+
     expect(deps.setHasMore).toHaveBeenLastCalledWith(false);
+
     await loadMore();
+
     expect(deps.append).not.toHaveBeenCalled();
   });
 
@@ -402,10 +430,12 @@ describe("loadMore", () => {
     await run("old");
     const older = loadMore();
     await run("new");
+
     expect(deps.render).toHaveBeenLastCalledWith([fragment("/new.html")]);
 
     pending.resolve(fragment("/10.html"));
     await older;
+
     expect(deps.append).not.toHaveBeenCalled();
     expect(deps.setStatus).toHaveBeenLastCalledWith("1 件");
     expect(deps.setHasMore).toHaveBeenLastCalledWith(false);
@@ -418,14 +448,17 @@ describe("loadMore", () => {
     await run("q");
     const first = loadMore();
     await loadMore();
+
     expect(loaded).toHaveLength(20);
 
     pending.resolve(fragment("/10.html"));
     await first;
-    expect(deps.append).toHaveBeenCalledTimes(1);
+
+    expect(deps.append).toHaveBeenCalledOnce();
     expect(deps.setStatus).toHaveBeenLastCalledWith("30 件中 20 件を表示");
 
     await loadMore();
+
     expect(loaded).toHaveLength(30);
     expect(deps.setStatus).toHaveBeenLastCalledWith("30 件");
   });
@@ -438,11 +471,13 @@ describe("loadMore", () => {
     });
     const { deps, run, loadMore } = createHarness({ debouncedSearch: respond(results) });
     await run("q");
+
     expect(deps.setStatus).toHaveBeenLastCalledWith(
       "22 件中 9 件を表示（1 件を読み込めませんでした）",
     );
 
     await loadMore();
+
     expect(deps.append).toHaveBeenLastCalledWith([...fragmentsOf(10, 15), ...fragmentsOf(16, 20)]);
     expect(deps.onError).toHaveBeenLastCalledWith("fragments", [error]);
     expect(deps.setStatus).toHaveBeenLastCalledWith(
@@ -451,6 +486,7 @@ describe("loadMore", () => {
     expect(deps.setHasMore).toHaveBeenLastCalledWith(true);
 
     await loadMore();
+
     expect(deps.setStatus).toHaveBeenLastCalledWith(
       "22 件中 20 件を表示（2 件を読み込めませんでした）",
     );
@@ -466,12 +502,14 @@ describe("loadMore", () => {
       throw error;
     });
     await loadMore();
+
     expect(deps.onError).toHaveBeenCalledWith("render", error);
     expect(deps.setStatus).toHaveBeenLastCalledWith(formatErrorStatus("render"));
     expect(deps.render).toHaveBeenLastCalledWith([]);
     expect(deps.setHasMore).toHaveBeenLastCalledWith(false);
 
     await loadMore();
-    expect(deps.append).toHaveBeenCalledTimes(1);
+
+    expect(deps.append).toHaveBeenCalledOnce();
   });
 });

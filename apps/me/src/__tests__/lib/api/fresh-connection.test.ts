@@ -36,7 +36,7 @@ describe("getOnNewConnection", () => {
     const pending = getOnNewConnection("https://example.com/feed", 5000);
     answer(200).end("<feed>ok</feed>");
 
-    expect(await pending).toEqual({ status: 200, body: "<feed>ok</feed>" });
+    await expect(pending).resolves.toStrictEqual({ status: 200, body: "<feed>ok</feed>" });
     expect(get).toHaveBeenCalledExactlyOnceWith(
       "https://example.com/feed",
       expect.objectContaining({ agent: false }),
@@ -50,9 +50,12 @@ describe("getOnNewConnection", () => {
     void getOnNewConnection("https://example.com/feed", 5000);
 
     expect(timeout).toHaveBeenCalledExactlyOnceWith(5000);
+
     const [result] = timeout.mock.results;
     assert(result?.type === "return");
+
     expect(get.mock.calls[0]?.[1]).toMatchObject({ signal: result.value });
+
     timeout.mockRestore();
   });
 
@@ -63,18 +66,20 @@ describe("getOnNewConnection", () => {
     response.write("Service ");
     response.end("Unavailable");
 
-    expect(await pending).toEqual({ status: 503, body: "Service Unavailable" });
+    await expect(pending).resolves.toStrictEqual({ status: 503, body: "Service Unavailable" });
   });
 
   it("rejects when the connection fails, before or during the answer", async () => {
     const before = stubGet();
     const refused = getOnNewConnection("https://example.com/feed", 5000);
     before.requestStandIn.emit("error", new Error("ECONNREFUSED"));
+
     await expect(refused).rejects.toThrow("ECONNREFUSED");
 
     const during = stubGet();
     const cut = getOnNewConnection("https://example.com/feed", 5000);
     during.answer(200).destroy(new Error("ECONNRESET"));
+
     await expect(cut).rejects.toThrow("ECONNRESET");
   });
 
@@ -83,6 +88,6 @@ describe("getOnNewConnection", () => {
     const pending = getOnNewConnection("https://example.com/feed", 5000);
     answer(undefined).end();
 
-    expect(await pending).toEqual({ status: 0, body: "" });
+    await expect(pending).resolves.toStrictEqual({ status: 0, body: "" });
   });
 });

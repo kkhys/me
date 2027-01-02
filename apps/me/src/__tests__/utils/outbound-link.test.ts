@@ -76,12 +76,14 @@ describe("trackOutboundLinks", () => {
 
   it("reports the hostname of an outbound link, and nothing else of it", () => {
     click(new FakeElement("https://zenn.dev/kkhys/articles/abc?ref=x"));
-    expect(track.mock.calls).toEqual([["outbound", { host: "zenn.dev" }]]);
+
+    expect(track.mock.calls).toStrictEqual([["outbound", { host: "zenn.dev" }]]);
   });
 
   it("looks for the link around the click, skipping one that names its own event", () => {
     const target = new FakeElement("https://zenn.dev/");
     click(target);
+
     expect(target.selector).toBe("a[href]:not([data-umami-event])");
   });
 
@@ -90,11 +92,13 @@ describe("trackOutboundLinks", () => {
     click(new FakeElement());
     click({});
     click(null);
+
     expect(track).not.toHaveBeenCalled();
   });
 
   it("does not throw while the tracker has not loaded", () => {
     vi.stubGlobal("window", {});
+
     expect(() => {
       click(new FakeElement("https://zenn.dev/"));
     }).not.toThrow();

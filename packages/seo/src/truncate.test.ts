@@ -17,6 +17,7 @@ describe("truncateDescription", () => {
 
   it("reserves room for the ellipsis", () => {
     const result = truncateDescription("abcdefgh", 5, true);
+
     expect(result).toBe("ab...");
     expect(result).toHaveLength(5);
   });

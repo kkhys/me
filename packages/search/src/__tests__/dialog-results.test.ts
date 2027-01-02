@@ -136,7 +136,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe("Enter in the field", () => {
+describe("enter in the field", () => {
   it("follows the first result of the query as typed, not of the previous one", async () => {
     const next = Promise.withResolvers<string>();
     respondWith({ old: Promise.resolve("/old"), new: next.promise });
@@ -151,8 +151,9 @@ describe("Enter in the field", () => {
     pressEnter();
     next.resolve("/new");
     await vi.waitFor(() => {
-      expect(list.rows[0]?.click).toHaveBeenCalledTimes(1);
+      expect(list.rows[0]?.click).toHaveBeenCalledOnce();
     });
+
     expect(list.rows[0]?.href).toBe("https://example.com/new");
     expect(stale?.click).not.toHaveBeenCalled();
   });
@@ -189,6 +190,7 @@ describe("Enter in the field", () => {
       expect(search.list.rows).toHaveLength(1);
     });
     await flush();
+
     expect(search.list.rows[0]?.click).not.toHaveBeenCalled();
   });
 
@@ -204,6 +206,7 @@ describe("Enter in the field", () => {
     });
     old.resolve("/old");
     await flush();
+
     expect(list.rows[0]?.click).not.toHaveBeenCalled();
   });
 });
@@ -212,13 +215,15 @@ describe("a click on a result", () => {
   it("closes the dialog for a section of the current page", () => {
     const { dialog, list } = setup();
     clickOn(list, "/components#cards");
-    expect(dialog.close).toHaveBeenCalledTimes(1);
+
+    expect(dialog.close).toHaveBeenCalledOnce();
   });
 
   it("leaves the dialog alone for another page or another tab", () => {
     const { dialog, list } = setup();
     clickOn(list, "/colors#cards");
     clickOn(list, "/components#cards", { metaKey: true });
+
     expect(dialog.close).not.toHaveBeenCalled();
   });
 });

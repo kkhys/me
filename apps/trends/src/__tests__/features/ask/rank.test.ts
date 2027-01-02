@@ -16,39 +16,45 @@ const row = (title: string, summary = "", extra: Partial<Record<Field, string>> 
 
 describe("tokenize", () => {
   it("lower-cases Latin words and keeps their inner punctuation", () => {
-    expect(tokenize("Node.js and C++ in Rust")).toEqual(["node.js", "and", "c++", "in", "rust"]);
+    expect(tokenize("Node.js and C++ in Rust")).toStrictEqual([
+      "node.js",
+      "and",
+      "c++",
+      "in",
+      "rust",
+    ]);
   });
 
   it("drops trailing dots and hyphens from a word", () => {
-    expect(tokenize("etc. end-")).toEqual(["etc", "end"]);
+    expect(tokenize("etc. end-")).toStrictEqual(["etc", "end"]);
   });
 
   it("turns a Japanese run into character bigrams, each kanji on its own too", () => {
-    expect(tokenize("注目記事")).toEqual(["注", "注目", "目", "目記", "記", "記事", "事"]);
-    expect(tokenize("ライブラリ")).toEqual(["ライ", "イブ", "ブラ", "ラリ"]);
+    expect(tokenize("注目記事")).toStrictEqual(["注", "注目", "目", "目記", "記", "記事", "事"]);
+    expect(tokenize("ライブラリ")).toStrictEqual(["ライ", "イブ", "ブラ", "ラリ"]);
   });
 
   it("skips grammar: all-hiragana bigrams and those touching a particle", () => {
-    expect(tokenize("今日の注目は")).toEqual(["今", "今日", "日", "注", "注目", "目"]);
-    expect(tokenize("ついに")).toEqual([]);
-    expect(tokenize("の")).toEqual([]);
-    expect(tokenize("ー")).toEqual([]);
+    expect(tokenize("今日の注目は")).toStrictEqual(["今", "今日", "日", "注", "注目", "目"]);
+    expect(tokenize("ついに")).toStrictEqual([]);
+    expect(tokenize("の")).toStrictEqual([]);
+    expect(tokenize("ー")).toStrictEqual([]);
   });
 
   it("keeps a lone kanji and folds full-width forms", () => {
-    expect(tokenize("猫")).toEqual(["猫"]);
-    expect(tokenize("Ｒｕｓｔ")).toEqual(["rust"]);
+    expect(tokenize("猫")).toStrictEqual(["猫"]);
+    expect(tokenize("Ｒｕｓｔ")).toStrictEqual(["rust"]);
   });
 });
 
 describe("questionTokens", () => {
   it("cuts out the phrasing of a question and keeps each token once", () => {
-    expect(questionTokens("Rust の話題は？ Rust")).toEqual(["rust"]);
-    expect(questionTokens("Kimi K3.1 について教えて")).toEqual(["kimi", "k3.1"]);
+    expect(questionTokens("Rust の話題は？ Rust")).toStrictEqual(["rust"]);
+    expect(questionTokens("Kimi K3.1 について教えて")).toStrictEqual(["kimi", "k3.1"]);
   });
 
   it("leaves nothing for a question that is all phrasing", () => {
-    expect(questionTokens("今日の要点を教えて")).toEqual([]);
+    expect(questionTokens("今日の要点を教えて")).toStrictEqual([]);
   });
 });
 
@@ -63,7 +69,7 @@ describe("rankItems", () => {
   it("returns only rows that share a token with the question, best first", () => {
     const ranked = rankItems("Rust について", items, 10);
 
-    expect(ranked.map((r) => r.title)).toEqual([
+    expect(ranked.map((r) => r.title)).toStrictEqual([
       "Rust 2.0 がリリース",
       "ニュース",
       "Go のジェネリクス",
@@ -71,22 +77,24 @@ describe("rankItems", () => {
   });
 
   it("matches Japanese by bigram", () => {
-    expect(rankItems("静的サイト", items, 10).map((r) => r.title)).toEqual(["Astro 7 の新機能"]);
+    expect(rankItems("静的サイト", items, 10).map((r) => r.title)).toStrictEqual([
+      "Astro 7 の新機能",
+    ]);
   });
 
   it("is case-insensitive for Latin words", () => {
-    expect(rankItems("ASTRO", items, 10).map((r) => r.title)).toEqual(["Astro 7 の新機能"]);
+    expect(rankItems("ASTRO", items, 10).map((r) => r.title)).toStrictEqual(["Astro 7 の新機能"]);
   });
 
   it("honours the limit", () => {
-    expect(rankItems("Rust", items, 1).map((r) => r.title)).toEqual(["Rust 2.0 がリリース"]);
-    expect(rankItems("Rust", items, 0)).toEqual([]);
+    expect(rankItems("Rust", items, 1).map((r) => r.title)).toStrictEqual(["Rust 2.0 がリリース"]);
+    expect(rankItems("Rust", items, 0)).toStrictEqual([]);
   });
 
   it("yields nothing for a question made of grammar or phrasing only", () => {
-    expect(rankItems("これは", items, 10)).toEqual([]);
-    expect(rankItems("今日の要点を教えて", items, 10)).toEqual([]);
-    expect(rankItems("", items, 10)).toEqual([]);
+    expect(rankItems("これは", items, 10)).toStrictEqual([]);
+    expect(rankItems("今日の要点を教えて", items, 10)).toStrictEqual([]);
+    expect(rankItems("", items, 10)).toStrictEqual([]);
   });
 
   it("drops rows far below the best match", () => {
@@ -98,7 +106,7 @@ describe("rankItems", () => {
       row("ベンチマーク", "モデルの比較"),
     ];
 
-    expect(rankItems("Kimi モデル", rows, 10).map((r) => r.title)).toEqual([
+    expect(rankItems("Kimi モデル", rows, 10).map((r) => r.title)).toStrictEqual([
       "Kimi の高速版",
       "Kimi K3.1 Pro",
     ]);
@@ -111,7 +119,7 @@ describe("rankItems", () => {
       row("Qiita の記事", "", { group: "日本" }),
     ];
 
-    expect(rankItems("日本で話題の記事は？", rows, 10).map((r) => r.title)).toEqual([
+    expect(rankItems("日本で話題の記事は？", rows, 10).map((r) => r.title)).toStrictEqual([
       "Zenn の記事",
       "Qiita の記事",
     ]);
@@ -120,6 +128,6 @@ describe("rankItems", () => {
   it("keeps page order between equal scores", () => {
     const twins = [row("型の話"), row("型の話")];
 
-    expect(rankItems("型", twins, 10)).toEqual(twins);
+    expect(rankItems("型", twins, 10)).toStrictEqual(twins);
   });
 });

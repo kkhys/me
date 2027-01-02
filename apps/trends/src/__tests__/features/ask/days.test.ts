@@ -36,7 +36,7 @@ describe("topHighlights", () => {
       day("2026-10-19", {}, [highlight("C", 90), highlight("D", 0)]),
     ];
 
-    expect(topHighlights(days, 5).map((h) => `${h.date} ${h.title}`)).toEqual([
+    expect(topHighlights(days, 5).map((h) => `${h.date} ${h.title}`)).toStrictEqual([
       "2026-10-19 C",
       "2026-10-18 A",
       "2026-10-18 B",
@@ -50,7 +50,7 @@ describe("categoryCounts / formatCategoryTable", () => {
   const previous = [day("2026-10-21", { AI: 20 }), day("2026-10-22", { Web: 1 })];
 
   it("sums the categories over the days", () => {
-    expect([...categoryCounts(current)]).toEqual([
+    expect([...categoryCounts(current)]).toStrictEqual([
       ["AI", 15],
       ["Web", 2],
       ["Rust", 3],

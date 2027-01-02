@@ -18,22 +18,22 @@ const candidates = [
 
 describe("parseSrcset", () => {
   it("parses width descriptors and sorts narrowest first", () => {
-    expect(parseSrcset("/a-2560.avif 2560w, /a-640.avif 640w,/a-1344.avif 1344w")).toEqual(
+    expect(parseSrcset("/a-2560.avif 2560w, /a-640.avif 640w,/a-1344.avif 1344w")).toStrictEqual(
       candidates,
     );
   });
 
   it("keeps query strings in dev image URLs intact", () => {
-    expect(parseSrcset("/_image?href=%2Fa.jpg&w=640&f=avif 640w")).toEqual([
+    expect(parseSrcset("/_image?href=%2Fa.jpg&w=640&f=avif 640w")).toStrictEqual([
       { url: "/_image?href=%2Fa.jpg&w=640&f=avif", width: 640 },
     ]);
   });
 
   it("drops entries without a width descriptor", () => {
-    expect(parseSrcset("/a.avif 2x, /b.avif, , /c.avif 800w")).toEqual([
+    expect(parseSrcset("/a.avif 2x, /b.avif, , /c.avif 800w")).toStrictEqual([
       { url: "/c.avif", width: 800 },
     ]);
-    expect(parseSrcset("")).toEqual([]);
+    expect(parseSrcset("")).toStrictEqual([]);
   });
 });
 
@@ -43,6 +43,7 @@ describe("zoomedSize", () => {
 
   it("fits the viewport when the source has pixels to spare", () => {
     const size = zoomedSize({ thumb, natural: 6000, viewport, dpr: 2 });
+
     // Height-bound: (1000 - 32) * 1.5
     expect(size.width).toBeCloseTo((viewport.height - ZOOM_MARGIN * 2) * 1.5);
     expect(size.height).toBeCloseTo(viewport.height - ZOOM_MARGIN * 2);
@@ -55,6 +56,7 @@ describe("zoomedSize", () => {
       viewport,
       dpr: 1,
     });
+
     expect(size.width).toBe(viewport.width - ZOOM_MARGIN * 2);
     expect(size.height).toBe((viewport.width - ZOOM_MARGIN * 2) / 4);
   });
@@ -65,8 +67,8 @@ describe("zoomedSize", () => {
   });
 
   it("stays at the inline size when the source has nothing more to give", () => {
-    expect(zoomedSize({ thumb, natural: 1344, viewport, dpr: 2 })).toEqual(thumb);
-    expect(zoomedSize({ thumb, natural: 800, viewport, dpr: 2 })).toEqual(thumb);
+    expect(zoomedSize({ thumb, natural: 1344, viewport, dpr: 2 })).toStrictEqual(thumb);
+    expect(zoomedSize({ thumb, natural: 800, viewport, dpr: 2 })).toStrictEqual(thumb);
   });
 
   it("never exceeds the viewport, even for an inline image that does", () => {
@@ -76,6 +78,7 @@ describe("zoomedSize", () => {
       viewport: { width: 1200, height: 400 },
       dpr: 2,
     });
+
     expect(size.height).toBeCloseTo(400 - ZOOM_MARGIN * 2);
     expect(size.width).toBeLessThan(896);
   });
@@ -87,13 +90,14 @@ describe("zoomedSize", () => {
       viewport,
       dpr: 3,
     });
+
     expect(size.height).toBeCloseTo(viewport.height - ZOOM_MARGIN * 2);
   });
 
   it("clamps to zero in a viewport smaller than the margins", () => {
     expect(
       zoomedSize({ thumb, natural: 2000, viewport: { width: 20, height: 20 }, dpr: 1 }),
-    ).toEqual({ width: 0, height: 0 });
+    ).toStrictEqual({ width: 0, height: 0 });
   });
 });
 
@@ -132,7 +136,7 @@ describe("flipTransform", () => {
         { width: 1344, height: 896 },
         stage,
       ),
-    ).toEqual({ x: 100 + 336 - 800, y: 200 + 224 - 500, scale: 0.5 });
+    ).toStrictEqual({ x: 100 + 336 - 800, y: 200 + 224 - 500, scale: 0.5 });
   });
 
   it("accounts for a stage that does not start at the origin", () => {
@@ -141,6 +145,7 @@ describe("flipTransform", () => {
       { width: 1344, height: 896 },
       { left: 10, top: 20, width: 1600, height: 1000 },
     );
+
     expect(x).toBe(100 + 336 - 810);
     expect(y).toBe(200 + 224 - 520);
   });

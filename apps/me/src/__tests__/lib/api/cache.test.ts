@@ -5,6 +5,7 @@ describe("createCache", () => {
   it("returns the fetcher result", async () => {
     const cache = createCache<string>();
     const result = await cache("key", () => Promise.resolve("value"));
+
     expect(result).toBe("value");
   });
 
@@ -15,7 +16,7 @@ describe("createCache", () => {
     await cache("key", fetcher);
     await cache("key", fetcher);
 
-    expect(fetcher).toHaveBeenCalledTimes(1);
+    expect(fetcher).toHaveBeenCalledOnce();
   });
 
   it("calls fetcher for different keys", async () => {
@@ -43,7 +44,7 @@ describe("createCache", () => {
     const p2 = cache("key", fetcher);
 
     expect(p1).toBe(p2);
-    expect(fetcher).toHaveBeenCalledTimes(1);
+    expect(fetcher).toHaveBeenCalledOnce();
   });
 });
 
@@ -51,6 +52,7 @@ describe("createResolvedCache", () => {
   it("returns the fetcher result", async () => {
     const cache = createResolvedCache<string>();
     const result = await cache("key", () => Promise.resolve("value"));
+
     expect(result).toBe("value");
   });
 
@@ -61,7 +63,7 @@ describe("createResolvedCache", () => {
     await cache("key", fetcher);
     await cache("key", fetcher);
 
-    expect(fetcher).toHaveBeenCalledTimes(1);
+    expect(fetcher).toHaveBeenCalledOnce();
   });
 
   it("calls fetcher for different keys", async () => {

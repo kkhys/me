@@ -12,7 +12,7 @@ describe("videoTile", () => {
       thumbnail: "https://i.ytimg.com/vi/abc/hq720.jpg",
     };
 
-    expect(videoTile(video, channel)).toEqual({
+    expect(videoTile(video, channel)).toStrictEqual({
       href: "https://www.youtube.com/watch?v=abc",
       title: "A day in Tokyo",
       sub: "YouTube",
@@ -21,7 +21,7 @@ describe("videoTile", () => {
   });
 
   it("leads to the channel when the feed gave no video", () => {
-    expect(videoTile(undefined, channel)).toEqual({
+    expect(videoTile(undefined, channel)).toStrictEqual({
       href: channel,
       title: "YouTube",
       sub: "www.youtube.com",

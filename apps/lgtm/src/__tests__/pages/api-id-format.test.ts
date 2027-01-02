@@ -43,7 +43,7 @@ describe("[id].[format].ts API Route", () => {
       const paths = await getStaticPaths();
 
       expect(paths).toHaveLength(2);
-      expect(paths).toEqual(
+      expect(paths).toStrictEqual(
         expect.arrayContaining([
           expect.objectContaining({
             params: { id: stillEntry.id, format: "avif" },
@@ -65,11 +65,11 @@ describe("[id].[format].ts API Route", () => {
     it("should let the dev server run without entries", async () => {
       vi.mocked(getCollection).mockResolvedValueOnce([]);
 
-      await expect(getStaticPaths()).resolves.toEqual([]);
+      await expect(getStaticPaths()).resolves.toStrictEqual([]);
     });
   });
 
-  describe("GET handler", () => {
+  describe("gET handler", () => {
     it("should return avif content type for still entries", async () => {
       const context = apiContext({
         params: { id: stillEntry.id, format: "avif" },
@@ -102,6 +102,7 @@ describe("[id].[format].ts API Route", () => {
       const response = await GET(context);
 
       const cacheControl = response.headers.get("Cache-Control");
+
       expect(cacheControl).toContain("public");
       expect(cacheControl).toContain("max-age=31536000");
       expect(cacheControl).toContain("immutable");
@@ -116,6 +117,7 @@ describe("[id].[format].ts API Route", () => {
       const response = await GET(context);
 
       const body = await response.arrayBuffer();
+
       expect(body.byteLength).toBeGreaterThan(0);
     });
   });

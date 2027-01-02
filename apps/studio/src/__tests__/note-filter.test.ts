@@ -9,29 +9,29 @@ const notes = [
 
 describe("filterNotes", () => {
   it("returns all notes for an empty or whitespace query", () => {
-    expect(filterNotes(notes, "")).toEqual(notes);
-    expect(filterNotes(notes, "   ")).toEqual(notes);
+    expect(filterNotes(notes, "")).toStrictEqual(notes);
+    expect(filterNotes(notes, "   ")).toStrictEqual(notes);
   });
 
   it("matches body text case-insensitively", () => {
-    expect(filterNotes(notes, "astro")).toEqual([notes[2]]);
-    expect(filterNotes(notes, "フック")).toEqual([notes[0]]);
+    expect(filterNotes(notes, "astro")).toStrictEqual([notes[2]]);
+    expect(filterNotes(notes, "フック")).toStrictEqual([notes[0]]);
   });
 
   it("matches by tag", () => {
-    expect(filterNotes(notes, "boxing")).toEqual([notes[0]]);
+    expect(filterNotes(notes, "boxing")).toStrictEqual([notes[0]]);
   });
 
   it("matches by createdAt substring", () => {
-    expect(filterNotes(notes, "2026-06")).toEqual([notes[0], notes[1]]);
+    expect(filterNotes(notes, "2026-06")).toStrictEqual([notes[0], notes[1]]);
   });
 
-  it("ANDs whitespace-separated terms", () => {
-    expect(filterNotes(notes, "2026-06 boxing")).toEqual([notes[0]]);
-    expect(filterNotes(notes, "astro boxing")).toEqual([]);
+  it("aNDs whitespace-separated terms", () => {
+    expect(filterNotes(notes, "2026-06 boxing")).toStrictEqual([notes[0]]);
+    expect(filterNotes(notes, "astro boxing")).toStrictEqual([]);
   });
 
   it("returns an empty list when nothing matches", () => {
-    expect(filterNotes(notes, "nonexistent")).toEqual([]);
+    expect(filterNotes(notes, "nonexistent")).toStrictEqual([]);
   });
 });

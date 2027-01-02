@@ -39,14 +39,16 @@ describe("getFavicon", () => {
     mockFetch(PNG_BYTES);
 
     const result = await getFavicon("https://example.com/icon.png");
-    expect(result).toEqual({ kind: "remote", src: "https://example.com/icon.png" });
+
+    expect(result).toStrictEqual({ kind: "remote", src: "https://example.com/icon.png" });
   });
 
   it("upgrades an http favicon to https before fetching", async () => {
     const spy = mockFetch(PNG_BYTES);
 
     const result = await getFavicon("http://example.com/icon.png");
-    expect(result).toEqual({ kind: "remote", src: "https://example.com/icon.png" });
+
+    expect(result).toStrictEqual({ kind: "remote", src: "https://example.com/icon.png" });
     expect(spy).toHaveBeenCalledWith("https://example.com/icon.png", expect.anything());
   });
 
@@ -54,7 +56,8 @@ describe("getFavicon", () => {
     mockFetch(ICO_BYTES);
 
     const result = await getFavicon("https://example.com/favicon.ico");
-    expect(result).toEqual({
+
+    expect(result).toStrictEqual({
       kind: "inline",
       src: `data:image/x-icon;base64,${Buffer.from(ICO_BYTES).toString("base64")}`,
     });
@@ -64,7 +67,8 @@ describe("getFavicon", () => {
     mockFetch(SVG_TEXT);
 
     const result = await getFavicon("https://example.com/icon.svg");
-    expect(result).toEqual({
+
+    expect(result).toStrictEqual({
       kind: "inline",
       src: `data:image/svg+xml;base64,${Buffer.from(SVG_TEXT).toString("base64")}`,
     });
@@ -75,6 +79,7 @@ describe("getFavicon", () => {
     mockFetch(svg);
 
     const result = await getFavicon("https://example.com/prolog.svg");
+
     expect(result.kind).toBe("inline");
   });
 
@@ -82,28 +87,32 @@ describe("getFavicon", () => {
     mockFetch('<?xml version="1.0"?><rss version="2.0"></rss>');
 
     const result = await getFavicon("https://example.com/feed.xml");
-    expect(result).toEqual({ kind: "none" });
+
+    expect(result).toStrictEqual({ kind: "none" });
   });
 
   it("rejects an HTML page served as a favicon", async () => {
     mockFetch("<!DOCTYPE html><html><body><svg></svg></body></html>");
 
     const result = await getFavicon("https://example.com/favicon.ico");
-    expect(result).toEqual({ kind: "none" });
+
+    expect(result).toStrictEqual({ kind: "none" });
   });
 
   it("rejects a favicon that responds with a non-ok status", async () => {
     mockFetch(null, { status: 404 });
 
     const result = await getFavicon("https://example.com/missing.ico");
-    expect(result).toEqual({ kind: "none" });
+
+    expect(result).toStrictEqual({ kind: "none" });
   });
 
   it("rejects an empty response body", async () => {
     mockFetch(null, { status: 200 });
 
     const result = await getFavicon("https://example.com/empty.ico");
-    expect(result).toEqual({ kind: "none" });
+
+    expect(result).toStrictEqual({ kind: "none" });
   });
 
   it("rejects an ICO too large to inline", async () => {
@@ -112,7 +121,8 @@ describe("getFavicon", () => {
     mockFetch(huge);
 
     const result = await getFavicon("https://example.com/huge.ico");
-    expect(result).toEqual({ kind: "none" });
+
+    expect(result).toStrictEqual({ kind: "none" });
   });
 
   it("keeps a raster favicon regardless of size", async () => {
@@ -121,6 +131,7 @@ describe("getFavicon", () => {
     mockFetch(huge);
 
     const result = await getFavicon("https://example.com/huge.png");
+
     expect(result.kind).toBe("remote");
   });
 
@@ -128,7 +139,8 @@ describe("getFavicon", () => {
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("Network error")));
 
     const result = await getFavicon("https://example.com/unreachable.ico");
-    expect(result).toEqual({ kind: "none" });
+
+    expect(result).toStrictEqual({ kind: "none" });
   });
 
   it("caches results per icon URL", async () => {
@@ -136,7 +148,8 @@ describe("getFavicon", () => {
 
     const first = await getFavicon("https://example.com/cached.png");
     const second = await getFavicon("https://example.com/cached.png");
+
     expect(first).toBe(second);
-    expect(spy).toHaveBeenCalledTimes(1);
+    expect(spy).toHaveBeenCalledOnce();
   });
 });

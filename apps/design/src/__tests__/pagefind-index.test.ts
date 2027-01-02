@@ -7,6 +7,6 @@ describe("isDocPage", () => {
       ["index.html", "components.html", "favicon.svg", "preview", "_astro"].filter((name) =>
         isDocPage(name),
       ),
-    ).toEqual(["index.html", "components.html"]);
+    ).toStrictEqual(["index.html", "components.html"]);
   });
 });

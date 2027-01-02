@@ -26,8 +26,9 @@ describe("remarkLinkCard", () => {
     remarkLinkCard()(tree);
 
     const node = tree.children[0];
+
     expect(node?.type).toBe("link");
-    expect(node?.data?.hProperties).toEqual({ dataLinkCard: true });
+    expect(node?.data?.hProperties).toStrictEqual({ dataLinkCard: true });
   });
 
   it("extracts link from paragraph (unwraps)", () => {
@@ -38,6 +39,7 @@ describe("remarkLinkCard", () => {
 
     const node = tree.children[0];
     assert(node?.type === "link");
+
     expect(node.url).toBe(url);
   });
 
@@ -90,7 +92,8 @@ describe("remarkLinkCard", () => {
     remarkLinkCard()(tree);
 
     const data = tree.children[0]?.data;
+
     expect(data).toHaveProperty("existing", true);
-    expect(data?.hProperties).toEqual({ dataLinkCard: true });
+    expect(data?.hProperties).toStrictEqual({ dataLinkCard: true });
   });
 });

@@ -65,7 +65,7 @@ describe("reportTranslations", () => {
       reportTranslations([
         { directoryName: "2026-01-02", post: "本文です。", translation: undefined },
       ]),
-    ).toEqual([expect.objectContaining({ category: "", slug: "", published: false })]);
+    ).toStrictEqual([expect.objectContaining({ category: "", slug: "", published: false })]);
   });
 
   it("names each post with its category, slug and the hash to record", () => {
@@ -73,7 +73,7 @@ describe("reportTranslations", () => {
 
     expect(
       reportTranslations([{ directoryName: "2026-01-01", post: source, translation: undefined }]),
-    ).toEqual([
+    ).toStrictEqual([
       {
         directoryName: "2026-01-01",
         status: "missing",
@@ -127,7 +127,7 @@ describe("reportTranslations", () => {
       { directoryName: "2026-01-03", post: post(), translation: undefined },
     ]);
 
-    expect(rows.map(({ status }) => status)).toEqual(["invalid", "invalid", "missing"]);
+    expect(rows.map(({ status }) => status)).toStrictEqual(["invalid", "invalid", "missing"]);
     expect(rows[0]?.problem).toMatch(/^index\.en\.mdx: /u);
     expect(rows[0]?.problem).not.toMatch(/\n/u);
     expect(rows[0]?.problem).toContain("title: Claude Code: skills ^");

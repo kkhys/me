@@ -43,7 +43,7 @@ describe("readWeather", () => {
     [95, "thunder"],
     [99, "thunder"],
   ])("draws code %i as %s", (code, kind) => {
-    expect(readWeather(forecast(5.6, code))).toEqual({ kind, temperature: 6 });
+    expect(readWeather(forecast(5.6, code))).toStrictEqual({ kind, temperature: 6 });
   });
 
   it("draws a clear sky as the moon at night, and leaves other weather alone", () => {
@@ -58,12 +58,12 @@ describe("readWeather", () => {
   });
 
   it("returns undefined for anything that is not a forecast", () => {
-    expect(readWeather(null)).toBe(undefined);
-    expect(readWeather({})).toBe(undefined);
-    expect(readWeather({ current: null })).toBe(undefined);
-    expect(readWeather(forecast("5", 0))).toBe(undefined);
-    expect(readWeather(forecast(5, undefined))).toBe(undefined);
-    expect(readWeather(forecast(5, 120))).toBe(undefined);
+    expect(readWeather(null)).toBeUndefined();
+    expect(readWeather({})).toBeUndefined();
+    expect(readWeather({ current: null })).toBeUndefined();
+    expect(readWeather(forecast("5", 0))).toBeUndefined();
+    expect(readWeather(forecast(5, undefined))).toBeUndefined();
+    expect(readWeather(forecast(5, 120))).toBeUndefined();
   });
 });
 

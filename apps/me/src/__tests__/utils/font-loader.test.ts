@@ -11,6 +11,7 @@ describe("loadFont", () => {
   it("reads a file and returns a Buffer", async () => {
     const { loadFont } = await import("#/utils/font-loader");
     const result = await loadFont(fixturePath);
+
     expect(Buffer.isBuffer(result)).toBe(true);
     expect(result.toString()).toBe("hello");
   });
@@ -30,7 +31,7 @@ describe("loadFont", () => {
     const result2 = await loadFont("/fake/path.ttf");
 
     expect(result1).toBe(result2);
-    expect(mockReadFile).toHaveBeenCalledTimes(1);
+    expect(mockReadFile).toHaveBeenCalledOnce();
   });
 
   it("caches independently per path", async () => {
@@ -63,6 +64,7 @@ describe("loadFont", () => {
     }));
 
     const { loadFont } = await import("#/utils/font-loader");
+
     await expect(loadFont("/nonexistent/path.ttf")).rejects.toThrow("ENOENT");
   });
 });

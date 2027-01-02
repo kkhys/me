@@ -77,7 +77,7 @@ describe("translations", () => {
 
     const pairs = pairTranslations(posts, [translation("a"), translation("b")]);
 
-    expect(pairs.map((pair) => [pair.post.id, pair.translation.data.title])).toEqual([
+    expect(pairs.map((pair) => [pair.post.id, pair.translation.data.title])).toStrictEqual([
       ["b", "Post b"],
       ["a", "Post a"],
     ]);
@@ -111,7 +111,7 @@ describe("translations", () => {
     const posts = [post("a"), post("d", { status: "draft" })];
     const { getTranslatedPosts } = await load(posts, [translation("a"), translation("d")]);
 
-    expect((await getTranslatedPosts()).map((pair) => pair.post.id)).toEqual(["a"]);
+    expect((await getTranslatedPosts()).map((pair) => pair.post.id)).toStrictEqual(["a"]);
   });
 
   it("puts a post under its English title and keeps the rest of its data", async () => {
@@ -120,7 +120,7 @@ describe("translations", () => {
 
     const english = (await getTranslatedPosts()).map((pair) => withEnglishTitle(pair));
 
-    expect(english.map(({ id, data }) => [id, data.title, data.category])).toEqual([
+    expect(english.map(({ id, data }) => [id, data.title, data.category])).toStrictEqual([
       ["b", "Post b", "Life"],
     ]);
     expect(posts[1]?.data.title).toBe("記事 b");
@@ -151,8 +151,8 @@ describe("translations", () => {
       [translation("a")],
     );
 
-    expect((await getCheckedTranslations()).map((pair) => pair.post.id)).toEqual(["a"]);
-    expect(await getTranslatedPosts()).toEqual([]);
+    expect((await getCheckedTranslations()).map((pair) => pair.post.id)).toStrictEqual(["a"]);
+    await expect(getTranslatedPosts()).resolves.toStrictEqual([]);
   });
 
   it("checks the translations while the English pages are unreleased too", async () => {
@@ -166,6 +166,6 @@ describe("translations", () => {
     vi.stubEnv("DEV", false);
     const { getTranslatedPosts } = await load([post("a")], [translation("a")]);
 
-    expect(await getTranslatedPosts()).toEqual([]);
+    await expect(getTranslatedPosts()).resolves.toStrictEqual([]);
   });
 });

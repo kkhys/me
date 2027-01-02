@@ -25,12 +25,12 @@ const translationsToFix = (blogDirectory: string): string[] =>
 
 describe("translations of the fixture posts", () => {
   it("are valid and of the posts as they are now", () => {
-    expect(translationsToFix(fixtures)).toEqual([]);
+    expect(translationsToFix(fixtures)).toStrictEqual([]);
   });
 });
 
 describe.skipIf(!existsSync(submodule))("translations of the me-content posts", () => {
   it("are valid and of the posts as they are now", () => {
-    expect(translationsToFix(submodule)).toEqual([]);
+    expect(translationsToFix(submodule)).toStrictEqual([]);
   });
 });

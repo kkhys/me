@@ -68,7 +68,7 @@ describe("packBlocks", () => {
     const { text, refs } = packBlocks([a, b], 6);
 
     expect(text).toBe("[1] BBBB\n\n[2] AAAA");
-    expect(refs.map((ref) => ref.label)).toEqual(["B", "A"]);
+    expect(refs.map((ref) => ref.label)).toStrictEqual(["B", "A"]);
   });
 
   it("steps blocks up by priority, and lays them out by order", () => {
@@ -77,8 +77,8 @@ describe("packBlocks", () => {
   });
 
   it("keeps the higher priority when only one fits, and nothing on an empty budget", () => {
-    expect(packBlocks([a, b], 5)).toEqual({ text: "[1] AAAA", refs: [a.ref] });
-    expect(packBlocks([a, b], 2)).toEqual({ text: "", refs: [] });
+    expect(packBlocks([a, b], 5)).toStrictEqual({ text: "[1] AAAA", refs: [a.ref] });
+    expect(packBlocks([a, b], 2)).toStrictEqual({ text: "", refs: [] });
   });
 
   it("skips a block too big even at its leanest instead of stopping", () => {
@@ -86,7 +86,7 @@ describe("packBlocks", () => {
     const { text, refs } = packBlocks([table, a], 5);
 
     expect(text).toBe("[1] AAAA");
-    expect(refs).toEqual([a.ref]);
+    expect(refs).toStrictEqual([a.ref]);
   });
 
   it("leaves an unnumbered block out of the references", () => {
@@ -94,7 +94,7 @@ describe("packBlocks", () => {
     const { text, refs } = packBlocks([table, a], 100);
 
     expect(text).toBe(`合計 3 件\n\n[1] ${"A".repeat(16)}`);
-    expect(refs).toEqual([a.ref]);
+    expect(refs).toStrictEqual([a.ref]);
   });
 });
 
@@ -109,7 +109,7 @@ describe("rowBlock", () => {
       dated: false,
     });
 
-    expect(block.variants).toEqual([
+    expect(block.variants).toStrictEqual([
       "タイトル（Hacker News）\n要約: 要約文\n詳細: 12345…",
       "タイトル（Hacker News）\n要約: 要約文",
     ]);
@@ -128,7 +128,7 @@ describe("rowBlock", () => {
       dated: true,
     });
 
-    expect(block.variants).toEqual(["10月20日 タイトル（Hacker News）"]);
+    expect(block.variants).toStrictEqual(["10月20日 タイトル（Hacker News）"]);
   });
 });
 
@@ -147,24 +147,24 @@ describe("heroBlocks", () => {
   it("offers the headline with the lead, then one numbered block per highlight", () => {
     const [lead, a, b] = heroBlocks(digest);
 
-    expect(lead?.variants).toEqual([
+    expect(lead?.variants).toStrictEqual([
       "見出し: 今日の見出し\n概要: 今日の概要",
       "見出し: 今日の見出し",
     ]);
     expect(lead?.ref).toBeUndefined();
-    expect(a?.variants).toEqual(["A（Zenn）: 理由 A", "A（Zenn）"]);
-    expect(a?.ref).toEqual({
+    expect(a?.variants).toStrictEqual(["A（Zenn）: 理由 A", "A（Zenn）"]);
+    expect(a?.ref).toStrictEqual({
       kind: "row",
       label: "A",
       href: "#japan-zenn-1",
       date: "2026-10-24",
     });
-    expect(b?.variants).toEqual(["B（Lobsters）"]);
+    expect(b?.variants).toStrictEqual(["B（Lobsters）"]);
     expect(b?.ref).toBeUndefined();
   });
 
   it("packs the headline before the highlights", () => {
-    expect(heroBlocks(digest).map((block) => block.priority)).toEqual([0, 1, 2]);
+    expect(heroBlocks(digest).map((block) => block.priority)).toStrictEqual([0, 1, 2]);
     expect(heroBlocks({ ...digest, highlights: [] })).toHaveLength(1);
   });
 });
@@ -186,7 +186,7 @@ describe("dayBlock", () => {
   it("offers the lead, the highlight titles, then the headline, and links the day", () => {
     const block = dayBlock(day, 3, 1002, 2);
 
-    expect(block.variants).toEqual([
+    expect(block.variants).toStrictEqual([
       "10月18日: 見出し\n概要: 概要\n主な記事: A（Zenn）、B（Qiita）",
       "10月18日: 見出し\n主な記事: A（Zenn）、B（Qiita）",
       "10月18日: 見出し",
@@ -207,8 +207,8 @@ describe("highlightBlock", () => {
       2000,
     );
 
-    expect(block.variants).toEqual(["10月18日 A（Zenn）"]);
-    expect(block.ref).toEqual({
+    expect(block.variants).toStrictEqual(["10月18日 A（Zenn）"]);
+    expect(block.ref).toStrictEqual({
       kind: "row",
       label: "A",
       href: "/2026-10-18#japan-zenn-1",

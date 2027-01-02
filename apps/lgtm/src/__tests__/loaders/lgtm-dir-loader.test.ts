@@ -17,6 +17,7 @@ afterEach(() => {
 describe("readDescription", () => {
   it("returns the trimmed description", async () => {
     writeFileSync(join(entryDir, DESCRIPTION_FILE), "a cat asleep on a keyboard\n", "utf8");
+
     await expect(readDescription(entryDir)).resolves.toBe("a cat asleep on a keyboard");
   });
 
@@ -26,6 +27,7 @@ describe("readDescription", () => {
 
   it("rejects a blank description", async () => {
     writeFileSync(join(entryDir, DESCRIPTION_FILE), " \n", "utf8");
+
     await expect(readDescription(entryDir)).rejects.toThrow(`Empty ${DESCRIPTION_FILE}`);
   });
 });

@@ -62,6 +62,15 @@ export default defineConfig({
       // The opposite of `vitest/prefer-strict-boolean-matchers`
       "vitest/prefer-to-be-falsy": "off",
       "vitest/prefer-to-be-truthy": "off",
+      // The opposite of `vitest/prefer-called-once`
+      "vitest/prefer-called-times": "off",
+      // A describe block is titled with a string, which `vitest/valid-title`
+      // checks
+      "vitest/prefer-describe-function-title": "off",
+      // A factory mocks the part of a module its test touches, and
+      // `vi.mock(import(...))` types it against the whole module
+      "vitest/prefer-import-in-mock": "off",
+      "vitest/consistent-test-it": ["error", { fn: "it", withinDescribe: "it" }],
       // Build scripts, loaders and integrations run in Node
       "import/no-nodejs-modules": "off",
       // TypeScript reports an undefined name, and this rule does not know the
@@ -142,26 +151,10 @@ export default defineConfig({
       "unicorn/prefer-modern-dom-apis": "off",
       "unicorn/prefer-module": "off",
       "unicorn/prefer-response-static-json": "off",
-      "vitest/consistent-test-it": "off",
       "vitest/max-expects": "off",
       "vitest/no-hooks": "off",
-      "vitest/padding-around-all": "off",
-      "vitest/padding-around-expect-groups": "off",
-      "vitest/prefer-called-once": "off",
-      "vitest/prefer-called-times": "off",
       "vitest/prefer-called-with": "off",
-      "vitest/prefer-comparison-matcher": "off",
-      "vitest/prefer-describe-function-title": "off",
       "vitest/prefer-expect-assertions": "off",
-      "vitest/prefer-expect-resolves": "off",
-      "vitest/prefer-expect-type-of": "off",
-      "vitest/prefer-import-in-mock": "off",
-      "vitest/prefer-lowercase-title": "off",
-      "vitest/prefer-mock-promise-shorthand": "off",
-      "vitest/prefer-mock-return-shorthand": "off",
-      "vitest/prefer-strict-equal": "off",
-      "vitest/prefer-to-be": "off",
-      "vitest/prefer-to-have-length": "off",
       "vitest/require-hook": "off",
       "vitest/require-test-timeout": "off",
       "vitest/require-top-level-describe": "off",

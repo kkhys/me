@@ -28,6 +28,7 @@ describe("remarkBlockQuoteAlert", () => {
     remarkBlockQuoteAlert()(tree);
 
     const data = tree.children[0]?.data;
+
     expect(data?.hName).toBe("div");
     expect(data?.hProperties?.dataAlertType).toBe("note");
   });
@@ -79,11 +80,14 @@ describe("remarkBlockQuoteAlert", () => {
 
     const node = tree.children[0];
     assert(node?.type === "blockquote");
+
     expect(node.data?.hProperties?.dataAlertType).toBe("note");
+
     const paragraph = node.children[0];
     assert(paragraph?.type === "paragraph");
     const text = paragraph.children[0];
     assert(text?.type === "text");
+
     expect(text.value).toBe("This is the body");
   });
 
@@ -125,6 +129,7 @@ describe("remarkBlockQuoteAlert", () => {
 
     const node = tree.children[0];
     assert(node?.type === "blockquote");
+
     expect(node.data).toBeUndefined();
   });
 
@@ -150,6 +155,7 @@ describe("remarkBlockQuoteAlert", () => {
 
     const node = tree.children[0];
     assert(node?.type === "blockquote");
+
     expect(node.data).toBeUndefined();
   });
 

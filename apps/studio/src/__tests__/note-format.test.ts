@@ -68,6 +68,7 @@ describe("isNoteSummary", () => {
     "rejects a note without %s",
     (field) => {
       const { [field]: _omitted, ...rest } = note;
+
       expect(isNoteSummary(rest)).toBe(false);
     },
   );

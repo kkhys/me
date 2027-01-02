@@ -54,19 +54,19 @@ describe("stepOffset", () => {
 
 describe("scrollable", () => {
   it("only scrolls forward from the start", () => {
-    expect(scrollable(0, max)).toEqual({ back: false, forward: true });
+    expect(scrollable(0, max)).toStrictEqual({ back: false, forward: true });
   });
 
   it("scrolls both ways in the middle", () => {
-    expect(scrollable(400, max)).toEqual({ back: true, forward: true });
+    expect(scrollable(400, max)).toStrictEqual({ back: true, forward: true });
   });
 
   it("only scrolls back from the end, fractional or not", () => {
-    expect(scrollable(999.5, max)).toEqual({ back: true, forward: false });
+    expect(scrollable(999.5, max)).toStrictEqual({ back: true, forward: false });
   });
 
   it("scrolls neither way when the track does not overflow", () => {
-    expect(scrollable(0, 0)).toEqual({ back: false, forward: false });
+    expect(scrollable(0, 0)).toStrictEqual({ back: false, forward: false });
   });
 });
 

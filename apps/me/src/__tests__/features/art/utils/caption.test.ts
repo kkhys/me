@@ -10,7 +10,7 @@ describe("orderedCaptionSchema", () => {
   it("accepts a kebab-case slug with a positional order", () => {
     expect(
       orderedCaptionSchema.parse({ slug: "landscape-2", title: "Landscape", year: 2016, order: 0 }),
-    ).toEqual({ slug: "landscape-2", title: "Landscape", year: 2016, order: 0 });
+    ).toStrictEqual({ slug: "landscape-2", title: "Landscape", year: 2016, order: 0 });
   });
 
   it.each([
@@ -31,12 +31,12 @@ describe("sortByOrder", () => {
       { slug: "a", title: "A", year: 2018, order: 0 },
     ];
 
-    expect(sortByOrder(captions)).toEqual([
+    expect(sortByOrder(captions)).toStrictEqual([
       { slug: "a", title: "A", year: 2018 },
       { slug: "b", title: "B", year: 2016 },
       { slug: "c", title: "C", year: 2015 },
     ]);
-    expect(captions.map(({ slug }) => slug)).toEqual(["b", "c", "a"]);
+    expect(captions.map(({ slug }) => slug)).toStrictEqual(["b", "c", "a"]);
   });
 });
 
@@ -54,7 +54,7 @@ describe("pairCaptionsWithImages", () => {
       ["azure", "azure.jpg"],
     ]);
 
-    expect(pairCaptionsWithImages("works", captions, images, pair)).toEqual([
+    expect(pairCaptionsWithImages("works", captions, images, pair)).toStrictEqual([
       "azure=azure.jpg",
       "blue=blue.jpg",
     ]);
@@ -93,7 +93,7 @@ describe("pairCaptionsWithImages", () => {
   });
 });
 
-describe("ContentMismatchError", () => {
+describe("contentMismatchError", () => {
   it("names both the captions without images and the images without captions", () => {
     const error = new ContentMismatchError({
       kind: "works",

@@ -163,7 +163,8 @@ describe("initInfiniteScroll", () => {
     const { document, root } = mount();
     initInfiniteScroll(root);
     const observer = lastObserver();
-    expect(observer.options).toEqual({ rootMargin: "200px" });
+
+    expect(observer.options).toStrictEqual({ rootMargin: "200px" });
     expect(observer.observed.has(triggerOf(document))).toBe(true);
   });
 
@@ -174,12 +175,14 @@ describe("initInfiniteScroll", () => {
 
     lastObserver().intersect(trigger);
     await vi.advanceTimersByTimeAsync(0);
+
     expect(indicator(document).classList.contains("hidden")).toBe(false);
     expect(indicator(document).getAttribute("aria-busy")).toBe("true");
 
     await vi.advanceTimersByTimeAsync(500);
+
     expect(fetchMock).toHaveBeenCalledWith("/feed/2");
-    expect(ids(document)).toEqual(["1", "2", "3", "4", "5", "6"]);
+    expect(ids(document)).toStrictEqual(["1", "2", "3", "4", "5", "6"]);
     expect(indicator(document).classList.contains("hidden")).toBe(true);
     expect(indicator(document).getAttribute("aria-busy")).toBe("false");
   });
@@ -190,8 +193,11 @@ describe("initInfiniteScroll", () => {
     lastObserver().intersect(triggerOf(document));
 
     await vi.advanceTimersByTimeAsync(300);
+
     expect(ids(document)).toHaveLength(3);
+
     await vi.advanceTimersByTimeAsync(200);
+
     expect(ids(document)).toHaveLength(6);
   });
 
@@ -206,7 +212,7 @@ describe("initInfiniteScroll", () => {
     observer.intersect(trigger);
     await settle();
 
-    expect(ids(document)).toEqual(["1", "2", "3", "4", "5", "6", "7", "8", "9"]);
+    expect(ids(document)).toStrictEqual(["1", "2", "3", "4", "5", "6", "7", "8", "9"]);
     expect(indicator(document).innerHTML).toBe('<span role="status">the end</span>');
     expect(document.querySelector("#scroll-trigger")).toBeNull();
     expect(observer.observed.size).toBe(0);
@@ -241,7 +247,7 @@ describe("initInfiniteScroll", () => {
     observer.intersect(trigger);
     await settle();
 
-    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock).toHaveBeenCalledOnce();
     expect(ids(document)).toHaveLength(6);
   });
 
@@ -262,6 +268,7 @@ describe("initInfiniteScroll", () => {
     );
     initInfiniteScroll(null);
     initInfiniteScroll(document.querySelector<HTMLElement>(".infinite-scroll-root"));
+
     expect(FakeIntersectionObserver.instances).toHaveLength(0);
   });
 
@@ -274,19 +281,23 @@ describe("initInfiniteScroll", () => {
     const staleTrigger = triggerOf(document);
     first.intersect(staleTrigger);
     await settle();
+
     expect(ids(document)).toHaveLength(6);
 
     scroller.replaceChildren(...[...pristine.childNodes].map((node) => node.cloneNode(true)));
     initInfiniteScroll(scroller.querySelector<HTMLElement>(".infinite-scroll-root"));
-    expect(ids(document)).toEqual(["1", "2", "3"]);
+
+    expect(ids(document)).toStrictEqual(["1", "2", "3"]);
 
     // The stale observer still fires on its detached trigger; nothing visible changes.
     first.intersect(staleTrigger);
     await settle();
-    expect(ids(document)).toEqual(["1", "2", "3"]);
+
+    expect(ids(document)).toStrictEqual(["1", "2", "3"]);
 
     lastObserver().intersect(triggerOf(document));
     await settle();
-    expect(ids(document)).toEqual(["1", "2", "3", "4", "5", "6"]);
+
+    expect(ids(document)).toStrictEqual(["1", "2", "3", "4", "5", "6"]);
   });
 });

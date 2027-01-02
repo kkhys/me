@@ -6,7 +6,7 @@ const slugOf = ({ slug }: { slug: string }) => slug;
 
 describe("pick", () => {
   it("returns the named item", () => {
-    expect(pick(works, "b", slugOf, "work")).toEqual({ slug: "b" });
+    expect(pick(works, "b", slugOf, "work")).toStrictEqual({ slug: "b" });
   });
 
   it("throws for a name that matches nothing, and says which", () => {

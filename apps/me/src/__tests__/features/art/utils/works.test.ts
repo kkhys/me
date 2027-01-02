@@ -17,7 +17,7 @@ describe("buildWorks", () => {
       modules(["../../art-content/works/landscape-2.jpg", "../../art-content/works/azure.jpg"]),
     );
 
-    expect(works.map(({ slug }) => slug)).toEqual(["azure", "landscape-2"]);
+    expect(works.map(({ slug }) => slug)).toStrictEqual(["azure", "landscape-2"]);
     expect(works[0]?.src).toBe("../../art-content/works/azure.jpg");
     expect(works[1]).toMatchObject({ title: "Landscape Ⅱ", year: 2016 });
   });
@@ -58,7 +58,7 @@ describe("buildWorks", () => {
   });
 
   it("returns an empty list with no captions and no images", () => {
-    expect(buildWorks([], {})).toEqual([]);
+    expect(buildWorks([], {})).toStrictEqual([]);
   });
 });
 

@@ -33,6 +33,7 @@ describe("remarkYoutubeBlock", () => {
     remarkYoutubeBlock()(tree);
 
     const node = youtubeBlockAt(tree, 0);
+
     expect(node.name).toBe("youtube-block");
     expect(node.attributes[0]?.value).toBe("kpz_U8wHpa8");
   });
@@ -44,6 +45,7 @@ describe("remarkYoutubeBlock", () => {
     remarkYoutubeBlock()(tree);
 
     const node = youtubeBlockAt(tree, 0);
+
     expect(node.name).toBe("youtube-block");
     expect(node.attributes[0]?.value).toBe("kpz_U8wHpa8");
   });
@@ -55,6 +57,7 @@ describe("remarkYoutubeBlock", () => {
     remarkYoutubeBlock()(tree);
 
     const node = youtubeBlockAt(tree, 0);
+
     expect(node.attributes[0]?.value).toBe("kpz_U8wHpa8");
   });
 
@@ -65,6 +68,7 @@ describe("remarkYoutubeBlock", () => {
     remarkYoutubeBlock()(tree);
 
     const node = youtubeBlockAt(tree, 0);
+
     expect(node.attributes[0]?.value).toBe("kpz_U8wHpa8");
   });
 
@@ -93,6 +97,7 @@ describe("remarkYoutubeBlock", () => {
     remarkYoutubeBlock()(tree);
 
     const node = youtubeBlockAt(tree, 0);
+
     expect(node.attributes[0]?.value).toBe("kpz_U8wHpa8");
   });
 

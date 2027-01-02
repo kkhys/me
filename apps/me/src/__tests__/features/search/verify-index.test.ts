@@ -34,7 +34,7 @@ describe("countIndexablePages", () => {
       "en/about.html",
     ]);
 
-    expect(await countIndexablePages(dir)).toBe(3);
+    await expect(countIndexablePages(dir)).resolves.toBe(3);
   });
 
   it("fails on a build that has lost its post pages or its note pages", async () => {
@@ -49,7 +49,7 @@ describe("countIndexablePages", () => {
       "notes/posts/01kamfkgq06rsnxh0aqart3bp1.html",
     ]);
 
-    expect(await countIndexablePages(dir)).toBe(3);
+    await expect(countIndexablePages(dir)).resolves.toBe(3);
   });
 
   it("leaves out the feeds, the tag pages and anything that is not a page", async () => {
@@ -63,7 +63,7 @@ describe("countIndexablePages", () => {
       "notes/posts/01kamfkgq06rsnxh0aqart3bp1.html",
     ]);
 
-    expect(await countIndexablePages(dir)).toBe(2);
+    await expect(countIndexablePages(dir)).resolves.toBe(2);
   });
 });
 

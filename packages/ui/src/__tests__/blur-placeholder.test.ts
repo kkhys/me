@@ -27,15 +27,18 @@ describe("blurDataUri", () => {
     const dataUri = await blurDataUri(await solid(400, 200).png().toBuffer());
 
     expect(dataUri.startsWith(PREFIX)).toBe(true);
+
     const { format, width, height } = await decode(dataUri).metadata();
-    expect({ format, width, height }).toEqual({ format: "webp", width: 20, height: 10 });
+
+    expect({ format, width, height }).toStrictEqual({ format: "webp", width: 20, height: 10 });
   });
 
   it("applies the EXIF orientation, so a rotated photo stays upright", async () => {
     const rotated = await solid(400, 200).withMetadata({ orientation: 6 }).jpeg().toBuffer();
 
     const { width, height } = await decode(await blurDataUri(rotated)).metadata();
-    expect({ width, height }).toEqual({ width: 20, height: 40 });
+
+    expect({ width, height }).toStrictEqual({ width: 20, height: 40 });
   });
 
   it("reads a file path and renders it once per build", async () => {
@@ -43,6 +46,7 @@ describe("blurDataUri", () => {
     await writeFile(path, await solid(100, 100).png().toBuffer());
 
     const first = blurDataUri(path);
+
     expect(blurDataUri(path)).toBe(first);
     expect((await first).startsWith(PREFIX)).toBe(true);
   });

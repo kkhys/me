@@ -67,7 +67,7 @@ describe("initHistoryBack", () => {
 
     expect(link.getAttribute("aria-label")).toBe("戻る");
     expect(click().defaultPrevented).toBe(true);
-    expect(back).toHaveBeenCalledTimes(1);
+    expect(back).toHaveBeenCalledOnce();
   });
 
   it("stays a home link for a visitor from elsewhere", () => {
@@ -107,6 +107,7 @@ describe("initHistoryBack", () => {
 
   it("does nothing without a link", () => {
     const { win, back } = fakeWindow();
+
     expect(() => {
       initHistoryBack(null, win);
     }).not.toThrow();

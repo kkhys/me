@@ -43,6 +43,7 @@ describe("createNote", () => {
     expect(note.id).toMatch(/^[0-9a-hjkmnp-tv-z]{26}$/u);
 
     const content = readFileSync(join(baseDir, "20260704_123456", "index.md"), "utf8");
+
     expect(content).toBe(
       `---\nid: ${note.id}\ncreatedAt: 2026-07-04 12:34:56\n---\n\nHello, world.\n`,
     );
@@ -60,6 +61,7 @@ describe("createNote", () => {
     });
 
     const content = readFileSync(join(baseDir, note.dirName, "index.md"), "utf8");
+
     expect(content).toBe(
       `---\nid: ${note.id}\ncreatedAt: 2026-07-04 12:00:00\ntag: boxing\ncomment: ${parent}\nisDraft: true\nhideLinkCard: true\n---\n\nReply body\n`,
     );
@@ -75,11 +77,14 @@ describe("createNote", () => {
       ],
     });
 
-    expect(note.images).toEqual(["01.jpg", "02.png"]);
+    expect(note.images).toStrictEqual(["01.jpg", "02.png"]);
+
     const files = readdirSync(join(baseDir, note.dirName)).toSorted();
-    expect(files).toEqual(["01.jpg", "02.png", "index.md"]);
+
+    expect(files).toStrictEqual(["01.jpg", "02.png", "index.md"]);
 
     const content = readFileSync(join(baseDir, note.dirName, "index.md"), "utf8");
+
     expect(content).toBe(
       `---\nid: ${note.id}\ncreatedAt: 2026-07-04 12:00:00\nimages:\n  - file: 01.jpg\n    alt: "干し芋の袋"\n  - file: 02.png\n    alt: "値段: \\"1,200円\\" # 税込"\n---\n\nWith images\n`,
     );
@@ -95,7 +100,7 @@ describe("createNote", () => {
       ],
     });
 
-    expect(note.images).toEqual(["01.jpg", "02.jpg"]);
+    expect(note.images).toStrictEqual(["01.jpg", "02.jpg"]);
     expect(readFileSync(join(baseDir, note.dirName, "index.md"), "utf8")).toBe(
       `---\nid: ${note.id}\ncreatedAt: 2026-07-04 12:00:00\nimages:\n  - file: 01.jpg\n    alt: "ok"\n---\n\nx\n`,
     );
@@ -108,7 +113,7 @@ describe("createNote", () => {
       images: [{ data: new Uint8Array([1]), ext: "jpg", alt: "" }],
     });
 
-    expect(note.images).toEqual(["01.jpg"]);
+    expect(note.images).toStrictEqual(["01.jpg"]);
     expect(readFileSync(join(baseDir, note.dirName, "index.md"), "utf8")).toBe(
       `---\nid: ${note.id}\ncreatedAt: 2026-07-04 12:00:00\n---\n\nx\n`,
     );
@@ -118,7 +123,7 @@ describe("createNote", () => {
     const before = formatDateTime(new Date());
     const note = createNote(baseDir, { body: "Now" });
 
-    expect(note.createdAt >= before).toBe(true);
+    expect(note.createdAt.localeCompare(before)).toBeGreaterThanOrEqual(0);
     expect(note.createdAt).toMatch(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/u);
     expect(existsSync(join(baseDir, note.dirName, "index.md"))).toBe(true);
   });
@@ -136,6 +141,7 @@ describe("createNote", () => {
     const expectedPrefix = ulid(new Date(2026, 5, 24, 20, 35, 56).getTime())
       .slice(0, 10)
       .toLowerCase();
+
     expect(note.id.slice(0, 10)).toBe(expectedPrefix);
   });
 
@@ -145,6 +151,7 @@ describe("createNote", () => {
 
   it("accepts a body of any length", () => {
     const note = createNote(baseDir, { body: "a".repeat(5000), createdAt: "2026-07-04 12:00:00" });
+
     expect(note.body).toHaveLength(5000);
   });
 
@@ -168,7 +175,8 @@ describe("createNote", () => {
       alt: "x",
     }));
     const note = createNote(baseDir, { body: "x", createdAt: "2026-07-04 12:00:01", images });
-    expect(note.images).toEqual(["01.jpg", "02.jpg", "03.jpg", "04.jpg", "05.jpg"]);
+
+    expect(note.images).toStrictEqual(["01.jpg", "02.jpg", "03.jpg", "04.jpg", "05.jpg"]);
   });
 
   it("rejects an invalid datetime", () => {
@@ -182,6 +190,7 @@ describe("createNote", () => {
 
   it("rejects a duplicate directory", () => {
     createNote(baseDir, { body: "first", createdAt: "2026-07-04 12:00:00" });
+
     expect(() => createNote(baseDir, { body: "second", createdAt: "2026-07-04 12:00:00" })).toThrow(
       "already exists",
     );
@@ -190,7 +199,7 @@ describe("createNote", () => {
 
 describe("listNotes", () => {
   it("returns an empty list for a missing directory", () => {
-    expect(listNotes(join(baseDir, "nope"))).toEqual([]);
+    expect(listNotes(join(baseDir, "nope"))).toStrictEqual([]);
   });
 
   it("parses frontmatter, collects images, and sorts newest first", () => {
@@ -206,7 +215,7 @@ describe("listNotes", () => {
 
     const notes = listNotes(baseDir);
 
-    expect(notes.map((note) => note.id)).toEqual([
+    expect(notes.map((note) => note.id)).toStrictEqual([
       "01bbbbbbbbbbbbbbbbbbbbbbbb",
       "01aaaaaaaaaaaaaaaaaaaaaaaa",
     ]);
@@ -224,13 +233,13 @@ describe("listNotes", () => {
     mkdirSync(join(baseDir, "empty-dir"));
     writeNoteFixture("20260101_000000", "no frontmatter here");
 
-    expect(listNotes(baseDir)).toEqual([]);
+    expect(listNotes(baseDir)).toStrictEqual([]);
   });
 
   it("ignores stray files in the note directory", () => {
     writeFileSync(join(baseDir, ".DS_Store"), "");
 
-    expect(listNotes(baseDir)).toEqual([]);
+    expect(listNotes(baseDir)).toStrictEqual([]);
   });
 
   it("ignores frontmatter lines without a colon", () => {
@@ -239,7 +248,7 @@ describe("listNotes", () => {
       "---\nid: 01aaaaaaaaaaaaaaaaaaaaaaaa\nstray line\ncreatedAt: 2026-01-01 00:00:00\n---\n\nBody\n",
     );
 
-    expect(listNotes(baseDir).map((note) => note.body)).toEqual(["Body"]);
+    expect(listNotes(baseDir).map((note) => note.body)).toStrictEqual(["Body"]);
   });
 
   it("round-trips a note written by createNote", () => {
@@ -252,6 +261,7 @@ describe("listNotes", () => {
     });
 
     const [note] = listNotes(baseDir);
-    expect(note).toEqual(created);
+
+    expect(note).toStrictEqual(created);
   });
 });

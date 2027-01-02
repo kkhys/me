@@ -29,6 +29,7 @@ describe("rehypeSlugWithCustomId", () => {
     rehypeSlugWithCustomId()(tree);
 
     const heading = firstElement(tree);
+
     expect(heading.properties.id).toBe(generateBech32m(text, "h"));
   });
 
@@ -39,6 +40,7 @@ describe("rehypeSlugWithCustomId", () => {
     rehypeSlugWithCustomId()(tree);
 
     const heading = firstElement(tree);
+
     expect(heading.properties.id).toBe(generateBech32m(text, "h"));
   });
 
@@ -64,6 +66,7 @@ describe("rehypeSlugWithCustomId", () => {
     rehypeSlugWithCustomId()(tree);
 
     const heading = firstElement(tree);
+
     // Only direct text children are concatenated: "Hello " + " end"
     expect(heading.properties.id).toBe(generateBech32m("Hello  end", "h"));
   });
@@ -81,7 +84,8 @@ describe("rehypeSlugWithCustomId", () => {
     rehypeSlugWithCustomId()(tree);
 
     const heading = firstElement(tree);
-    expect(heading.properties.className).toEqual(["title"]);
+
+    expect(heading.properties.className).toStrictEqual(["title"]);
     expect(heading.properties.id).toBeDefined();
   });
 
@@ -99,6 +103,7 @@ describe("rehypeSlugWithCustomId", () => {
     rehypeSlugWithCustomId()(tree);
 
     const heading = firstElement(tree);
+
     expect(heading.properties.id).toBe(generateBech32m("No Props", "h"));
   });
 });

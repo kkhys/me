@@ -7,8 +7,8 @@ const itemIds = (page: number): number[] =>
 describe("feedDemoPage", () => {
   it("splits the fixture into full pages", () => {
     expect(feedDemoPageCount()).toBe(4);
-    expect(itemIds(1)).toEqual([1, 2, 3, 4, 5, 6]);
-    expect(itemIds(4)).toEqual([19, 20, 21, 22, 23, 24]);
+    expect(itemIds(1)).toStrictEqual([1, 2, 3, 4, 5, 6]);
+    expect(itemIds(4)).toStrictEqual([19, 20, 21, 22, 23, 24]);
   });
 
   it("carries the paging state InfiniteScroll reads", () => {
@@ -19,7 +19,8 @@ describe("feedDemoPage", () => {
     const ids = Array.from({ length: feedDemoPageCount() }, (_, index) =>
       itemIds(index + 1),
     ).flat();
-    expect(ids).toEqual(FEED_DEMO_ITEMS.map((item) => item.id));
+
+    expect(ids).toStrictEqual(FEED_DEMO_ITEMS.map((item) => item.id));
     expect(ids).toHaveLength(FEED_DEMO.total);
   });
 

@@ -84,7 +84,8 @@ describe("verifyPagefindIndex", () => {
 
   it("counts only the files the predicate accepts", async () => {
     const dir = await buildDir({ posts: 3 });
-    expect(await countFiles(new URL("posts/", dir), isHtml)).toBe(3);
+
+    await expect(countFiles(new URL("posts/", dir), isHtml)).resolves.toBe(3);
   });
 
   it("reads the entry file and confirms the page count", async () => {
@@ -93,11 +94,13 @@ describe("verifyPagefindIndex", () => {
       entry: JSON.stringify({ languages: { ja: { page_count: 3 } } }),
     });
     const logger = await runHook(dir);
+
     expect(logger.info).toHaveBeenCalledWith("Pagefind index covers all 3 post pages");
   });
 
   it("fails the build when astro-pagefind wrote no bundle", async () => {
     const dir = await buildDir({ posts: 3 });
+
     await expect(runHook(dir)).rejects.toThrow(/pagefind-entry\.json is missing/u);
   });
 
@@ -106,6 +109,7 @@ describe("verifyPagefindIndex", () => {
       posts: 3,
       entry: JSON.stringify({ languages: { ja: { page_count: 9 } } }),
     });
+
     await expect(runHook(dir)).rejects.toThrow("9 pages indexed, 3 post pages built");
   });
 
@@ -121,6 +125,7 @@ describe("verifyPagefindIndex", () => {
     ],
   ])("fails the build when the entry file %s", async (_, entry) => {
     const dir = await buildDir({ posts: 3, entry });
+
     await expect(runHook(dir)).rejects.toThrow(
       /pagefind-entry\.json is not a Pagefind entry file/u,
     );

@@ -1,5 +1,5 @@
 import type { getCollection } from "astro:content";
-import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
+import { beforeEach, describe, expect, vi, it } from "vite-plus/test";
 import { mockNotes } from "#/__fixtures__/notes/note-collection";
 import type { NoteWithComments } from "#/features/notes/utils/note";
 
@@ -37,7 +37,7 @@ describe("getPublishedNotes", () => {
       }));
     });
 
-    test("should return only published notes", async () => {
+    it("should return only published notes", async () => {
       const { getCollection } = await import("astro:content");
       vi.mocked(getCollection).mockResolvedValue(mockNotes);
 
@@ -49,7 +49,7 @@ describe("getPublishedNotes", () => {
       expect(result.every((note) => !note.data.isDraft)).toBe(true);
     });
 
-    test("should sort notes by createdAt in descending order (newest first)", async () => {
+    it("should sort notes by createdAt in descending order (newest first)", async () => {
       const { getCollection } = await import("astro:content");
       vi.mocked(getCollection).mockResolvedValue(mockNotes);
 
@@ -57,12 +57,14 @@ describe("getPublishedNotes", () => {
       const result = await getPublishedNotes();
 
       expect(result.length).toBeGreaterThan(1);
+
       const timestamps = result.map((note) => new Date(note.data.createdAt).getTime());
       const sortedDescending = timestamps.toSorted((a, b) => b - a);
-      expect(timestamps).toEqual(sortedDescending);
+
+      expect(timestamps).toStrictEqual(sortedDescending);
     });
 
-    test("should return newest published note first", async () => {
+    it("should return newest published note first", async () => {
       const { getCollection } = await import("astro:content");
       vi.mocked(getCollection).mockResolvedValue(mockNotes);
 
@@ -71,10 +73,10 @@ describe("getPublishedNotes", () => {
 
       expect(result.length).toBeGreaterThan(0);
       expect(result[0]?.data.id).toBe("rss-b1akmxp");
-      expect(result[0]?.data.createdAt).toEqual(new Date("2026-03-09T00:00:00Z"));
+      expect(result[0]?.data.createdAt).toStrictEqual(new Date("2026-03-09T00:00:00Z"));
     });
 
-    test("should handle empty collection", async () => {
+    it("should handle empty collection", async () => {
       const { getCollection } = await import("astro:content");
       vi.mocked(getCollection).mockResolvedValue([]);
 
@@ -82,10 +84,10 @@ describe("getPublishedNotes", () => {
       const result = await getPublishedNotes();
 
       expect(result).toHaveLength(0);
-      expect(result).toEqual([]);
+      expect(result).toStrictEqual([]);
     });
 
-    test("should handle collection with only draft notes", async () => {
+    it("should handle collection with only draft notes", async () => {
       const { getCollection } = await import("astro:content");
       const draftOnlyNotes = mockNotes.filter((note) => note.data.isDraft);
       vi.mocked(getCollection).mockResolvedValue(draftOnlyNotes);
@@ -96,7 +98,7 @@ describe("getPublishedNotes", () => {
       expect(result).toHaveLength(0);
     });
 
-    test("should filter out notes with empty body", async () => {
+    it("should filter out notes with empty body", async () => {
       const { getCollection } = await import("astro:content");
       vi.mocked(getCollection).mockResolvedValue(mockNotes);
 
@@ -104,9 +106,12 @@ describe("getPublishedNotes", () => {
       const result = await getPublishedNotes();
 
       const bodies = result.map((note) => note.body);
+
       expect(bodies).not.toContain(undefined);
       expect(bodies).not.toContain("");
+
       const emptyBodyNote = result.find((note) => note.data.id === "note-5");
+
       expect(emptyBodyNote).toBeUndefined();
     });
   });
@@ -119,7 +124,7 @@ describe("getPublishedNotes", () => {
       vi.doUnmock("astro:env/client");
     });
 
-    test("should return all notes including drafts", async () => {
+    it("should return all notes including drafts", async () => {
       vi.doMock("astro:env/client", () => ({
         NODE_ENV: "development",
       }));
@@ -135,7 +140,7 @@ describe("getPublishedNotes", () => {
       expect(result.some((note) => note.data.isDraft)).toBe(true);
     });
 
-    test("should include draft note in results", async () => {
+    it("should include draft note in results", async () => {
       vi.doMock("astro:env/client", () => ({
         NODE_ENV: "development",
       }));
@@ -147,11 +152,12 @@ describe("getPublishedNotes", () => {
       const result = await getPublishedNotes();
 
       const draftNote = result.find((note) => note.data.id === "note-3");
+
       expect(draftNote).toBeDefined();
       expect(draftNote?.data.isDraft).toBe(true);
     });
 
-    test("should filter out notes with empty body even in development", async () => {
+    it("should filter out notes with empty body even in development", async () => {
       vi.doMock("astro:env/client", () => ({
         NODE_ENV: "development",
       }));
@@ -163,9 +169,12 @@ describe("getPublishedNotes", () => {
       const result = await getPublishedNotes();
 
       const bodies = result.map((note) => note.body);
+
       expect(bodies).not.toContain(undefined);
       expect(bodies).not.toContain("");
+
       const emptyBodyNote = result.find((note) => note.data.id === "note-5");
+
       expect(emptyBodyNote).toBeUndefined();
     });
   });
@@ -182,7 +191,7 @@ describe("getNotesByTag", () => {
     }));
   });
 
-  test("should return notes with the specified tag", async () => {
+  it("should return notes with the specified tag", async () => {
     const { getCollection } = await import("astro:content");
     vi.mocked(getCollection).mockResolvedValue(mockNotes);
 
@@ -193,7 +202,7 @@ describe("getNotesByTag", () => {
     expect(result.every(({ main }) => main.data.tag === "tech")).toBe(true);
   });
 
-  test("should return empty array when no notes have the specified tag", async () => {
+  it("should return empty array when no notes have the specified tag", async () => {
     const { getCollection } = await import("astro:content");
     vi.mocked(getCollection).mockResolvedValue(mockNotes);
 
@@ -203,7 +212,7 @@ describe("getNotesByTag", () => {
     expect(result).toHaveLength(0);
   });
 
-  test("should only return published notes with the specified tag", async () => {
+  it("should only return published notes with the specified tag", async () => {
     const { getCollection } = await import("astro:content");
     vi.mocked(getCollection).mockResolvedValue(mockNotes);
 
@@ -215,7 +224,7 @@ describe("getNotesByTag", () => {
     expect(result.every(({ main }) => main.data.tag === "tech")).toBe(true);
   });
 
-  test("should handle empty collection", async () => {
+  it("should handle empty collection", async () => {
     const { getCollection } = await import("astro:content");
     vi.mocked(getCollection).mockResolvedValue([]);
 
@@ -237,7 +246,7 @@ describe("getAllTags", () => {
     }));
   });
 
-  test("should return all unique tags from published notes", async () => {
+  it("should return all unique tags from published notes", async () => {
     const { getCollection } = await import("astro:content");
     vi.mocked(getCollection).mockResolvedValue(mockNotes);
 
@@ -250,17 +259,17 @@ describe("getAllTags", () => {
     expect(result).toContain("work");
   });
 
-  test("should return sorted tags", async () => {
+  it("should return sorted tags", async () => {
     const { getCollection } = await import("astro:content");
     vi.mocked(getCollection).mockResolvedValue(mockNotes);
 
     const { getAllTags } = await import("#/features/notes/utils/note");
     const result = await getAllTags();
 
-    expect(result).toEqual(["life", "tech", "work"]);
+    expect(result).toStrictEqual(["life", "tech", "work"]);
   });
 
-  test("should not include duplicate tags", async () => {
+  it("should not include duplicate tags", async () => {
     const { getCollection } = await import("astro:content");
     vi.mocked(getCollection).mockResolvedValue(mockNotes);
 
@@ -268,10 +277,11 @@ describe("getAllTags", () => {
     const result = await getAllTags();
 
     const uniqueTags = Array.from(new Set(result));
-    expect(result).toEqual(uniqueTags);
+
+    expect(result).toStrictEqual(uniqueTags);
   });
 
-  test("should handle empty collection", async () => {
+  it("should handle empty collection", async () => {
     const { getCollection } = await import("astro:content");
     vi.mocked(getCollection).mockResolvedValue([]);
 
@@ -279,10 +289,10 @@ describe("getAllTags", () => {
     const result = await getAllTags();
 
     expect(result).toHaveLength(0);
-    expect(result).toEqual([]);
+    expect(result).toStrictEqual([]);
   });
 
-  test("should not include tags from draft notes in production", async () => {
+  it("should not include tags from draft notes in production", async () => {
     const { getCollection } = await import("astro:content");
     vi.mocked(getCollection).mockResolvedValue(mockNotes);
 
@@ -291,10 +301,10 @@ describe("getAllTags", () => {
 
     // note-3 is a draft with "tech" tag, but it's excluded in production
     // As a result, "tech" only comes from note-1
-    expect(result).toEqual(["life", "tech", "work"]);
+    expect(result).toStrictEqual(["life", "tech", "work"]);
   });
 
-  test("should handle notes without tags", async () => {
+  it("should handle notes without tags", async () => {
     const { getCollection } = await import("astro:content");
     vi.mocked(getCollection).mockResolvedValue(mockNotes);
 
@@ -317,7 +327,7 @@ describe("getMainNotes", () => {
     }));
   });
 
-  test("should return only main notes (not comments)", async () => {
+  it("should return only main notes (not comments)", async () => {
     const { getCollection } = await import("astro:content");
     vi.mocked(getCollection).mockResolvedValue(mockNotes);
 
@@ -328,7 +338,7 @@ describe("getMainNotes", () => {
     expect(result.every((note) => note.data.comment === undefined)).toBe(true);
   });
 
-  test("should return notes sorted by createdAt in descending order", async () => {
+  it("should return notes sorted by createdAt in descending order", async () => {
     const { getCollection } = await import("astro:content");
     vi.mocked(getCollection).mockResolvedValue(mockNotes);
 
@@ -345,7 +355,7 @@ describe("getMainNotes", () => {
     expect(result[7]?.data.id).toBe("note-1");
   });
 
-  test("should not include draft notes in production", async () => {
+  it("should not include draft notes in production", async () => {
     const { getCollection } = await import("astro:content");
     vi.mocked(getCollection).mockResolvedValue(mockNotes);
 
@@ -367,7 +377,7 @@ describe("getCommentsByNoteId", () => {
     }));
   });
 
-  test("should return comments for a specific note", async () => {
+  it("should return comments for a specific note", async () => {
     const { getCollection } = await import("astro:content");
     vi.mocked(getCollection).mockResolvedValue(mockNotes);
 
@@ -378,7 +388,7 @@ describe("getCommentsByNoteId", () => {
     expect(result.every((comment) => comment.note.data.comment === "note-1")).toBe(true);
   });
 
-  test("should return comments sorted by createdAt in ascending order (oldest first)", async () => {
+  it("should return comments sorted by createdAt in ascending order (oldest first)", async () => {
     const { getCollection } = await import("astro:content");
     vi.mocked(getCollection).mockResolvedValue(mockNotes);
 
@@ -389,7 +399,7 @@ describe("getCommentsByNoteId", () => {
     expect(result[1]?.note.data.id).toBe("comment-2");
   });
 
-  test("should return empty array when note has no comments", async () => {
+  it("should return empty array when note has no comments", async () => {
     const { getCollection } = await import("astro:content");
     vi.mocked(getCollection).mockResolvedValue(mockNotes);
 
@@ -399,7 +409,7 @@ describe("getCommentsByNoteId", () => {
     expect(result).toHaveLength(0);
   });
 
-  test("should not include draft comments in production", async () => {
+  it("should not include draft comments in production", async () => {
     const { getCollection } = await import("astro:content");
     vi.mocked(getCollection).mockResolvedValue(mockNotes);
 
@@ -421,7 +431,7 @@ describe("getQuotedNote", () => {
     }));
   });
 
-  test("should return the quoted note when it exists", async () => {
+  it("should return the quoted note when it exists", async () => {
     const { getCollection } = await import("astro:content");
     vi.mocked(getCollection).mockResolvedValue(mockNotes);
 
@@ -432,7 +442,7 @@ describe("getQuotedNote", () => {
     expect(result?.data.id).toBe("note-1");
   });
 
-  test("should return undefined for non-existent id", async () => {
+  it("should return undefined for non-existent id", async () => {
     const { getCollection } = await import("astro:content");
     vi.mocked(getCollection).mockResolvedValue(mockNotes);
 
@@ -442,7 +452,7 @@ describe("getQuotedNote", () => {
     expect(result).toBeUndefined();
   });
 
-  test("should not return a draft note in production", async () => {
+  it("should not return a draft note in production", async () => {
     const { getCollection } = await import("astro:content");
     vi.mocked(getCollection).mockResolvedValue(mockNotes);
 
@@ -464,7 +474,7 @@ describe("getNotesWithCommentsAndPinned", () => {
     }));
   });
 
-  test("should separate pinned and unpinned notes", async () => {
+  it("should separate pinned and unpinned notes", async () => {
     const { getCollection } = await import("astro:content");
     vi.mocked(getCollection).mockResolvedValue(mockNotes);
 
@@ -476,7 +486,7 @@ describe("getNotesWithCommentsAndPinned", () => {
     expect(notes.every(({ main }) => !main.data.isPinned)).toBe(true);
   });
 
-  test("should not include pinned notes in unpinned list", async () => {
+  it("should not include pinned notes in unpinned list", async () => {
     const { getCollection } = await import("astro:content");
     vi.mocked(getCollection).mockResolvedValue(mockNotes);
 
@@ -484,10 +494,11 @@ describe("getNotesWithCommentsAndPinned", () => {
     const { notes } = await getNotesWithCommentsAndPinned();
 
     const pinnedInUnpinned = notes.find(({ main }) => main.data.id === "note-4");
+
     expect(pinnedInUnpinned).toBeUndefined();
   });
 
-  test("should sort pinned notes by date descending", async () => {
+  it("should sort pinned notes by date descending", async () => {
     const { getCollection } = await import("astro:content");
     const notesWithMultiplePinned = setNotePinned(mockNotes, "note-1");
     vi.mocked(getCollection).mockResolvedValue(notesWithMultiplePinned);
@@ -500,7 +511,7 @@ describe("getNotesWithCommentsAndPinned", () => {
     expect(pinned[1]?.main.data.id).toBe("note-1");
   });
 
-  test("should return empty pinned array when no notes are pinned", async () => {
+  it("should return empty pinned array when no notes are pinned", async () => {
     const { getCollection } = await import("astro:content");
     // Object.assign rather than spread: oxlint's no-map-spread rejects
     // spreading inside map(), and mockNotes is shared with the other tests
@@ -519,22 +530,24 @@ describe("getNotesWithCommentsAndPinned", () => {
 });
 
 describe("countTotalComments", () => {
-  test("should return 0 for empty array", async () => {
+  it("should return 0 for empty array", async () => {
     const { countTotalComments } = await import("#/features/notes/utils/note");
+
     expect(countTotalComments([])).toBe(0);
   });
 
-  test("should count flat comments", async () => {
+  it("should count flat comments", async () => {
     const { countTotalComments } = await import("#/features/notes/utils/note");
     const comments: NoteWithComments[] = [
       { note: makeNote("c1"), comments: [] },
       { note: makeNote("c2"), comments: [] },
       { note: makeNote("c3"), comments: [] },
     ];
+
     expect(countTotalComments(comments)).toBe(3);
   });
 
-  test("should count nested comments recursively", async () => {
+  it("should count nested comments recursively", async () => {
     const { countTotalComments } = await import("#/features/notes/utils/note");
     const comments: NoteWithComments[] = [
       {
@@ -548,27 +561,31 @@ describe("countTotalComments", () => {
       },
       { note: makeNote("c2"), comments: [] },
     ];
+
     // c1 + c1-1 + c1-1-1 + c2 = 4
     expect(countTotalComments(comments)).toBe(4);
   });
 });
 
 describe("isFollowedInThread", () => {
-  test("should be true for a reply with a later sibling", async () => {
+  it("should be true for a reply with a later sibling", async () => {
     const { isFollowedInThread } = await import("#/features/notes/utils/note");
+
     expect(isFollowedInThread(0, 2, false)).toBe(true);
   });
 
-  test("should be false for the last reply of the last branch", async () => {
+  it("should be false for the last reply of the last branch", async () => {
     const { isFollowedInThread } = await import("#/features/notes/utils/note");
+
     expect(isFollowedInThread(1, 2, false)).toBe(false);
     expect(isFollowedInThread(0, 1, false)).toBe(false);
   });
 
   // The end of an earlier branch: no replies and no later sibling, yet the
   // parent's next sibling is rendered right below it.
-  test("should be true for the last reply when the parent is followed", async () => {
+  it("should be true for the last reply when the parent is followed", async () => {
     const { isFollowedInThread } = await import("#/features/notes/utils/note");
+
     expect(isFollowedInThread(0, 1, true)).toBe(true);
   });
 });

@@ -7,6 +7,7 @@ describe.each([
 ])("%s", (_, choice) => {
   it("names every work and post once", () => {
     const posts = choice.sewing.map(({ id }) => id);
+
     expect(new Set(choice.art).size).toBe(choice.art.length);
     expect(new Set(posts).size).toBe(posts.length);
   });

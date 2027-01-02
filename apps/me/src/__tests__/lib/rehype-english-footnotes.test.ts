@@ -30,11 +30,13 @@ describe("isEnglishFile", () => {
 describe("rehypeEnglishFootnotes", () => {
   it("labels the back link of an English file in English", () => {
     const html = process("/repo/me-content/blog/2020-05-18/index.en.mdx");
+
     expect(html).toContain('data-footnote-backref="" aria-label="Back to the text"');
   });
 
   it("touches nothing but the back link", () => {
     const html = process("/repo/me-content/blog/2020-05-18/index.en.mdx");
+
     expect(html).toContain('<a href="/" aria-label="戻る">other</a>');
   });
 

@@ -52,6 +52,7 @@ describe("rehypeMermaidCached", () => {
     rehypeMermaidCached()(tree);
 
     const picture = elementAt(tree, 0);
+
     expect(picture.tagName).toBe("picture");
   });
 
@@ -125,6 +126,7 @@ describe("rehypeMermaidCached", () => {
     rehypeMermaidCached()(tree);
 
     const pre = elementAt(tree, 0);
+
     expect(pre.tagName).toBe("pre");
   });
 
@@ -135,17 +137,14 @@ describe("rehypeMermaidCached", () => {
     rehypeMermaidCached()(tree);
 
     const pre = elementAt(tree, 0);
+
     expect(pre.tagName).toBe("pre");
   });
 
   it("handles SVGs without width/height attributes", async () => {
     const { readFileSync } = await import("node:fs");
     const mockedReadFileSync = vi.mocked(readFileSync);
-    mockedReadFileSync.mockImplementation(
-      () =>
-        // Return SVG without width/height
-        '<svg xmlns="http://www.w3.org/2000/svg"><rect/></svg>',
-    );
+    mockedReadFileSync.mockReturnValue('<svg xmlns="http://www.w3.org/2000/svg"><rect/></svg>');
 
     vi.resetModules();
     const rehypeMermaidCached = (await import("#/lib/rehype-mermaid-cached")).default;
@@ -156,6 +155,7 @@ describe("rehypeMermaidCached", () => {
 
     const picture = elementAt(tree, 0);
     const imgEl = elementAt(picture, 1);
+
     expect(imgEl.properties.width).toBeUndefined();
     expect(imgEl.properties.height).toBeUndefined();
   });
@@ -177,6 +177,7 @@ describe("rehypeMermaidCached", () => {
     rehypeMermaidCached()(tree);
 
     const pre = elementAt(tree, 0);
+
     expect(pre.tagName).toBe("pre");
   });
 });

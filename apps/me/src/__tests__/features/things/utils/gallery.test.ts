@@ -37,14 +37,14 @@ describe("pairWithPhotos", () => {
       "../../things-content/things/mac-mini.jpg": square,
     });
 
-    expect(pairs).toEqual([
+    expect(pairs).toStrictEqual([
       { thing: { id: "mac-mini" }, photo: { width: 2000, height: 2000 } },
       { thing: { id: "hhkb" }, photo: { width: 1333, height: 1333 } },
     ]);
   });
 
   it("ignores a photo no thing is named after", () => {
-    expect(pairWithPhotos([], { "./spare.jpg": square })).toEqual([]);
+    expect(pairWithPhotos([], { "./spare.jpg": square })).toStrictEqual([]);
   });
 
   it("throws and names the things without a photo", () => {

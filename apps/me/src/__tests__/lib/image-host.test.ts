@@ -54,6 +54,7 @@ describe("imagesOnR2", () => {
 describe("imageAssetsPrefix", () => {
   it("sends raster images to the image host and leaves the rest root-relative", () => {
     const prefix = imageAssetsPrefix();
+
     expect(prefix.avif).toBe(IMAGE_HOST);
     expect(prefix.jpg).toBe(IMAGE_HOST);
     expect(prefix.jpeg).toBe(IMAGE_HOST);
@@ -68,14 +69,17 @@ describe("imageAssetsPrefix", () => {
 describe("findImageReferences", () => {
   it("splits references by where the URL points", () => {
     const html = `<img src="/_astro/card.abc_Z1.png"><source srcset="${IMAGE_HOST}/_astro/01.abc_a.avif 320w, ${IMAGE_HOST}/_astro/01.abc_b.avif 640w">`;
-    expect(findImageReferences(html)).toEqual({
+
+    expect(findImageReferences(html)).toStrictEqual({
       host: ["01.abc_a.avif", "01.abc_b.avif"],
       local: ["card.abc_Z1.png"],
     });
   });
 
   it("counts a reference made absolute against the site as local", () => {
-    expect(findImageReferences('<meta content="https://kkhys.me/_astro/01.abc_Z1.jpg">')).toEqual({
+    expect(
+      findImageReferences('<meta content="https://kkhys.me/_astro/01.abc_Z1.jpg">'),
+    ).toStrictEqual({
       host: [],
       local: ["01.abc_Z1.jpg"],
     });
@@ -84,28 +88,31 @@ describe("findImageReferences", () => {
   it("counts only the image host's own origin as the host", () => {
     const html =
       '<img src="https://assets.kkhys.me.example.com/_astro/a.png"><img src="http://assets.kkhys.me/_astro/b.png">';
-    expect(findImageReferences(html)).toEqual({ host: [], local: ["a.png", "b.png"] });
+
+    expect(findImageReferences(html)).toStrictEqual({ host: [], local: ["a.png", "b.png"] });
   });
 
   it("reports a file referenced both ways in both lists", () => {
     const html = `<img src="/_astro/a.png"><img src="${IMAGE_HOST}/_astro/a.png">`;
-    expect(findImageReferences(html)).toEqual({ host: ["a.png"], local: ["a.png"] });
+
+    expect(findImageReferences(html)).toStrictEqual({ host: ["a.png"], local: ["a.png"] });
   });
 
   it("ignores scripts, styles and SVGs", () => {
     const html =
       '<script src="/_astro/page.B9z3XYQ5.js"></script><link href="/_astro/base.css"><img src="/_astro/arrow.svg">';
-    expect(findImageReferences(html)).toEqual({ host: [], local: [] });
+
+    expect(findImageReferences(html)).toStrictEqual({ host: [], local: [] });
   });
 
   it("ignores images outside the assets directory", () => {
-    expect(findImageReferences('<img src="/api/og/default.png"><img src="/icon-192.png">')).toEqual(
-      { host: [], local: [] },
-    );
+    expect(
+      findImageReferences('<img src="/api/og/default.png"><img src="/icon-192.png">'),
+    ).toStrictEqual({ host: [], local: [] });
   });
 
   it("does not take a longer extension for a raster one", () => {
-    expect(findImageReferences('"/_astro/a.png.map" "/_astro/b.jpg-large"')).toEqual({
+    expect(findImageReferences('"/_astro/a.png.map" "/_astro/b.jpg-large"')).toStrictEqual({
       host: [],
       local: [],
     });
@@ -114,22 +121,25 @@ describe("findImageReferences", () => {
   it("reports a repeated reference once", () => {
     expect(
       findImageReferences('url(/_astro/a.png) url(/_astro/a.png) "/_astro/a.png"').local,
-    ).toEqual(["a.png"]);
+    ).toStrictEqual(["a.png"]);
   });
 
   it("decodes percent-encoded names, and keeps a malformed one as written", () => {
     const html = `<img src="${IMAGE_HOST}/_astro/%E5%86%99%E7%9C%9F.abc_Z1.avif"><img src="/_astro/%E0%A4%A.png">`;
-    expect(findImageReferences(html)).toEqual({
+
+    expect(findImageReferences(html)).toStrictEqual({
       host: ["写真.abc_Z1.avif"],
       local: ["%E0%A4%A.png"],
     });
   });
 
   it("honours another assets directory", () => {
-    expect(findImageReferences('<img src="/assets.v2/a.webp">', "assets.v2").local).toEqual([
+    expect(findImageReferences('<img src="/assets.v2/a.webp">', "assets.v2").local).toStrictEqual([
       "a.webp",
     ]);
-    expect(findImageReferences('<img src="/assetsXv2/a.webp">', "assets.v2").local).toEqual([]);
+    expect(findImageReferences('<img src="/assetsXv2/a.webp">', "assets.v2").local).toStrictEqual(
+      [],
+    );
   });
 });
 
@@ -140,11 +150,11 @@ describe("planImages", () => {
         host: ["a.avif", "b.avif"],
         local: ["card.png"],
       }),
-    ).toEqual({ bucket: ["a.avif", "b.avif"], offPages: ["a.avif", "b.avif"], missing: [] });
+    ).toStrictEqual({ bucket: ["a.avif", "b.avif"], offPages: ["a.avif", "b.avif"], missing: [] });
   });
 
   it("keeps a file referenced both ways on Pages and in the bucket", () => {
-    expect(planImages(["a.png"], { host: ["a.png"], local: ["a.png"] })).toEqual({
+    expect(planImages(["a.png"], { host: ["a.png"], local: ["a.png"] })).toStrictEqual({
       bucket: ["a.png"],
       offPages: [],
       missing: [],
@@ -152,7 +162,7 @@ describe("planImages", () => {
   });
 
   it("leaves a file no page references on Pages", () => {
-    expect(planImages(["orphan.jpg"], { host: [], local: [] })).toEqual({
+    expect(planImages(["orphan.jpg"], { host: [], local: [] })).toStrictEqual({
       bucket: [],
       offPages: [],
       missing: [],
@@ -160,7 +170,7 @@ describe("planImages", () => {
   });
 
   it("reports a host reference the build did not write", () => {
-    expect(planImages(["a.avif"], { host: ["a.avif", "gone.avif"], local: [] })).toEqual({
+    expect(planImages(["a.avif"], { host: ["a.avif", "gone.avif"], local: [] })).toStrictEqual({
       bucket: ["a.avif"],
       offPages: ["a.avif"],
       missing: ["gone.avif"],
@@ -170,14 +180,14 @@ describe("planImages", () => {
 
 describe("missingFromBucket", () => {
   it("returns the local files the bucket lacks, in order", () => {
-    expect(missingFromBucket(["a.avif", "b.avif", "c.jpg"], ["b.avif", "old.avif"])).toEqual([
+    expect(missingFromBucket(["a.avif", "b.avif", "c.jpg"], ["b.avif", "old.avif"])).toStrictEqual([
       "a.avif",
       "c.jpg",
     ]);
   });
 
   it("returns nothing when the bucket has every file", () => {
-    expect(missingFromBucket(["a.avif"], new Set(["a.avif"]))).toEqual([]);
+    expect(missingFromBucket(["a.avif"], new Set(["a.avif"]))).toStrictEqual([]);
   });
 });
 
@@ -185,7 +195,8 @@ describe("parseObjectList", () => {
   it("reads the keys of a complete page", () => {
     const xml =
       "<ListBucketResult><IsTruncated>false</IsTruncated><Contents><Key>_astro/a.avif</Key></Contents><Contents><Key>_astro/b&amp;c.jpg</Key></Contents></ListBucketResult>";
-    expect(parseObjectList(xml)).toEqual({
+
+    expect(parseObjectList(xml)).toStrictEqual({
       keys: ["_astro/a.avif", "_astro/b&c.jpg"],
       nextContinuationToken: undefined,
     });
@@ -194,7 +205,8 @@ describe("parseObjectList", () => {
   it("returns the token of the next page while the list is truncated", () => {
     const xml =
       "<ListBucketResult><IsTruncated>true</IsTruncated><NextContinuationToken>1a&lt;b</NextContinuationToken><Contents><Key>_astro/a.avif</Key></Contents></ListBucketResult>";
-    expect(parseObjectList(xml)).toEqual({
+
+    expect(parseObjectList(xml)).toStrictEqual({
       keys: ["_astro/a.avif"],
       nextContinuationToken: "1a<b",
     });
@@ -203,7 +215,8 @@ describe("parseObjectList", () => {
   it("ignores a token on a page that is not truncated", () => {
     const xml =
       "<ListBucketResult><IsTruncated>false</IsTruncated><NextContinuationToken>x</NextContinuationToken></ListBucketResult>";
-    expect(parseObjectList(xml)).toEqual({ keys: [], nextContinuationToken: undefined });
+
+    expect(parseObjectList(xml)).toStrictEqual({ keys: [], nextContinuationToken: undefined });
   });
 
   it("throws when a truncated page has no token", () => {
@@ -227,10 +240,10 @@ describe("tallyWarm", () => {
   it("sorts the answers by what the cache did", () => {
     expect(
       tallyWarm(["MISS", "HIT", "hit", "EXPIRED", "REVALIDATED", "DYNAMIC", "", undefined]),
-    ).toEqual({ cached: 3, filled: 2, uncached: 2, failed: 1 });
+    ).toStrictEqual({ cached: 3, filled: 2, uncached: 2, failed: 1 });
   });
 
   it("counts nothing for no answers", () => {
-    expect(tallyWarm([])).toEqual({ cached: 0, filled: 0, uncached: 0, failed: 0 });
+    expect(tallyWarm([])).toStrictEqual({ cached: 0, filled: 0, uncached: 0, failed: 0 });
   });
 });

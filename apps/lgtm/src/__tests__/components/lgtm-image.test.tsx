@@ -38,12 +38,13 @@ describe("formatForEntry", () => {
   });
 });
 
-describe("LgtmImage", () => {
-  describe("Still source", () => {
+describe("lgtmImage", () => {
+  describe("still source", () => {
     it("should generate AVIF output", async () => {
       const buffer = await LgtmImage(createStillEntry(), 400);
 
       const metadata = await sharp(buffer).metadata();
+
       // Sharp identifies AVIF as 'heif' format
       expect(metadata.format).toBe("heif");
     });
@@ -51,6 +52,7 @@ describe("LgtmImage", () => {
     it.each([400, 800, 1000, 1200])("should resize to %ipx width", async (width) => {
       const buffer = await LgtmImage(createStillEntry(), width);
       const metadata = await sharp(buffer).metadata();
+
       expect(metadata.width).toBe(width);
     });
 
@@ -65,22 +67,24 @@ describe("LgtmImage", () => {
     it("should default to 400px width", async () => {
       const buffer = await LgtmImage(createStillEntry());
       const metadata = await sharp(buffer).metadata();
+
       expect(metadata.width).toBe(400);
     });
   });
 
-  describe("Animated source", () => {
+  describe("animated source", () => {
     it("should produce animated WebP", async () => {
       const buffer = await LgtmImage(createAnimatedEntry(), 400);
 
       const metadata = await sharp(buffer, { animated: true }).metadata();
+
       expect(metadata.format).toBe("webp");
       expect(metadata.pages).toBeGreaterThan(1);
       expect(metadata.width).toBe(400);
     });
   });
 
-  describe("Error handling", () => {
+  describe("error handling", () => {
     it("should throw error when image file does not exist", async () => {
       const entry = createStillEntry({
         id: "nonexistent",
@@ -91,7 +95,7 @@ describe("LgtmImage", () => {
     });
   });
 
-  describe("Output validation", () => {
+  describe("output validation", () => {
     it("should generate valid image buffer", async () => {
       const buffer = await LgtmImage(createStillEntry(), 400);
 
@@ -103,6 +107,7 @@ describe("LgtmImage", () => {
       const buffer = await LgtmImage(createStillEntry(), 400);
 
       const stats = await sharp(buffer).stats();
+
       expect(stats.channels.length).toBeGreaterThan(0);
     });
   });

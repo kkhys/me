@@ -28,8 +28,11 @@ describe("loadPagefind", () => {
     const pagefind = await first;
 
     expect(second).toBe(first);
-    expect(await second).toBe(pagefind);
-    expect(Reflect.get(pagefind, "calls")).toEqual({ options: [{ excerptLength: 24 }], init: 1 });
+    await expect(second).resolves.toBe(pagefind);
+    expect(Reflect.get(pagefind, "calls")).toStrictEqual({
+      options: [{ excerptLength: 24 }],
+      init: 1,
+    });
     expect(url.endsWith("pagefind.js")).toBe(true);
   });
 
@@ -37,6 +40,7 @@ describe("loadPagefind", () => {
     const bundlePath = `${moduleUrl("throw new Error('no index')")}#`;
 
     const first = loadPagefind(bundlePath);
+
     await expect(first).rejects.toThrow("no index");
     expect(loadPagefind(bundlePath)).toBe(first);
   });

@@ -19,14 +19,16 @@ describe("noteExcerpt", () => {
 describe("ownNotes", () => {
   it("drops the entries the loader adds", () => {
     const own = note("a");
-    expect(ownNotes([note("bot", true), own])).toEqual([own]);
+
+    expect(ownNotes([note("bot", true), own])).toStrictEqual([own]);
   });
 });
 
 describe("excerpts", () => {
   it("keeps the order, skips notes with nothing to show, and stops at the count", () => {
     const notes = [note("https://example.com"), note("first"), note("second\nline"), note("third")];
-    expect(excerpts(notes, 2).map(({ text }) => text)).toEqual(["first", "second line"]);
+
+    expect(excerpts(notes, 2).map(({ text }) => text)).toStrictEqual(["first", "second line"]);
     expect(excerpts(notes, 2)[0]?.note).toBe(notes[1]);
   });
 });

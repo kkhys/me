@@ -39,7 +39,8 @@ const textsByFile = Object.fromEntries(
 describe("cited source lines", () => {
   it("point at a line that has code on it", () => {
     const empty = cited.filter((ref) => lineOf(ref) === "").map((ref) => `${ref.path}:${ref.line}`);
-    expect(empty).toEqual([]);
+
+    expect(empty).toStrictEqual([]);
   });
 
   it("still say what they said when they were cited", () => {

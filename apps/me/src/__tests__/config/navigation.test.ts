@@ -6,6 +6,7 @@ describe("navItems", () => {
   it("has a unique label and href for every item", () => {
     const labels = navItems.map((item) => item.label);
     const hrefs = navItems.map((item) => item.href);
+
     expect(new Set(labels).size).toBe(labels.length);
     expect(new Set(hrefs).size).toBe(hrefs.length);
   });
@@ -27,6 +28,7 @@ describe("navItemsByLocale", () => {
 
   it("keeps English visitors under /en", () => {
     const items = navItemsByLocale.en;
+
     expect(items.length).toBeGreaterThan(0);
     expect(items.every(({ href }) => href.startsWith("/en/"))).toBe(true);
   });
@@ -37,6 +39,7 @@ describe("siteNameHrefs", () => {
     for (const locale of locales) {
       expect(siteNameHrefs[locale].startsWith("/")).toBe(true);
     }
+
     expect(siteNameHrefs.en.startsWith("/en/")).toBe(true);
   });
 });

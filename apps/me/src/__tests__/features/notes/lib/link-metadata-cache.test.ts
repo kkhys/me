@@ -3,17 +3,17 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Metadata } from "@kkhys/ui/link-metadata";
-import { afterEach, describe, expect, test } from "vite-plus/test";
+import { afterEach, describe, expect, it } from "vite-plus/test";
 import {
   LINK_METADATA_PATH,
   readLinkMetadata,
   writeLinkMetadata,
 } from "#/features/notes/lib/link-metadata-cache";
 
-describe("LINK_METADATA_PATH", () => {
+describe("lINK_METADATA_PATH", () => {
   // The build bundles the module into dist/, so the path must not hang off its
   // own location; it has to land on the submodule from the app root.
-  test("should point at the submodule's cache from the app root", () => {
+  it("should point at the submodule's cache from the app root", () => {
     expect(LINK_METADATA_PATH).toBe(
       fileURLToPath(
         new URL("../../../../../notes-content/data/link-metadata.json", import.meta.url),
@@ -43,7 +43,7 @@ afterEach(() => {
 const IMAGE = "https://example.com/og.png";
 
 describe("readLinkMetadata", () => {
-  test("should expand a stored entry into the fetcher's shape", () => {
+  it("should expand a stored entry into the fetcher's shape", () => {
     const path = cacheFile(
       JSON.stringify({
         "https://example.com": {
@@ -55,7 +55,7 @@ describe("readLinkMetadata", () => {
       }),
     );
 
-    expect(readLinkMetadata(path)).toEqual({
+    expect(readLinkMetadata(path)).toStrictEqual({
       "https://example.com": {
         title: "Example",
         description: "An example",
@@ -65,10 +65,10 @@ describe("readLinkMetadata", () => {
     });
   });
 
-  test("should leave the optional fields undefined when they are absent", () => {
+  it("should leave the optional fields undefined when they are absent", () => {
     const path = cacheFile(JSON.stringify({ "https://example.com": { title: "Example" } }));
 
-    expect(readLinkMetadata(path)["https://example.com"]).toEqual({
+    expect(readLinkMetadata(path)["https://example.com"]).toStrictEqual({
       title: "Example",
       description: undefined,
       icon: undefined,
@@ -76,7 +76,7 @@ describe("readLinkMetadata", () => {
     });
   });
 
-  test("should skip an entry without a title so the build retries it", () => {
+  it("should skip an entry without a title so the build retries it", () => {
     const path = cacheFile(
       JSON.stringify({
         "https://empty.example": { description: "No title" },
@@ -84,19 +84,19 @@ describe("readLinkMetadata", () => {
       }),
     );
 
-    expect(Object.keys(readLinkMetadata(path))).toEqual(["https://ok.example"]);
+    expect(Object.keys(readLinkMetadata(path))).toStrictEqual(["https://ok.example"]);
   });
 
-  test("should return nothing when the file is missing", () => {
-    expect(readLinkMetadata(join(tmpdir(), "no-such-link-metadata.json"))).toEqual({});
+  it("should return nothing when the file is missing", () => {
+    expect(readLinkMetadata(join(tmpdir(), "no-such-link-metadata.json"))).toStrictEqual({});
   });
 
-  test.each([
+  it.each([
     ["broken JSON", "{"],
     ["a JSON array", "[]"],
     ["a JSON scalar", '"nope"'],
   ])("should return nothing for %s", (_label, contents) => {
-    expect(readLinkMetadata(cacheFile(contents))).toEqual({});
+    expect(readLinkMetadata(cacheFile(contents))).toStrictEqual({});
   });
 });
 
@@ -116,7 +116,7 @@ const readStored = (path: string): object => {
 };
 
 describe("writeLinkMetadata", () => {
-  test("should sort by URL and keep only the image src", () => {
+  it("should sort by URL and keep only the image src", () => {
     const path = cacheFile();
     writeLinkMetadata(
       { "https://b.example": entry("B", IMAGE), "https://a.example": entry("A") },
@@ -124,25 +124,26 @@ describe("writeLinkMetadata", () => {
     );
 
     const stored = readStored(path);
-    expect(stored).toEqual({
+
+    expect(stored).toStrictEqual({
       "https://a.example": { title: "A" },
       "https://b.example": { title: "B", image: IMAGE },
     });
-    expect(Object.keys(stored)).toEqual(["https://a.example", "https://b.example"]);
+    expect(Object.keys(stored)).toStrictEqual(["https://a.example", "https://b.example"]);
   });
 
-  test("should drop an entry the fetcher could not resolve", () => {
+  it("should drop an entry the fetcher could not resolve", () => {
     const path = cacheFile();
     writeLinkMetadata({ "https://a.example": entry(undefined) }, path);
 
-    expect(JSON.parse(readFileSync(path, "utf8"))).toEqual({});
+    expect(JSON.parse(readFileSync(path, "utf8"))).toStrictEqual({});
   });
 
-  test("should round-trip through readLinkMetadata", () => {
+  it("should round-trip through readLinkMetadata", () => {
     const path = cacheFile();
     writeLinkMetadata({ "https://a.example": entry("A", IMAGE) }, path);
 
-    expect(readLinkMetadata(path)["https://a.example"]).toEqual({
+    expect(readLinkMetadata(path)["https://a.example"]).toStrictEqual({
       title: "A",
       description: undefined,
       icon: undefined,

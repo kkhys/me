@@ -1,5 +1,5 @@
 import type { CollectionEntry, getCollection } from "astro:content";
-import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
+import { beforeEach, describe, expect, vi, it } from "vite-plus/test";
 
 vi.mock("astro:content", () => ({
   getCollection: vi.fn<typeof getCollection>(),
@@ -51,7 +51,7 @@ describe("getUserBySlug", () => {
     vi.doUnmock("#/features/notes/utils/user");
   });
 
-  test("should return user by slug", async () => {
+  it("should return user by slug", async () => {
     const { getCollection } = await import("astro:content");
     vi.mocked(getCollection).mockResolvedValue(mockUsers);
 
@@ -63,7 +63,7 @@ describe("getUserBySlug", () => {
     expect(result?.data.slug).toBe("kkhys");
   });
 
-  test("should return undefined for unknown slug", async () => {
+  it("should return undefined for unknown slug", async () => {
     const { getCollection } = await import("astro:content");
     vi.mocked(getCollection).mockResolvedValue(mockUsers);
 
@@ -73,7 +73,7 @@ describe("getUserBySlug", () => {
     expect(result).toBeUndefined();
   });
 
-  test("should cache getCollection call across multiple lookups", async () => {
+  it("should cache getCollection call across multiple lookups", async () => {
     const { getCollection } = await import("astro:content");
     vi.mocked(getCollection).mockResolvedValue(mockUsers);
 
@@ -82,7 +82,7 @@ describe("getUserBySlug", () => {
     await getUserBySlug("testuser");
     await getUserBySlug("nonexistent");
 
-    expect(getCollection).toHaveBeenCalledTimes(1);
+    expect(getCollection).toHaveBeenCalledOnce();
   });
 });
 
@@ -93,7 +93,7 @@ describe("getAuthorInfo", () => {
     vi.doUnmock("#/features/notes/utils/user");
   });
 
-  test("should return display name and avatar for known user", async () => {
+  it("should return display name and avatar for known user", async () => {
     const { getCollection } = await import("astro:content");
     vi.mocked(getCollection).mockResolvedValue(mockUsers);
 
@@ -104,7 +104,7 @@ describe("getAuthorInfo", () => {
     expect(result.avatar).toBeDefined();
   });
 
-  test("should fallback to slug as name for unknown user", async () => {
+  it("should fallback to slug as name for unknown user", async () => {
     const { getCollection } = await import("astro:content");
     vi.mocked(getCollection).mockResolvedValue(mockUsers);
 
@@ -116,7 +116,7 @@ describe("getAuthorInfo", () => {
     expect(result.avatar).toBeDefined();
   });
 
-  test("should return correct info for different users", async () => {
+  it("should return correct info for different users", async () => {
     const { getCollection } = await import("astro:content");
     vi.mocked(getCollection).mockResolvedValue(mockUsers);
 
@@ -136,7 +136,7 @@ describe("getUserBySlug (bot user)", () => {
     vi.doUnmock("#/features/notes/utils/user");
   });
 
-  test("should return bot user by slug", async () => {
+  it("should return bot user by slug", async () => {
     const { getCollection } = await import("astro:content");
     vi.mocked(getCollection).mockResolvedValue(mockUsers);
 
@@ -155,7 +155,7 @@ describe("getUserBySlug (oss-project bot user)", () => {
     vi.doUnmock("#/features/notes/utils/user");
   });
 
-  test("should return oss-project bot user by slug", async () => {
+  it("should return oss-project bot user by slug", async () => {
     const { getCollection } = await import("astro:content");
     vi.mocked(getCollection).mockResolvedValue(mockUsers);
 
@@ -173,7 +173,7 @@ describe("getAvatarImage", () => {
     vi.doUnmock("#/features/notes/utils/user");
   });
 
-  test("should return avatar for existing file", async () => {
+  it("should return avatar for existing file", async () => {
     const { getCollection } = await import("astro:content");
     vi.mocked(getCollection).mockResolvedValue(mockUsers);
 
@@ -183,7 +183,7 @@ describe("getAvatarImage", () => {
     expect(result).toBeDefined();
   });
 
-  test("should return avatar for bot user", async () => {
+  it("should return avatar for bot user", async () => {
     const { getCollection } = await import("astro:content");
     vi.mocked(getCollection).mockResolvedValue(mockUsers);
 
@@ -193,7 +193,7 @@ describe("getAvatarImage", () => {
     expect(result).toBeDefined();
   });
 
-  test("should return avatar for oss-project bot user", async () => {
+  it("should return avatar for oss-project bot user", async () => {
     const { getCollection } = await import("astro:content");
     vi.mocked(getCollection).mockResolvedValue(mockUsers);
 
@@ -203,7 +203,7 @@ describe("getAvatarImage", () => {
     expect(result).toBeDefined();
   });
 
-  test("should throw for missing avatar file", async () => {
+  it("should throw for missing avatar file", async () => {
     const { getCollection } = await import("astro:content");
     vi.mocked(getCollection).mockResolvedValue(mockUsers);
 
