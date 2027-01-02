@@ -100,10 +100,11 @@ nothing named, ask which posts.
   `https://kkhys.me/en/blog/posts/<slug>` / `/en/blog/posts/<slug>`. Otherwise
   keep the Japanese address, and say so after an inline link: `(in Japanese)`.
   The build fails on an `/en/` link to a post without a translation.
-- A link to a heading of a post (`/blog/posts/<slug>#h1abcde`): the id is
-  made from the heading's text, so the English heading has another one. On an
-  `/en/` address, write the id of the English heading; the test in Check
-  fails on any other and lists the ids that page has.
+- A link to a heading (`/blog/posts/<slug>#h1abcde`, or `#h1abcde` within
+  the post): the id is made from the heading's text, so the English heading
+  has another one. On an `/en/` address and within the translation, write the
+  id of the English heading; the test in Check fails on any other and lists
+  the ids that page has.
 - Links to /notes, /art and /photos keep their address: those pages are
   Japanese only.
 - Every other link stays as it is.
@@ -175,8 +176,8 @@ Done when, for every post touched:
   fails for a translation that is stale or invalid, whose body has another
   shape than its post's (`h2 headings: 5 in the post, 4 in the translation`,
   and the same for code blocks and their lines, paragraphs and their lines,
-  list items, table rows, footnotes, images, links, block quotes and JSX
-  tags), or that links to a heading its target does not have;
+  list items, table rows, footnotes, images, links, block quotes, JSX tags
+  and imports), or that links to a heading its target does not have;
 - `astro dev` renders `/en/blog/posts/<slug>`: the MDX compiles, every image
   shows, no Japanese is left outside code blocks and quoted names.
 

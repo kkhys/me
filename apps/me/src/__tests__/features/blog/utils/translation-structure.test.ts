@@ -57,6 +57,8 @@ const translated = post
 
 const code = (inside: string) => ["````md", inside, "````"].join("\n");
 
+const callout = (inside: string) => `<Callout>\n${inside}\n</Callout>`;
+
 describe("structureDifferences", () => {
   it("finds none in a translation that keeps the post's shape", () => {
     expect(differences(post, translated)).toEqual([]);
@@ -112,6 +114,13 @@ describe("structureDifferences", () => {
     expect(differences(post, translation)).toContain(difference);
   });
 
+  it("reads the Markdown written inside a component", () => {
+    expect(differences(callout("## 注意\n本文。"), callout("## Note"))).toEqual([
+      "lines of text: 1 in the post, 0 in the translation",
+      "paragraphs: 1 in the post, 0 in the translation",
+    ]);
+  });
+
   it("takes a footnote for one whether or not its text has spaces", () => {
     expect(differences("本文。[^1]\n\n[^1]: 脚注。", "Text.[^1]\n\n[^1]: A footnote.")).toEqual([]);
   });
@@ -150,6 +159,8 @@ describe("headingsOf", () => {
     "",
     "### With a [link](https://example.com) and *emphasis*",
     "",
+    "### Press <kbd>Ctrl</kbd> twice",
+    "",
     "```md",
     "## Not a heading",
     "```",
@@ -159,7 +170,7 @@ describe("headingsOf", () => {
     const rendered = renderedHeadingIds(body);
 
     expect([...headingsOf(parseBody(file(body))).keys()]).toEqual(rendered);
-    expect(rendered).toHaveLength(3);
+    expect(rendered).toHaveLength(4);
   });
 
   it("keeps the text each id was made from", () => {
@@ -167,6 +178,7 @@ describe("headingsOf", () => {
       "Plain heading",
       "With code inside",
       "With a  and ",
+      "Press  twice",
     ]);
   });
 });
@@ -188,6 +200,15 @@ describe("brokenHeadingLinks", () => {
 
     expect(finding).toContain("/en/blog/posts/b1known#h1zzzzz names no heading of that page");
     expect(finding).toContain(`#${setup} "Setup"`);
+  });
+
+  it("looks a link within the page up in the translation's own headings", () => {
+    const [own = ""] = headingsOf(parseBody(file("## Own heading"))).keys();
+
+    expect(broken(`## Own heading\n\n[above](#${own})`)).toEqual([]);
+    expect(broken("## Own heading\n\n[above](#h1zzzzz)")).toEqual([
+      `#h1zzzzz names no heading of that page, which has #${own} "Own heading"`,
+    ]);
   });
 
   it("reads a reference-style link too", () => {
@@ -266,6 +287,23 @@ describe("reportTranslationBodies", () => {
         `2026-01-02/index.en.mdx: /en/blog/posts/b1first#${japaneseUsage} names no heading of that page, which has #${usage} "Usage"`,
       ),
     ]);
+  });
+
+  it("does not read a linked translation whose frontmatter does not parse", () => {
+    const sources = [
+      {
+        directoryName: "2026-01-01",
+        post: japanese("b1first", "[次の記事](/blog/posts/b1second#h1zzzzz)。"),
+        translation: english("b1first", "[The next post](/en/blog/posts/b1second#h1zzzzz)."),
+      },
+      {
+        directoryName: "2026-01-02",
+        post: japanese("b1second", "## 使い方"),
+        translation: "---\ntitle: [\n---\n## Usage",
+      },
+    ];
+
+    expect(reportTranslationBodies(sources, SITE)).toEqual([]);
   });
 
   it("leaves the files the translation report already calls invalid to it", () => {
