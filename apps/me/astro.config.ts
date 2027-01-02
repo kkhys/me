@@ -11,6 +11,7 @@ import pagefind from "astro-pagefind";
 import { getFeatures } from "./src/config/feature";
 import { defaultLocale, locales, localizePath, t } from "./src/config/i18n";
 import { useFixtureData } from "./src/features/art/config/content-path";
+import { isLaterBlogIndexPage } from "./src/features/blog/utils/routes";
 import { isLaterFeedPage } from "./src/features/notes/utils/routes";
 import { verifyPagefindIndex } from "./src/features/search/verify-index";
 import { imageAssetsPrefix, imagesOnR2 } from "./src/lib/image-host";
@@ -40,6 +41,20 @@ const bilingualPages = {
   "/blog/posts/[id]": "./src/pages/blog/posts/[id].astro",
   "/api/og/[id].png": "./src/pages/api/og/[id].png.ts",
   "/rss.xml": "./src/pages/rss.xml.ts",
+  // Cloudflare Pages answers a missing address with the nearest 404.html up
+  // the tree, so one under /en reaches an English reader.
+  "/404": "./src/pages/404.astro",
+};
+
+const englishRoutes: AstroIntegration = {
+  name: "english-routes",
+  hooks: {
+    "astro:config:setup": ({ injectRoute }) => {
+      for (const [path, entrypoint] of Object.entries(bilingualPages)) {
+        injectRoute({ pattern: localizePath(path, "en"), entrypoint });
+      }
+    },
+  },
 };
 
 // A flagged page is `_`-prefixed so file-based routing skips it, and its route
@@ -53,11 +68,6 @@ const featureRoutes: AstroIntegration = {
 
       if (features.things) {
         injectRoute({ pattern: "/things", entrypoint: "./src/pages/_things.astro" });
-      }
-      if (features.english) {
-        for (const [path, entrypoint] of Object.entries(bilingualPages)) {
-          injectRoute({ pattern: localizePath(path, "en"), entrypoint });
-        }
       }
     },
   },
@@ -95,9 +105,14 @@ export default defineConfig({
 
         return !isLaterFeedPage(pathname) && !UNLISTED_PATHS.has(pathname.replace(/\/$/u, ""));
       },
+      // The option pairs every path found under both prefixes, which a later
+      // page of the blog index is without being the same page.
+      serialize: (item) =>
+        isLaterBlogIndexPage(new URL(item.url).pathname) ? { ...item, links: [] } : item,
     }),
     pagefind(),
     verifyPagefindIndex(),
+    englishRoutes,
     featureRoutes,
     remoteImageStore,
   ],

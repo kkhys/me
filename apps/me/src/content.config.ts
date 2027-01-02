@@ -13,6 +13,7 @@ import { allTagTitles } from "#/features/blog/config/tag";
 import { resolveNoteContentBase } from "#/features/notes/config/content-path";
 import { noteLoader } from "#/features/notes/loaders/note-loader";
 import { thingCategorySlugs } from "#/features/things/config/category";
+import { toolCategorySlugs } from "#/features/tools/config/category";
 import { zennLoader } from "#/lib/loaders/zenn";
 
 // Blog content lives in the `me-content` git submodule. CI sets
@@ -92,6 +93,23 @@ const things = defineCollection({
     .refine((items) => new Set(items.map(({ id }) => id)).size === items.length, {
       error: "Thing ids must be unique",
     }),
+});
+
+// The software in use at /tools. One list under `data`, like things, so the
+// page reads it in the order it is written.
+const tools = defineCollection({
+  loader: file("src/content/tools/data.yaml"),
+  schema: z.array(
+    z.object({
+      name: z.string(),
+      icon: z
+        .string()
+        .regex(/^[a-z][a-z0-9-]*$/u)
+        .optional(),
+      category: z.enum(toolCategorySlugs),
+      url: z.url(),
+    }),
+  ),
 });
 
 const externalPosts = defineCollection({
@@ -185,6 +203,7 @@ export const collections = {
   pages,
   bucketList,
   things,
+  tools,
   externalPosts,
   zennPosts,
   artWorks,
