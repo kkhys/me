@@ -305,7 +305,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         detail: "42rem をフルに使う。",
         values: ["padding-inline: 1rem", "@media (width >= 640px) { padding-inline: 0 }"],
         evidence: [
-          at("apps/me/src/layouts/base-layout.astro", 128),
+          at("apps/me/src/layouts/base-layout.astro", 126),
           at("apps/me/src/components/ui/site-footer.astro", 61),
           at("apps/trends/src/components/digest-view.astro", 106),
         ],
@@ -314,7 +314,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         rule: "ブレークポイントは 640 / 768 / 1280px の 3 段。range syntax で書く",
         values: ["(width >= 640px)", "(width >= 768px)", "(width >= 1280px)"],
         evidence: [
-          at("apps/me/src/layouts/base-layout.astro", 134),
+          at("apps/me/src/layouts/base-layout.astro", 132),
           at("apps/me/src/pages/art/index.astro", 183),
         ],
       },
@@ -388,7 +388,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         rule: "JS 無効時は noscript でブラーを解く。全レイアウトが BlurLoadNoscript を置く",
         evidence: [
           at("packages/ui/src/blur-load-noscript.astro", 8),
-          at("apps/me/src/layouts/base-layout.astro", 77),
+          at("apps/me/src/layouts/base-layout.astro", 75),
         ],
       },
       {
@@ -661,7 +661,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
           "ダーク環境での白フラッシュ防止。同じコメントが 4 アプリにある。lang は文書の言語に合わせる(lgtm は en)。",
         values: ['<meta name="color-scheme" content="light dark">'],
         evidence: [
-          at("apps/me/src/layouts/base-layout.astro", 47),
+          at("apps/me/src/layouts/base-layout.astro", 45),
           at("apps/lgtm/src/layouts/layout.astro", 27),
           at("apps/trends/src/layouts/base-layout.astro", 25),
         ],
@@ -675,7 +675,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
           "manifest.webmanifest",
         ],
         evidence: [
-          at("apps/me/src/layouts/base-layout.astro", 47),
+          at("apps/me/src/layouts/base-layout.astro", 45),
           at("apps/trends/src/layouts/base-layout.astro", 25),
         ],
       },
@@ -702,7 +702,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
           "計測対象はナビ、検索、記事内の導線、外部リンク。検索語のような自由入力は送らない。",
         values: ["data-umami-event", "data-umami-event-*"],
         evidence: [
-          at("apps/me/src/layouts/base-layout.astro", 70),
+          at("apps/me/src/layouts/base-layout.astro", 68),
           at("apps/me/src/components/ui/site-nav.astro", 23),
         ],
       },

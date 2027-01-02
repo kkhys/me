@@ -48,11 +48,19 @@
       "size": [140, 56]
     },
     {
+      "id": "things_content",
+      "type": "database",
+      "label": "things-content",
+      "sublabel": "submodule · dev only",
+      "pos": [250, 420],
+      "size": [140, 56]
+    },
+    {
       "id": "lgtm_content",
       "type": "database",
       "label": "lgtm-content",
       "sublabel": "git submodule",
-      "pos": [250, 420],
+      "pos": [250, 510],
       "size": [140, 56]
     },
     {
@@ -60,7 +68,7 @@
       "type": "frontend",
       "label": "me",
       "sublabel": "kkhys.me",
-      "pos": [460, 195],
+      "pos": [460, 240],
       "size": [140, 56]
     },
     {
@@ -68,7 +76,7 @@
       "type": "frontend",
       "label": "lgtm",
       "sublabel": "lgtm.kkhys.me",
-      "pos": [460, 420],
+      "pos": [460, 510],
       "size": [140, 56]
     },
     {
@@ -76,7 +84,7 @@
       "type": "frontend",
       "label": "trends",
       "sublabel": "trends.kkhys.me",
-      "pos": [460, 510],
+      "pos": [460, 600],
       "size": [140, 56]
     },
     {
@@ -84,7 +92,7 @@
       "type": "frontend",
       "label": "design",
       "sublabel": "design.kkhys.me",
-      "pos": [460, 600],
+      "pos": [460, 690],
       "size": [140, 56]
     },
     {
@@ -92,7 +100,7 @@
       "type": "backend",
       "label": "Shared packages",
       "sublabel": "7 packages · consumed as source",
-      "pos": [430, 690],
+      "pos": [430, 780],
       "size": [200, 56]
     },
     {
@@ -100,7 +108,7 @@
       "type": "external",
       "label": "Developer machine",
       "sublabel": "pnpm deploy:<app>",
-      "pos": [720, 420],
+      "pos": [720, 510],
       "size": [150, 56]
     },
     {
@@ -108,7 +116,16 @@
       "type": "cloud",
       "label": "Cloudflare Pages",
       "sublabel": "one project per app",
-      "pos": [1000, 420],
+      "pos": [1000, 510],
+      "size": [150, 56],
+      "brand": "cloudflare"
+    },
+    {
+      "id": "r2",
+      "type": "cloud",
+      "label": "Cloudflare R2",
+      "sublabel": "assets.kkhys.me",
+      "pos": [1000, 600],
       "size": [150, 56],
       "brand": "cloudflare"
     },
@@ -117,7 +134,7 @@
       "type": "external",
       "label": "Visitors",
       "sublabel": "browser",
-      "pos": [1200, 420],
+      "pos": [1200, 510],
       "size": [120, 56]
     }
   ],
@@ -146,7 +163,7 @@
       "toSide": "left",
       "via": [
         [402, 88],
-        [402, 223]
+        [402, 268]
       ]
     },
     {
@@ -158,20 +175,14 @@
       "toSide": "left",
       "via": [
         [402, 178],
-        [402, 223]
+        [402, 268]
       ]
     },
     {
       "id": "content-photos",
       "from": "photos_content",
       "to": "me",
-      "variant": "dashed",
-      "fromSide": "right",
-      "toSide": "left",
-      "via": [
-        [402, 268],
-        [402, 223]
-      ]
+      "variant": "dashed"
     },
     {
       "id": "content-art",
@@ -182,7 +193,19 @@
       "toSide": "left",
       "via": [
         [402, 358],
-        [402, 223]
+        [402, 268]
+      ]
+    },
+    {
+      "id": "content-things",
+      "from": "things_content",
+      "to": "me",
+      "variant": "dashed",
+      "fromSide": "right",
+      "toSide": "left",
+      "via": [
+        [402, 448],
+        [402, 268]
       ]
     },
     {
@@ -198,8 +221,8 @@
       "fromSide": "right",
       "toSide": "left",
       "via": [
-        [665, 223],
-        [665, 448]
+        [665, 268],
+        [665, 538]
       ]
     },
     {
@@ -215,8 +238,8 @@
       "fromSide": "right",
       "toSide": "left",
       "via": [
-        [665, 538],
-        [665, 448]
+        [665, 628],
+        [665, 538]
       ]
     },
     {
@@ -226,8 +249,8 @@
       "fromSide": "right",
       "toSide": "left",
       "via": [
-        [665, 628],
-        [665, 448]
+        [665, 718],
+        [665, 538]
       ]
     },
     {
@@ -237,11 +260,30 @@
       "label": "deploy dist"
     },
     {
+      "id": "wrangler-r2",
+      "from": "wrangler",
+      "to": "r2",
+      "label": "me's images",
+      "fromSide": "bottom",
+      "toSide": "left",
+      "via": [[795, 628]]
+    },
+    {
       "id": "visitors-pages",
       "from": "visitors",
       "to": "pages",
       "label": "HTTPS",
       "variant": "emphasis"
+    },
+    {
+      "id": "visitors-r2",
+      "from": "visitors",
+      "to": "r2",
+      "label": "images",
+      "variant": "emphasis",
+      "fromSide": "bottom",
+      "toSide": "right",
+      "via": [[1260, 628]]
     }
   ],
   "cards": [
@@ -249,7 +291,8 @@
       "dot": "cyan",
       "title": "Content",
       "items": [
-        "me reads four content submodules: blog posts (me-content), notes (notes-content), photos (photos-content), and artwork (art-content); lgtm reads lgtm-content",
+        "me reads five content submodules: blog posts (me-content), notes (notes-content), photos (photos-content), artwork (art-content), and things (things-content); lgtm reads lgtm-content",
+        "things is behind a flag that is on in the dev server only, so no build has it yet",
         "trends keeps its digest data inside the repo",
         "studio writes notes-content locally and is never deployed"
       ]
@@ -268,7 +311,8 @@
       "title": "Deploy",
       "items": [
         "Nothing deploys from CI: every site ships from a developer machine via pnpm deploy:<app>",
-        "Every site is its own Cloudflare Pages project; page views go to self-hosted Umami"
+        "Every site is its own Cloudflare Pages project; page views go to self-hosted Umami",
+        "pnpm deploy:me uploads me's raster images to an R2 bucket first; pages load them from assets.kkhys.me, not from Pages"
       ]
     }
   ]

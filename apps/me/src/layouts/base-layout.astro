@@ -8,7 +8,6 @@ import SkipLink from "@kkhys/ui/skip-link.astro";
 import BaseSEO from "#/components/seo/base-seo.astro";
 import SiteFooter from "#/components/ui/site-footer.astro";
 import SiteNav from "#/components/ui/site-nav.astro";
-import { getFeatures } from "#/config/feature";
 import { defaultLocale, locales, localizePath, t, localeOf } from "#/config/i18n";
 import { siteConfig } from "#/config/site";
 import SearchButton from "#/features/search/components/search-button.astro";
@@ -28,13 +27,12 @@ const { class: className, showFooter = true, searchLabel, translated = false } =
 
 const locale = localeOf(Astro.url.pathname);
 const pathname = normalizePathname(Astro.url.pathname);
-const alternates =
-  translated && getFeatures(import.meta.env.DEV).english
-    ? locales.map((alternate) => ({
-        locale: alternate,
-        path: localizePath(pathname, alternate),
-      }))
-    : [];
+const alternates = translated
+  ? locales.map((alternate) => ({
+      locale: alternate,
+      path: localizePath(pathname, alternate),
+    }))
+  : [];
 const otherLanguage = alternates.find((alternate) => alternate.locale !== locale);
 
 // A deploy build's images come from another host: opening that connection
