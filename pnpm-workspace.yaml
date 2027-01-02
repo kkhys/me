@@ -31,14 +31,12 @@ catalog:
   fetch-site-metadata: 0.2.0
   kiso.css: 1.2.5
   linkedom: 0.18.15
-  mdast-util-to-string: 4.0.0
   react: 19.3.1
   react-dom: 19.3.1
   remark: 15.0.1
   satori: 0.67.2
   sharp: 0.35.6
   typescript: 6.0.3
-  ulid: 3.0.2
   unist-util-visit: 5.2.0
   vite: npm:@voidzero-dev/vite-plus-core@8.4.5000
   vite-plus: 1.12.0
