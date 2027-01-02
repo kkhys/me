@@ -734,7 +734,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         values: ["oklch(var(--uchu-yang-raw) / 10%)"],
         evidence: [
           at("packages/styles/tokens.css", 46),
-          at("apps/me/src/styles/global.css", 52),
+          at("apps/me/src/styles/global.css", 59),
           at("apps/me/src/styles/prose.css", 235),
         ],
       },
@@ -758,10 +758,10 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
           at("apps/design/src/styles/global.css", 21),
           at("apps/design/src/components/theme-init.astro", 14),
           at("apps/me/src/styles/global.css", 23),
-          at("apps/me/src/utils/color-scheme.ts", 29),
+          at("apps/me/src/utils/color-scheme.ts", 23),
         ],
         deviation:
-          "me は :root の属性ではなく color-scheme の meta に選択を書き、CSS は :has() で meta に従う(apps/me/src/styles/global.css:23)。script が動かないページは meta が light dark のままで、OS に従う。配色ごとに別の画像は 2 枚とも描いて .scheme-light / .scheme-dark で片方だけ見せる(apps/me/src/styles/global.css:222)。<source media> は OS の設定しか見ないため。切り替えは root の view transition で、押した segment から円で開く(apps/me/src/components/ui/site-preferences.astro:362)。lgtm と trends は切替を持たない。",
+          "me は :root の属性ではなく color-scheme の meta に選択を書き、CSS は :has() で meta に従う(apps/me/src/styles/global.css:23)。meta は、stylesheet が届く前の canvas の色と、ブラウザが描く UI の配色も決める。配色ごとに別の画像は 2 枚とも描いて .scheme-light / .scheme-dark で片方だけ見せる(apps/me/src/styles/global.css:229)。<source media> は OS の設定しか見ないため。切り替えは root の view transition で、押した segment から円で開く(apps/me/src/components/ui/site-preferences.astro:355)。lgtm と trends は切替を持たない。",
       },
       {
         rule: "box-shadow は原則 --shadow-sm だけ。多層の落ち影はモーダルと、me のガラスの部品に限る",
@@ -769,10 +769,10 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         evidence: [
           at("packages/styles/tokens.css", 39),
           at("packages/search/src/dialog.astro", 96),
-          at("apps/me/src/styles/global.css", 65),
+          at("apps/me/src/styles/global.css", 72),
         ],
         deviation:
-          "me は、content の上に浮く部品を .glass にしている(apps/me/src/styles/global.css:245)。画像の上の label、gallery の件数と送りボタン、拡大表示の操作、popover、固定の検索ボタンとメニューボタン、目次の panel がそれで、hairline と --shadow-sm の代わりに縁の光(--c-glass-rim)と 2 層の影(--shadow-glass)を持ち、後ろを backdrop-filter でぼかす。検索ダイアログは @kkhys/search の custom property から同じ地を受け取り、影は自分のものを保つ(apps/me/src/styles/global.css:266)。SVG filter を backdrop に描ける Chromium では、縁で背景を屈折させる(apps/me/src/utils/liquid-glass.ts:197)。タイルや本文のような content はガラスにせず、ガラスの上にガラスも重ねない。画像の上の label は、後ろになる画像の明るさを build 時に測り、label だけ color-scheme を切り替える(apps/me/src/features/home/utils/tone.ts:86)。prefers-reduced-transparency では 92% の面に、prefers-contrast: more では不透明の面と枠に戻す(apps/me/src/styles/global.css:287)。",
+          "me は、content の上に浮く部品を .glass にしている(apps/me/src/styles/global.css:256)。画像の上の label、gallery の件数と送りボタン、拡大表示の操作、popover、固定の検索ボタンとメニューボタン、目次の panel がそれで、hairline と --shadow-sm の代わりに縁の光(--c-glass-rim)と 2 層の影(--shadow-glass)を持ち、後ろを backdrop-filter でぼかす。検索ダイアログは @kkhys/search の custom property から同じ地を受け取り、影は自分のものを保つ(apps/me/src/styles/global.css:277)。SVG filter を backdrop に描ける Chromium では、縁で背景を屈折させる(apps/me/src/utils/liquid-glass.ts:197)。タイルや本文のような content はガラスにせず、ガラスの上にガラスも重ねない。画像の上の label は、後ろになる画像の明るさを build 時に測り、label だけ color-scheme を切り替える(apps/me/src/features/home/utils/tone.ts:86)。prefers-reduced-transparency では 92% の面に、prefers-contrast: more では不透明の面と枠に戻す(apps/me/src/styles/global.css:298)。",
       },
     ],
   },
