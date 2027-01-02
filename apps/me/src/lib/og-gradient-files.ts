@@ -1,36 +1,42 @@
 import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import type { ServerResponse } from "node:http";
-import { dirname, join } from "node:path";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { AstroIntegration } from "astro";
-import { findGradientNames, gradientImage, gradientPath } from "./og-gradient";
+import { findGradientNames, GRADIENT_DIRECTORY, gradientImage, gradientPath } from "./og-gradient";
+
+// Every image written at once would hold a file open and a JPEG in memory for
+// each page of the site.
+const WRITE_CONCURRENCY = 16;
 
 /**
- * Writes into the build at `dir` every gradient its pages refer to, and
+ * Writes into the build at `root` every gradient its pages refer to, and
  * returns how many. The pages are read, not the routes: a page is the one
- * that knows its address, and so its gradient.
+ * that knows its address, and so its gradient. An image that is already there
+ * is written again, since a build can keep the files of the one before it and
+ * the drawing may have changed since.
  */
-export const writeGradients = async (dir: URL): Promise<number> => {
-  const root = fileURLToPath(dir);
-  const names = new Set<string>();
-
-  for (const file of await readdir(root, { recursive: true })) {
-    if (file.endsWith(".html")) {
-      for (const name of findGradientNames(await readFile(join(root, file), "utf8"))) {
-        names.add(name);
-      }
+const writeGradients = async (root: string): Promise<number> => {
+  const pages = (await readdir(root, { recursive: true })).filter((file) => file.endsWith(".html"));
+  const found = new Set<string>();
+  for (const page of pages) {
+    for (const name of findGradientNames(await readFile(join(root, page), "utf8"))) {
+      found.add(name);
     }
   }
 
-  await Promise.all(
-    [...names].map(async (name) => {
-      const file = join(root, gradientPath(name));
-      await mkdir(dirname(file), { recursive: true });
-      await writeFile(file, await gradientImage(name));
-    }),
-  );
+  const names = [...found];
+  let next = 0;
+  const worker = async (): Promise<void> => {
+    while (next < names.length) {
+      const name = names[next++]!;
+      await writeFile(join(root, gradientPath(name)), await gradientImage(name));
+    }
+  };
+  await mkdir(join(root, GRADIENT_DIRECTORY), { recursive: true });
+  await Promise.all(Array.from({ length: WRITE_CONCURRENCY }, worker));
 
-  return names.size;
+  return names.length;
 };
 
 // The middleware cannot await, so a failure is answered here, not thrown.
@@ -65,7 +71,7 @@ export const ogGradients = (): AstroIntegration => ({
       });
     },
     "astro:build:done": async ({ dir, logger }) => {
-      logger.info(`Wrote ${await writeGradients(dir)} OG gradients.`);
+      logger.info(`Wrote ${await writeGradients(fileURLToPath(dir))} OG gradients.`);
     },
   },
 });

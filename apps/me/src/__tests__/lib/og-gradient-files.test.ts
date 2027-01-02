@@ -5,7 +5,7 @@ import { pathToFileURL } from "node:url";
 import sharp from "sharp";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { gradientName, ogImagePath } from "#/lib/og-gradient";
-import { ogGradients, writeGradients } from "#/lib/og-gradient-files";
+import { ogGradients } from "#/lib/og-gradient-files";
 
 const page = (pathname: string) =>
   `<meta property="og:image" content="https://example.com${ogImagePath(pathname)}">`;
@@ -33,35 +33,26 @@ describe("og-gradient-files", () => {
     await rm(root, { recursive: true });
   });
 
-  describe("writeGradients", () => {
-    it("writes one image for every gradient the pages refer to", async () => {
-      const count = await writeGradients(dir);
+  describe("ogGradients", () => {
+    it("writes one image for every gradient the built pages refer to", async () => {
+      const info = vi.fn<(message: string) => void>();
+
+      await hook("astro:build:done")({ dir, logger: { info } });
       const files = await readdir(join(root, "api/gradient"));
 
-      expect(count).toBe(3);
       expect(files.toSorted()).toEqual(
         ["home", gradientName("/about"), gradientName("/notes/tags/C#")]
           .map((name) => `${name}.jpg`)
           .toSorted(),
       );
+      expect(info).toHaveBeenCalledExactlyOnceWith("Wrote 3 OG gradients.");
     });
 
     it("writes the image the page's address stands for", async () => {
-      await writeGradients(dir);
+      await hook("astro:build:done")({ dir, logger: { info: vi.fn<(message: string) => void>() } });
       const { format, width, height } = await sharp(join(root, ogImagePath("/about"))).metadata();
 
       expect([format, width, height]).toEqual(["jpeg", 1200, 630]);
-    });
-  });
-
-  describe("ogGradients", () => {
-    it("writes the gradients once a build has its pages", async () => {
-      const info = vi.fn<(message: string) => void>();
-
-      await hook("astro:build:done")({ dir, logger: { info } });
-
-      expect(await readdir(join(root, "api/gradient"))).toHaveLength(3);
-      expect(info).toHaveBeenCalledExactlyOnceWith("Wrote 3 OG gradients.");
     });
 
     describe("on the dev server", () => {

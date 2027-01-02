@@ -124,5 +124,6 @@ export const gradientSvg = (name: string): string => {
 /** The gradient as a 1200x630 JPEG. */
 export const gradientImage = (name: string): Promise<Buffer> =>
   sharp(Buffer.from(gradientSvg(name)))
-    .jpeg({ quality: 90, mozjpeg: true })
+    // Not mozjpeg: it makes a file a third smaller and a build of 2,800 of them 40 s longer.
+    .jpeg({ quality: 90 })
     .toBuffer();
