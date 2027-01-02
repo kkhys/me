@@ -12,7 +12,7 @@ const { label = t(localeOf(Astro.url.pathname)).searchPosts } = Astro.props;
 
 <button
   type="button"
-  class="search-button"
+  class="search-button glass"
   commandfor={searchConfig.dialogId}
   command="show-modal"
   aria-label={label}
@@ -38,10 +38,8 @@ const { label = t(localeOf(Astro.url.pathname)).searchPosts } = Astro.props;
     height: 1.5rem;
     appearance: none;
     padding: 0;
-    background: var(--c-bg);
-    border: 1px solid var(--c-border);
     border-radius: var(--radius-full);
-    color: var(--c-sub);
+    color: var(--c-text);
     cursor: pointer;
     transition: color 0.2s;
   }

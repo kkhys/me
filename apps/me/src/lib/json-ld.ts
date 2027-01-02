@@ -8,6 +8,7 @@ import {
   taxonomyName,
 } from "#/config/i18n";
 import { me, siteConfig } from "#/config/site";
+import { ogImagePath } from "#/lib/og-gradient";
 import { BASE_URL } from "#/utils/base-url";
 import { getCategoryByTitle } from "#/features/blog/config/category";
 import { getTagByTitle } from "#/features/blog/config/tag";
@@ -74,7 +75,7 @@ export const getBlogPostingSchema = ({
     },
     image: {
       "@type": "ImageObject",
-      url: `${BASE_URL}${localizePath(`/api/og/${id}.png`, locale)}`,
+      url: `${BASE_URL}${ogImagePath(`/blog/posts/${id}`)}`,
     },
     description,
     publisher: personSchema,

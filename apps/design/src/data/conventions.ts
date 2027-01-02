@@ -51,7 +51,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
           at("apps/trends/src/components/source-toc.astro", 157),
         ],
         deviation:
-          "me のトップページのタイルは、ページを開いたときに 0.5s の @keyframes で順に現れる。状態の変化ではなく登場の演出で、transition では書けない(apps/me/src/features/home/components/bento-tile.astro:93)。pointer を乗せたタイルの icon と cover は 0.32s、行き過ぎて戻る easing で動き、画像だけのタイルの写真は 0.6s かけて拡大する(apps/me/src/features/home/components/bento-icon.astro:35)。Tools のタイルは 3 つのアイコンを片側へずらした札の山のように重ね、pointer を乗せると同じ easing で広がる(apps/me/src/features/home/components/bento-tools.astro:70)。",
+          "me のトップページのタイルは、ページを開いたときに 0.5s の @keyframes で順に現れる。状態の変化ではなく登場の演出で、transition では書けない(apps/me/src/features/home/components/bento-tile.astro:95)。pointer を乗せたタイルの icon と cover は 0.32s、行き過ぎて戻る easing で動き、画像だけのタイルの写真は 0.6s かけて拡大する(apps/me/src/features/home/components/bento-icon.astro:35)。Tools のタイルは 3 つのアイコンを片側へずらした札の山のように重ね、pointer を乗せると同じ easing で広がる(apps/me/src/features/home/components/bento-tools.astro:70)。",
       },
       {
         rule: "blur-up の解除は例外なく filter 250ms ease-in-out",
@@ -97,11 +97,11 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         evidence: [
           at("packages/ui/src/link-card.astro", 183),
           at("apps/me/src/features/blog/components/ui/entry-list.astro", 116),
-          at("apps/me/src/features/notes/components/search-dialog.astro", 53),
+          at("apps/me/src/features/notes/components/search-dialog.astro", 58),
           at("apps/trends/src/pages/archive.astro", 72),
         ],
         deviation:
-          "me のトップページのタイルのうち地色を持つものは、hover で同じ色相を濃くする。無彩色の --c-surface を重ねると地色が濁るため(apps/me/src/features/home/components/bento-tile.astro:160)。",
+          "me のトップページのタイルのうち地色を持つものは、hover で同じ色相を濃くする。無彩色の --c-surface を重ねると地色が濁るため(apps/me/src/features/home/components/bento-tile.astro:162)。",
       },
       {
         rule: "popover / dialog の開閉は入り口と出口の両端を必ず対で宣言する",
@@ -114,9 +114,9 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
           "translate: 0 8px",
         ],
         evidence: [
-          at("packages/search/src/dialog.astro", 107),
-          at("apps/me/src/components/ui/site-nav.astro", 184),
-          at("apps/me/src/features/blog/components/ui/pagination.astro", 276),
+          at("packages/search/src/dialog.astro", 112),
+          at("apps/me/src/components/ui/site-nav.astro", 179),
+          at("apps/me/src/features/blog/components/ui/pagination.astro", 271),
         ],
       },
       {
@@ -200,7 +200,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
           at("apps/me/src/features/blog/components/ui/entry-list.astro", 149),
         ],
         deviation:
-          "me の /tools はアイコンと名前だけの格子で、全項目が外部リンクなので矢印を付けない。新しいタブで開くことは sr-only の文言で伝える(apps/me/src/pages/tools.astro:40)。",
+          "me の /tools はアイコンと名前だけの格子で、全項目が外部リンクなので矢印を付けない。新しいタブで開くことは sr-only の文言で伝える(apps/me/src/pages/tools.astro:39)。",
       },
     ],
   },
@@ -214,7 +214,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         evidence: [
           at("packages/styles/base.css", 47),
           at("packages/styles/base.css", 76),
-          at("apps/me/src/layouts/blog-layout.astro", 137),
+          at("apps/me/src/layouts/blog-layout.astro", 134),
           at("apps/trends/src/components/item-row.astro", 37),
         ],
       },
@@ -322,7 +322,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         rule: "右サイドバー(目次)は 1280px 以上でのみ fixed で出す",
         values: ["position: fixed", "top: 13rem", "right: 2rem"],
         evidence: [
-          at("apps/me/src/layouts/blog-layout.astro", 209),
+          at("apps/me/src/layouts/blog-layout.astro", 206),
           at("apps/trends/src/components/digest-view.astro", 88),
           at("apps/me/src/features/blog/components/ui/toc.astro", 41),
         ],
@@ -333,7 +333,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
           "margin / padding / gap でトークンと一致する値は var(--space-*) で書く。0.125rem や 2.5rem のようにトークンのない値だけ生 rem。",
         values: ["--space-1: 0.25rem", "--space-3: 0.75rem", "--space-8: 2rem", "--space-12: 3rem"],
         evidence: [
-          at("apps/me/src/layouts/blog-layout.astro", 352),
+          at("apps/me/src/layouts/blog-layout.astro", 346),
           at("apps/me/src/features/notes/components/thread-post.astro", 265),
         ],
       },
@@ -441,7 +441,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         ],
         evidence: [
           at("apps/me/src/features/notes/components/avatar.astro", 25),
-          at("apps/me/src/features/notes/components/search-dialog.astro", 69),
+          at("apps/me/src/features/notes/components/search-dialog.astro", 74),
         ],
       },
     ],
@@ -457,7 +457,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         evidence: [
           at("packages/styles/base.css", 8),
           at("apps/me/src/features/blog/components/ui/entry-list.astro", 120),
-          at("apps/me/src/features/notes/components/search-dialog.astro", 59),
+          at("apps/me/src/features/notes/components/search-dialog.astro", 64),
           at("apps/trends/src/pages/archive.astro", 77),
         ],
         deviation:
@@ -478,12 +478,12 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         values: ['command="show-modal"', "commandfor", "popovertarget", 'closedby="any"'],
         evidence: [
           at("apps/me/src/features/search/components/search-button.astro", 17),
-          at("packages/search/src/dialog.astro", 27),
+          at("packages/search/src/dialog.astro", 30),
           at("apps/me/src/components/ui/site-nav.astro", 36),
           at("apps/me/src/features/blog/components/ui/pagination.astro", 65),
         ],
         deviation:
-          "me の画像ズームはスクリプトで開く。拡大サイズと読み込むファイルを画面の devicePixelRatio から決める必要があり、dialog 自体も初回クリックで生成する(apps/me/src/components/ui/image/image-zoom.astro:557)。",
+          "me の画像ズームはスクリプトで開く。拡大サイズと読み込むファイルを画面の devicePixelRatio から決める必要があり、dialog 自体も初回クリックで生成する(apps/me/src/components/ui/image/image-zoom.astro:555)。",
       },
       {
         rule: "モーダル dialog の ::backdrop は 30% の yin スクリムに blur(8px) を重ねる",
@@ -491,7 +491,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
           "ダークテーマでは暗いスクリムだけだと背景との差が出ないので、ぼかしで手前と奥を分ける。",
         values: ["background: oklch(var(--uchu-yin-raw) / 30%)", "backdrop-filter: blur(8px)"],
         evidence: [
-          at("packages/search/src/dialog.astro", 122),
+          at("packages/search/src/dialog.astro", 127),
           at("apps/trends/src/features/ask/components/ask-dialog.astro", 170),
           at("apps/me/src/components/ui/image/image-zoom.astro", 58),
         ],
@@ -502,23 +502,23 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         rule: "アンカーポジショニングには必ず @supports not のフォールバックを添える",
         values: ["@supports not (anchor-name: --x)", "@position-try"],
         evidence: [
-          at("apps/me/src/components/ui/site-nav.astro", 139),
+          at("apps/me/src/components/ui/site-nav.astro", 137),
           at("apps/me/src/features/blog/components/ui/pagination.astro", 202),
-          at("apps/me/src/layouts/blog-layout.astro", 281),
+          at("apps/me/src/layouts/blog-layout.astro", 278),
         ],
       },
       {
         rule: "テキスト入力は 16px 未満にしない",
         detail: "iOS がフォーカス時にズームするのを防ぐ。",
         values: ["font-size: max(16px, var(--fs-base))"],
-        evidence: [at("packages/search/src/dialog.astro", 180)],
+        evidence: [at("packages/search/src/dialog.astro", 185)],
       },
       {
         rule: "内側スクローラには overscroll-behavior: contain を付ける",
         values: ["overscroll-behavior: contain"],
         evidence: [
           at("apps/me/src/features/blog/components/ui/toc.astro", 111),
-          at("packages/search/src/dialog.astro", 272),
+          at("packages/search/src/dialog.astro", 277),
           at("apps/trends/src/components/source-toc.astro", 119),
         ],
       },
@@ -577,10 +577,10 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         evidence: [
           at("packages/ui/src/site-header.astro", 40),
           at("packages/styles/components.css", 51),
-          at("apps/me/src/features/search/components/search-button.astro", 53),
+          at("apps/me/src/features/search/components/search-button.astro", 51),
         ],
         deviation:
-          "me の /tools のアプリアイコンは UI の記号ではなく内容そのものなので 3.5rem で出す。SVG のロゴは macOS のアイコン本体と同じ大きさの板に載せて揃える(apps/me/src/pages/tools.astro:41)。",
+          "me の /tools のアプリアイコンは UI の記号ではなく内容そのものなので 3.5rem で出す。SVG のロゴは macOS のアイコン本体と同じ大きさの板に載せて揃える(apps/me/src/pages/tools.astro:40)。",
       },
       {
         rule: "装飾アイコンは aria-hidden、意味を持つものは親に aria-label",
@@ -598,7 +598,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
     items: [
       {
         rule: "検索の状態表示は p[role=status]。空のときも sr-only で残し、ライブリージョンを外さない",
-        evidence: [at("packages/search/src/dialog.astro", 55)],
+        evidence: [at("packages/search/src/dialog.astro", 58)],
       },
       {
         rule: "検索結果の文言は共有 runner で全アプリ同一",
@@ -611,7 +611,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
           "ボタンは残す: 押しても足せる、↓ で届く、全件出ると消えて終わりが分かる。IntersectionObserver の root はダイアログ内のスクロール領域、rootMargin は 2 行ぶんの 100px。ボタン経由のフォーカスは足した先頭行へ移す。ヒット数分の fragment を一度に読まない。",
         values: ["pageSize: 10", "さらに表示", "rootMargin: 0px 0px 100px 0px"],
         evidence: [
-          at("packages/search/src/dialog.astro", 58),
+          at("packages/search/src/dialog.astro", 61),
           at("packages/search/src/runner.ts", 188),
           at("packages/search/src/dialog-setup.ts", 109),
           at("packages/search/src/dialog-setup.ts", 135),
@@ -680,13 +680,23 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         ],
       },
       {
-        rule: "Web フォントは読まない。本文は system-ui、Inter は OG 画像専用",
+        rule: "Web フォントは読まない。本文は system-ui、フォントファイルは Satori が描く画像専用",
         values: ["font-family: system-ui, sans-serif"],
-        evidence: [at("packages/styles/base.css", 17), at("packages/og/src/og.tsx", 60)],
+        evidence: [
+          at("packages/styles/base.css", 17),
+          at("apps/me/src/components/emoji-svg.tsx", 18),
+          at("apps/lgtm/src/components/seo/opengraph-image.tsx", 10),
+        ],
       },
       {
-        rule: "OG カードは 1200×630、左下寄せ、padding 80px、fontSize 70px",
-        evidence: [at("packages/og/src/og.tsx", 31), at("packages/seo/src/open-graph.astro", 47)],
+        rule: "OG 画像は 1200×630。中身はアプリごとに決める",
+        detail:
+          "me はページのアドレスから描く文字のないグラデーション。正方形に切り抜かれても欠けるものがない。lgtm は LGTM の文字を中央に置くカード。",
+        evidence: [
+          at("packages/seo/src/open-graph.astro", 47),
+          at("apps/me/src/lib/og-gradient.ts", 7),
+          at("apps/lgtm/src/components/seo/opengraph-image.tsx", 38),
+        ],
       },
       {
         rule: "description は 200 字に切る。既定値をどのアプリも上書きしない",
@@ -740,13 +750,15 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         evidence: [at("packages/ui/src/link-card.astro", 234)],
       },
       {
-        rule: "box-shadow は原則 --shadow-sm だけ。多層の落ち影はモーダルとポップオーバーの 3 箇所に限る",
-        values: ["0 14px 28px -6px", "0 2px 4px -1px"],
+        rule: "box-shadow は原則 --shadow-sm だけ。多層の落ち影はモーダルと、me のガラスの部品に限る",
+        values: ["0 14px 28px -6px", "0 2px 4px -1px", "--shadow-glass"],
         evidence: [
           at("packages/styles/tokens.css", 39),
-          at("packages/search/src/dialog.astro", 91),
-          at("apps/me/src/features/blog/components/ui/toc.astro", 114),
+          at("packages/search/src/dialog.astro", 96),
+          at("apps/me/src/styles/global.css", 54),
         ],
+        deviation:
+          "me は、content の上に浮く部品を .glass にしている(apps/me/src/styles/global.css:210)。画像の上の label、gallery の件数と送りボタン、拡大表示の操作、popover、固定の検索ボタンとメニューボタン、目次の panel がそれで、hairline と --shadow-sm の代わりに縁の光(--c-glass-rim)と 2 層の影(--shadow-glass)を持ち、後ろを backdrop-filter でぼかす。検索ダイアログは @kkhys/search の custom property から同じ地を受け取り、影は自分のものを保つ(apps/me/src/styles/global.css:231)。SVG filter を backdrop に描ける Chromium では、縁で背景を屈折させる(apps/me/src/utils/liquid-glass.ts:189)。タイルや本文のような content はガラスにせず、ガラスの上にガラスも重ねない。画像の上の label は、後ろになる画像の明るさを build 時に測り、label だけ color-scheme を切り替える(apps/me/src/features/home/utils/tone.ts:78)。prefers-reduced-transparency では 92% の面に、prefers-contrast: more では不透明の面と枠に戻す(apps/me/src/styles/global.css:252)。",
       },
     ],
   },
@@ -792,7 +804,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         values: ["-webkit-line-clamp: 2", "-webkit-line-clamp: 1"],
         evidence: [
           at("packages/ui/src/link-card.astro", 205),
-          at("apps/me/src/features/blog/components/ui/toc.astro", 185),
+          at("apps/me/src/features/blog/components/ui/toc.astro", 180),
           at("apps/trends/src/components/source-toc.astro", 178),
         ],
       },
