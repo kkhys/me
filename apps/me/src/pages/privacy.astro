@@ -1,9 +1,11 @@
 ---
 import { getEntry, render } from "astro:content";
+import { defaultLocale, localeOf } from "#/config/i18n";
 import ContentWrapper from "#/features/pages/components/content-wrapper.astro";
 import PageLayout from "#/layouts/page-layout.astro";
 
-const page = await getEntry("pages", "policy");
+const locale = localeOf(Astro.url.pathname);
+const page = await getEntry("pages", locale === defaultLocale ? "policy" : `${locale}/policy`);
 
 if (!page) {
   return Astro.redirect("/404");
