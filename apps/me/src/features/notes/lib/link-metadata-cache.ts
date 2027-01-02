@@ -11,8 +11,8 @@ import type { Metadata } from "@kkhys/ui/link-metadata";
  * static page. The build reads whatever was resolved here before falling back
  * to its own fetch, so a card that resolved once stays resolved.
  */
-// Relative to the app root (the cwd of astro build, vitest, the refresh script
-// and studio's sync), like note-loader's OSS_PROJECTS_PATH. Not import.meta.url:
+// Relative to the app root (the cwd of astro build, vitest and the refresh
+// script), like note-loader's OSS_PROJECTS_PATH. Not import.meta.url:
 // astro build bundles this module into dist/, where the relative path missed the
 // file and the build silently fell back to fetching.
 export const LINK_METADATA_PATH = resolve("notes-content/data/link-metadata.json");
