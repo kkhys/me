@@ -5,27 +5,20 @@ import { fileURLToPath } from "node:url";
 import type { AstroIntegration } from "astro";
 import { findGradientNames, GRADIENT_DIRECTORY, gradientImage, gradientPath } from "./og-gradient";
 
-// Every image written at once would hold a file open and a JPEG in memory for
-// each page of the site.
 const WRITE_CONCURRENCY = 16;
 
-/**
- * Writes into the build at `root` every gradient its pages refer to, and
- * returns how many. The pages are read, not the routes: a page is the one
- * that knows its address, and so its gradient. An image that is already there
- * is written again, since a build can keep the files of the one before it and
- * the drawing may have changed since.
- */
-const writeGradients = async (root: string): Promise<number> => {
+const findReferencedGradients = async (root: string): Promise<string[]> => {
   const pages = (await readdir(root, { recursive: true })).filter((file) => file.endsWith(".html"));
-  const found = new Set<string>();
+  const names = new Set<string>();
   for (const page of pages) {
     for (const name of findGradientNames(await readFile(join(root, page), "utf8"))) {
-      found.add(name);
+      names.add(name);
     }
   }
+  return [...names];
+};
 
-  const names = [...found];
+const writeGradients = async (root: string, names: string[]): Promise<void> => {
   let next = 0;
   const worker = async (): Promise<void> => {
     while (next < names.length) {
@@ -35,8 +28,6 @@ const writeGradients = async (root: string): Promise<number> => {
   };
   await mkdir(join(root, GRADIENT_DIRECTORY), { recursive: true });
   await Promise.all(Array.from({ length: WRITE_CONCURRENCY }, worker));
-
-  return names.length;
 };
 
 // The middleware cannot await, so a failure is answered here, not thrown.
@@ -51,11 +42,6 @@ const send = async (name: string, response: ServerResponse): Promise<void> => {
   }
 };
 
-/**
- * A page's OG image is a gradient drawn from its address, so there is no
- * route that could list them. A build writes the ones its pages refer to once
- * the pages exist; the dev server draws one when it is asked for.
- */
 export const ogGradients = (): AstroIntegration => ({
   name: "og-gradients",
   hooks: {
@@ -71,7 +57,10 @@ export const ogGradients = (): AstroIntegration => ({
       });
     },
     "astro:build:done": async ({ dir, logger }) => {
-      logger.info(`Wrote ${await writeGradients(fileURLToPath(dir))} OG gradients.`);
+      const root = fileURLToPath(dir);
+      const names = await findReferencedGradients(root);
+      await writeGradients(root, names);
+      logger.info(`Wrote ${names.length} OG gradients.`);
     },
   },
 });

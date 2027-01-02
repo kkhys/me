@@ -67,6 +67,10 @@ describe("og-gradient", () => {
       expect(oklchToHex(1, 0, 0)).toBe("#ffffff");
     });
 
+    it("refuses a colour outside sRGB instead of writing a broken one", () => {
+      expect(() => oklchToHex(0.5, 0.4, 150)).toThrow(RangeError);
+    });
+
     it("converts a colour of the palette", () => {
       // uchu-blue-4 and uchu-red-4 (packages/styles/uchu.css), with the hex uchu publishes for them.
       expect(oklchToHex(0.6239, 0.181, 258.33)).toBe("#3984f2");
@@ -112,12 +116,6 @@ describe("og-gradient", () => {
       const gradients = paths.map((path) => gradientSvg(gradientName(path)));
 
       expect(new Set(gradients).size).toBe(paths.length);
-    });
-
-    it("keeps every colour inside sRGB", () => {
-      const colors = paths.flatMap((path) => stops(gradientSvg(gradientName(path))));
-
-      expect(colors.every(({ color }) => /^#[\da-f]{6}$/u.test(String(color)))).toBe(true);
     });
   });
 

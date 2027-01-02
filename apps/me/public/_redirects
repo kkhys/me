@@ -28,8 +28,8 @@
 /memo/tag/* /notes/tags/:splat 301
 /memo/* /notes/:splat 301
 
-# A post's OG image was a title card at /api/og/<id>.png. Every page now has a
-# gradient of its own under /api/gradient, named by a hash this file cannot
-# compute, so an address that is still hotlinked gets the home page's.
+# /api/og/<id>.png was a post's OG image. Its gradient under /api/gradient is
+# named by a hash no rule here can compute, so an old address that is still
+# hotlinked gets the home page's.
 /api/og/* /api/gradient/home.jpg 301
 /en/api/og/* /api/gradient/home.jpg 301

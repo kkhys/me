@@ -2,7 +2,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ogImagePath } from "#/lib/og-gradient";
 
 const SITE = "https://example.com";
-// Both languages of a post take the gradient of its Japanese address.
 const POST_IMAGE = `${SITE}${ogImagePath("/blog/posts/b1linked")}`;
 
 type MockEntry = {
