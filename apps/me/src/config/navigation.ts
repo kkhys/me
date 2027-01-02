@@ -1,3 +1,5 @@
+import type { Locale } from "#/config/i18n";
+
 export type NavItem = {
   label: string;
   href: string;
@@ -28,3 +30,24 @@ export const navItems = [
     href: "/art",
   },
 ] as const satisfies NavItem[];
+
+const englishNavItems = [
+  {
+    label: "Blog",
+    href: "/en/blog",
+  },
+  {
+    label: "About",
+    href: "/en/about",
+  },
+] as const satisfies NavItem[];
+
+export const navItemsByLocale = {
+  ja: navItems,
+  en: englishNavItems,
+} as const satisfies Record<Locale, readonly NavItem[]>;
+
+export const siteNameHrefs = {
+  ja: "/",
+  en: "/en/blog",
+} as const satisfies Record<Locale, string>;

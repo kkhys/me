@@ -1,7 +1,7 @@
 import { type ExcerptPart, parseExcerpt } from "./excerpt";
 import { cycleIndex, isToggleShortcut } from "./keyboard";
 import { loadPagefind } from "./loader";
-import { createSearchRunner, type SearchStage } from "./runner";
+import { createSearchRunner, type SearchRunnerConfig, type SearchStage } from "./runner";
 import type { PagefindSearchFragment, PagefindSearchOptions } from "./types";
 
 export const requireElement = <T extends Element>(
@@ -36,15 +36,10 @@ export const renderExcerpt = (element: HTMLElement, excerpt: string) => {
   renderExcerptParts(element, parseExcerpt(excerpt));
 };
 
-export interface SearchDialogOptions {
+export interface SearchDialogOptions extends SearchRunnerConfig {
   /** Leading and trailing slash required: `pagefind.js` is appended verbatim. */
   bundlePath: string;
   excerptLength: number;
-  /** Rows per search and per さらに表示. */
-  pageSize: number;
-  debounceMs: number;
-  /** What a result is called in the status line, e.g. 記事 / ノート. */
-  noun: string;
   /** Builds one result row from the app's `<template>`. */
   renderResult: (fragment: PagefindSearchFragment, template: HTMLTemplateElement) => Node;
   /** Extra Pagefind options for the current UI state (filters). */
@@ -162,7 +157,7 @@ export const setupSearchDialog = (
         console.error(`Search failed at stage "${stage}"`, { query: input.value, error });
       },
     },
-    { pageSize: options.pageSize, debounceMs: options.debounceMs, noun: options.noun },
+    options,
   );
 
   let lastSearch = Promise.resolve();

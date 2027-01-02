@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
-import { navItems } from "#/config/navigation";
+import { locales } from "#/config/i18n";
+import { siteNameHrefs, navItems, navItemsByLocale } from "#/config/navigation";
 
 describe("navItems", () => {
   it("has a unique label and href for every item", () => {
@@ -16,5 +17,26 @@ describe("navItems", () => {
       expect(href.startsWith("/")).toBe(true);
       expect(href.startsWith("//")).toBe(false);
     }
+  });
+});
+
+describe("navItemsByLocale", () => {
+  it("holds the full list in Japanese", () => {
+    expect(navItemsByLocale.ja).toBe(navItems);
+  });
+
+  it("keeps English visitors under /en", () => {
+    const items = navItemsByLocale.en;
+    expect(items.length).toBeGreaterThan(0);
+    expect(items.every(({ href }) => href.startsWith("/en/"))).toBe(true);
+  });
+});
+
+describe("siteNameHrefs", () => {
+  it("leads to an in-site path in every language", () => {
+    for (const locale of locales) {
+      expect(siteNameHrefs[locale].startsWith("/")).toBe(true);
+    }
+    expect(siteNameHrefs.en.startsWith("/en/")).toBe(true);
   });
 });

@@ -5,6 +5,7 @@ import {
   buildCategoryFilter,
   buildDateMeta,
   buildTitleMeta,
+  englishFilter,
 } from "#/features/search/utils/meta";
 import { buildSearchOptions } from "#/features/search/utils/query";
 
@@ -32,6 +33,15 @@ describe("buildCategoryFilter", () => {
     expect(buildCategoryFilter("Tech")).toBe(`${searchConfig.filterKey}:Tech`);
     expect(buildSearchOptions("Tech")).toEqual({
       filters: { [searchConfig.filterKey]: "Tech" },
+    });
+  });
+});
+
+describe("englishFilter", () => {
+  it("marks an English post with the filter an English page asks for", () => {
+    expect(englishFilter).toBe(`${searchConfig.languageFilterKey}:en`);
+    expect(buildSearchOptions("Tech", { english: true }).filters).toMatchObject({
+      [searchConfig.languageFilterKey]: "en",
     });
   });
 });

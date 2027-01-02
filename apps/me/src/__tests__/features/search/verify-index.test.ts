@@ -24,6 +24,22 @@ afterEach(() => {
 });
 
 describe("countIndexablePages", () => {
+  it("counts the English post pages once a build has them", async () => {
+    const dir = dist([
+      "blog/posts/b1dl3tp.html",
+      "notes/posts/01abc.html",
+      "en/blog/posts/b1dl3tp.html",
+      "en/about.html",
+    ]);
+
+    expect(await countIndexablePages(dir)).toBe(3);
+  });
+
+  it("fails on a build that has lost its post pages or its note pages", async () => {
+    await expect(countIndexablePages(dist(["notes/posts/01abc.html"]))).rejects.toThrow("ENOENT");
+    await expect(countIndexablePages(dist(["blog/posts/b1dl3tp.html"]))).rejects.toThrow("ENOENT");
+  });
+
   it("counts the blog post pages and the note pages together", async () => {
     const dir = dist([
       "blog/posts/b1dl3tp.html",

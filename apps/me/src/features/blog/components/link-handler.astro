@@ -3,6 +3,7 @@ import type { HTMLAttributes } from "astro/types";
 import MoveUpRightIcon from "@kkhys/ui/icons/move-up-right.svg";
 import LinkCard from "#/features/blog/components/ui/blocks/link-card.astro";
 import NoteCard from "#/features/blog/components/ui/blocks/note-card.astro";
+import { t, localeOf } from "#/config/i18n";
 import { extractNoteId } from "#/features/notes/utils/routes";
 
 interface Props extends HTMLAttributes<"a"> {
@@ -13,6 +14,7 @@ interface Props extends HTMLAttributes<"a"> {
 const { href, ...rest } = Astro.props;
 const isLinkCard = Object.hasOwn(rest, "data-link-card");
 const isNoteLink = isLinkCard && !!extractNoteId(href);
+const { opensInNewTab } = t(localeOf(Astro.url.pathname));
 ---
 
 {isNoteLink ? (
@@ -22,7 +24,7 @@ const isNoteLink = isLinkCard && !!extractNoteId(href);
 ) : href.startsWith("http") ? (
   <a href={href} target="_blank" rel="noreferrer" class="external-link" {...rest}>
     <slot />
-    <span class="sr-only">(新しいタブで開く)</span>
+    <span class="sr-only">({opensInNewTab})</span>
     <span class="external-mark">
       <MoveUpRightIcon class="external-icon" />
     </span>

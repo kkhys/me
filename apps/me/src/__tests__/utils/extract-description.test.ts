@@ -106,8 +106,36 @@ describe("extractDescription", () => {
 
   it("respects custom maxLength with ellipsis", () => {
     const body = "あ".repeat(50);
-    const result = extractDescription(body, 30);
+    const result = extractDescription(body, "ja", 30);
     expect(result.length).toBe(30);
+  });
+
+  it("ends an English description at the last sentence that fits", () => {
+    const body = `${"Astro builds static pages. ".repeat(5)}Next.js renders on a server, and this sentence runs past the limit.`;
+    const result = extractDescription(body, "en");
+
+    expect(result.length).toBeLessThanOrEqual(160);
+    expect(result.endsWith("Astro builds static pages.")).toBe(true);
+  });
+
+  it("ends an English description between two words when no sentence ends in time", () => {
+    const body = `A short opening. ${"word ".repeat(40)}`;
+    const result = extractDescription(body, "en");
+
+    expect(result.length).toBeLessThanOrEqual(160);
+    expect(result.endsWith("word…")).toBe(true);
+  });
+
+  it("does not take the full stop of Next.js for the end of a sentence", () => {
+    const body = `${"a".repeat(90)} Next.js ${"b".repeat(80)}`;
+
+    expect(extractDescription(body, "en")).toBe(`${"a".repeat(90)} Next.js…`);
+  });
+
+  it("leaves a Japanese description cut where it was", () => {
+    const body = `${"あ".repeat(100)} Next.js ${"い".repeat(40)}`;
+
+    expect(extractDescription(body)).toBe(body.slice(0, 120));
   });
 
   it("handles complex MDX with multiple elements", () => {

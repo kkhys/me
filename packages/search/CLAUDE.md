@@ -10,9 +10,9 @@ search icon in `src/dialog.astro`).
   scroller, so the button follows the last row and scrolling to it loads
   the next page), and the shared CSS
   (open/close transitions, light dismiss look). Props: `id`, `label`,
-  `placeholder` — nothing else is configurable; the field / close button /
-  results / more labels are hardcoded Japanese (検索キーワード / 閉じる /
-  検索結果 / さらに表示). Slots: `filters`
+  `placeholder`, and `labels` for a page in another language: all four of
+  the field / close button / results / more labels, Japanese by default (検索キーワード /
+  閉じる / 検索結果 / さらに表示). Slots: `filters`
   (optional chips under the field) and `template` (the app's
   `<template class="search-result-template">` for one result row).
 - `dialog-setup` (`src/dialog-setup.ts`) —
@@ -48,7 +48,9 @@ search icon in `src/dialog.astro`).
   hits (10 in every app) and `loadMore` appends the next page of the same
   search, one batch in flight at a time. Stale-request discarding, partial
   fragment failures (counted across pages in the status line), and the
-  status strings (`noun` is 記事 / ノート / ページ) live here.
+  status strings (`noun` is 記事 / ノート / ページ) live here. A page in
+  another language passes `formatStatus` / `errorStatus` in place of the
+  Japanese ones (me's English pages); `setupSearchDialog` hands them on.
 - `sub-result` — `pickSubResult(fragment, prefer?)`: the heaviest
   `sub_results` entry (Pagefind returns them in document order), chosen
   among the sections `prefer` accepts when any of them matched (trends

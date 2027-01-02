@@ -16,6 +16,9 @@ import { rehypeMermaidOptions } from "../src/lib/rehype-mermaid-options";
 // of the working directory the script is invoked from.
 const CACHE_DIR = join(import.meta.dirname, "..", ".cache", "mermaid");
 
+// A translation may relabel a diagram, which makes it another diagram to render.
+const POST_FILES = ["me-content/blog/**/index.mdx", "me-content/blog/**/index.en.mdx"];
+
 const getMermaidHash = (source: string): string => {
   return createHash("sha256").update(source).digest("hex").slice(0, 16);
 };
@@ -35,7 +38,7 @@ const main = async () => {
   mkdirSync(CACHE_DIR, { recursive: true });
 
   const mdxFiles: string[] = [];
-  for await (const file of glob("me-content/blog/**/index.mdx")) {
+  for await (const file of glob(POST_FILES)) {
     mdxFiles.push(file);
   }
 

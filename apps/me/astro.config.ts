@@ -9,16 +9,19 @@ import { defineConfig, envField } from "astro/config";
 import expressiveCode from "astro-expressive-code";
 import pagefind from "astro-pagefind";
 import { getFeatures } from "./src/config/feature";
+import { defaultLocale, locales, localizePath, t } from "./src/config/i18n";
 import { useFixtureData } from "./src/features/art/config/content-path";
 import { isLaterFeedPage } from "./src/features/notes/utils/routes";
 import { verifyPagefindIndex } from "./src/features/search/verify-index";
 import { imageAssetsPrefix, imagesOnR2 } from "./src/lib/image-host";
 import { expressiveCodeOptions } from "./src/lib/expressive-code";
 import rehypeBudoux from "./src/lib/rehype-budoux";
+import rehypeEnglishFootnotes from "./src/lib/rehype-english-footnotes";
 import rehypeMermaidCached from "./src/lib/rehype-mermaid-cached";
 import rehypePriorityImage from "./src/lib/rehype-priority-image";
 import rehypeSlugWithCustomId from "./src/lib/rehype-slug-with-custom-id";
 import remarkBlockQuoteAlert from "./src/lib/remark-blockquote-alert";
+import remarkEnglishPostLinks from "./src/lib/remark-english-post-links";
 import remarkFootnoteTitle from "./src/lib/remark-footnote-title";
 import remarkLinkCard from "./src/lib/remark-link-card";
 import remarkUnwrapImages from "./src/lib/remark-unwrap-images";
@@ -29,6 +32,16 @@ import remarkYoutubeBlock from "./src/lib/remark-youtube-block";
 // reported by Search Console as an indexing problem.
 const UNLISTED_PATHS = new Set(["/blog/graph"]);
 
+// Japanese pages whose file renders the English page too, under /en: the page
+// picks its content by the prefix of its address.
+const bilingualPages = {
+  "/about": "./src/pages/about.astro",
+  "/blog/[...page]": "./src/pages/blog/[...page].astro",
+  "/blog/posts/[id]": "./src/pages/blog/posts/[id].astro",
+  "/api/og/[id].png": "./src/pages/api/og/[id].png.ts",
+  "/rss.xml": "./src/pages/rss.xml.ts",
+};
+
 // A flagged page is `_`-prefixed so file-based routing skips it, and its route
 // is injected only while the flag is on. A guard inside the page would still
 // leave the route in the sitemap and its script and styles in the build.
@@ -36,8 +49,15 @@ const featureRoutes: AstroIntegration = {
   name: "feature-routes",
   hooks: {
     "astro:config:setup": ({ command, injectRoute }) => {
-      if (getFeatures(command === "dev").things) {
+      const features = getFeatures(command === "dev");
+
+      if (features.things) {
         injectRoute({ pattern: "/things", entrypoint: "./src/pages/_things.astro" });
+      }
+      if (features.english) {
+        for (const [path, entrypoint] of Object.entries(bilingualPages)) {
+          injectRoute({ pattern: localizePath(path, "en"), entrypoint });
+        }
       }
     },
   },
@@ -56,13 +76,20 @@ const remoteImageStore: AstroIntegration = {
   },
 };
 
+const site = "https://kkhys.me";
+
 export default defineConfig({
-  site: "https://kkhys.me",
+  site,
   integrations: [
     expressiveCode(expressiveCodeOptions),
     react(),
     mdx(),
     sitemap({
+      // hreflang alternates for the pages that exist in both languages.
+      i18n: {
+        defaultLocale,
+        locales: Object.fromEntries(locales.map((locale) => [locale, locale])),
+      },
       filter: (page) => {
         const { pathname } = new URL(page);
 
@@ -94,6 +121,7 @@ export default defineConfig({
     processor: unified({
       smartypants: false,
       remarkPlugins: [
+        [remarkEnglishPostLinks, { site }],
         remarkUnwrapImages,
         remarkYoutubeBlock,
         remarkLinkCard,
@@ -102,7 +130,7 @@ export default defineConfig({
       ],
       remarkRehype: {
         footnoteLabel: " ",
-        footnoteBackLabel: "戻る",
+        footnoteBackLabel: t(defaultLocale).footnoteBack,
         footnoteLabelTagName: "hr",
       },
       rehypePlugins: [
@@ -111,6 +139,7 @@ export default defineConfig({
         // Before BudouX, which adds characters to the text it counts.
         rehypePriorityImage,
         rehypeBudoux,
+        rehypeEnglishFootnotes,
       ],
     }),
   },

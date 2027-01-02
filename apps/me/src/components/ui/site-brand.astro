@@ -1,9 +1,11 @@
 ---
+import { localeOf } from "#/config/i18n";
+import { siteNameHrefs } from "#/config/navigation";
 import { siteConfig } from "#/config/site";
 ---
 
 <div class="site-brand">
-  <a href="/" class="site-brand-name palt">
+  <a href={siteNameHrefs[localeOf(Astro.url.pathname)]} class="site-brand-name palt">
     {siteConfig.title}
   </a>
 </div>

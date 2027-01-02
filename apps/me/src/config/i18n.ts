@@ -1,0 +1,125 @@
+export const locales = ["ja", "en"] as const;
+
+export type Locale = (typeof locales)[number];
+
+export const defaultLocale = "ja" satisfies Locale;
+
+// Read from the prefix, not from `Astro.currentLocale`: Astro's i18n takes any
+// path segment or route param that equals a locale code for the locale, so a
+// note tagged `en` would render as an English page. `Astro.url.pathname` ends
+// in `.html` during a build.
+export const localeOf = (pathname: string): Locale =>
+  /^\/en(?=\/|\.html$|$)/u.test(pathname) ? "en" : defaultLocale;
+
+// A category or tag is keyed by its English name; its label is the Japanese one.
+export const taxonomyName = (
+  { title, label }: { title: string; label: string },
+  locale: Locale,
+): string => (locale === defaultLocale ? label : title);
+
+export const hasTaxonomyPages = (locale: Locale): boolean => locale === defaultLocale;
+
+/** The address of the same page in `locale`; `pathname` may be in either. */
+export const localizePath = (pathname: string, locale: Locale): string => {
+  const base = pathname.replace(/^\/en(?=\/|$)/u, "") || "/";
+
+  if (locale === defaultLocale) {
+    return base;
+  }
+
+  return base === "/" ? "/en" : `/en${base}`;
+};
+
+export const nativeLanguageNames = {
+  ja: "日本語",
+  en: "English",
+} as const satisfies Record<Locale, string>;
+
+export const ogLocales = {
+  ja: "ja_JP",
+  en: "en_US",
+} as const satisfies Record<Locale, string>;
+
+const ja = {
+  siteDescription: "Keisuke Hayashiの個人サイト",
+  titleSeparator: "｜",
+  skipLink: "本文へ移動",
+  siteNav: "サイトナビゲーション",
+  siteMenu: "サイトメニュー",
+  openSiteMenu: "サイトメニューを開く",
+  opensInNewTab: "新しいタブで開く",
+  blogDescription: "Keisuke Hayashiのブログ",
+  toc: "目次",
+  relatedPosts: "こちらもおすすめ",
+  draft: "下書き",
+  noPosts: "ブログ記事がありません。",
+  pagination: "ページネーション",
+  previousPage: "前のページ",
+  nextPage: "次のページ",
+  footnoteBack: "戻る",
+  zoomImage: "画像を拡大表示",
+  zoomedImage: "画像の拡大表示",
+  previousImage: "前の画像",
+  nextImage: "次の画像",
+  close: "閉じる",
+  searchPosts: "記事を検索",
+  searchQuery: "検索キーワード",
+  searchResults: "検索結果",
+  showMore: "さらに表示",
+  filterByCategory: "カテゴリで絞り込み",
+  allCategories: "すべて",
+};
+
+const en: Record<keyof typeof ja, string> = {
+  siteDescription: "Keisuke Hayashi's personal site",
+  titleSeparator: " | ",
+  skipLink: "Skip to content",
+  siteNav: "Site navigation",
+  siteMenu: "Site menu",
+  openSiteMenu: "Open the site menu",
+  opensInNewTab: "opens in a new tab",
+  blogDescription: "Keisuke Hayashi's blog",
+  toc: "Table of contents",
+  relatedPosts: "You might also like",
+  draft: "Draft",
+  noPosts: "No posts yet.",
+  pagination: "Pagination",
+  previousPage: "Previous page",
+  nextPage: "Next page",
+  footnoteBack: "Back to the text",
+  zoomImage: "Zoom in on the image",
+  zoomedImage: "Zoomed image",
+  previousImage: "Previous image",
+  nextImage: "Next image",
+  close: "Close",
+  searchPosts: "Search posts",
+  searchQuery: "Search query",
+  searchResults: "Search results",
+  showMore: "Show more",
+  filterByCategory: "Filter by category",
+  allCategories: "All",
+};
+
+const ui = { ja, en } satisfies Record<Locale, typeof ja>;
+
+export const t = (locale: Locale) => ui[locale];
+
+export const pageStatus = {
+  ja: (current: number, last: number) => `${last} ページ中 ${current} ページ目。ページを選ぶ`,
+  en: (current: number, last: number) => `Page ${current} of ${last}. Choose a page`,
+} as const satisfies Record<Locale, (current: number, last: number) => string>;
+
+export const zoomLabel = {
+  ja: (alt: string) => `拡大表示: ${alt}`,
+  en: (alt: string) => `Zoom in: ${alt}`,
+} as const satisfies Record<Locale, (alt: string) => string>;
+
+export const coverImageAlt = {
+  ja: (title: string) => `${title}のカバー画像`,
+  en: (title: string) => `Cover image of ${title}`,
+} as const satisfies Record<Locale, (title: string) => string>;
+
+export const languageTags = {
+  ja: "ja-JP",
+  en: "en-US",
+} as const satisfies Record<Locale, string>;

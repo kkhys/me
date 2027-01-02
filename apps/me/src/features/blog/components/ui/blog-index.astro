@@ -16,12 +16,20 @@ interface Props {
   /** Page heading. Defaults to "Blog". */
   heading?: string | undefined;
   showCategoryNav?: boolean | undefined;
+  translated?: boolean | undefined;
 }
 
-const { page, title, description, heading = "Blog", showCategoryNav = true } = Astro.props;
+const {
+  page,
+  title,
+  description,
+  heading = "Blog",
+  showCategoryNav = true,
+  translated,
+} = Astro.props;
 ---
 
-<BaseLayout>
+<BaseLayout translated={translated}>
   <SEO title={title} description={description} image={defaultOgImage} slot="seo" />
   <slot name="head" slot="head" />
   <SiteBrand />
