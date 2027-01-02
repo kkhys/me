@@ -23,7 +23,6 @@ interface Page {
   globals: { document: object; localStorage: object };
 }
 
-// The tests run without a DOM: the page is a meta and a storage.
 const stubPage = ({
   content = "light dark",
   stored,
@@ -54,7 +53,6 @@ const stubPage = ({
   return { meta, store, dispatchEvent, globals };
 };
 
-// The inlined source, run as the page would run it.
 const boot = ({ globals }: Page): void => {
   runInNewContext(colorSchemeBootScript, globals);
 };

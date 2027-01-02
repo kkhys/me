@@ -1,8 +1,3 @@
-/**
- * The reader's choice of colour scheme. It lives in `localStorage` and is
- * written to `<meta name="color-scheme">`; the stylesheet follows the meta
- * (`global.css`), so a page whose script never runs follows the system.
- */
 export const COLOR_SCHEME_KEY = "color-scheme";
 
 const COLOR_SCHEME_EVENT = "color-scheme-change";
@@ -54,7 +49,7 @@ export const storeChoice = (choice: ColorSchemeChoice): void => {
       localStorage.setItem(COLOR_SCHEME_KEY, choice);
     }
   } catch {
-    // Nothing to undo: the choice is already in effect.
+    // A choice that cannot be kept still applies to this page.
   }
 };
 

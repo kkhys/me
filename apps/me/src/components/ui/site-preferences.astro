@@ -101,7 +101,6 @@ const schemes = [
     }
   };
 
-  // The new scheme opens as a circle from the control that chose it.
   const reveal = async (origin: Element, update: () => void): Promise<void> => {
     if (
       !("startViewTransition" in document) ||
@@ -149,12 +148,10 @@ const schemes = [
 </script>
 
 <style>
-  /* Sits left of the search button, which is 1.5rem wide with 0.5rem between
-     the chrome's buttons. */
   .preferences-button {
     position: fixed;
     top: 1.5rem;
-    right: 5rem;
+    right: calc(1rem + 2 * var(--chrome-button-step));
     z-index: 10;
     display: flex;
     align-items: center;
@@ -174,8 +171,6 @@ const schemes = [
     height: 0.875rem;
   }
 
-  /* The circle is 24px; extend the hit area to 32px without changing the
-     visual, as the search and menu buttons do. */
   .preferences-button::before {
     content: "";
     position: absolute;
@@ -185,7 +180,7 @@ const schemes = [
   @media (width >= 1280px) {
     .preferences-button {
       top: 1.75rem;
-      right: calc(var(--chrome-inset) + 2rem);
+      right: calc(var(--chrome-inset) + var(--chrome-button-step));
     }
   }
 
@@ -217,8 +212,6 @@ const schemes = [
     gap: var(--space-3);
   }
 
-  /* Anchor positioning isn't Baseline yet, so fall back to a fixed offset
-     below where the trigger sits. */
   @supports not (anchor-name: --preferences-button) {
     .preferences {
       inset: 3.5rem 1rem auto auto;
@@ -256,7 +249,6 @@ const schemes = [
     letter-spacing: 0.04em;
   }
 
-  /* The scheme is chosen by script alone. */
   @media (scripting: none) {
     .appearance {
       display: none;
@@ -289,7 +281,6 @@ const schemes = [
     --index: 2;
   }
 
-  /* The thumb: one piece that slides to the chosen segment. */
   .segments::before {
     content: "";
     position: absolute;
@@ -342,9 +333,7 @@ const schemes = [
 </style>
 
 <style is:global>
-  /* The scheme's own transition: the old page stays put and the new one is
-     cut out of a growing circle. The pseudo-elements hang off the root, so
-     the rules cannot be scoped. */
+  /* The pseudo-elements hang off the root, so the rules cannot be scoped. */
   :root[data-scheme-reveal]::view-transition-old(root),
   :root[data-scheme-reveal]::view-transition-new(root) {
     animation: none;

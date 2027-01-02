@@ -84,8 +84,6 @@ export const rehypeMermaidCached =
 
       const { lightSvg, darkSvg } = readCachedSvgs(getMermaidHash(trimmedSource));
 
-      // A span, as the <picture> this replaced was inline: the diagram keeps
-      // its place in the flow of the post.
       parent.children[index] = {
         type: "element",
         tagName: "span",

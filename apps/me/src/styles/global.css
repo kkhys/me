@@ -15,7 +15,7 @@
 
     /* The reader's choice of scheme is written to the color-scheme meta
        (src/utils/color-scheme.ts), and a declaration here outranks the meta:
-       follow it. Without script the meta stays "light dark", the system's. */
+       follow it. */
     &:has(> head > meta[name="color-scheme"][content="light"]) {
       color-scheme: light;
     }
@@ -29,8 +29,6 @@
     --c-strong: light-dark(var(--uchu-yellow-1), var(--uchu-orange-9));
     --c-hr: light-dark(var(--uchu-gray-1), var(--uchu-yin-9));
 
-    /* The not-found art's lines: the dark scheme needs stronger ones to stay
-       visible on near-black. */
     --c-not-found-line: light-dark(
       oklch(from var(--c-sub) l c h / 55%),
       oklch(from var(--c-sub) l c h / 80%)
@@ -66,6 +64,9 @@
        from the viewport edge up to an 80rem frame, then pinned to that frame
        so the chrome stops drifting away from the content on wide screens. */
     --chrome-inset: max(2rem, calc(50% - 38rem));
+    /* From one of the chrome's buttons to the next: the 1.5rem circle and the
+       0.5rem between two. */
+    --chrome-button-step: 2rem;
 
     --c-glass-rim: light-dark(oklch(var(--uchu-yang-raw) / 55%), oklch(var(--uchu-yang-raw) / 20%));
     --c-glass-edge: light-dark(oklch(var(--uchu-yin-raw) / 12%), oklch(var(--uchu-yang-raw) / 12%));
@@ -219,30 +220,24 @@
   }
 }
 
-/* ===== Scheme-only pieces ===== */
-
-/* What a token cannot swap (an image per scheme) is rendered twice and shown
-   in its scheme alone: the reader's choice where there is one, the system's
-   otherwise. A <source media> would go by the system only. */
+/* A <source media> would go by the system only. */
 @layer utilities {
   :root:has(> head > meta[name="color-scheme"][content="light"]) .scheme-dark,
   :root:has(> head > meta[name="color-scheme"][content="dark"]) .scheme-light {
     display: none !important;
   }
 
-  /* No choice is a meta that names neither scheme alone, whatever else it
-     says: the system decides. */
-  @media (prefers-color-scheme: dark) {
-    :root:not(:has(> head > meta[name="color-scheme"]:is([content="light"], [content="dark"])))
+  :root:not(:has(> head > meta[name="color-scheme"]:is([content="light"], [content="dark"]))) {
+    @media (prefers-color-scheme: dark) {
       .scheme-light {
-      display: none !important;
+        display: none !important;
+      }
     }
-  }
 
-  @media not (prefers-color-scheme: dark) {
-    :root:not(:has(> head > meta[name="color-scheme"]:is([content="light"], [content="dark"])))
+    @media not (prefers-color-scheme: dark) {
       .scheme-dark {
-      display: none !important;
+        display: none !important;
+      }
     }
   }
 }
