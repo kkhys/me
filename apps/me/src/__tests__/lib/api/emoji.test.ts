@@ -5,8 +5,7 @@ describe("getIconCode", () => {
 
   beforeEach(async () => {
     vi.resetModules();
-    const mod = await import("#/lib/api/emoji");
-    getIconCode = mod.getIconCode;
+    ({ getIconCode } = await import("#/lib/api/emoji"));
   });
 
   it("converts ASCII character to code point", () => {
@@ -16,6 +15,7 @@ describe("getIconCode", () => {
   it("handles surrogate pairs", () => {
     // U+1F600 (grinning face)
     const result = getIconCode("\uD83D\uDE00");
+
     expect(result).toBe("1f600");
   });
 
@@ -24,12 +24,14 @@ describe("getIconCode", () => {
     const zwj = "\u200D";
     const emoji = `\uD83D\uDC68${zwj}\uD83D\uDC69${zwj}\uD83D\uDC67`;
     const result = getIconCode(emoji);
+
     expect(result).toContain("200d");
   });
 
   it("removes Variation Selector FE0F when no ZWJ", () => {
     // Heart emoji with FE0F: U+2764 U+FE0F
     const result = getIconCode("\u2764\uFE0F");
+
     expect(result).toBe("2764");
     expect(result).not.toContain("fe0f");
   });
@@ -40,8 +42,7 @@ describe("getFirstGrapheme", () => {
 
   beforeEach(async () => {
     vi.resetModules();
-    const mod = await import("#/lib/api/emoji");
-    getFirstGrapheme = mod.getFirstGrapheme;
+    ({ getFirstGrapheme } = await import("#/lib/api/emoji"));
   });
 
   it("returns the first grapheme of a simple string", () => {
@@ -51,6 +52,7 @@ describe("getFirstGrapheme", () => {
   it("keeps a regional indicator (flag) pair intact", () => {
     // U+1F1EA U+1F1EA (Estonia flag)
     const flag = "🇪🇪";
+
     expect(getFirstGrapheme(flag)).toBe(flag);
   });
 
@@ -58,6 +60,7 @@ describe("getFirstGrapheme", () => {
     // Family emoji: U+1F468 U+200D U+1F469 U+200D U+1F467
     const zwj = "\u200D";
     const family = `👨${zwj}👩${zwj}👧`;
+
     expect(getFirstGrapheme(`${family}😀`)).toBe(family);
   });
 
@@ -79,8 +82,7 @@ describe("loadEmoji", () => {
         text: () => Promise.resolve("<svg>mock</svg>"),
       }),
     );
-    const mod = await import("#/lib/api/emoji");
-    loadEmoji = mod.loadEmoji;
+    ({ loadEmoji } = await import("#/lib/api/emoji"));
   });
 
   afterEach(() => {
@@ -107,11 +109,12 @@ describe("loadEmoji", () => {
     await loadEmoji("twemoji", "1f600");
     await loadEmoji("twemoji", "1f600");
 
-    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(fetch).toHaveBeenCalledOnce();
   });
 
   it("returns SVG text", async () => {
     const result = await loadEmoji("twemoji", "1f600");
+
     expect(result).toBe("<svg>mock</svg>");
   });
 
@@ -142,6 +145,7 @@ describe("loadEmoji", () => {
     const { loadEmoji: load } = await import("#/lib/api/emoji");
 
     const result = await load("fluent", "1f1ea-1f1ea");
+
     expect(result).toBeUndefined();
   });
 });

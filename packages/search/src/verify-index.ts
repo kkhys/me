@@ -6,7 +6,9 @@ export interface PagefindEntry {
 }
 
 const isPagefindEntry = (entry: unknown): entry is PagefindEntry => {
-  if (typeof entry !== "object" || entry === null || !("languages" in entry)) return false;
+  if (typeof entry !== "object" || entry === null || !("languages" in entry)) {
+    return false;
+  }
   const { languages } = entry;
   return (
     typeof languages === "object" &&
@@ -36,7 +38,9 @@ export interface IndexCoverage {
 // more means it vanished everywhere and Pagefind fell back to indexing every
 // document, without the meta the dialog renders.
 export const assertIndexCoversPages = ({ indexed, pages, noun }: IndexCoverage): void => {
-  if (pages === 0) throw new Error(`Pagefind index check: no ${noun} were built`);
+  if (pages === 0) {
+    throw new Error(`Pagefind index check: no ${noun} were built`);
+  }
   if (indexed !== pages) {
     throw new Error(`Pagefind index check: ${indexed} pages indexed, ${pages} ${noun} built`);
   }
@@ -70,7 +74,7 @@ export const verifyPagefindIndex = ({ noun, countPages }: VerifyIndexOptions) =>
     name: "verify-pagefind-index",
     hooks: {
       "astro:build:done": async ({ dir, logger }: BuildDoneOptions) => {
-        const entryUrl = new URL("./pagefind/pagefind-entry.json", dir);
+        const entryUrl = new URL("pagefind/pagefind-entry.json", dir);
         let raw: string;
         try {
           raw = await readFile(entryUrl, "utf8");

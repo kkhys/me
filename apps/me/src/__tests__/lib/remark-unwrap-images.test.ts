@@ -24,8 +24,9 @@ describe("remarkUnwrapImages", () => {
 
     remarkUnwrapImages()(tree);
 
-    const node = tree.children[0];
+    const [node] = tree.children;
     assert(node?.type === "image");
+
     expect(node.url).toBe("./photo.jpg");
   });
 
@@ -56,10 +57,14 @@ describe("remarkUnwrapImages", () => {
     remarkUnwrapImages()(tree);
 
     expect(tree.children).toHaveLength(2);
+
     const [first, second] = tree.children;
     assert(first?.type === "image");
+
     expect(first.url).toBe("./a.jpg");
+
     assert(second?.type === "image");
+
     expect(second.url).toBe("./b.jpg");
   });
 
@@ -73,7 +78,9 @@ describe("remarkUnwrapImages", () => {
     remarkUnwrapImages()(tree);
 
     expect(tree.children).toHaveLength(3);
+
     const [first, second, third] = tree.children;
+
     expect(first?.type).toBe("heading");
     expect(second?.type).toBe("image");
     expect(third?.type).toBe("paragraph");

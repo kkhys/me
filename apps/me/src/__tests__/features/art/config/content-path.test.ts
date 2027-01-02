@@ -8,12 +8,15 @@ describe("useFixtureData", () => {
 
   it("is on only for the exact string true", () => {
     vi.stubEnv("USE_FIXTURE_DATA", "true");
+
     expect(useFixtureData()).toBe(true);
 
     vi.stubEnv("USE_FIXTURE_DATA", "1");
+
     expect(useFixtureData()).toBe(false);
 
     vi.stubEnv("USE_FIXTURE_DATA", "");
+
     expect(useFixtureData()).toBe(false);
   });
 });

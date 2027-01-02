@@ -81,11 +81,12 @@ describe("setupSearchDialog", () => {
 
     expect(press({ key: "k", metaKey: true }).defaultPrevented).toBe(true);
     expect(dialog.open).toBe(true);
-    expect(onShortcutOpen).toHaveBeenCalledTimes(1);
+    expect(onShortcutOpen).toHaveBeenCalledOnce();
 
     press({ key: "k", metaKey: true });
+
     expect(dialog.open).toBe(false);
-    expect(onShortcutOpen).toHaveBeenCalledTimes(1);
+    expect(onShortcutOpen).toHaveBeenCalledOnce();
   });
 
   it("does not report an open by other means, or another key", () => {
@@ -93,9 +94,11 @@ describe("setupSearchDialog", () => {
     const { dialog, api } = setup(onShortcutOpen);
 
     press({ key: "k" });
+
     expect(dialog.open).toBe(false);
 
     api.openDialog();
+
     expect(dialog.open).toBe(true);
     expect(onShortcutOpen).not.toHaveBeenCalled();
   });
@@ -104,6 +107,7 @@ describe("setupSearchDialog", () => {
     const { dialog } = setup();
 
     press({ key: "k", metaKey: true });
+
     expect(dialog.open).toBe(true);
   });
 });

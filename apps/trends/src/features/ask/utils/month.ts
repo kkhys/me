@@ -1,5 +1,6 @@
 import type { AskDay, AskMonth } from "#/features/ask/types";
-import { anchorGroups, type AskRun } from "#/features/ask/utils/digest";
+import { anchorGroups } from "#/features/ask/utils/digest";
+import type { AskRun } from "#/features/ask/utils/digest";
 import { highlightAnchors } from "#/utils/highlights";
 
 /* "AI/LLM" → "AI": the categories are free text from the daily skill (559
@@ -19,13 +20,17 @@ export const buildAskDay = (run: AskRun): AskDay => {
       for (const item of service.items) {
         total += 1;
         const category = topCategory(item.category);
-        if (category) categories[category] = (categories[category] ?? 0) + 1;
+        if (category) {
+          categories[category] = (categories[category] ?? 0) + 1;
+        }
         // The same story can sit in several services; keep its best showing.
         scores.set(item.url, Math.max(scores.get(item.url) ?? 0, item.score));
       }
     }
   }
-  for (const product of run.updates) total += product.items.length;
+  for (const product of run.updates) {
+    total += product.items.length;
+  }
 
   const anchors = highlightAnchors(anchorGroups(run), run.digest.highlights);
 

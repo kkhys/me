@@ -33,7 +33,9 @@ export const observeActiveHeading = ({
   let activeId: string | null = null;
 
   const setActive = (id: string | null) => {
-    if (id === activeId) return;
+    if (id === activeId) {
+      return;
+    }
     activeId = id;
     const activeLink = id === null ? undefined : linkById.get(id);
     onChange(id, activeLink);
@@ -43,15 +45,20 @@ export const observeActiveHeading = ({
   const observer = new IntersectionObserver(
     (entries) => {
       for (const entry of entries) {
-        if (entry.isIntersecting) visibleIds.add(entry.target.id);
-        else visibleIds.delete(entry.target.id);
+        if (entry.isIntersecting) {
+          visibleIds.add(entry.target.id);
+        } else {
+          visibleIds.delete(entry.target.id);
+        }
       }
       setActive(pickActiveId(orderedIds, visibleIds, activeId));
     },
     { rootMargin },
   );
 
-  for (const heading of headings) observer.observe(heading);
+  for (const heading of headings) {
+    observer.observe(heading);
+  }
   return () => {
     observer.disconnect();
   };

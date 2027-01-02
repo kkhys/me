@@ -34,6 +34,7 @@ describe("pickSubResult", () => {
         subResult("SearchDialog", [10], "search-dialog"),
       ]),
     );
+
     expect(picked?.title).toBe("SearchDialog");
   });
 
@@ -41,6 +42,7 @@ describe("pickSubResult", () => {
     const picked = pickSubResult(
       fragment([subResult("Button", [2], "button"), subResult("Spinner", [2], "spinner")]),
     );
+
     expect(picked?.title).toBe("Button");
   });
 
@@ -65,6 +67,7 @@ describe("pickSubResult with a preference", () => {
       ]),
       isRow,
     );
+
     expect(picked?.title).toBe("Kimi K3 Technical Report");
   });
 
@@ -73,6 +76,7 @@ describe("pickSubResult with a preference", () => {
       fragment([subResult("Headline", [7]), subResult("Hacker News", [5], "global-hackernews")]),
       isRow,
     );
+
     expect(picked?.title).toBe("Headline");
   });
 });

@@ -88,6 +88,7 @@ describe("isBareExternalLink", () => {
       url: "https://example.com",
       children: [{ type: "text", value: "https://example.com" }],
     };
+
     expect(isBareExternalLink(node)).toBe(true);
   });
 
@@ -97,6 +98,7 @@ describe("isBareExternalLink", () => {
       url: "/about",
       children: [{ type: "text", value: "/about" }],
     };
+
     expect(isBareExternalLink(node)).toBe(false);
   });
 
@@ -106,6 +108,7 @@ describe("isBareExternalLink", () => {
       url: "https://example.com",
       children: [{ type: "text", value: "Click here" }],
     };
+
     expect(isBareExternalLink(node)).toBe(false);
   });
 

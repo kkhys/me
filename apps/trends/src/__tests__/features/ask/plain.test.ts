@@ -19,6 +19,7 @@ describe("plainText", () => {
 
   it("collapses runs of blank lines and is idempotent", () => {
     const once = plainText("a\n\n\n\nb **c");
+
     expect(once).toBe("a\n\nb c");
     expect(plainText(once)).toBe(once);
   });

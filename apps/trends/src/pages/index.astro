@@ -7,7 +7,7 @@ import BaseLayout from "#/layouts/base-layout.astro";
 import { sortRunsByDateDesc } from "#/utils/runs";
 
 const runs = sortRunsByDateDesc(await getCollection("runs"));
-const latest = runs[0];
+const [latest] = runs;
 
 if (!latest) {
   throw new Error("No digest runs found in src/content/runs");

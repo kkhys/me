@@ -20,11 +20,11 @@ export interface LanguageModelPromptOptions {
 }
 
 export interface LanguageModelSession {
-  promptStreaming(input: string, options?: LanguageModelPromptOptions): ReadableStream<string>;
+  promptStreaming: (input: string, options?: LanguageModelPromptOptions) => ReadableStream<string>;
   /** Tokens `input` would add to the session; absent in older builds. */
-  measureContextUsage?(input: string): Promise<number>;
-  clone(): Promise<LanguageModelSession>;
-  destroy(): void;
+  measureContextUsage?: (input: string) => Promise<number>;
+  clone: () => Promise<LanguageModelSession>;
+  destroy: () => void;
   readonly contextWindow?: number | undefined;
   readonly contextUsage?: number | undefined;
   readonly inputQuota?: number | undefined;
@@ -53,8 +53,8 @@ export interface LanguageModelCreateOptions extends LanguageModelExpectations {
 }
 
 export interface LanguageModelStatic {
-  availability(options?: LanguageModelExpectations): Promise<LanguageModelAvailability>;
-  create(options?: LanguageModelCreateOptions): Promise<LanguageModelSession>;
+  availability: (options?: LanguageModelExpectations) => Promise<LanguageModelAvailability>;
+  create: (options?: LanguageModelCreateOptions) => Promise<LanguageModelSession>;
 }
 
 /* What a question is about: the open day, the 7 or 30 days ending on it, or

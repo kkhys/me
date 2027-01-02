@@ -64,8 +64,8 @@ describe("withCacheKey", () => {
     const keyed = withCacheKey(paths);
 
     expect(keyed).toHaveLength(2);
-    expect(keyed[0]).toEqual({ ...paths[0], cacheKey: toCacheKey(paths[0]?.props) });
-    expect(keyed[1]).toEqual({ ...paths[1], cacheKey: toCacheKey(paths[1]?.props) });
+    expect(keyed[0]).toStrictEqual({ ...paths[0], cacheKey: toCacheKey(paths[0]?.props) });
+    expect(keyed[1]).toStrictEqual({ ...paths[1], cacheKey: toCacheKey(paths[1]?.props) });
     expect(keyed[0]?.cacheKey).not.toBe(keyed[1]?.cacheKey);
   });
 });
@@ -105,6 +105,7 @@ describe("getPostCacheKey", () => {
       sibling,
       unrelated,
     ];
+
     expect(getPostCacheKey(edited, edited[0]!, [])).not.toBe(base);
 
     const renamedSibling = [
@@ -112,6 +113,7 @@ describe("getPostCacheKey", () => {
       createEntry("sibling", { digest: "d-sibling", tags: ["React"], title: "renamed" }),
       unrelated,
     ];
+
     expect(getPostCacheKey(renamedSibling, renamedSibling[0]!, [])).not.toBe(base);
   });
 
@@ -126,6 +128,7 @@ describe("getPostCacheKey", () => {
       unrelated,
       createEntry("newcomer", { digest: "d-new", tags: ["React"] }),
     ];
+
     expect(getPostCacheKey(withNewRelated, withNewRelated[0]!, [])).not.toBe(base);
 
     const unrelatedEdited = [
@@ -133,6 +136,7 @@ describe("getPostCacheKey", () => {
       sibling,
       createEntry("unrelated", { digest: "d-unrelated-2", category: "Life", title: "renamed" }),
     ];
+
     expect(getPostCacheKey(unrelatedEdited, unrelatedEdited[0]!, [])).toBe(base);
   });
 
@@ -145,6 +149,7 @@ describe("getPostCacheKey", () => {
       target,
       createEntry("sibling", { digest: "d-sibling-2", tags: ["React"] }),
     ];
+
     expect(getPostCacheKey(siblingBodyEdited, siblingBodyEdited[0]!, [])).toBe(base);
   });
 
@@ -165,6 +170,7 @@ describe("getPostCacheKey", () => {
       }),
       later,
     ];
+
     expect(getPostCacheKey(siblingLinksBack, siblingLinksBack[0]!, [])).not.toBe(base);
 
     const siblingLinksElsewhere = [
@@ -176,6 +182,7 @@ describe("getPostCacheKey", () => {
       }),
       later,
     ];
+
     expect(getPostCacheKey(siblingLinksElsewhere, siblingLinksElsewhere[0]!, [])).toBe(base);
   });
 
@@ -209,6 +216,7 @@ describe("getPostCacheKey", () => {
       ...shown,
       createEntry("category-only", { digest: "d-category-only" }),
     ];
+
     expect(getPostCacheKey(withLowerRanked, withLowerRanked[0]!, [])).toBe(base);
 
     const withHigherRanked = [
@@ -220,6 +228,7 @@ describe("getPostCacheKey", () => {
         body: "[前回](/blog/posts/target)",
       }),
     ];
+
     expect(getPostCacheKey(withHigherRanked, withHigherRanked[0]!, [])).not.toBe(base);
   });
 

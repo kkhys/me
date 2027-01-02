@@ -216,9 +216,13 @@ export const searchTerms = (question: string): string[] => {
   const terms = new Set<string>();
   for (const raw of words(question.normalize("NFKC"))) {
     const word = raw.toLowerCase();
-    if (STOP.has(word) || /^\d+$/u.test(word)) continue;
+    if (STOP.has(word) || /^\d+$/u.test(word)) {
+      continue;
+    }
     // A one-character Japanese word (新, を) says too little to search for.
-    if (!/^[a-z0-9]/u.test(word) && Array.from(word).length < 2) continue;
+    if (!/^[a-z0-9]/u.test(word) && Array.from(word).length < 2) {
+      continue;
+    }
     terms.add(word);
   }
   return [...terms];

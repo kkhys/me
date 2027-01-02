@@ -63,7 +63,9 @@ export const formatResultStatus = (
   { query, total, shown, failed }: ResultStatusInput,
   noun: string,
 ): string => {
-  if (total === 0) return `「${query}」に一致する${noun}はありません`;
+  if (total === 0) {
+    return `「${query}」に一致する${noun}はありません`;
+  }
   const count = shown < total ? `${total} 件中 ${shown} 件を表示` : `${total} 件`;
   return failed > 0 ? `${count}（${failed} 件を読み込めませんでした）` : count;
 };
@@ -156,15 +158,21 @@ export const createSearchRunner = (
       const pagefind = await deps.loadPagefind();
       stage = "search";
       const response = await pagefind.debouncedSearch(query, options, debounceMs);
-      if (response === null || id !== requestId) return;
+      if (response === null || id !== requestId) {
+        return;
+      }
 
       stage = "fragments";
       const { fragments, failures } = await loadBatch(response.results, 0, pageSize);
-      if (id !== requestId) return;
+      if (id !== requestId) {
+        return;
+      }
       if (failures.length > 0 && fragments.length === 0) {
         throw new Error("Every result fragment failed to load", { cause: failures });
       }
-      if (failures.length > 0) deps.onError("fragments", failures);
+      if (failures.length > 0) {
+        deps.onError("fragments", failures);
+      }
 
       stage = "render";
       deps.render(fragments);
@@ -180,7 +188,9 @@ export const createSearchRunner = (
       publish(current);
     } catch (error) {
       // A newer request owns the UI now; reporting here would overwrite its result.
-      if (id !== requestId) return;
+      if (id !== requestId) {
+        return;
+      }
       fail(stage, error);
     }
   };
@@ -199,11 +209,15 @@ export const createSearchRunner = (
     let stage: SearchStage = "fragments";
     try {
       const { fragments, failures } = await loadBatch(state.results, state.consumed, pageSize);
-      if (state.id !== requestId) return;
+      if (state.id !== requestId) {
+        return;
+      }
       // Pagefind caches a rejected fragment load, so retrying the same hits
       // would fail again: the batch counts as consumed either way, and the
       // status line carries the number that never made it.
-      if (failures.length > 0) deps.onError("fragments", failures);
+      if (failures.length > 0) {
+        deps.onError("fragments", failures);
+      }
 
       stage = "render";
       deps.append(fragments);
@@ -212,7 +226,9 @@ export const createSearchRunner = (
       state.failed += failures.length;
       publish(state);
     } catch (error) {
-      if (state.id !== requestId) return;
+      if (state.id !== requestId) {
+        return;
+      }
       fail(stage, error);
     } finally {
       state.loading = false;

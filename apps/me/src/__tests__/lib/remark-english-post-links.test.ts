@@ -136,7 +136,7 @@ describe("translatedSlugsOf", () => {
       },
     ]);
 
-    expect(slugs).toEqual(new Set(["b1done"]));
+    expect(slugs).toStrictEqual(new Set(["b1done"]));
   });
 });
 

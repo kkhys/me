@@ -8,6 +8,7 @@ describe("releaseVelocity", () => {
       { x: 480, time: 1016 },
       { x: 450, time: 1032 },
     ];
+
     expect(releaseVelocity(samples, 1040)).toBeCloseTo(-50 / 40);
   });
 
@@ -17,6 +18,7 @@ describe("releaseVelocity", () => {
       { x: 500, time: 1000 },
       { x: 460, time: 1020 },
     ];
+
     expect(releaseVelocity(samples, 1040)).toBeCloseTo(-40 / 40);
   });
 
@@ -25,6 +27,7 @@ describe("releaseVelocity", () => {
       { x: 500, time: 1000 },
       { x: 400, time: 1010 },
     ];
+
     expect(Math.abs(releaseVelocity(samples, 1090))).toBeLessThan(
       Math.abs(releaseVelocity(samples, 1012)),
     );
@@ -39,12 +42,13 @@ describe("releaseVelocity", () => {
 
 describe("springAt", () => {
   it("starts where and as fast as it was let go", () => {
-    expect(springAt(300, -1, 0)).toEqual({ offset: 300, velocity: -1 });
-    expect(springAt(-300, 0, 0)).toEqual({ offset: -300, velocity: 0 });
+    expect(springAt(300, -1, 0)).toStrictEqual({ offset: 300, velocity: -1 });
+    expect(springAt(-300, 0, 0)).toStrictEqual({ offset: -300, velocity: 0 });
   });
 
   it("comes to rest on the target", () => {
     const { offset, velocity } = springAt(1100, 0, 1000);
+
     expect(Math.abs(offset)).toBeLessThan(0.5);
     expect(Math.abs(velocity)).toBeLessThan(0.02);
   });
@@ -108,17 +112,22 @@ describe("glide", () => {
   it("moves the track towards the target frame by frame and rests exactly on it", () => {
     const done = vi.fn<() => void>();
     glide(track, 400, 0, done);
+
     expect(done).not.toHaveBeenCalled();
 
     frames.shift()?.(16);
     const early = track.scrollLeft;
+
     expect(early).toBeGreaterThan(0);
     expect(early).toBeLessThan(400);
+
     frames.shift()?.(32);
+
     expect(track.scrollLeft).toBeGreaterThan(early);
     expect(done).not.toHaveBeenCalled();
 
     run();
+
     expect(track.scrollLeft).toBe(400);
     expect(done).toHaveBeenCalledOnce();
     expect(frames).toHaveLength(0);
@@ -131,6 +140,7 @@ describe("glide", () => {
     const left = track.scrollLeft;
     stop();
     run();
+
     expect(track.scrollLeft).toBe(left);
     expect(done).not.toHaveBeenCalled();
   });
@@ -139,8 +149,11 @@ describe("glide", () => {
     reducedMotion = true;
     const done = vi.fn<() => void>();
     glide(track, 400, 2, done);
+
     expect(done).not.toHaveBeenCalled();
+
     frames.shift()?.(16);
+
     expect(track.scrollLeft).toBe(400);
     expect(done).toHaveBeenCalledOnce();
     expect(frames).toHaveLength(0);
@@ -150,6 +163,7 @@ describe("glide", () => {
     vi.spyOn(performance, "now").mockReturnValue(100);
     glide(track, 400, 0, () => {});
     frames.shift()?.(90);
+
     expect(track.scrollLeft).toBe(0);
   });
 });

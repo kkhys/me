@@ -14,8 +14,12 @@ describe("buildEntries", () => {
       ]),
     );
 
-    expect(entries.map(({ date }) => date)).toEqual(["2026-01-03", "2026-01-02", "2026-01-01"]);
-    expect(entries.map(({ number }) => number)).toEqual([3, 2, 1]);
+    expect(entries.map(({ date }) => date)).toStrictEqual([
+      "2026-01-03",
+      "2026-01-02",
+      "2026-01-01",
+    ]);
+    expect(entries.map(({ number }) => number)).toStrictEqual([3, 2, 1]);
   });
 
   it("orders photos within a day by file number", () => {
@@ -26,8 +30,8 @@ describe("buildEntries", () => {
       ]),
     );
 
-    expect(entries.map(({ fileNumber }) => fileNumber)).toEqual(["2", "1"]);
-    expect(entries.map(({ number }) => number)).toEqual([2, 1]);
+    expect(entries.map(({ fileNumber }) => fileNumber)).toStrictEqual(["2", "1"]);
+    expect(entries.map(({ number }) => number)).toStrictEqual([2, 1]);
   });
 
   it("orders file numbers numerically past nine", () => {
@@ -39,8 +43,8 @@ describe("buildEntries", () => {
       ]),
     );
 
-    expect(entries.map(({ fileNumber }) => fileNumber)).toEqual(["10", "9", "2"]);
-    expect(entries.map(({ number }) => number)).toEqual([3, 2, 1]);
+    expect(entries.map(({ fileNumber }) => fileNumber)).toStrictEqual(["10", "9", "2"]);
+    expect(entries.map(({ number }) => number)).toStrictEqual([3, 2, 1]);
   });
 
   it("ignores paths that do not match the photos layout", () => {
@@ -55,14 +59,14 @@ describe("buildEntries", () => {
   });
 
   it("returns an empty list when the submodule is absent", () => {
-    expect(buildEntries({})).toEqual([]);
+    expect(buildEntries({})).toStrictEqual([]);
   });
 
   it("does not mutate glob module objects when numbering", () => {
     const input = modules(["../../photos-content/photos/2026-01-01/1.jpg"]);
     buildEntries(input);
 
-    expect(input["../../photos-content/photos/2026-01-01/1.jpg"]).toEqual({
+    expect(input["../../photos-content/photos/2026-01-01/1.jpg"]).toStrictEqual({
       default: "../../photos-content/photos/2026-01-01/1.jpg",
     });
   });
@@ -80,8 +84,8 @@ describe("groupByMonth", () => {
       ),
     );
 
-    expect(months.map(({ key }) => key)).toEqual(["2026-01", "2025-12"]);
-    expect(months.map(({ entries }) => entries.map(({ date }) => date))).toEqual([
+    expect(months.map(({ key }) => key)).toStrictEqual(["2026-01", "2025-12"]);
+    expect(months.map(({ entries }) => entries.map(({ date }) => date))).toStrictEqual([
       ["2026-01-02", "2026-01-01"],
       ["2025-12-31"],
     ]);
@@ -97,10 +101,13 @@ describe("groupByMonth", () => {
       ),
     );
 
-    expect(months.map(({ entries }) => entries.map(({ number }) => number))).toEqual([[2], [1]]);
+    expect(months.map(({ entries }) => entries.map(({ number }) => number))).toStrictEqual([
+      [2],
+      [1],
+    ]);
   });
 
   it("returns no months when there are no entries", () => {
-    expect(groupByMonth([])).toEqual([]);
+    expect(groupByMonth([])).toStrictEqual([]);
   });
 });

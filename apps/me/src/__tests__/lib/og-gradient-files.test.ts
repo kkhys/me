@@ -14,7 +14,9 @@ type Hook = (options: unknown) => unknown;
 const isHook = (value: unknown): value is Hook => typeof value === "function";
 const hook = (name: string) => {
   const [, found] = Object.entries(ogGradients().hooks).find(([key]) => key === name) ?? [];
-  if (!isHook(found)) throw new Error(`the integration has no ${name} hook`);
+  if (!isHook(found)) {
+    throw new Error(`the integration has no ${name} hook`);
+  }
 
   return found;
 };
@@ -45,7 +47,7 @@ describe("og-gradient-files", () => {
       await hook("astro:build:done")({ dir, logger: { info } });
       const files = await readdir(join(root, "api/gradient"));
 
-      expect(files.toSorted()).toEqual(
+      expect(files.toSorted()).toStrictEqual(
         ["home", gradientName("/about"), gradientName("/notes/tags/C#")]
           .map((name) => `${name}.jpg`)
           .toSorted(),
@@ -57,7 +59,7 @@ describe("og-gradient-files", () => {
       await hook("astro:build:done")({ dir, logger: { info: vi.fn<(message: string) => void>() } });
       const { format, width, height } = await sharp(join(root, ogImagePath("/about"))).metadata();
 
-      expect([format, width, height]).toEqual(["jpeg", 1200, 630]);
+      expect([format, width, height]).toStrictEqual(["jpeg", 1200, 630]);
     });
 
     describe("on the dev server", () => {

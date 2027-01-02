@@ -133,7 +133,9 @@ const cornerPx = (corner: string, width: number): number => {
 const refract = (element: HTMLElement) => {
   const width = element.offsetWidth;
   const height = element.offsetHeight;
-  if (!width || !height) return;
+  if (!width || !height) {
+    return;
+  }
 
   const style = getComputedStyle(element);
   const shortHalf = Math.min(width, height) / 2;
@@ -142,7 +144,9 @@ const refract = (element: HTMLElement) => {
   const blur = Number(style.getPropertyValue("--glass-refraction-blur").replace("px", "")) || 0;
   const key = [width, height, radius, blur].join("|");
   const before = held.get(element);
-  if (before?.key === key) return;
+  if (before?.key === key) {
+    return;
+  }
 
   let filter = filters.get(key);
   if (!filter) {
@@ -174,9 +178,13 @@ const refract = (element: HTMLElement) => {
   element.dataset.refract = "";
 
   // The filter of the size the piece has left goes with its last user.
-  if (!before) return;
+  if (!before) {
+    return;
+  }
   before.users -= 1;
-  if (before.users > 0) return;
+  if (before.users > 0) {
+    return;
+  }
   before.node.remove();
   filters.delete(before.key);
 };
@@ -187,11 +195,15 @@ const refract = (element: HTMLElement) => {
  * built on first use, and the notes' feed appends its galleries.
  */
 export const initLiquidGlass = (): void => {
-  if (!drawsSvgBackdrop()) return;
+  if (!drawsSvgBackdrop()) {
+    return;
+  }
 
   const sizes = new ResizeObserver((entries) => {
     for (const { target } of entries) {
-      if (!(target instanceof HTMLElement)) continue;
+      if (!(target instanceof HTMLElement)) {
+        continue;
+      }
       // A piece gets its first filter at once, and the next only when its
       // size has settled: a map per frame of a resize would stall the page.
       if (!held.has(target)) {
@@ -208,15 +220,21 @@ export const initLiquidGlass = (): void => {
     }
   });
   const watch = (root: ParentNode) => {
-    for (const element of root.querySelectorAll<HTMLElement>(GLASS)) sizes.observe(element);
+    for (const element of root.querySelectorAll<HTMLElement>(GLASS)) {
+      sizes.observe(element);
+    }
   };
 
   watch(document);
   new MutationObserver((records) => {
     for (const { addedNodes } of records) {
       for (const node of addedNodes) {
-        if (!(node instanceof HTMLElement)) continue;
-        if (node.matches(GLASS)) sizes.observe(node);
+        if (!(node instanceof HTMLElement)) {
+          continue;
+        }
+        if (node.matches(GLASS)) {
+          sizes.observe(node);
+        }
         watch(node);
       }
     }

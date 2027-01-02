@@ -10,7 +10,7 @@ const DEFAULT_DURATION = 4;
 
 const args = process.argv.slice(2);
 const flagIndex = args.findIndex((a) => a === "-d" || a === "--duration");
-const durationArg = flagIndex >= 0 ? args[flagIndex + 1] : undefined;
+const durationArg = flagIndex === -1 ? undefined : args[flagIndex + 1];
 const duration =
   durationArg !== undefined && durationArg !== "" ? Number(durationArg) : DEFAULT_DURATION;
 if (!Number.isFinite(duration) || duration <= 0) {
@@ -30,11 +30,15 @@ let failed = 0;
 for (const entryId of entryIds) {
   const entryDir = join(LGTM_DIR, entryId);
   const entryStat = await stat(entryDir);
-  if (!entryStat.isDirectory()) continue;
+  if (!entryStat.isDirectory()) {
+    continue;
+  }
 
   const files = await readdir(entryDir);
   const movs = files.filter((f) => /\.mov$/iu.test(f));
-  if (movs.length === 0) continue;
+  if (movs.length === 0) {
+    continue;
+  }
 
   for (const mov of movs) {
     const movPath = join(entryDir, mov);
@@ -48,9 +52,9 @@ for (const entryId of entryIds) {
       // Clamp width with min() so a sub-2400 source is not upscaled.
       const vf = `fps=${FPS},scale='min(${TARGET_WIDTH},iw)':-2:flags=lanczos`;
       await $`ffmpeg -hide_banner -loglevel error -i ${movPath} -t ${duration} -vcodec libwebp -lossless 0 -compression_level 6 -q:v 75 -loop 0 -an -fps_mode passthrough -vf ${vf} -y ${webpPath}`;
-    } catch (err) {
+    } catch (error) {
       console.error(
-        `           ffmpeg failed: ${err instanceof Error ? err.message : String(err)}`,
+        `           ffmpeg failed: ${error instanceof Error ? error.message : String(error)}`,
       );
       failed++;
       continue;
@@ -66,4 +70,6 @@ for (const entryId of entryIds) {
 }
 
 console.log(`\n[done] converted ${converted}, failed ${failed}`);
-if (failed > 0) process.exit(1);
+if (failed > 0) {
+  process.exit(1);
+}

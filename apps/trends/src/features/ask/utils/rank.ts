@@ -28,11 +28,19 @@ const cjkGrams = (run: string): string[] => {
   const chars = Array.from(run);
   const grams: string[] = [];
   chars.forEach((a, i) => {
-    if (HAN.test(a)) grams.push(a);
+    if (HAN.test(a)) {
+      grams.push(a);
+    }
     const b = chars[i + 1];
-    if (b === undefined) return;
-    if (PARTICLES.has(a) || PARTICLES.has(b)) return;
-    if (HIRAGANA.test(a) && HIRAGANA.test(b)) return;
+    if (b === undefined) {
+      return;
+    }
+    if (PARTICLES.has(a) || PARTICLES.has(b)) {
+      return;
+    }
+    if (HIRAGANA.test(a) && HIRAGANA.test(b)) {
+      return;
+    }
     grams.push(a + b);
   });
   return grams;
@@ -44,7 +52,9 @@ export const tokenize = (text: string): string[] => {
   for (const [token] of text.normalize("NFKC").toLowerCase().matchAll(WORD)) {
     if (/^[a-z0-9]/u.test(token)) {
       const word = token.replace(/[._-]+$/u, "");
-      if (word) tokens.push(word);
+      if (word) {
+        tokens.push(word);
+      }
     } else {
       tokens.push(...cjkGrams(token));
     }
@@ -103,7 +113,9 @@ export const rankItems = <T extends Rankable>(
   limit: number,
 ): T[] => {
   const query = questionTokens(question);
-  if (query.length === 0 || limit <= 0) return [];
+  if (query.length === 0 || limit <= 0) {
+    return [];
+  }
 
   const documents = items.map((item) => termFrequencies(item));
   const idf = new Map(
@@ -118,7 +130,9 @@ export const rankItems = <T extends Rankable>(
       const document = documents[index];
       const score = query.reduce((total, token) => {
         const frequency = document?.get(token) ?? 0;
-        if (frequency === 0) return total;
+        if (frequency === 0) {
+          return total;
+        }
         return total + (idf.get(token) ?? 0) * (frequency / (frequency + 1));
       }, 0);
       return { item, index, score };

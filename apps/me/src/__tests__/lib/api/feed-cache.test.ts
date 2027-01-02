@@ -1,11 +1,12 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
-import { type FeedCache, readFeedCache, writeFeedCache } from "#/lib/api/feed-cache";
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import { readFeedCache, writeFeedCache } from "#/lib/api/feed-cache";
+import type { FeedCache } from "#/lib/api/feed-cache";
 
 vi.mock("node:fs", () => ({
-  readFileSync: vi.fn<typeof import("node:fs").readFileSync>(),
-  writeFileSync: vi.fn<typeof import("node:fs").writeFileSync>(),
-  mkdirSync: vi.fn<typeof import("node:fs").mkdirSync>(),
+  readFileSync: vi.fn<typeof readFileSync>(),
+  writeFileSync: vi.fn<typeof writeFileSync>(),
+  mkdirSync: vi.fn<typeof mkdirSync>(),
 }));
 
 const mockReadFileSync = vi.mocked(readFileSync);
@@ -24,7 +25,7 @@ beforeEach(() => {
 });
 
 describe("readFeedCache", () => {
-  test("should return null on cache miss (file not found)", () => {
+  it("should return null on cache miss (file not found)", () => {
     mockReadFileSync.mockImplementation(() => {
       throw Object.assign(new Error("ENOENT"), { code: "ENOENT" });
     });
@@ -32,19 +33,19 @@ describe("readFeedCache", () => {
     expect(readFeedCache("rss")).toBeNull();
   });
 
-  test("should return parsed cache for a valid file", () => {
+  it("should return parsed cache for a valid file", () => {
     mockReadFileSync.mockReturnValue(JSON.stringify(validCache));
 
-    expect(readFeedCache("rss")).toEqual(validCache);
+    expect(readFeedCache("rss")).toStrictEqual(validCache);
   });
 
-  test("should treat corrupt JSON as a miss instead of throwing", () => {
+  it("should treat corrupt JSON as a miss instead of throwing", () => {
     mockReadFileSync.mockReturnValue("{ not valid json");
 
     expect(readFeedCache("rss")).toBeNull();
   });
 
-  test("should return null when required fields are missing", () => {
+  it("should return null when required fields are missing", () => {
     mockReadFileSync.mockReturnValue(JSON.stringify({ etag: '"x"' }));
 
     expect(readFeedCache("rss")).toBeNull();
@@ -52,7 +53,7 @@ describe("readFeedCache", () => {
 });
 
 describe("writeFeedCache", () => {
-  test("should create the cache directory and serialize the entry", () => {
+  it("should create the cache directory and serialize the entry", () => {
     writeFeedCache("zenn", validCache);
 
     expect(mockMkdirSync).toHaveBeenCalledWith(expect.stringContaining("note-feeds"), {
@@ -61,7 +62,7 @@ describe("writeFeedCache", () => {
     expect(mockWriteFileSync).toHaveBeenCalledWith(
       expect.stringContaining("zenn.json"),
       JSON.stringify(validCache),
-      "utf-8",
+      "utf8",
     );
   });
 });

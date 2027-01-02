@@ -3,7 +3,10 @@ import { loadFashionSeries, loadWorks } from "#/features/art/lib/gallery";
 
 // The data store returns entries sorted by id; feed them in that order so the
 // test fails if the YAML order stops being restored.
-type Entry = { id: string; data: { slug: string; title: string; year: number; order: number } };
+interface Entry {
+  id: string;
+  data: { slug: string; title: string; year: number; order: number };
+}
 
 vi.mock("astro:content", () => ({
   getCollection: vi.fn<(collection: "artWorks" | "artFashion") => Promise<Entry[]>>((collection) =>
@@ -33,8 +36,8 @@ describe("loadWorks", () => {
   it("returns works in YAML order with their fixture images", async () => {
     const works = await loadWorks();
 
-    expect(works.map(({ slug }) => slug)).toEqual(["sample-work-2", "sample-work"]);
-    expect(works.map(({ src }) => src)).toEqual([
+    expect(works.map(({ slug }) => slug)).toStrictEqual(["sample-work-2", "sample-work"]);
+    expect(works.map(({ src }) => src)).toStrictEqual([
       expect.stringContaining("sample-work-2"),
       expect.stringContaining("sample-work"),
     ]);
@@ -47,6 +50,6 @@ describe("loadFashionSeries", () => {
     const series = await loadFashionSeries();
 
     expect(series).toHaveLength(1);
-    expect(series[0]?.images.map(({ number }) => number)).toEqual([1, 2]);
+    expect(series[0]?.images.map(({ number }) => number)).toStrictEqual([1, 2]);
   });
 });

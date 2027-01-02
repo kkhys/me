@@ -7,7 +7,8 @@ describe("byFileName", () => {
       "../features/tools/icons/brand/git.svg": { default: "git" },
       "../features/tools/icons/app/google-chrome.png": { default: "chrome" },
     });
-    expect([...icons]).toEqual([
+
+    expect([...icons]).toStrictEqual([
       ["git", "git"],
       ["google-chrome", "chrome"],
     ]);

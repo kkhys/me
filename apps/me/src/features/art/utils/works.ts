@@ -1,8 +1,5 @@
-import {
-  type Caption,
-  type ImageModules,
-  pairCaptionsWithImages,
-} from "#/features/art/utils/caption";
+import { pairCaptionsWithImages } from "#/features/art/utils/caption";
+import type { Caption, ImageModules } from "#/features/art/utils/caption";
 
 export interface Work<TImage> extends Caption {
   src: TImage;
@@ -18,7 +15,9 @@ export const buildWorks = <TImage>(
   const images = new Map<string, TImage>();
   for (const [path, mod] of Object.entries(modules)) {
     const slug = WORK_PATH_PATTERN.exec(path)?.[1];
-    if (slug !== undefined) images.set(slug, mod.default);
+    if (slug !== undefined) {
+      images.set(slug, mod.default);
+    }
   }
 
   return pairCaptionsWithImages("works", captions, images, (caption, src) => ({

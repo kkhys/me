@@ -15,7 +15,7 @@ describe("isDigestPage", () => {
         "_astro",
         "pagefind",
       ].filter((name) => isDigestPage(name)),
-    ).toEqual(["2026-08-10.html", "2026-10-24.html"]);
+    ).toStrictEqual(["2026-08-10.html", "2026-10-24.html"]);
   });
 
   it("requires the exact date shape", () => {

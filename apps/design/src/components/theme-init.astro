@@ -15,12 +15,17 @@
       } catch {
         /* storage unavailable: follow the system preference */
       }
-      if (theme === "light" || theme === "dark") root.dataset.theme = theme;
-      else delete root.dataset.theme;
+      if (theme === "light" || theme === "dark") {
+        root.dataset.theme = theme;
+      } else {
+        delete root.dataset.theme;
+      }
     };
     apply();
     addEventListener("storage", (event) => {
-      if (event.key === null || event.key === "theme") apply();
+      if (event.key === null || event.key === "theme") {
+        apply();
+      }
     });
   })();
 </script>

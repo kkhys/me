@@ -39,7 +39,9 @@ const inline = (mime: string, bytes: Uint8Array): Favicon => ({
 const resolve = async (url: string): Promise<Favicon> => {
   const src = toHttps(url);
   const bytes = await downloadImage(src);
-  if (!bytes || bytes.length === 0) return NONE;
+  if (!bytes || bytes.length === 0) {
+    return NONE;
+  }
 
   if (isRasterImage(bytes)) {
     // Astro's image step reads these bytes instead of asking the host again.
@@ -47,15 +49,23 @@ const resolve = async (url: string): Promise<Favicon> => {
     return { kind: "remote", src };
   }
 
-  if (bytes.length > MAX_INLINE_BYTES) return NONE;
-  if (isIcoImage(bytes)) return inline("image/x-icon", bytes);
-  if (isSvgDocument(bytes)) return inline("image/svg+xml", bytes);
+  if (bytes.length > MAX_INLINE_BYTES) {
+    return NONE;
+  }
+  if (isIcoImage(bytes)) {
+    return inline("image/x-icon", bytes);
+  }
+  if (isSvgDocument(bytes)) {
+    return inline("image/svg+xml", bytes);
+  }
   return NONE;
 };
 
 export const getFavicon = async (url: string): Promise<Favicon> => {
   const cached = cache.get(url);
-  if (cached) return cached;
+  if (cached) {
+    return cached;
+  }
 
   const favicon = await resolve(url);
   cache.set(url, favicon);

@@ -1,4 +1,5 @@
-import fetchSiteMetadata, { type Metadata } from "fetch-site-metadata";
+import fetchSiteMetadata from "fetch-site-metadata";
+import type { Metadata } from "fetch-site-metadata";
 import { parseHTML } from "linkedom";
 import { isRasterImage } from "./image-signature";
 import { downloadImage, keepForImageStep } from "./remote-image-store";
@@ -58,7 +59,9 @@ const isSvgSrc = (src: string): boolean => {
 // would fail the build.
 const isProcessableImage = async (src: string): Promise<boolean> => {
   const bytes = await downloadImage(src);
-  if (!bytes || !isRasterImage(bytes)) return false;
+  if (!bytes || !isRasterImage(bytes)) {
+    return false;
+  }
 
   keepForImageStep(src, bytes);
   return true;
@@ -72,9 +75,13 @@ const toHttps = (src: string): string =>
   src.startsWith("http://") ? `https://${src.slice("http://".length)}` : src;
 
 const dropUnprocessableImage = async (metadata: Metadata): Promise<Metadata> => {
-  const image = metadata.image;
-  if (image === undefined || image.src === "") return metadata;
-  if (isSvgSrc(image.src)) return { ...metadata, image: undefined };
+  const { image } = metadata;
+  if (image === undefined || image.src === "") {
+    return metadata;
+  }
+  if (isSvgSrc(image.src)) {
+    return { ...metadata, image: undefined };
+  }
 
   const src = toHttps(image.src);
   return (await isProcessableImage(src))
@@ -109,7 +116,9 @@ const decodeWithDeclaredCharset = (
   const head = new TextDecoder("latin1").decode(bytes.slice(0, CHARSET_SNIFF_BYTES));
   const charset =
     charsetFromContentType.exec(contentType ?? "")?.[1] ?? charsetFromMeta.exec(head)?.[1];
-  if (charset === undefined || /^utf-?8$/iu.test(charset)) return undefined;
+  if (charset === undefined || /^utf-?8$/iu.test(charset)) {
+    return undefined;
+  }
 
   try {
     return new TextDecoder(charset).decode(bytes);
@@ -151,9 +160,13 @@ const firstContent = (
   const metas = [...document.querySelectorAll("meta")];
   for (const [attribute, value] of sources) {
     for (const meta of metas) {
-      if (meta.getAttribute(attribute)?.toLowerCase() !== value) continue;
+      if (meta.getAttribute(attribute)?.toLowerCase() !== value) {
+        continue;
+      }
       const content = meta.getAttribute("content")?.trim();
-      if (content !== undefined && content !== "") return content;
+      if (content !== undefined && content !== "") {
+        return content;
+      }
     }
   }
   return undefined;
@@ -188,7 +201,9 @@ interface Page {
 // check costs no extra request on the pages that need repairing.
 const fetchPage = async (url: string): Promise<Page> => {
   const response = await fetch(url, { headers: REQUEST_HEADERS });
-  if (!response.ok) throw new Error(`${url} answered ${response.status}`);
+  if (!response.ok) {
+    throw new Error(`${url} answered ${response.status}`);
+  }
 
   return {
     bytes: await response.arrayBuffer(),
@@ -198,7 +213,9 @@ const fetchPage = async (url: string): Promise<Page> => {
 
 const repairMetadata = (page: Page, metadata: Metadata): Metadata => {
   const cutShort = metadata.title === undefined || metadata.title === "";
-  if (!cutShort && !isGarbled(metadata)) return metadata;
+  if (!cutShort && !isGarbled(metadata)) {
+    return metadata;
+  }
 
   try {
     // Garbled text only improves when the page declares a charset other than
@@ -242,9 +259,15 @@ const youtubeVideoId = (url: string): string | undefined => {
   const host = parsed.hostname.replace(/^www\./u, "");
   const [first, second] = parsed.pathname.split("/").filter(Boolean);
 
-  if (host === "youtu.be") return asVideoId(first);
-  if (!YOUTUBE_HOSTS.has(host)) return undefined;
-  if (first === "watch") return asVideoId(parsed.searchParams.get("v"));
+  if (host === "youtu.be") {
+    return asVideoId(first);
+  }
+  if (!YOUTUBE_HOSTS.has(host)) {
+    return undefined;
+  }
+  if (first === "watch") {
+    return asVideoId(parsed.searchParams.get("v"));
+  }
   return first !== undefined && YOUTUBE_PATH_PREFIXES.has(first) ? asVideoId(second) : undefined;
 };
 
@@ -257,7 +280,9 @@ const youtubeThumbnail = async (
   fallback: string | undefined,
 ): Promise<string | undefined> => {
   const maxres = `https://i.ytimg.com/vi/${videoId}/maxresdefault.jpg`;
-  if (await isProcessableImage(maxres)) return maxres;
+  if (await isProcessableImage(maxres)) {
+    return maxres;
+  }
   return fallback !== undefined && fallback !== "" && (await isProcessableImage(fallback))
     ? fallback
     : undefined;
@@ -272,12 +297,18 @@ const fetchYoutubeMetadata = async (videoId: string): Promise<Metadata | undefin
     });
     // Private, deleted and age-gated videos answer 401/403/404 here; falling
     // through to the scraper keeps whatever the watch page still exposes.
-    if (!response.ok) return undefined;
+    if (!response.ok) {
+      return undefined;
+    }
 
     const data: unknown = await response.json();
-    if (typeof data !== "object" || data === null) return undefined;
+    if (typeof data !== "object" || data === null) {
+      return undefined;
+    }
     const title = stringField(data, "title");
-    if (title === undefined || title === "") return undefined;
+    if (title === undefined || title === "") {
+      return undefined;
+    }
 
     const src = await youtubeThumbnail(videoId, stringField(data, "thumbnail_url"));
     return {
@@ -322,7 +353,9 @@ export const createMetadataFetcher = ({
 
   return async (url: string): Promise<Metadata> => {
     const cached = cache.get(url);
-    if (cached) return cached;
+    if (cached) {
+      return cached;
+    }
 
     if (!enabled) {
       const copy = { ...placeholder };

@@ -1,8 +1,5 @@
-import {
-  type Caption,
-  type ImageModules,
-  pairCaptionsWithImages,
-} from "#/features/art/utils/caption";
+import { pairCaptionsWithImages } from "#/features/art/utils/caption";
+import type { Caption, ImageModules } from "#/features/art/utils/caption";
 import { parseSheetNumber } from "#/features/art/utils/sheet-number";
 
 export interface FashionImage<TImage> {
@@ -28,8 +25,10 @@ export const buildFashionSeries = <TImage>(
   const strays: string[] = [];
   for (const [path, mod] of Object.entries(modules)) {
     const match = SHEET_PATH_PATTERN.exec(path);
-    if (match?.[1] === undefined || match[2] === undefined) continue;
-    const slug = match[1];
+    if (match?.[1] === undefined || match[2] === undefined) {
+      continue;
+    }
+    const [, slug] = match;
     const number = parseSheetNumber(match[2]);
     if (number === undefined) {
       strays.push(`${slug}/${match[2]}.jpg`);

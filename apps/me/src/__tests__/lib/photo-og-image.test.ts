@@ -21,7 +21,7 @@ describe("buildOgImage", () => {
   it("requests a 1200px JPEG and keeps the work's own aspect ratio", async () => {
     const source = image(2400, 1714);
 
-    await expect(buildOgImage(source)).resolves.toEqual({
+    await expect(buildOgImage(source)).resolves.toStrictEqual({
       src: "/_astro/work.jpg",
       width: 1200,
       height: 857,

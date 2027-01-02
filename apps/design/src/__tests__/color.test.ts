@@ -17,7 +17,7 @@ const WHITE = { r: 1, g: 1, b: 1 };
 
 describe("parseOklch", () => {
   it("parses percent lightness and a bare hue", () => {
-    expect(parseOklch("oklch(14.38% 0.007 256.88)")).toEqual({
+    expect(parseOklch("oklch(14.38% 0.007 256.88)")).toStrictEqual({
       l: 0.1438,
       c: 0.007,
       h: 256.88,
@@ -26,8 +26,18 @@ describe("parseOklch", () => {
   });
 
   it("accepts 0–1 lightness, deg hues and both alpha notations", () => {
-    expect(parseOklch("oklch(0.5 0.1 90deg / 10%)")).toEqual({ l: 0.5, c: 0.1, h: 90, alpha: 0.1 });
-    expect(parseOklch("oklch(50% 0.1 90 / 0.25)")).toEqual({ l: 0.5, c: 0.1, h: 90, alpha: 0.25 });
+    expect(parseOklch("oklch(0.5 0.1 90deg / 10%)")).toStrictEqual({
+      l: 0.5,
+      c: 0.1,
+      h: 90,
+      alpha: 0.1,
+    });
+    expect(parseOklch("oklch(50% 0.1 90 / 0.25)")).toStrictEqual({
+      l: 0.5,
+      c: 0.1,
+      h: 90,
+      alpha: 0.25,
+    });
   });
 
   it("rejects anything that is not an absolute oklch()", () => {
@@ -68,9 +78,9 @@ describe("contrastRatio", () => {
 
 describe("composite", () => {
   it("blends in gamma space", () => {
-    expect(composite(WHITE, 0.5, BLACK)).toEqual({ r: 0.5, g: 0.5, b: 0.5 });
-    expect(composite(WHITE, 1, BLACK)).toEqual(WHITE);
-    expect(composite(WHITE, 0, BLACK)).toEqual(BLACK);
+    expect(composite(WHITE, 0.5, BLACK)).toStrictEqual({ r: 0.5, g: 0.5, b: 0.5 });
+    expect(composite(WHITE, 1, BLACK)).toStrictEqual(WHITE);
+    expect(composite(WHITE, 0, BLACK)).toStrictEqual(BLACK);
   });
 });
 
@@ -110,8 +120,13 @@ describe("resolveColor", () => {
   );
 
   it("follows var() chains and picks the light-dark() side for the scheme", () => {
-    expect(resolveColor("var(--c-bg)", vars, "light")).toEqual({ l: 0.994, c: 0, h: 0, alpha: 1 });
-    expect(resolveColor("var(--c-bg)", vars, "dark")).toEqual({
+    expect(resolveColor("var(--c-bg)", vars, "light")).toStrictEqual({
+      l: 0.994,
+      c: 0,
+      h: 0,
+      alpha: 1,
+    });
+    expect(resolveColor("var(--c-bg)", vars, "dark")).toStrictEqual({
       l: 0.1438,
       c: 0.007,
       h: 256.88,
@@ -120,7 +135,7 @@ describe("resolveColor", () => {
   });
 
   it("substitutes raw triplets and reads the alpha", () => {
-    expect(resolveColor("oklch(var(--uchu-yang-raw) / 10%)", vars, "light")).toEqual({
+    expect(resolveColor("oklch(var(--uchu-yang-raw) / 10%)", vars, "light")).toStrictEqual({
       l: 0.994,
       c: 0,
       h: 0,
@@ -129,19 +144,19 @@ describe("resolveColor", () => {
   });
 
   it("applies the alpha of a relative oklch(from …) form to the resolved origin", () => {
-    expect(resolveColor("var(--ring)", vars, "light")).toEqual({
+    expect(resolveColor("var(--ring)", vars, "light")).toStrictEqual({
       l: 0.1438,
       c: 0.007,
       h: 256.88,
       alpha: 0.55,
     });
-    expect(resolveColor("var(--ring)", vars, "dark")).toEqual({
+    expect(resolveColor("var(--ring)", vars, "dark")).toStrictEqual({
       l: 0.994,
       c: 0,
       h: 0,
       alpha: 0.55,
     });
-    expect(resolveColor("oklch(from oklch(50% 0 0) l c h / 0.5)", vars, "light")).toEqual({
+    expect(resolveColor("oklch(from oklch(50% 0 0) l c h / 0.5)", vars, "light")).toStrictEqual({
       l: 0.5,
       c: 0,
       h: 0,

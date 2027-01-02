@@ -31,13 +31,17 @@ const nonEmptyOr = (value: string | undefined, fallback: string): string =>
 export const initInfiniteScroll = (
   root: HTMLElement | null = document.querySelector<HTMLElement>(".infinite-scroll-root"),
 ): void => {
-  if (!root) return;
+  if (!root) {
+    return;
+  }
 
-  const containerId = root.dataset.containerId;
+  const { containerId } = root.dataset;
   const endMessage = root.dataset.endMessage ?? "";
   const errorMessage = root.dataset.errorMessage ?? "";
   // `#` alone is an invalid selector and would throw instead of returning.
-  if (containerId === undefined || containerId === "") return;
+  if (containerId === undefined || containerId === "") {
+    return;
+  }
   const container = root.ownerDocument.querySelector<HTMLElement>(`#${containerId}`);
   const trigger = root.querySelector<HTMLElement>("#scroll-trigger");
   const loadingIndicator = root.querySelector<HTMLElement>("#loading-indicator");
@@ -76,7 +80,9 @@ export const initInfiniteScroll = (
   };
 
   const pageUrl = (page: number) => {
-    if (page === 1) return basePath;
+    if (page === 1) {
+      return basePath;
+    }
     return basePath === "/" ? `/${page}` : `${basePath}/${page}`;
   };
 
@@ -111,9 +117,7 @@ export const initInfiniteScroll = (
 
       await ensureMinDelay(startTime);
 
-      for (const item of Array.from(nextContainer.children)) {
-        container.append(item);
-      }
+      container.append(...nextContainer.children);
 
       currentPage = nextPage;
 
@@ -137,7 +141,7 @@ export const initInfiniteScroll = (
 
   const observer = new IntersectionObserver(
     (entries) => {
-      const firstEntry = entries[0];
+      const [firstEntry] = entries;
       if (firstEntry && firstEntry.isIntersecting && !isLoading && currentPage < totalPages) {
         void loadMore();
       }

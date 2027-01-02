@@ -299,7 +299,8 @@
   import { localeOf, t } from "#/config/i18n";
   import { DRAG_SLOP } from "#/features/notes/utils/gallery";
   import { nearestIndex } from "#/features/things/utils/gallery";
-  import { type DragSample, glide, releaseVelocity } from "#/utils/glide";
+  import { glide, releaseVelocity } from "#/utils/glide";
+  import type { DragSample } from "#/utils/glide";
   import {
     dragTarget,
     flipTransform,
@@ -307,9 +308,9 @@
     pickCandidate,
     slideGap,
     ZOOM_BAR_SPACE,
-    type ZoomCandidate,
     zoomedSize,
   } from "#/utils/image-zoom";
+  import type { ZoomCandidate } from "#/utils/image-zoom";
   import arrowIcon from "@kkhys/ui/icons/arrow-left.svg?raw";
   import closeIcon from "@kkhys/ui/icons/x.svg?raw";
 
@@ -348,7 +349,9 @@
 
   /** Stops a glide where it is; true when there was one. */
   const halt = () => {
-    if (!stopGlide) return false;
+    if (!stopGlide) {
+      return false;
+    }
     stopGlide();
     stopGlide = undefined;
     return true;
@@ -367,7 +370,9 @@
       // The file already on screen stays; it is what the page shows inline.
       return;
     }
-    if (token !== generation || candidate.width <= slide.shownWidth) return;
+    if (token !== generation || candidate.width <= slide.shownWidth) {
+      return;
+    }
     slide.image.src = candidate.url;
     slide.shownWidth = candidate.width;
   };
@@ -395,7 +400,9 @@
   // is decoded, so it appears at once. A thumbnail still waiting for its lazy
   // load has none, and goes straight to the file the zoomed size calls for.
   const load = (slide: Slide | undefined, stage: DOMRect) => {
-    if (!slide || slide.image.hasAttribute("src")) return;
+    if (!slide || slide.image.hasAttribute("src")) {
+      return;
+    }
     const url = slide.thumb.currentSrc || measure(slide, stage).best?.url || slide.thumb.src;
     slide.image.src = url;
     // The thumbnail's own file is decoded and paints at once, so its frame
@@ -410,7 +417,9 @@
   };
 
   const loadAround = (index: number, stage: DOMRect) => {
-    for (const near of [index - 1, index, index + 1]) load(slides[near], stage);
+    for (const near of [index - 1, index, index + 1]) {
+      load(slides[near], stage);
+    }
   };
 
   const centreOf = ({ frame }: Slide) => frame.offsetLeft + frame.offsetWidth / 2;
@@ -425,7 +434,9 @@
   // scroll, and no settling after one, will follow.
   const centre = ({ track }: Viewer, index: number, behavior: ScrollBehavior = "auto") => {
     const slide = slides[index];
-    if (!slide) return false;
+    if (!slide) {
+      return false;
+    }
     const left = centreOf(slide) - track.clientWidth / 2;
     const moves = Math.abs(left - track.scrollLeft) >= 1;
     track.scrollTo({ left, behavior });
@@ -445,22 +456,30 @@
   // slide in the centre.
   const aim = ({ dialog }: Viewer, stage: DOMRect) => {
     const current = slides[position];
-    if (!current) return;
+    if (!current) {
+      return;
+    }
     const { from, size } = measure(current, stage);
     const flip = flipTransform(from, size, stage);
     dialog.style.setProperty("--zoom-x", `${flip.x}px`);
     dialog.style.setProperty("--zoom-y", `${flip.y}px`);
     dialog.style.setProperty("--zoom-scale", String(flip.scale));
-    for (const slide of slides) slide.image.toggleAttribute("data-current", slide === current);
+    for (const slide of slides) {
+      slide.image.toggleAttribute("data-current", slide === current);
+    }
   };
 
   const sharpen = (slide: Slide, stage: DOMRect) => {
     const { best } = measure(slide, stage);
-    if (best && best.width > slide.shownWidth) void upgrade(slide, best);
+    if (best && best.width > slide.shownWidth) {
+      void upgrade(slide, best);
+    }
   };
 
   const layout = (animate: boolean) => {
-    if (!viewer) return;
+    if (!viewer) {
+      return;
+    }
     const { dialog, track } = viewer;
     const stage = dialog.getBoundingClientRect();
     const widths = slides.map((slide) => {
@@ -471,13 +490,17 @@
     });
     track.style.gap = `${slideGap(stage.width, Math.max(...widths))}px`;
     // A glide would carry on to where its image was before the resize.
-    if (halt()) delete track.dataset.dragging;
+    if (halt()) {
+      delete track.dataset.dragging;
+    }
     centre(viewer, position, "instant");
     aim(viewer, stage);
     loadAround(position, stage);
 
     const current = slides[position];
-    if (!current) return;
+    if (!current) {
+      return;
+    }
     if (animate) {
       current.image.toggleAttribute("data-flip", true);
       // Flush the flipped state so removing it transitions.
@@ -492,12 +515,16 @@
   const settle = () => {
     // Every move of a drag is a finished scroll of its own, and so is every
     // frame of the glide after it.
-    if (!viewer?.dialog.open || drag?.moved || stopGlide) return;
+    if (!viewer?.dialog.open || drag?.moved || stopGlide) {
+      return;
+    }
     const { dialog, track } = viewer;
     delete track.dataset.dragging;
     const index = nearestSlide(track);
     const current = slides[index];
-    if (!current) return;
+    if (!current) {
+      return;
+    }
     position = index;
     render(viewer);
     if (index !== settled) {
@@ -516,13 +543,17 @@
   // from that speed; without one the track scrolls by itself.
   const goTo = (index: number, velocity?: number) => {
     const slide = slides[index];
-    if (!viewer || !slide) return;
+    if (!viewer || !slide) {
+      return;
+    }
     halt();
     position = index;
     render(viewer);
     loadAround(index, viewer.dialog.getBoundingClientRect());
     if (velocity === undefined) {
-      if (!centre(viewer, index)) settle();
+      if (!centre(viewer, index)) {
+        settle();
+      }
       return;
     }
     const { track } = viewer;
@@ -590,26 +621,34 @@
 
     let suppressClick = false;
     track.addEventListener("pointerdown", (event) => {
-      if (event.pointerType !== "mouse" || event.button !== 0 || slides.length < 2) return;
+      if (event.pointerType !== "mouse" || event.button !== 0 || slides.length < 2) {
+        return;
+      }
       // Only an image can be grabbed; the space around it closes the dialog.
       const onImage = event.target instanceof Element && event.target.closest(".image-zoom-slide");
-      if (!onImage) return;
+      if (!onImage) {
+        return;
+      }
       // A press on a strip still gliding catches it: a drag from the start,
       // so that letting go without a move sends it on again.
       const caught = halt();
       drag = { x: event.clientX, left: track.scrollLeft, moved: caught, samples: [] };
-      if (caught) track.setPointerCapture(event.pointerId);
+      if (caught) {
+        track.setPointerCapture(event.pointerId);
+      }
     });
     const release = (event: PointerEvent) => {
       const held = drag;
       drag = undefined;
-      if (!held?.moved) return;
+      if (!held?.moved) {
+        return;
+      }
       // The click that ends a drag must not close the dialog. It comes right
       // after this event if it comes at all, hence the timer.
       suppressClick = true;
       window.setTimeout(() => {
         suppressClick = false;
-      });
+      }, 0);
       goTo(
         dragTarget({
           from: position,
@@ -622,7 +661,9 @@
       );
     };
     track.addEventListener("pointermove", (event) => {
-      if (!drag) return;
+      if (!drag) {
+        return;
+      }
       // A move without the button is a release whose pointerup never came,
       // or has yet to: the drag ends here either way.
       if ((event.buttons & 1) === 0) {
@@ -631,7 +672,9 @@
       }
       const travel = event.clientX - drag.x;
       if (!drag.moved) {
-        if (Math.abs(travel) < DRAG_SLOP) return;
+        if (Math.abs(travel) < DRAG_SLOP) {
+          return;
+        }
         drag.moved = true;
         // Snapping is off while the attribute is there (see the styles), or
         // every move would jump to an image.
@@ -655,8 +698,9 @@
       }
       const target = event.target instanceof Element ? event.target : null;
       const step = target?.closest<HTMLElement>("[data-zoom-step]");
-      if (step) goTo(position + Number(step.dataset.zoomStep));
-      else if (
+      if (step) {
+        goTo(position + Number(step.dataset.zoomStep));
+      } else if (
         !target?.closest(
           slides.length > 1 ? ".image-zoom-bar, .image-zoom-slide" : ".image-zoom-bar",
         )
@@ -665,7 +709,9 @@
       }
     });
     dialog.addEventListener("keydown", (event) => {
-      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") {
+        return;
+      }
       // The track would scroll by itself as well.
       event.preventDefault();
       goTo(position + (event.key === "ArrowRight" ? 1 : -1));
@@ -685,9 +731,13 @@
   };
 
   document.addEventListener("click", (event) => {
-    if (!(event.target instanceof Element)) return;
+    if (!(event.target instanceof Element)) {
+      return;
+    }
     const button = event.target.closest<HTMLElement>("[data-zoom]");
-    if (!button?.querySelector("img")) return;
+    if (!button?.querySelector("img")) {
+      return;
+    }
 
     viewer ??= createViewer();
     generation++;
@@ -695,7 +745,9 @@
     slides = [...(group?.querySelectorAll<HTMLElement>("[data-zoom]") ?? [button])].flatMap(
       (trigger) => {
         const thumb = trigger.querySelector("img");
-        if (!thumb) return [];
+        if (!thumb) {
+          return [];
+        }
         const frame = document.createElement("div");
         frame.className = "image-zoom-slide";
         // The blur-up placeholder of the inline image, an inherited custom

@@ -19,9 +19,8 @@ const CACHE_DIR = join(import.meta.dirname, "..", ".cache", "mermaid");
 // A translation may relabel a diagram, which makes it another diagram to render.
 const POST_FILES = ["me-content/blog/**/index.mdx", "me-content/blog/**/index.en.mdx"];
 
-const getMermaidHash = (source: string): string => {
-  return createHash("sha256").update(source).digest("hex").slice(0, 16);
-};
+const getMermaidHash = (source: string): string =>
+  createHash("sha256").update(source).digest("hex").slice(0, 16);
 
 const extractMermaidBlocks = (content: string): string[] => {
   const blocks: string[] = [];
@@ -45,7 +44,7 @@ const main = async () => {
   const allBlocks: { source: string; hash: string }[] = [];
 
   for (const file of mdxFiles) {
-    const content = readFileSync(file, "utf-8");
+    const content = readFileSync(file, "utf8");
     const blocks = extractMermaidBlocks(content);
     for (const source of blocks) {
       const hash = getMermaidHash(source);
@@ -118,14 +117,18 @@ const main = async () => {
     const lightResult = lightResults[i];
     const darkResult = darkResults[i];
 
-    if (!block || !lightResult || !darkResult) continue;
+    if (!block || !lightResult || !darkResult) {
+      continue;
+    }
 
     if (lightResult.status === "rejected" || darkResult.status === "rejected") {
       console.error(`  Failed to render ${block.hash}`);
-      if (lightResult.status === "rejected")
+      if (lightResult.status === "rejected") {
         console.error("    Light render failed:", lightResult.reason);
-      if (darkResult.status === "rejected")
+      }
+      if (darkResult.status === "rejected") {
         console.error("    Dark render failed:", darkResult.reason);
+      }
       continue;
     }
 

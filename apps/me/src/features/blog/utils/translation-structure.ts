@@ -4,7 +4,8 @@ import { remark } from "remark";
 import remarkGfm from "remark-gfm";
 import remarkMdx from "remark-mdx";
 import { visit } from "unist-util-visit";
-import { type PostSource, reportTranslations } from "#/features/blog/utils/translation-source";
+import { reportTranslations } from "#/features/blog/utils/translation-source";
+import type { PostSource } from "#/features/blog/utils/translation-source";
 import { postAddress } from "#/lib/remark-english-post-links";
 import { headingId, isHeadingId } from "#/lib/rehype-slug-with-custom-id";
 
@@ -42,7 +43,9 @@ const shapeOf = (tree: Root): Map<string, number> => {
       count("lines of text", end.line - start.line + 1);
     } else {
       const part = counted[node.type];
-      if (part !== undefined) count(part);
+      if (part !== undefined) {
+        count(part);
+      }
     }
   });
 
@@ -82,7 +85,9 @@ export const brokenHeadingLinks = (
 ): string[] => {
   const broken: string[] = [];
   const headingsNamedBy = (url: string): [string, Map<string, string> | undefined] => {
-    if (url.startsWith("#")) return [url.slice(1), headingsOf(translation)];
+    if (url.startsWith("#")) {
+      return [url.slice(1), headingsOf(translation)];
+    }
 
     const address = postAddress(url, site);
     return address === undefined
@@ -91,7 +96,9 @@ export const brokenHeadingLinks = (
   };
   const check = ({ url }: { url: string }) => {
     const [fragment, headings] = headingsNamedBy(url);
-    if (headings === undefined || !isHeadingId(fragment) || headings.has(fragment)) return;
+    if (headings === undefined || !isHeadingId(fragment) || headings.has(fragment)) {
+      return;
+    }
 
     const known = [...headings].map(([id, text]) => `#${id} "${text}"`).join(", ");
     broken.push(`${url} names no heading of that page, which has ${known}`);
@@ -118,7 +125,9 @@ export const reportTranslationBodies = (sources: PostSource[], site: string): st
   };
   const headingsAt = (slug: string, english: boolean) => {
     const entry = bySlug.get(slug);
-    if (entry === undefined) return undefined;
+    if (entry === undefined) {
+      return undefined;
+    }
 
     const file = english ? entry.source.translation : entry.source.post;
     // An invalid translation is reported as such; its frontmatter may not parse.
@@ -128,7 +137,9 @@ export const reportTranslationBodies = (sources: PostSource[], site: string): st
   };
 
   return entries.flatMap(({ source: { directoryName, post, translation }, status }) => {
-    if (translation === undefined || !isReadable(status)) return [];
+    if (translation === undefined || !isReadable(status)) {
+      return [];
+    }
 
     return [
       ...structureDifferences(bodyOf(post), bodyOf(translation)),

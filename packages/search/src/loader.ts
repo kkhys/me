@@ -31,7 +31,9 @@ export const loadPagefind = (
         /* @vite-ignore */
         url
       );
-      if (!isPagefindModule(pagefind)) throw new TypeError(`${url} is not a Pagefind bundle`);
+      if (!isPagefindModule(pagefind)) {
+        throw new TypeError(`${url} is not a Pagefind bundle`);
+      }
       await pagefind.options(options);
       await pagefind.init();
       return pagefind;

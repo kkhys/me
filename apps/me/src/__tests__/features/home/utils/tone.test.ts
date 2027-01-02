@@ -19,7 +19,7 @@ describe("coverRegion", () => {
   const whole = { left: 0, top: 0, right: 1, bottom: 1 };
 
   it("is the whole image when the image has the box's shape", () => {
-    expect(coverRegion({ width: 800, height: 800 }, 1, whole)).toEqual({
+    expect(coverRegion({ width: 800, height: 800 }, 1, whole)).toStrictEqual({
       left: 0,
       top: 0,
       width: 800,
@@ -28,7 +28,7 @@ describe("coverRegion", () => {
   });
 
   it("drops the sides of an image wider than the box", () => {
-    expect(coverRegion({ width: 1200, height: 800 }, 1, whole)).toEqual({
+    expect(coverRegion({ width: 1200, height: 800 }, 1, whole)).toStrictEqual({
       left: 200,
       top: 0,
       width: 800,
@@ -37,7 +37,7 @@ describe("coverRegion", () => {
   });
 
   it("drops the top and bottom of an image taller than the box", () => {
-    expect(coverRegion({ width: 800, height: 1200 }, 1, whole)).toEqual({
+    expect(coverRegion({ width: 800, height: 1200 }, 1, whole)).toStrictEqual({
       left: 0,
       top: 200,
       width: 800,
@@ -48,7 +48,7 @@ describe("coverRegion", () => {
   it("places the region inside what is left of the image", () => {
     expect(
       coverRegion({ width: 1200, height: 800 }, 1, { left: 0, top: 0.5, right: 0.5, bottom: 1 }),
-    ).toEqual({ left: 200, top: 400, width: 400, height: 400 });
+    ).toStrictEqual({ left: 200, top: 400, width: 400, height: 400 });
   });
 
   it("never comes out empty", () => {
@@ -63,7 +63,8 @@ describe("labelRegion", () => {
 
   it("is the label's own box: the lower left corner, less the inset", () => {
     const side = 10 * 16;
-    expect(labelRegion(IMAGE_TILES["2x2"])).toEqual({
+
+    expect(labelRegion(IMAGE_TILES["2x2"])).toStrictEqual({
       left: inset / side,
       top: 1 - (inset + height) / side,
       right: (inset + width) / side,
@@ -102,14 +103,17 @@ describe("labelTone", () => {
   });
 
   it("reads the part of the picture behind the label, not the whole of it", async () => {
-    expect(await labelTone(await picture("under.png", { left: 0, top: 100 }), box)).toBe("dark");
-    expect(await labelTone(await picture("elsewhere.png", { left: 150, top: 0 }), box)).toBe(
-      "light",
+    await expect(labelTone(await picture("under.png", { left: 0, top: 100 }), box)).resolves.toBe(
+      "dark",
     );
+    await expect(
+      labelTone(await picture("elsewhere.png", { left: 150, top: 0 }), box),
+    ).resolves.toBe("light");
   });
 
   it("measures a picture once per box", async () => {
     const image = await picture("once.png", { left: 0, top: 100 });
+
     expect(labelTone(image, box)).toBe(labelTone(image, box));
     expect(labelTone(image, IMAGE_TILES["4x4"])).not.toBe(labelTone(image, box));
   });
@@ -122,7 +126,8 @@ describe("labelTone", () => {
       .png()
       .toFile(file);
     const image = { ...size, fsPath: file };
-    expect(await labelTone(image, box)).toBeUndefined();
+
+    await expect(labelTone(image, box)).resolves.toBeUndefined();
   });
 
   it("has no tone for an image that is not a file of the build", () => {

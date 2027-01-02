@@ -21,13 +21,19 @@ const remarkBlockQuoteAlert = () => (tree: Root) => {
     let processed = false;
 
     node.children = node.children.map((item) => {
-      if (processed || item.type !== "paragraph") return item;
+      if (processed || item.type !== "paragraph") {
+        return item;
+      }
 
-      const firstNode = item.children[0];
-      if (firstNode?.type !== "text") return item;
+      const [firstNode] = item.children;
+      if (firstNode?.type !== "text") {
+        return item;
+      }
 
       const match = alertRegex.exec(firstNode.value);
-      if (match?.[1] === undefined) return item;
+      if (match?.[1] === undefined) {
+        return item;
+      }
 
       processed = true;
       alertType = match[1].toLowerCase();

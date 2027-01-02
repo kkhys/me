@@ -5,6 +5,7 @@ describe("toolCategories", () => {
   it("has a unique slug and label for every category", () => {
     const slugs = toolCategories.map(({ slug }) => slug);
     const labels = toolCategories.map(({ label }) => label);
+
     expect(new Set(slugs).size).toBe(slugs.length);
     expect(new Set(labels).size).toBe(labels.length);
   });
@@ -18,6 +19,6 @@ describe("toolCategories", () => {
 
 describe("toolCategorySlugs", () => {
   it("lists the slugs in display order for the content schema", () => {
-    expect(toolCategorySlugs).toEqual(toolCategories.map(({ slug }) => slug));
+    expect(toolCategorySlugs).toStrictEqual(toolCategories.map(({ slug }) => slug));
   });
 });

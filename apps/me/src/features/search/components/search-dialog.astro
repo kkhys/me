@@ -271,7 +271,9 @@ const labels = t(locale);
         event.target instanceof Element
           ? event.target.closest<HTMLButtonElement>(".search-filter")
           : null;
-      if (!button) return;
+      if (!button) {
+        return;
+      }
       category = button.dataset.category || undefined;
       for (const other of filters.querySelectorAll<HTMLButtonElement>(".search-filter")) {
         const isActive = other === button;

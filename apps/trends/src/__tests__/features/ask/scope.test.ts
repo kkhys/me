@@ -24,26 +24,26 @@ describe("shiftDate / daysBetween", () => {
 
 describe("scopeRange", () => {
   it("covers the open day, the 7 or 30 days ending on it, or everything", () => {
-    expect(scopeRange("day", "2026-10-24", "2026-05-01")).toEqual({
+    expect(scopeRange("day", "2026-10-24", "2026-05-01")).toStrictEqual({
       start: "2026-10-24",
       end: "2026-10-24",
     });
-    expect(scopeRange("week", "2026-10-24", "2026-05-01")).toEqual({
+    expect(scopeRange("week", "2026-10-24", "2026-05-01")).toStrictEqual({
       start: "2026-10-18",
       end: "2026-10-24",
     });
-    expect(scopeRange("month", "2026-10-24", "2026-05-01")).toEqual({
+    expect(scopeRange("month", "2026-10-24", "2026-05-01")).toStrictEqual({
       start: "2026-09-25",
       end: "2026-10-24",
     });
-    expect(scopeRange("all", "2026-10-24", "2026-05-01")).toEqual({
+    expect(scopeRange("all", "2026-10-24", "2026-05-01")).toStrictEqual({
       start: "2026-05-01",
       end: "2026-10-24",
     });
   });
 
   it("never reaches before the first run", () => {
-    expect(scopeRange("month", "2026-05-03", "2026-05-01")).toEqual({
+    expect(scopeRange("month", "2026-05-03", "2026-05-01")).toStrictEqual({
       start: "2026-05-01",
       end: "2026-05-03",
     });
@@ -52,11 +52,11 @@ describe("scopeRange", () => {
 
 describe("previousRange", () => {
   it("is the same length just before, clamped to the first run", () => {
-    expect(previousRange({ start: "2026-10-18", end: "2026-10-24" }, "2026-05-01")).toEqual({
+    expect(previousRange({ start: "2026-10-18", end: "2026-10-24" }, "2026-05-01")).toStrictEqual({
       start: "2026-10-11",
       end: "2026-10-17",
     });
-    expect(previousRange({ start: "2026-05-03", end: "2026-05-09" }, "2026-05-01")).toEqual({
+    expect(previousRange({ start: "2026-05-03", end: "2026-05-09" }, "2026-05-01")).toStrictEqual({
       start: "2026-05-01",
       end: "2026-05-02",
     });
@@ -69,9 +69,12 @@ describe("previousRange", () => {
 
 describe("monthsOf / inRange", () => {
   it("lists the months a range touches, across a year end", () => {
-    expect(monthsOf({ start: "2026-10-18", end: "2026-10-24" })).toEqual(["2026-10"]);
-    expect(monthsOf({ start: "2026-09-25", end: "2026-10-24" })).toEqual(["2026-09", "2026-10"]);
-    expect(monthsOf({ start: "2026-11-30", end: "2027-01-02" })).toEqual([
+    expect(monthsOf({ start: "2026-10-18", end: "2026-10-24" })).toStrictEqual(["2026-10"]);
+    expect(monthsOf({ start: "2026-09-25", end: "2026-10-24" })).toStrictEqual([
+      "2026-09",
+      "2026-10",
+    ]);
+    expect(monthsOf({ start: "2026-11-30", end: "2027-01-02" })).toStrictEqual([
       "2026-11",
       "2026-12",
       "2027-01",
@@ -80,6 +83,7 @@ describe("monthsOf / inRange", () => {
 
   it("includes both ends of a range", () => {
     const range = { start: "2026-10-18", end: "2026-10-24" };
+
     expect(inRange("2026-10-18", range)).toBe(true);
     expect(inRange("2026-10-24", range)).toBe(true);
     expect(inRange("2026-10-17", range)).toBe(false);

@@ -12,10 +12,14 @@ declare global {
 export const trackRelatedView = (
   target: Element | null = document.querySelector(".related-posts"),
 ): void => {
-  if (!target) return;
+  if (!target) {
+    return;
+  }
 
   const observer = new IntersectionObserver((entries) => {
-    if (!entries.some((entry) => entry.isIntersecting)) return;
+    if (!entries.some((entry) => entry.isIntersecting)) {
+      return;
+    }
     observer.unobserve(target);
     window.umami?.track("related-view");
   });

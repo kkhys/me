@@ -40,7 +40,9 @@ export const feedDemoPageCount = (): number => Math.ceil(FEED_DEMO.total / FEED_
 /** Items of one page, or `undefined` outside `1..feedDemoPageCount()`. */
 export const feedDemoPage = (page: number): FeedDemoPage | undefined => {
   const totalPages = feedDemoPageCount();
-  if (!Number.isInteger(page) || page < 1 || page > totalPages) return undefined;
+  if (!Number.isInteger(page) || page < 1 || page > totalPages) {
+    return undefined;
+  }
   const start = (page - 1) * FEED_DEMO.pageSize;
   return {
     currentPage: page,

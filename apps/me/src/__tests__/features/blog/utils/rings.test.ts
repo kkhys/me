@@ -114,6 +114,7 @@ describe("rings-map", () => {
       const pebbles = pebblesOf(createRings(posts));
 
       expect(pebbles).toHaveLength(posts.length);
+
       for (const [index, [x, y]] of pebbles.entries()) {
         for (const [otherX, otherY] of pebbles.slice(index + 1)) {
           expect(Math.hypot(x! - otherX!, y! - otherY!)).toBeGreaterThanOrEqual(7.8);
@@ -232,6 +233,7 @@ describe("rings-map", () => {
       const points = [...base.matchAll(/ d="([^"]+)"/gu)].flatMap((match) => pathPoints(match[1]!));
 
       expect(points.length).toBeGreaterThan(1000);
+
       for (const [x, y] of points) {
         expect(x).toBeGreaterThan(0);
         expect(x).toBeLessThan(RINGS_SIZE);
@@ -264,13 +266,14 @@ describe("rings-map", () => {
     });
   });
 
-  describe("RINGS_TINTS", () => {
+  describe("tints (RINGS_TINTS)", () => {
     it("tints each category with its own colour of the palette", async () => {
       const { RINGS_TINTS } = await loadModule();
       const { categoryTitles } = await import("#/features/blog/config/category");
 
       expect(Object.keys(RINGS_TINTS).toSorted()).toStrictEqual(categoryTitles.toSorted());
       expect(new Set(Object.values(RINGS_TINTS)).size).toBe(categoryTitles.length);
+
       for (const tint of Object.values(RINGS_TINTS)) {
         expect(read("uchu.css")).toContain(tint);
       }
@@ -289,7 +292,7 @@ describe("rings-map", () => {
     });
   });
 
-  describe("RINGS_COLORS", () => {
+  describe("colors (RINGS_COLORS)", () => {
     it.each(["bg", "text", "sub"] as const)(
       "carries the light and dark values of --c-%s",
       async (name) => {

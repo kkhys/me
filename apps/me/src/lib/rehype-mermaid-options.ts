@@ -2,17 +2,17 @@ import type { RenderOptions } from "mermaid-isomorphic";
 
 type ThemeVariables = Record<string, string>;
 
-type MermaidThemeConfig = {
+interface MermaidThemeConfig {
   theme?: NonNullable<RenderOptions["mermaidConfig"]>["theme"];
   fontFamily?: string;
   themeVariables?: ThemeVariables;
-};
+}
 
-export type MermaidOptions = {
+export interface MermaidOptions {
   strategy: string;
   mermaidConfig: MermaidThemeConfig;
   dark: MermaidThemeConfig;
-};
+}
 
 export const rehypeMermaidOptions: MermaidOptions = {
   strategy: "img-svg",

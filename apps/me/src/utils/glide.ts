@@ -21,9 +21,11 @@ const VELOCITY_WINDOW = 100;
  */
 export const releaseVelocity = (samples: readonly DragSample[], now: number): number => {
   const recent = samples.filter(({ time }) => now - time <= VELOCITY_WINDOW);
-  const first = recent[0];
+  const [first] = recent;
   const last = recent.at(-1);
-  if (!first || !last || now <= first.time) return 0;
+  if (!first || !last || now <= first.time) {
+    return 0;
+  }
   return (last.x - first.x) / (now - first.time);
 };
 
@@ -50,7 +52,7 @@ const REST_SPEED = 0.02;
 
 interface Scroller {
   scrollLeft: number;
-  scrollTo(options: ScrollToOptions): void;
+  scrollTo: (options: ScrollToOptions) => void;
 }
 
 /**

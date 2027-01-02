@@ -1,6 +1,7 @@
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { type CategoryTitle, categories } from "#/features/blog/config/category";
+import { categories } from "#/features/blog/config/category";
+import type { CategoryTitle } from "#/features/blog/config/category";
 import { generateBech32m } from "#/utils/hash";
 
 interface Frontmatter {
@@ -15,7 +16,7 @@ interface Frontmatter {
 
 const getTodayDate = () => {
   const today = new Date();
-  const datePart = today.toISOString().split("T")[0];
+  const [datePart] = today.toISOString().split("T");
   if (datePart === undefined || datePart === "") {
     throw new Error("Failed to extract date part from ISO string");
   }

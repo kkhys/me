@@ -1,6 +1,7 @@
 import { sourcePath } from "@kkhys/ui/blur-placeholder";
 import sharp from "sharp";
-import { type ImageTile, LABEL_BOX, type Tone } from "#/features/home/config/tile";
+import { LABEL_BOX } from "#/features/home/config/tile";
+import type { ImageTile, Tone } from "#/features/home/config/tile";
 import { createCache } from "#/lib/api/cache";
 
 interface Dimensions {
@@ -80,7 +81,9 @@ export const labelTone = (
   box: ImageTile,
 ): Promise<Tone | undefined> | undefined => {
   const path = sourcePath(image);
-  if (path === undefined || path === "") return undefined;
+  if (path === undefined || path === "") {
+    return undefined;
+  }
 
   return measured(`${path}|${box.ratio}|${box.desktop}`, async () => {
     // Opened as the blur placeholder opens it: orientation applied, and a

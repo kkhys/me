@@ -11,7 +11,9 @@ export const parseRssItems = (xml: string): RssItem[] => {
   const items: RssItem[] = [];
   const itemBlocks = xml.match(/<item>([\s\S]*?)<\/item>/gu);
 
-  if (!itemBlocks) return items;
+  if (!itemBlocks) {
+    return items;
+  }
 
   for (const block of itemBlocks) {
     const content = block.replaceAll(/<\/?item>/gu, "");

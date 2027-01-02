@@ -14,11 +14,15 @@ export interface Video {
 /** The newest entry of a channel's Atom feed, which lists newest first. */
 export const parseLatestVideo = (xml: string): Video | undefined => {
   const entry = /<entry>[\s\S]*?<\/entry>/u.exec(xml)?.[0];
-  if (entry === undefined) return undefined;
+  if (entry === undefined) {
+    return undefined;
+  }
 
   const id = extractTag(entry, "yt:videoId");
   const title = extractTag(entry, "title");
-  if (id === undefined || title === undefined) return undefined;
+  if (id === undefined || title === undefined) {
+    return undefined;
+  }
 
   return {
     id,
@@ -60,17 +64,23 @@ const fetchFeed = async (channelId: string): Promise<string> => {
         5000,
       );
       const answered = status === 200;
-      if (answered && body.includes("<feed")) return body;
+      if (answered && body.includes("<feed")) {
+        return body;
+      }
 
       console.warn(
         `Failed to fetch the videos of ${channelId}: ${status}${answered ? ", but no feed" : ""}`,
       );
-      if (!answered && status < 500) return "";
+      if (!answered && status < 500) {
+        return "";
+      }
     } catch (error) {
       console.warn(`Failed to fetch the videos of ${channelId}:`, error);
     }
 
-    if (attempt === FEED_ATTEMPTS) return "";
+    if (attempt === FEED_ATTEMPTS) {
+      return "";
+    }
     await new Promise((resolve) => {
       setTimeout(resolve, RETRY_DELAY_MS);
     });
@@ -89,7 +99,9 @@ const keepFeed = (channelId: string, xml: string): void => {
 
 const keptVideo = (channelId: string): Video | undefined => {
   const kept = readFeedCache(cacheKey(channelId));
-  if (!kept) return undefined;
+  if (!kept) {
+    return undefined;
+  }
 
   console.warn(
     `Using the videos of ${channelId} kept on ${new Date(kept.fetchedAt).toISOString()}`,
@@ -104,7 +116,9 @@ const keptVideo = (channelId: string): Video | undefined => {
  */
 const fetchLatestVideo = async (channelId: string): Promise<Video | undefined> => {
   const xml = await fetchFeed(channelId);
-  if (xml) keepFeed(channelId, xml);
+  if (xml) {
+    keepFeed(channelId, xml);
+  }
 
   const video = xml ? parseLatestVideo(xml) : keptVideo(channelId);
   return video && { ...video, thumbnail: await sharpThumbnail(video) };

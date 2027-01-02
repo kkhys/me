@@ -22,7 +22,7 @@ const isFeedCache = (value: unknown): value is FeedCache =>
 export const readFeedCache = (key: string): FeedCache | null => {
   let raw: string;
   try {
-    raw = readFileSync(cachePath(key), "utf-8");
+    raw = readFileSync(cachePath(key), "utf8");
   } catch {
     // Cache miss (file does not exist yet) is expected, not an error.
     return null;
@@ -42,5 +42,5 @@ export const readFeedCache = (key: string): FeedCache | null => {
 
 export const writeFeedCache = (key: string, cache: FeedCache): void => {
   mkdirSync(CACHE_DIR, { recursive: true });
-  writeFileSync(cachePath(key), JSON.stringify(cache), "utf-8");
+  writeFileSync(cachePath(key), JSON.stringify(cache), "utf8");
 };

@@ -5,13 +5,14 @@ import { budouxProcess, getBudouxParser, restoreAutospace } from "../budoux";
 describe("getBudouxParser", () => {
   it("returns a parser instance", () => {
     const parser = getBudouxParser();
-    expect(parser).toBeDefined();
-    expect(typeof parser.translateHTMLString).toBe("function");
+
+    expect(parser).toHaveProperty("translateHTMLString", expect.any(Function));
   });
 
   it("returns the same instance on subsequent calls (cached)", () => {
     const parser1 = getBudouxParser();
     const parser2 = getBudouxParser();
+
     expect(parser1).toBe(parser2);
   });
 });
@@ -19,11 +20,13 @@ describe("getBudouxParser", () => {
 describe("budouxProcess", () => {
   it("inserts <wbr> into Japanese text", () => {
     const result = budouxProcess("今日はいい天気ですね");
+
     expect(result).toContain("<wbr>");
   });
 
   it("preserves HTML tags", () => {
     const result = budouxProcess("<p>テスト文章</p>");
+
     expect(result).toContain("<p>");
     expect(result).toContain("</p>");
   });
@@ -74,6 +77,7 @@ describe("restoreAutospace", () => {
 
   it("does not mark the same break twice", () => {
     const once = restore("あれば<wbr>hi");
+
     expect(restore(once)).toBe(once);
   });
 });
@@ -81,13 +85,17 @@ describe("restoreAutospace", () => {
 describe("budouxProcess autospace", () => {
   it("restores the gap at a phrase boundary next to Latin text", () => {
     const result = budouxProcess("<p>何かあればhi@kkhys.meまでご連絡ください。</p>");
+
     expect(result).toContain('<span class="budoux-autospace">ば</span><wbr>hi@kkhys.me');
+
     const { document } = parseHTML(`<!doctype html><html><body>${result}</body></html>`);
+
     expect(document.body.textContent).toBe("何かあればhi@kkhys.meまでご連絡ください。");
   });
 
   it("returns pure Japanese output without the extra pass changing it", () => {
     const result = budouxProcess("<p>今日はいい天気ですね</p>");
+
     expect(result).not.toContain("budoux-autospace");
     expect(result).toBe(getBudouxParser().translateHTMLString("<p>今日はいい天気ですね</p>"));
   });

@@ -11,8 +11,7 @@ describe("getLastUpdatedTimeByFile", () => {
     vi.doMock("astro:env/server", () => ({
       GITHUB_ACCESS_TOKEN: "test-token",
     }));
-    const mod = await import("#/lib/api/github");
-    getLastUpdatedTimeByFile = mod.getLastUpdatedTimeByFile;
+    ({ getLastUpdatedTimeByFile } = await import("#/lib/api/github"));
   });
 
   afterEach(() => {
@@ -25,6 +24,7 @@ describe("getLastUpdatedTimeByFile", () => {
     );
 
     const result = await getLastUpdatedTimeByFile("me-content/blog/test.mdx");
+
     expect(result.lastUpdatedTime).toBe("2024-01-15T00:00:00Z");
   });
 
@@ -33,7 +33,9 @@ describe("getLastUpdatedTimeByFile", () => {
     vi.mocked(fetch).mockResolvedValueOnce(Response.json([]));
 
     const result = await getLastUpdatedTimeByFile("me-content/blog/empty.mdx");
+
     expect(result.lastUpdatedTime).toBeUndefined();
+
     warnSpy.mockRestore();
   });
 
@@ -42,8 +44,10 @@ describe("getLastUpdatedTimeByFile", () => {
     vi.mocked(fetch).mockResolvedValueOnce(new Response(null, { status: 404 }));
 
     const result = await getLastUpdatedTimeByFile("me-content/blog/error.mdx");
+
     expect(result.lastUpdatedTime).toBeUndefined();
     expect(warnSpy).toHaveBeenCalled();
+
     warnSpy.mockRestore();
   });
 
@@ -55,13 +59,14 @@ describe("getLastUpdatedTimeByFile", () => {
     const mod = await import("#/lib/api/github");
 
     const result = await mod.getLastUpdatedTimeByFile("me-content/blog/no-token.mdx");
+
     expect(result.lastUpdatedTime).toBeUndefined();
     expect(fetch).not.toHaveBeenCalled();
   });
 
   it("caches results (fetch called once for same path)", async () => {
-    vi.mocked(fetch).mockImplementation(() =>
-      Promise.resolve(Response.json([{ commit: { committer: { date: "2024-01-15T00:00:00Z" } } }])),
+    vi.mocked(fetch).mockResolvedValue(
+      Response.json([{ commit: { committer: { date: "2024-01-15T00:00:00Z" } } }]),
     );
 
     await getLastUpdatedTimeByFile("me-content/blog/cached.mdx");
@@ -117,7 +122,7 @@ describe("getContributions", () => {
       ),
     );
 
-    expect(await (await load())("kkhys")).toEqual({
+    await expect((await load())("kkhys")).resolves.toStrictEqual({
       total: 7,
       weeks: [
         [0, 1, 2],
@@ -131,7 +136,9 @@ describe("getContributions", () => {
   });
 
   it("returns undefined without a token, and does not fetch", async () => {
-    expect(await (await load({ GITHUB_ACCESS_TOKEN: undefined }))("kkhys")).toBeUndefined();
+    await expect(
+      (await load({ GITHUB_ACCESS_TOKEN: undefined }))("kkhys"),
+    ).resolves.toBeUndefined();
     expect(fetch).not.toHaveBeenCalled();
   });
 
@@ -139,7 +146,7 @@ describe("getContributions", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     vi.mocked(fetch).mockResolvedValueOnce(new Response(null, { status: 401 }));
 
-    expect(await (await load())("kkhys")).toBeUndefined();
+    await expect((await load())("kkhys")).resolves.toBeUndefined();
     expect(warn).toHaveBeenCalled();
   });
 
@@ -149,7 +156,7 @@ describe("getContributions", () => {
       Response.json({ errors: [{ message: "Bad credentials" }] }),
     );
 
-    expect(await (await load())("kkhys")).toBeUndefined();
+    await expect((await load())("kkhys")).resolves.toBeUndefined();
     expect(warn).toHaveBeenCalled();
   });
 
@@ -157,17 +164,17 @@ describe("getContributions", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     vi.mocked(fetch).mockRejectedValueOnce(new Error("offline"));
 
-    expect(await (await load())("kkhys")).toBeUndefined();
+    await expect((await load())("kkhys")).resolves.toBeUndefined();
     expect(warn).toHaveBeenCalled();
   });
 
   it("asks once per user", async () => {
-    vi.mocked(fetch).mockImplementation(() => Promise.resolve(Response.json(calendar([["NONE"]]))));
+    vi.mocked(fetch).mockResolvedValue(Response.json(calendar([["NONE"]])));
     const getContributions = await load();
 
     await getContributions("kkhys");
     await getContributions("kkhys");
 
-    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(fetch).toHaveBeenCalledOnce();
   });
 });

@@ -435,9 +435,13 @@ const scrollbarSnippet = `::-webkit-scrollbar {
   for (const button of document.querySelectorAll<HTMLButtonElement>("[data-replay-blur]")) {
     button.addEventListener("click", () => {
       const frames = button.closest("[data-stage]")?.querySelectorAll(".blur-load") ?? [];
-      for (const frame of frames) frame.classList.remove("image-loaded");
+      for (const frame of frames) {
+        frame.classList.remove("image-loaded");
+      }
       setTimeout(() => {
-        for (const frame of frames) frame.classList.add("image-loaded");
+        for (const frame of frames) {
+          frame.classList.add("image-loaded");
+        }
       }, 700);
     });
   }
@@ -450,7 +454,9 @@ const scrollbarSnippet = `::-webkit-scrollbar {
   for (const button of document.querySelectorAll<HTMLButtonElement>("[data-reset-feed]")) {
     const stage = button.closest<HTMLElement>("[data-stage]");
     const scroller = stage?.querySelector<HTMLElement>(".feed-scroller");
-    if (!stage || !scroller) continue;
+    if (!stage || !scroller) {
+      continue;
+    }
     const pristine = scroller.cloneNode(true) as HTMLElement;
     button.addEventListener("click", () => {
       if (stage.classList.contains("stage--mobile")) {
@@ -471,7 +477,9 @@ const scrollbarSnippet = `::-webkit-scrollbar {
       toggle.setAttribute("aria-pressed", String(next));
       const buttons =
         toggle.closest("[data-stage]")?.querySelectorAll<HTMLButtonElement>(".btn") ?? [];
-      for (const button of buttons) button.disabled = next;
+      for (const button of buttons) {
+        button.disabled = next;
+      }
     });
   }
 </script>

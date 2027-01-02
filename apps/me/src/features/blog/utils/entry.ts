@@ -1,8 +1,9 @@
-import { type CollectionEntry, getCollection } from "astro:content";
+import { getCollection } from "astro:content";
+import type { CollectionEntry } from "astro:content";
 import { NODE_ENV } from "astro:env/client";
 import type { ExternalSite } from "#/features/blog/config/external-site";
 
-export type InternalEntry = {
+export interface InternalEntry {
   type: "internal";
   id: string;
   title: string;
@@ -11,9 +12,9 @@ export type InternalEntry = {
   tags: string[] | undefined;
   status: string;
   publishedAt: Date;
-};
+}
 
-export type ExternalEntry = {
+export interface ExternalEntry {
   type: "external";
   title: string;
   url: string;
@@ -21,7 +22,7 @@ export type ExternalEntry = {
   category: string;
   tags: string[] | undefined;
   publishedAt: Date;
-};
+}
 
 export type ListEntry = InternalEntry | ExternalEntry;
 

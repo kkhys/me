@@ -1,5 +1,5 @@
 import { remark } from "remark";
-import { describe, expect, test } from "vite-plus/test";
+import { describe, expect, it } from "vite-plus/test";
 import remarkEscapeSyntax from "#/features/notes/lib/remark-escape-syntax";
 
 const processMarkdown = async (markdown: string) => {
@@ -8,8 +8,8 @@ const processMarkdown = async (markdown: string) => {
 };
 
 describe("remark-escape-syntax", () => {
-  describe("Heading escaping", () => {
-    test("should convert H1 heading to paragraph with # prefix", async () => {
+  describe("heading escaping", () => {
+    it("should convert H1 heading to paragraph with # prefix", async () => {
       const input = "# Title";
       const result = await processMarkdown(input);
 
@@ -18,7 +18,7 @@ describe("remark-escape-syntax", () => {
       expect(result).toContain("Title");
     });
 
-    test("should convert H2-H6 headings to paragraphs with # prefix", async () => {
+    it("should convert H2-H6 headings to paragraphs with # prefix", async () => {
       const inputs = [
         { input: "## Heading 2", prefix: "##" },
         { input: "### Heading 3", prefix: "###" },
@@ -29,6 +29,7 @@ describe("remark-escape-syntax", () => {
 
       for (const { input, prefix } of inputs) {
         const result = await processMarkdown(input);
+
         expect(result).not.toContain("<h");
         expect(result).toContain(prefix);
         expect(result).toContain("Heading");
@@ -36,8 +37,8 @@ describe("remark-escape-syntax", () => {
     });
   });
 
-  describe("List escaping", () => {
-    test("should escape unordered lists and preserve list markers", async () => {
+  describe("list escaping", () => {
+    it("should escape unordered lists and preserve list markers", async () => {
       const input = `- Item 1
 - Item 2
 - Item 3`;
@@ -51,7 +52,7 @@ describe("remark-escape-syntax", () => {
       expect(result).toContain("- Item 3");
     });
 
-    test("should escape ordered lists and preserve numbers", async () => {
+    it("should escape ordered lists and preserve numbers", async () => {
       const input = `1. Item 1
 2. Item 2
 3. Item 3`;
@@ -68,7 +69,7 @@ describe("remark-escape-syntax", () => {
       expect(result).toContain("Item 3");
     });
 
-    test("should escape nested lists and preserve markers", async () => {
+    it("should escape nested lists and preserve markers", async () => {
       const input = `- Parent item
   - Child item 1
   - Child item 2`;
@@ -81,7 +82,7 @@ describe("remark-escape-syntax", () => {
       expect(result).toContain("- Child item");
     });
 
-    test("should handle nested ordered lists", async () => {
+    it("should handle nested ordered lists", async () => {
       const input = `1. First item
    1. Nested item 1
    2. Nested item 2
@@ -97,7 +98,7 @@ describe("remark-escape-syntax", () => {
       expect(result).toContain("Second item");
     });
 
-    test("should handle mixed nested lists (unordered in ordered)", async () => {
+    it("should handle mixed nested lists (unordered in ordered)", async () => {
       const input = `1. First ordered
    - Nested unordered 1
    - Nested unordered 2
@@ -114,7 +115,7 @@ describe("remark-escape-syntax", () => {
       expect(result).toContain("Second ordered");
     });
 
-    test("should handle mixed nested lists (ordered in unordered)", async () => {
+    it("should handle mixed nested lists (ordered in unordered)", async () => {
       const input = `- First unordered
   1. Nested ordered 1
   2. Nested ordered 2
@@ -131,7 +132,7 @@ describe("remark-escape-syntax", () => {
       expect(result).toContain("Second unordered");
     });
 
-    test("should handle deeply nested lists", async () => {
+    it("should handle deeply nested lists", async () => {
       const input = `- Level 1
   - Level 2
     - Level 3`;
@@ -146,8 +147,8 @@ describe("remark-escape-syntax", () => {
     });
   });
 
-  describe("Code escaping", () => {
-    test("should preserve inline code backticks", async () => {
+  describe("code escaping", () => {
+    it("should preserve inline code backticks", async () => {
       const input = "This is `code`";
       const result = await processMarkdown(input);
 
@@ -156,7 +157,7 @@ describe("remark-escape-syntax", () => {
     });
   });
 
-  test("should preserve plain text and line breaks", async () => {
+  it("should preserve plain text and line breaks", async () => {
     const input = `Line 1
 
 Line 2
@@ -170,7 +171,7 @@ Line 3`;
     expect(result).toContain("Line 3");
   });
 
-  test("should handle list with inline code", async () => {
+  it("should handle list with inline code", async () => {
     const input = "- Item with `code`";
     const result = await processMarkdown(input);
 
@@ -181,7 +182,7 @@ Line 3`;
     expect(result).toContain("\\`code\\`");
   });
 
-  test("should handle ordered list starting from custom number", async () => {
+  it("should handle ordered list starting from custom number", async () => {
     const input = `5. Fifth item
 6. Sixth item`;
 
@@ -193,7 +194,7 @@ Line 3`;
     expect(result).toContain("Sixth item");
   });
 
-  test("should handle complex nested structure with multiple levels", async () => {
+  it("should handle complex nested structure with multiple levels", async () => {
     const input = `- Item 1
   - Item 1.1
     - Item 1.1.1
@@ -211,7 +212,7 @@ Line 3`;
     expect(result).toContain("Item 2");
   });
 
-  test("should handle list item with only nested list (no text)", async () => {
+  it("should handle list item with only nested list (no text)", async () => {
     const input = `1. First
    - Nested A
    - Nested B
@@ -228,8 +229,8 @@ Line 3`;
     expect(result).toContain("Second");
   });
 
-  describe("Code block escaping", () => {
-    test("should escape code block syntax", async () => {
+  describe("code block escaping", () => {
+    it("should escape code block syntax", async () => {
       const input = "```javascript\nconst x = 1;\n```";
       const result = await processMarkdown(input);
 
@@ -241,7 +242,7 @@ Line 3`;
       expect(result).toContain("const x = 1;");
     });
 
-    test("should escape simple code block", async () => {
+    it("should escape simple code block", async () => {
       const input = "```\ncode\n```";
       const result = await processMarkdown(input);
 
@@ -254,8 +255,8 @@ Line 3`;
     });
   });
 
-  describe("Known limitations", () => {
-    test("cannot escape bold syntax - it will be rendered as <strong>", async () => {
+  describe("known limitations", () => {
+    it("cannot escape bold syntax - it will be rendered as <strong>", async () => {
       const input = "This is **bold** text";
       const result = await processMarkdown(input);
 
@@ -263,7 +264,7 @@ Line 3`;
       expect(result).toContain("bold");
     });
 
-    test("cannot escape italic syntax - it will be rendered as <em>", async () => {
+    it("cannot escape italic syntax - it will be rendered as <em>", async () => {
       const input = "This is *italic* text";
       const result = await processMarkdown(input);
 
@@ -272,26 +273,26 @@ Line 3`;
     });
   });
 
-  describe("Other syntax escaping", () => {
-    test("should escape blockquote syntax", async () => {
+  describe("other syntax escaping", () => {
+    it("should escape blockquote syntax", async () => {
       const input = "> This is a quote";
       const result = await processMarkdown(input);
 
       expect(result).not.toContain("<blockquote>");
-      expect(result).toContain("\\>");
+      expect(result).toContain(String.raw`\>`);
       expect(result).toContain("This is a quote");
     });
 
-    test("should escape horizontal rule syntax", async () => {
+    it("should escape horizontal rule syntax", async () => {
       const input = "---";
       const result = await processMarkdown(input);
 
       expect(result).not.toContain("<hr>");
-      expect(result).toContain("\\-");
+      expect(result).toContain(String.raw`\-`);
     });
   });
 
-  test("should keep links enabled", async () => {
+  it("should keep links enabled", async () => {
     const input = "[Link text](https://example.com)";
     const result = await processMarkdown(input);
 

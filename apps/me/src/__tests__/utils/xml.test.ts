@@ -9,10 +9,10 @@ describe("extractTag", () => {
   });
 
   it("returns undefined for a missing or empty tag", () => {
-    expect(extractTag("<a></a>", "title")).toBe(undefined);
-    expect(extractTag("<title></title>", "title")).toBe(undefined);
-    expect(extractTag("<title> \n </title>", "title")).toBe(undefined);
-    expect(extractTag("<title><![CDATA[]]></title>", "title")).toBe(undefined);
+    expect(extractTag("<a></a>", "title")).toBeUndefined();
+    expect(extractTag("<title></title>", "title")).toBeUndefined();
+    expect(extractTag("<title> \n </title>", "title")).toBeUndefined();
+    expect(extractTag("<title><![CDATA[]]></title>", "title")).toBeUndefined();
   });
 
   it("unwraps CDATA", () => {

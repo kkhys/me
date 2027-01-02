@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { type AskRun, buildAskDigest } from "#/features/ask/utils/digest";
+import { buildAskDigest } from "#/features/ask/utils/digest";
+import type { AskRun } from "#/features/ask/utils/digest";
 
 const item = (
   overrides: Partial<AskRun["markets"][number]["services"][number]["items"][number]>,
@@ -111,7 +112,7 @@ describe("buildAskDigest", () => {
   const digest = buildAskDigest(run);
 
   it("lists the rows in page order: global, japan, then the updates", () => {
-    expect(digest.items.map((i) => i.anchor)).toEqual([
+    expect(digest.items.map((i) => i.anchor)).toStrictEqual([
       "global-hackernews-1",
       "global-hackernews-2",
       "global-lobsters-1",
@@ -151,13 +152,13 @@ describe("buildAskDigest", () => {
 
   it("carries the hero with highlight anchors resolved to their rows", () => {
     expect(digest).toMatchObject({ date: "2026-10-24", headline: "見出し", lead: "概要" });
-    expect(digest.highlights).toEqual([
+    expect(digest.highlights).toStrictEqual([
       { title: "Rust 2.0 が出た", source: "Lobsters", reason: "大型", anchor: "global-lobsters-1" },
       { title: "Gone", source: "Zenn", reason: "消えた", anchor: "" },
     ]);
   });
 
   it("does not mutate the run's market order", () => {
-    expect(run.markets.map((m) => m.id)).toEqual(["japan", "global"]);
+    expect(run.markets.map((m) => m.id)).toStrictEqual(["japan", "global"]);
   });
 });

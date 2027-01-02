@@ -2,7 +2,10 @@ import type { Root } from "hast";
 import { visit } from "unist-util-visit";
 import { generateBech32m } from "../utils/hash";
 
-type TextNode = { type: "text"; value: string };
+interface TextNode {
+  type: "text";
+  value: string;
+}
 
 export const headingId = (children: readonly ({ type: string } | TextNode)[]): string =>
   generateBech32m(

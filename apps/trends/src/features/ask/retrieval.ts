@@ -7,19 +7,18 @@ import type {
 import { askConfig } from "#/features/ask/config";
 import type { AskItem, AskScope } from "#/features/ask/types";
 import {
-  type Block,
   dayBlock,
   heroBlocks,
   highlightBlock,
   rowBlock,
   tableBlock,
 } from "#/features/ask/utils/context";
+import type { Block } from "#/features/ask/utils/context";
 import { formatCategoryTable, formatMonthlyTable, topHighlights } from "#/features/ask/utils/days";
 import { isAskDigest, isAskMonth } from "#/features/ask/utils/guards";
 import { classifyQuestion } from "#/features/ask/utils/question";
 import { rankItems } from "#/features/ask/utils/rank";
 import {
-  type DateRange,
   daysBetween,
   describeRange,
   inRange,
@@ -27,6 +26,7 @@ import {
   previousRange,
   scopeRange,
 } from "#/features/ask/utils/scope";
+import type { DateRange } from "#/features/ask/utils/scope";
 import { searchConfig } from "#/features/search/config";
 import { isItemSection } from "#/features/search/utils/section";
 
@@ -54,9 +54,9 @@ export interface Material {
 }
 
 export interface Retriever {
-  retrieve(question: string, scope: AskScope): Promise<Material>;
+  retrieve: (question: string, scope: AskScope) => Promise<Material>;
   /** Starts the fetches a scope will need; failures surface on the question instead. */
-  warm(scope: AskScope): void;
+  warm: (scope: AskScope) => void;
 }
 
 interface DatedItem extends AskItem {
@@ -91,7 +91,9 @@ const memo = <T>(load: (key: string) => Promise<T>) => {
 export const createRetriever = (deps: RetrieverDeps): Retriever => {
   const loadJson = <T>(url: string, guard: (body: unknown) => body is T): Promise<T> =>
     deps.fetchJson(url).then((body) => {
-      if (!guard(body)) throw new TypeError(`ask-dialog: ${url} has an unexpected shape`);
+      if (!guard(body)) {
+        throw new TypeError(`ask-dialog: ${url} has an unexpected shape`);
+      }
       return body;
     });
 
@@ -154,7 +156,9 @@ export const createRetriever = (deps: RetrieverDeps): Retriever => {
         for (const fragment of fragments) {
           date ??= fragment.meta[searchConfig.metaKeys.date];
           for (const section of fragment.sub_results) {
-            if (isItemSection(section) && section.anchor) anchors.add(section.anchor.id);
+            if (isItemSection(section) && section.anchor) {
+              anchors.add(section.anchor.id);
+            }
           }
         }
         return date === undefined ? undefined : { date, anchors };
@@ -178,7 +182,9 @@ export const createRetriever = (deps: RetrieverDeps): Retriever => {
       for (const item of digest.items) {
         const row = withDate(item, digest.date);
         all.push(row);
-        if (anchors.has(item.anchor)) matched.push(row);
+        if (anchors.has(item.anchor)) {
+          matched.push(row);
+        }
       }
     });
     // A hit in a day's hero names no row; fall back to the whole day.
@@ -228,7 +234,9 @@ export const createRetriever = (deps: RetrieverDeps): Retriever => {
       loadDays(range),
       trend && scope !== "all" && comparable ? loadDays(before) : Promise.resolve(undefined),
     ]);
-    if (days.length === 0) return { period, blocks: [] };
+    if (days.length === 0) {
+      return { period, blocks: [] };
+    }
 
     const blocks: Block[] = [];
     if (trend) {

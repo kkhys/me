@@ -10,6 +10,7 @@ describe("blurLoadHandlers", () => {
 
   it("reveals on error too, so a broken image doesn't stay blurred", () => {
     const { onload, onerror } = blurLoadHandlers("[data-blur-load]");
+
     expect(onerror).toBe(onload);
   });
 });

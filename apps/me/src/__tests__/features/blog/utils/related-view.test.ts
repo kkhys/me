@@ -1,7 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { trackRelatedView } from "#/features/blog/utils/related-view";
 
-type FakeEntry = { isIntersecting: boolean; target: object };
+interface FakeEntry {
+  isIntersecting: boolean;
+  target: object;
+}
 
 class FakeIntersectionObserver {
   static instances: FakeIntersectionObserver[] = [];
@@ -23,7 +26,9 @@ class FakeIntersectionObserver {
 
   // Like the real observer, reports only the elements still observed.
   notify(isIntersecting: boolean) {
-    if (this.observed.size === 0) return;
+    if (this.observed.size === 0) {
+      return;
+    }
     this.callback(
       [...this.observed].map((target) => ({ isIntersecting, target })),
       this,
@@ -33,7 +38,9 @@ class FakeIntersectionObserver {
 
 const lastObserver = () => {
   const observer = FakeIntersectionObserver.instances.at(-1);
-  if (!observer) throw new Error("no observer was created");
+  if (!observer) {
+    throw new Error("no observer was created");
+  }
   return observer;
 };
 

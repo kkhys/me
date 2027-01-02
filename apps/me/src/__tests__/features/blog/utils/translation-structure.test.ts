@@ -60,7 +60,7 @@ const callout = (inside: string) => `<Callout>\n${inside}\n</Callout>`;
 
 describe("structureDifferences", () => {
   it("finds none in a translation that keeps the post's shape", () => {
-    expect(differences(post, translated)).toEqual([]);
+    expect(differences(post, translated)).toStrictEqual([]);
   });
 
   it.each([
@@ -114,21 +114,23 @@ describe("structureDifferences", () => {
   });
 
   it("reads the Markdown written inside a component", () => {
-    expect(differences(callout("## 注意\n本文。"), callout("## Note"))).toEqual([
+    expect(differences(callout("## 注意\n本文。"), callout("## Note"))).toStrictEqual([
       "lines of text: 1 in the post, 0 in the translation",
       "paragraphs: 1 in the post, 0 in the translation",
     ]);
   });
 
   it("takes a footnote for one whether or not its text has spaces", () => {
-    expect(differences("本文。[^1]\n\n[^1]: 脚注。", "Text.[^1]\n\n[^1]: A footnote.")).toEqual([]);
+    expect(
+      differences("本文。[^1]\n\n[^1]: 脚注。", "Text.[^1]\n\n[^1]: A footnote."),
+    ).toStrictEqual([]);
   });
 
   it("counts a paragraph that carries no position as one line", () => {
     const paragraph = { type: "paragraph" as const, children: [] };
     const bare = { type: "root" as const, children: [paragraph] };
 
-    expect(structureDifferences(bare, parseBody(file("One line.\nAnother.")))).toEqual([
+    expect(structureDifferences(bare, parseBody(file("One line.\nAnother.")))).toStrictEqual([
       "lines of text: 1 in the post, 2 in the translation",
     ]);
   });
@@ -136,14 +138,16 @@ describe("structureDifferences", () => {
   it("does not count what is written inside a code block", () => {
     expect(
       differences(code("## 見出し\n```\ncode\n```"), code("## 見出し\n```\ncode\n```")),
-    ).toEqual([]);
-    expect(differences(code("# a\n- b"), code("text\ntext"))).toEqual([]);
+    ).toStrictEqual([]);
+    expect(differences(code("# a\n- b"), code("text\ntext"))).toStrictEqual([]);
   });
 });
 
 const renderedHeadingIds = (body: string) => {
   const tree = toHast(parseBody(file(body)));
-  if (tree.type !== "root") throw new Error("the body did not become a root");
+  if (tree.type !== "root") {
+    throw new Error("the body did not become a root");
+  }
   rehypeSlugWithCustomId()(tree);
 
   return tree.children.flatMap((node) =>
@@ -169,12 +173,12 @@ describe("headingsOf", () => {
   it("gives every heading the id the page gives it", () => {
     const rendered = renderedHeadingIds(body);
 
-    expect([...headingsOf(parseBody(file(body))).keys()]).toEqual(rendered);
+    expect([...headingsOf(parseBody(file(body))).keys()]).toStrictEqual(rendered);
     expect(rendered).toHaveLength(4);
   });
 
   it("keeps the text each id was made from", () => {
-    expect([...headingsOf(parseBody(file(body))).values()]).toEqual([
+    expect([...headingsOf(parseBody(file(body))).values()]).toStrictEqual([
       "Plain heading",
       "With code inside",
       "With a  and ",
@@ -191,8 +195,8 @@ describe("brokenHeadingLinks", () => {
   const broken = (body: string) => brokenHeadingLinks(parseBody(file(body)), SITE, headingsAt);
 
   it("passes a fragment that is a heading of the page it names", () => {
-    expect(broken(`[setup](/en/blog/posts/b1known#${setup})`)).toEqual([]);
-    expect(broken(`[setup](${SITE}/en/blog/posts/b1known/#${setup})`)).toEqual([]);
+    expect(broken(`[setup](/en/blog/posts/b1known#${setup})`)).toStrictEqual([]);
+    expect(broken(`[setup](${SITE}/en/blog/posts/b1known/#${setup})`)).toStrictEqual([]);
   });
 
   it("names a fragment that is not, with the headings there are", () => {
@@ -205,8 +209,8 @@ describe("brokenHeadingLinks", () => {
   it("looks a link within the page up in the translation's own headings", () => {
     const [own = ""] = headingsOf(parseBody(file("## Own heading"))).keys();
 
-    expect(broken(`## Own heading\n\n[above](#${own})`)).toEqual([]);
-    expect(broken("## Own heading\n\n[above](#h1zzzzz)")).toEqual([
+    expect(broken(`## Own heading\n\n[above](#${own})`)).toStrictEqual([]);
+    expect(broken("## Own heading\n\n[above](#h1zzzzz)")).toStrictEqual([
       `#h1zzzzz names no heading of that page, which has #${own} "Own heading"`,
     ]);
   });
@@ -224,7 +228,7 @@ describe("brokenHeadingLinks", () => {
     ["an address that does not parse", "[odd](https://#h1zzzzz)"],
     ["a link inside code", "`[setup](/en/blog/posts/b1known#h1zzzzz)`"],
   ])("leaves %s alone", (_, body) => {
-    expect(broken(body)).toEqual([]);
+    expect(broken(body)).toStrictEqual([]);
   });
 });
 
@@ -260,7 +264,7 @@ describe("reportTranslationBodies", () => {
       },
     ];
 
-    expect(reportTranslationBodies(sources, SITE)).toEqual([]);
+    expect(reportTranslationBodies(sources, SITE)).toStrictEqual([]);
   });
 
   it("names the file of each finding", () => {
@@ -280,7 +284,7 @@ describe("reportTranslationBodies", () => {
       },
     ];
 
-    expect(reportTranslationBodies(sources, SITE)).toEqual([
+    expect(reportTranslationBodies(sources, SITE)).toStrictEqual([
       "2026-01-01/index.en.mdx: lines of text: 1 in the post, 0 in the translation",
       "2026-01-01/index.en.mdx: paragraphs: 1 in the post, 0 in the translation",
       expect.stringContaining(
@@ -303,7 +307,7 @@ describe("reportTranslationBodies", () => {
       },
     ];
 
-    expect(reportTranslationBodies(sources, SITE)).toEqual([]);
+    expect(reportTranslationBodies(sources, SITE)).toStrictEqual([]);
   });
 
   it("leaves the files the translation report already calls invalid to it", () => {
@@ -320,6 +324,6 @@ describe("reportTranslationBodies", () => {
       },
     ];
 
-    expect(reportTranslationBodies(sources, SITE)).toEqual([]);
+    expect(reportTranslationBodies(sources, SITE)).toStrictEqual([]);
   });
 });

@@ -19,13 +19,13 @@ export const sourceHash = (post: string): string => hashOf(parseFrontmatter(post
 
 export const translationStatuses = ["missing", "stale", "current", "invalid"] as const;
 
-export type PostSource = {
+export interface PostSource {
   directoryName: string;
   post: string;
   translation: string | undefined;
-};
+}
 
-type TranslationReport = {
+interface TranslationReport {
   directoryName: string;
   status: (typeof translationStatuses)[number];
   /** What makes the files `invalid`. */
@@ -34,7 +34,7 @@ type TranslationReport = {
   slug: string;
   published: boolean;
   sourceHash: string;
-};
+}
 
 const parse = (file: string): Parsed | string => {
   try {
@@ -50,7 +50,9 @@ const describeTranslation = (
   slug: string,
   hash: string,
 ): Pick<TranslationReport, "status" | "problem"> => {
-  if (translation === undefined) return { status: "missing" };
+  if (translation === undefined) {
+    return { status: "missing" };
+  }
 
   const parsed = parse(translation);
   if (typeof parsed === "string") {

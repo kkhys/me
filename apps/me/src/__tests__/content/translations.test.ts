@@ -12,7 +12,9 @@ const submodule = join(root, "me-content", "blog");
 const translationsToFix = (blogDirectory: string): string[] =>
   reportTranslations(readPostSources(blogDirectory)).flatMap(
     ({ directoryName, status, problem, sourceHash }) => {
-      if (status === "invalid") return [`${directoryName}/${problem}`];
+      if (status === "invalid") {
+        return [`${directoryName}/${problem}`];
+      }
 
       return status === "stale"
         ? [
@@ -29,24 +31,24 @@ const bodiesToFix = (blogDirectory: string): string[] =>
 
 describe("translations of the fixture posts", () => {
   it("are valid and of the posts as they are now", () => {
-    expect(translationsToFix(fixtures)).toEqual([]);
+    expect(translationsToFix(fixtures)).toStrictEqual([]);
   });
 
   it("keep the shape of their posts and link to headings that exist", () => {
-    expect(bodiesToFix(fixtures)).toEqual([]);
+    expect(bodiesToFix(fixtures)).toStrictEqual([]);
   });
 });
 
 describe.skipIf(!existsSync(submodule))("translations of the me-content posts", () => {
   it("are valid and of the posts as they are now", () => {
-    expect(translationsToFix(submodule)).toEqual([]);
+    expect(translationsToFix(submodule)).toStrictEqual([]);
   });
 
   it(
     "keep the shape of their posts and link to headings that exist",
     { timeout: parseEveryPost },
     () => {
-      expect(bodiesToFix(submodule)).toEqual([]);
+      expect(bodiesToFix(submodule)).toStrictEqual([]);
     },
   );
 });

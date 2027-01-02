@@ -1,10 +1,10 @@
 import { render } from "astro:content";
-import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { mockNotes } from "#/__fixtures__/notes/note-collection";
 import { renderNote } from "#/features/notes/utils/render";
 
 vi.mock("astro:content", () => ({
-  render: vi.fn<typeof import("astro:content").render>(),
+  render: vi.fn<typeof render>(),
 }));
 
 type Rendered = Awaited<ReturnType<typeof render>>;
@@ -22,7 +22,7 @@ describe("renderNote", () => {
     vi.mocked(render).mockReset();
   });
 
-  test("returns the first external link the pipeline extracted", async () => {
+  it("returns the first external link the pipeline extracted", async () => {
     vi.mocked(render).mockResolvedValue(rendered({ firstExternalLink: "https://example.com" }));
 
     await expect(renderNote(note)).resolves.toMatchObject({
@@ -30,13 +30,13 @@ describe("renderNote", () => {
     });
   });
 
-  test("returns no link for a note without one", async () => {
+  it("returns no link for a note without one", async () => {
     vi.mocked(render).mockResolvedValue(rendered({ firstExternalLink: null }));
 
     await expect(renderNote(note)).resolves.toMatchObject({ firstExternalLink: undefined });
   });
 
-  test("throws when the note was rendered by another pipeline", async () => {
+  it("throws when the note was rendered by another pipeline", async () => {
     vi.mocked(render).mockResolvedValue(rendered({}));
 
     await expect(renderNote(note)).rejects.toThrow(/note Markdown pipeline/u);

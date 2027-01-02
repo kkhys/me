@@ -42,7 +42,7 @@ describe("pictureSources", () => {
       sizes: "100vw",
     });
 
-    expect(source).toEqual({
+    expect(source).toStrictEqual({
       type: "image/avif",
       srcset: "/_astro/photo_640.avif 640w, /_astro/photo_1280.avif 1280w",
       sizes: "100vw",
@@ -75,7 +75,7 @@ describe("pictureSources", () => {
       loading: "eager",
     });
 
-    expect(img).toEqual({ src: "/_astro/photo.jpg", alt: "A photo", loading: "eager" });
+    expect(img).toStrictEqual({ src: "/_astro/photo.jpg", alt: "A photo", loading: "eager" });
   });
 
   it.each([

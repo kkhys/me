@@ -53,11 +53,11 @@ describe("og-gradient", () => {
     it("reads the names out of the addresses in a page", () => {
       const html = `<meta property="og:image" content="https://example.com/api/gradient/home.jpg"><img src="/api/gradient/0123456789abcd.jpg">`;
 
-      expect(findGradientNames(html)).toEqual(["home", "0123456789abcd"]);
+      expect(findGradientNames(html)).toStrictEqual(["home", "0123456789abcd"]);
     });
 
     it("passes over an address that names no gradient", () => {
-      expect(findGradientNames("/api/gradient/0123.jpg /api/gradient/home.png")).toEqual([]);
+      expect(findGradientNames("/api/gradient/0123.jpg /api/gradient/home.png")).toStrictEqual([]);
     });
   });
 
@@ -80,7 +80,7 @@ describe("og-gradient", () => {
 
   describe("gradientSvg", () => {
     it("is the favicon's gradient for the home page", () => {
-      expect(stops(gradientSvg("home"))).toEqual([
+      expect(stops(gradientSvg("home"))).toStrictEqual([
         { offset: 0, color: "#dbe7f0" },
         { offset: 0.5, color: "#527ce0" },
         { offset: 1, color: "#03077c" },
@@ -91,24 +91,24 @@ describe("og-gradient", () => {
       const drawn = stops(gradientSvg("00000000000000"));
 
       expect(drawn).toHaveLength(17);
-      expect(drawn.at(0)).toEqual({ offset: 0, color: oklchToHex(0.97, 0.006, 0) });
-      expect(drawn.at(-1)).toEqual({ offset: 1, color: oklchToHex(0.48, 0.03, 20) });
+      expect(drawn.at(0)).toStrictEqual({ offset: 0, color: oklchToHex(0.97, 0.006, 0) });
+      expect(drawn.at(-1)).toStrictEqual({ offset: 1, color: oklchToHex(0.48, 0.03, 20) });
     });
 
     it("draws the highest name to the lightest and clearest height, the horizon a quarter in", () => {
       const hue = (0xff_ff / 0x1_00_00) * 360;
       const drawn = stops(gradientSvg("ffffffffffffff"));
 
-      expect(drawn.at(0)).toEqual({ offset: 0.25, color: oklchToHex(0.97, 0.006, hue) });
-      expect(drawn.at(-1)).toEqual({ offset: 1, color: oklchToHex(0.58, 0.048, hue + 60) });
+      expect(drawn.at(0)).toStrictEqual({ offset: 0.25, color: oklchToHex(0.97, 0.006, hue) });
+      expect(drawn.at(-1)).toStrictEqual({ offset: 1, color: oklchToHex(0.58, 0.048, hue + 60) });
     });
 
     it("lays a belt of a second hue between the two, its hue set by the last byte", () => {
       const near = stops(gradientSvg("00000000000000"));
       const far = stops(gradientSvg("000000000000ff"));
 
-      expect(far.at(0)).toEqual(near.at(0));
-      expect(far.at(-1)).toEqual(near.at(-1));
+      expect(far.at(0)).toStrictEqual(near.at(0));
+      expect(far.at(-1)).toStrictEqual(near.at(-1));
       expect(far.at(7)?.color).not.toBe(near.at(7)?.color);
     });
 
@@ -125,7 +125,7 @@ describe("og-gradient", () => {
       const { format, width, height } = await sharp(image).metadata();
       const pixels = await sharp(image).raw().toBuffer();
 
-      expect([format, width, height]).toEqual(["jpeg", 1200, 630]);
+      expect([format, width, height]).toStrictEqual(["jpeg", 1200, 630]);
       expect(distance(pixels.subarray(0, 3), [0xdb, 0xe7, 0xf0])).toBeLessThan(8);
       expect(distance(pixels.subarray(-3), [0x03, 0x07, 0x7c])).toBeLessThan(8);
     });

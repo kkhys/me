@@ -4,11 +4,11 @@ import { ogImagePath } from "#/lib/og-gradient";
 const SITE = "https://example.com";
 const POST_IMAGE = `${SITE}${ogImagePath("/blog/posts/b1linked")}`;
 
-type MockEntry = {
+interface MockEntry {
   id: string;
   body: string;
   data: { title: string; status: "published" | "draft"; publishedAt: Date };
-};
+}
 
 const entries: MockEntry[] = [
   {
@@ -43,9 +43,7 @@ const loadModule = ({ nodeEnv = "production" }: { nodeEnv?: string } = {}) => {
 
 /** Answers every probe with `status`, and records what was asked for. */
 const mockFetch = (status: number) => {
-  const spy = vi
-    .fn<typeof fetch>()
-    .mockImplementation(() => Promise.resolve(new Response(null, { status })));
+  const spy = vi.fn<typeof fetch>().mockResolvedValue(new Response(null, { status }));
   vi.stubGlobal("fetch", spy);
   return spy;
 };
@@ -72,11 +70,14 @@ describe("own-post", () => {
     it("knows the post and the language of an English address", async () => {
       const { getOwnPost, getOwnPostId } = await loadModule();
 
-      expect(getOwnPost(`${SITE}/en/blog/posts/b1linked`)).toEqual({
+      expect(getOwnPost(`${SITE}/en/blog/posts/b1linked`)).toStrictEqual({
         id: "b1linked",
         locale: "en",
       });
-      expect(getOwnPost(`${SITE}/blog/posts/b1linked`)).toEqual({ id: "b1linked", locale: "ja" });
+      expect(getOwnPost(`${SITE}/blog/posts/b1linked`)).toStrictEqual({
+        id: "b1linked",
+        locale: "ja",
+      });
       expect(getOwnPostId(`${SITE}/en/blog/posts/b1linked/`)).toBe("b1linked");
       expect(getOwnPost(`${SITE}/en/about`)).toBeUndefined();
     });
@@ -108,7 +109,7 @@ describe("own-post", () => {
         "https://other.example/blog/posts/b1foreign",
       ].join("\n");
 
-      expect(getCardPostIds(body)).toEqual(["b1linked", "b1other"]);
+      expect(getCardPostIds(body)).toStrictEqual(["b1linked", "b1other"]);
     });
   });
 
@@ -124,7 +125,7 @@ describe("own-post", () => {
         "[カードと同じ記事](/blog/posts/b1card)も[もう一度](/blog/posts/b1inline)書きます。",
       ].join("\n");
 
-      expect(getLinkedPostIds(body)).toEqual([
+      expect(getLinkedPostIds(body)).toStrictEqual([
         "b1card",
         "b1inline",
         "b1anchor",
@@ -140,7 +141,7 @@ describe("own-post", () => {
         "[他のサイト](https://other.example/blog/posts/b1foreign)、文中の /blog/posts/b1bare です。",
       ].join("\n");
 
-      expect(getLinkedPostIds(body)).toEqual([]);
+      expect(getLinkedPostIds(body)).toStrictEqual([]);
     });
 
     it("answers a body it has seen from memory", async () => {
@@ -192,8 +193,8 @@ describe("own-post", () => {
       mockFetch(200);
       const { getOwnPostMetadata } = await loadModule();
 
-      expect(await getOwnPostMetadata("b1draft", "en")).toBeUndefined();
-      expect(await getOwnPostMetadata("unknown", "en")).toBeUndefined();
+      await expect(getOwnPostMetadata("b1draft", "en")).resolves.toBeUndefined();
+      await expect(getOwnPostMetadata("unknown", "en")).resolves.toBeUndefined();
     });
 
     it("keeps the title and description when the og:image is not deployed yet", async () => {
@@ -223,15 +224,15 @@ describe("own-post", () => {
       ]);
 
       expect(first).toBe(second);
-      expect(fetchSpy).toHaveBeenCalledTimes(1);
+      expect(fetchSpy).toHaveBeenCalledOnce();
     });
 
     it("leaves unknown and draft slugs to the scraper", async () => {
       const fetchSpy = mockFetch(200);
       const { getOwnPostMetadata } = await loadModule();
 
-      expect(await getOwnPostMetadata("b1missing")).toBeUndefined();
-      expect(await getOwnPostMetadata("b1draft")).toBeUndefined();
+      await expect(getOwnPostMetadata("b1missing")).resolves.toBeUndefined();
+      await expect(getOwnPostMetadata("b1draft")).resolves.toBeUndefined();
       expect(fetchSpy).not.toHaveBeenCalled();
     });
 
@@ -239,12 +240,14 @@ describe("own-post", () => {
       const fetchSpy = mockFetch(200);
 
       const dev = await loadModule({ nodeEnv: "development" });
-      expect(await dev.getOwnPostMetadata("b1linked")).toBeUndefined();
+
+      await expect(dev.getOwnPostMetadata("b1linked")).resolves.toBeUndefined();
 
       vi.resetModules();
       vi.stubEnv("CI", "true");
       const ci = await loadModule();
-      expect(await ci.getOwnPostMetadata("b1linked")).toBeUndefined();
+
+      await expect(ci.getOwnPostMetadata("b1linked")).resolves.toBeUndefined();
 
       expect(fetchSpy).not.toHaveBeenCalled();
     });
@@ -259,11 +262,11 @@ describe("own-post", () => {
         `本文\n\n${SITE}/blog/posts/b1linked\n\n${SITE}/blog/posts/b1draft\n`,
       );
 
-      expect(cards.map((card) => card?.title)).toEqual([
+      expect(cards.map((card) => card?.title)).toStrictEqual([
         expect.stringContaining("リンク先"),
         undefined,
       ]);
-      expect(await getOwnPostCardMetadata(undefined)).toEqual([]);
+      await expect(getOwnPostCardMetadata(undefined)).resolves.toStrictEqual([]);
     });
 
     it("resolves a card to an English address in English", async () => {
@@ -272,7 +275,7 @@ describe("own-post", () => {
 
       const cards = await getOwnPostCardMetadata(`Text\n\n${SITE}/en/blog/posts/b1linked\n`);
 
-      expect(cards.map((card) => card?.title)).toEqual([
+      expect(cards.map((card) => card?.title)).toStrictEqual([
         expect.stringContaining("The linked post"),
       ]);
     });

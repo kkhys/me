@@ -5,7 +5,7 @@ describe("coverSources", () => {
   it("sizes an image of the box's own shape by the box", () => {
     expect(
       coverSources({ width: 1000, height: 1000 }, { ratio: 1, desktop: 10, mobile: "50vw" }),
-    ).toEqual({
+    ).toStrictEqual({
       sizes: "(width >= 640px) 10rem, calc(50vw * 1)",
       widths: [160, 320, 480, 640, 960],
     });
@@ -14,7 +14,7 @@ describe("coverSources", () => {
   it("lays a wider image out wider than the box, by the difference in shape", () => {
     expect(
       coverSources({ width: 3000, height: 2000 }, { ratio: 1, desktop: 10, mobile: "50vw" }),
-    ).toEqual({
+    ).toStrictEqual({
       sizes: "(width >= 640px) 15rem, calc(50vw * 1.5)",
       widths: [240, 480, 720, 960, 1440],
     });

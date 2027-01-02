@@ -1,9 +1,10 @@
+import type fetchSiteMetadata from "fetch-site-metadata";
 import type { Metadata } from "fetch-site-metadata";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { createMetadataFetcher } from "../link-metadata";
 
 vi.mock("fetch-site-metadata", () => ({
-  default: vi.fn<typeof import("fetch-site-metadata").default>(),
+  default: vi.fn<typeof fetchSiteMetadata>(),
 }));
 
 const fetched = async () => (await import("fetch-site-metadata")).default;
@@ -87,8 +88,12 @@ const stubYoutube = ({
     if (url.startsWith("https://www.youtube.com/oembed")) {
       return Promise.resolve(new Response(JSON.stringify(payload), { status }));
     }
-    if (url === MAXRES_THUMBNAIL) return thumbnail(maxres);
-    if (url === HQ_THUMBNAIL) return thumbnail(hq);
+    if (url === MAXRES_THUMBNAIL) {
+      return thumbnail(maxres);
+    }
+    if (url === HQ_THUMBNAIL) {
+      return thumbnail(hq);
+    }
     // Anything else is the scraper reading the page to check its status.
     return Promise.resolve(new Response(documentWith(""), { headers: PAGE_HEADERS }));
   });
@@ -98,7 +103,9 @@ const stubYoutube = ({
 
 const firstRequestUrl = (spy: ReturnType<typeof stubYoutube>): URL => {
   const input = spy.mock.calls[0]?.[0];
-  if (input === undefined) throw new Error("fetch was not called");
+  if (input === undefined) {
+    throw new Error("fetch was not called");
+  }
   return new URL(urlOf(input));
 };
 
@@ -114,13 +121,14 @@ describe("createMetadataFetcher", () => {
   describe("disabled", () => {
     it("returns the placeholder without touching the network", async () => {
       const getMetadata = createMetadataFetcher({ enabled: false });
-      await expect(getMetadata("https://example.com")).resolves.toEqual({
+
+      await expect(getMetadata("https://example.com")).resolves.toStrictEqual({
         title: "リンク",
         description: "外部リンク",
         image: undefined,
         icon: undefined,
       });
-      expect(await fetched()).not.toHaveBeenCalled();
+      await expect(fetched()).resolves.not.toHaveBeenCalled();
     });
 
     it("uses the app's placeholder and hands out one object per URL", async () => {
@@ -134,9 +142,10 @@ describe("createMetadataFetcher", () => {
       const first = await getMetadata("https://a.example");
       const again = await getMetadata("https://a.example");
       const other = await getMetadata("https://b.example");
-      expect(first).toEqual(placeholder);
+
+      expect(first).toStrictEqual(placeholder);
       expect(again).toBe(first);
-      expect(other).toEqual(first);
+      expect(other).toStrictEqual(first);
       expect(other).not.toBe(first);
     });
   });
@@ -150,15 +159,15 @@ describe("createMetadataFetcher", () => {
       const first = await getMetadata("https://example.com");
       const second = await getMetadata("https://example.com");
 
-      expect(first).toEqual(SITE);
+      expect(first).toStrictEqual(SITE);
       expect(second).toBe(first);
-      expect(await fetched()).toHaveBeenCalledTimes(1);
-      expect(await fetched()).toHaveBeenCalledWith("https://example.com", {
+      await expect(fetched()).resolves.toHaveBeenCalledExactlyOnceWith("https://example.com", {
         suppressAdditionalRequest: true,
         headers: SHARED_HEADERS,
       });
-      expect(fetchSpy).toHaveBeenCalledTimes(1);
-      expect(fetchSpy).toHaveBeenCalledWith("https://example.com", { headers: SHARED_HEADERS });
+      expect(fetchSpy).toHaveBeenCalledExactlyOnceWith("https://example.com", {
+        headers: SHARED_HEADERS,
+      });
     });
 
     it("resolves to Not Found when the host answers with an error page", async () => {
@@ -168,15 +177,15 @@ describe("createMetadataFetcher", () => {
       );
       const getMetadata = createMetadataFetcher({ enabled: true });
 
-      await expect(getMetadata("https://example.com")).resolves.toEqual({
+      await expect(getMetadata("https://example.com")).resolves.toStrictEqual({
         title: "Not Found",
         description: "Page not found",
         image: undefined,
         icon: undefined,
       });
       // The error page is never parsed, so its <title> cannot become the card.
-      expect(await fetched()).not.toHaveBeenCalled();
-      expect(fetchSpy).toHaveBeenCalledTimes(1);
+      await expect(fetched()).resolves.not.toHaveBeenCalled();
+      expect(fetchSpy).toHaveBeenCalledOnce();
     });
 
     it("retries a refused URL instead of caching the failure", async () => {
@@ -191,7 +200,7 @@ describe("createMetadataFetcher", () => {
       await expect(getMetadata("https://example.com")).resolves.toMatchObject({
         title: "Not Found",
       });
-      await expect(getMetadata("https://example.com")).resolves.toEqual(SITE);
+      await expect(getMetadata("https://example.com")).resolves.toStrictEqual(SITE);
     });
 
     it("resolves to Not Found on failure and retries on the next call", async () => {
@@ -201,14 +210,14 @@ describe("createMetadataFetcher", () => {
         .mockResolvedValueOnce(SITE);
       const getMetadata = createMetadataFetcher({ enabled: true });
 
-      await expect(getMetadata("https://example.com")).resolves.toEqual({
+      await expect(getMetadata("https://example.com")).resolves.toStrictEqual({
         title: "Not Found",
         description: "Page not found",
         image: undefined,
         icon: undefined,
       });
-      await expect(getMetadata("https://example.com")).resolves.toEqual(SITE);
-      expect(await fetched()).toHaveBeenCalledTimes(2);
+      await expect(getMetadata("https://example.com")).resolves.toStrictEqual(SITE);
+      await expect(fetched()).resolves.toHaveBeenCalledTimes(2);
     });
 
     it("drops an SVG og:image so the image pipeline never sees it", async () => {
@@ -219,22 +228,23 @@ describe("createMetadataFetcher", () => {
       });
       const getMetadata = createMetadataFetcher({ enabled: true });
       const metadata = await getMetadata("https://example.com");
+
       expect(metadata.image).toBeUndefined();
     });
   });
 
-  describe("YouTube", () => {
+  describe("youTube", () => {
     it("reads a video from oEmbed instead of the watch page", async () => {
       const fetchSpy = stubYoutube();
       const getMetadata = createMetadataFetcher({ enabled: true });
 
-      await expect(getMetadata(`https://youtu.be/${VIDEO_ID}?si=Keif9yEo`)).resolves.toEqual({
+      await expect(getMetadata(`https://youtu.be/${VIDEO_ID}?si=Keif9yEo`)).resolves.toStrictEqual({
         title: OEMBED.title,
         description: OEMBED.author_name,
         icon: "https://www.youtube.com/favicon.ico",
         image: { src: MAXRES_THUMBNAIL, width: undefined, height: undefined, alt: undefined },
       });
-      expect(await fetched()).not.toHaveBeenCalled();
+      await expect(fetched()).resolves.not.toHaveBeenCalled();
       expect(firstRequestUrl(fetchSpy).searchParams.get("url")).toBe(
         `https://www.youtube.com/watch?v=${VIDEO_ID}`,
       );
@@ -245,6 +255,7 @@ describe("createMetadataFetcher", () => {
       const getMetadata = createMetadataFetcher({ enabled: true });
 
       const metadata = await getMetadata(`https://youtu.be/${VIDEO_ID}`);
+
       expect(metadata.image?.src).toBe(HQ_THUMBNAIL);
     });
 
@@ -253,6 +264,7 @@ describe("createMetadataFetcher", () => {
       const getMetadata = createMetadataFetcher({ enabled: true });
 
       const metadata = await getMetadata(`https://youtu.be/${VIDEO_ID}`);
+
       expect(metadata).toMatchObject({ title: OEMBED.title, image: undefined });
     });
 
@@ -268,7 +280,7 @@ describe("createMetadataFetcher", () => {
       const getMetadata = createMetadataFetcher({ enabled: true });
 
       await expect(getMetadata(url)).resolves.toMatchObject({ title: OEMBED.title });
-      expect(await fetched()).not.toHaveBeenCalled();
+      await expect(fetched()).resolves.not.toHaveBeenCalled();
     });
 
     it.each([
@@ -280,7 +292,7 @@ describe("createMetadataFetcher", () => {
       vi.mocked(await fetched()).mockResolvedValue(SITE);
       const getMetadata = createMetadataFetcher({ enabled: true });
 
-      await expect(getMetadata(url)).resolves.toEqual(SITE);
+      await expect(getMetadata(url)).resolves.toStrictEqual(SITE);
       expect(fetchSpy).not.toHaveBeenCalledWith(
         expect.stringContaining("youtube.com/oembed"),
         expect.anything(),
@@ -292,8 +304,8 @@ describe("createMetadataFetcher", () => {
       vi.mocked(await fetched()).mockResolvedValue(SITE);
       const getMetadata = createMetadataFetcher({ enabled: true });
 
-      await expect(getMetadata(`https://youtu.be/${VIDEO_ID}`)).resolves.toEqual(SITE);
-      expect(await fetched()).toHaveBeenCalledTimes(1);
+      await expect(getMetadata(`https://youtu.be/${VIDEO_ID}`)).resolves.toStrictEqual(SITE);
+      await expect(fetched()).resolves.toHaveBeenCalledOnce();
     });
 
     it.each([null, "not an object", { author_name: "Keisuke" }, { ...OEMBED, title: 404 }])(
@@ -303,8 +315,8 @@ describe("createMetadataFetcher", () => {
         vi.mocked(await fetched()).mockResolvedValue(SITE);
         const getMetadata = createMetadataFetcher({ enabled: true });
 
-        await expect(getMetadata(`https://youtu.be/${VIDEO_ID}`)).resolves.toEqual(SITE);
-        expect(await fetched()).toHaveBeenCalledTimes(1);
+        await expect(getMetadata(`https://youtu.be/${VIDEO_ID}`)).resolves.toStrictEqual(SITE);
+        await expect(fetched()).resolves.toHaveBeenCalledOnce();
       },
     );
   });
@@ -324,8 +336,8 @@ describe("createMetadataFetcher", () => {
         preloaded: { [CHANNEL]: PRESET },
       });
 
-      await expect(getMetadata(CHANNEL)).resolves.toEqual(PRESET);
-      expect(await fetched()).not.toHaveBeenCalled();
+      await expect(getMetadata(CHANNEL)).resolves.toStrictEqual(PRESET);
+      await expect(fetched()).resolves.not.toHaveBeenCalled();
     });
 
     it("scrapes a URL the preload does not cover", async () => {
@@ -336,8 +348,8 @@ describe("createMetadataFetcher", () => {
         preloaded: { [CHANNEL]: PRESET },
       });
 
-      await expect(getMetadata("https://example.com")).resolves.toEqual(SITE);
-      expect(await fetched()).toHaveBeenCalledTimes(1);
+      await expect(getMetadata("https://example.com")).resolves.toStrictEqual(SITE);
+      await expect(fetched()).resolves.toHaveBeenCalledOnce();
     });
 
     it("still hands out the placeholder while disabled", async () => {
@@ -375,7 +387,7 @@ describe("createMetadataFetcher", () => {
       );
       const getMetadata = createMetadataFetcher({ enabled: true });
 
-      await expect(getMetadata(CHANNEL)).resolves.toEqual({
+      await expect(getMetadata(CHANNEL)).resolves.toStrictEqual({
         title: "山白Shanbai",
         description: "handicrafts",
         icon: ICON,
@@ -389,7 +401,7 @@ describe("createMetadataFetcher", () => {
       stubNetwork();
       const getMetadata = createMetadataFetcher({ enabled: true });
 
-      await expect(getMetadata(CHANNEL)).resolves.toEqual(EMPTY);
+      await expect(getMetadata(CHANNEL)).resolves.toStrictEqual(EMPTY);
     });
 
     it("leaves a page the stream read in full alone", async () => {
@@ -397,9 +409,9 @@ describe("createMetadataFetcher", () => {
       const fetchSpy = stubNetwork();
       const getMetadata = createMetadataFetcher({ enabled: true });
 
-      await expect(getMetadata(CHANNEL)).resolves.toEqual(SITE);
+      await expect(getMetadata(CHANNEL)).resolves.toStrictEqual(SITE);
       // The status check reads the page once; the repair pass adds no second read.
-      expect(fetchSpy).toHaveBeenCalledTimes(1);
+      expect(fetchSpy).toHaveBeenCalledOnce();
     });
   });
 });

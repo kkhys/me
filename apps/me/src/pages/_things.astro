@@ -181,8 +181,12 @@ const description = "仕事と暮らしで使っているモノの一覧です�
 
     const renderPosition = (index: number) => {
       const { length } = visibleSlides();
-      if (currentLabel) currentLabel.textContent = formatIndex(index + 1);
-      if (totalLabel) totalLabel.textContent = formatIndex(length);
+      if (currentLabel) {
+        currentLabel.textContent = formatIndex(index + 1);
+      }
+      if (totalLabel) {
+        totalLabel.textContent = formatIndex(length);
+      }
       for (const step of steps) {
         const target = clampIndex(index + Number(step.dataset.viewerStep), length);
         step.setAttribute("aria-disabled", String(target === index));
@@ -205,13 +209,19 @@ const description = "仕事と暮らしで使っているモノの一覧です�
 
     const show = (id: string, animate: boolean) => {
       const slide = slides.find(({ dataset }) => dataset.thing === id);
-      if (!slide) return;
+      if (!slide) {
+        return;
+      }
       // A link or history entry can point at a thing the filter is hiding.
-      if (slide.hidden) applyFilter("");
+      if (slide.hidden) {
+        applyFilter("");
+      }
 
       const wasOpen = dialog.open;
       const open = () => {
-        if (!dialog.open) dialog.showModal();
+        if (!dialog.open) {
+          dialog.showModal();
+        }
         current = visibleSlides().indexOf(slide);
         pending = undefined;
         track.scrollTo({ left: slide.offsetLeft, behavior: "instant" });
@@ -228,7 +238,9 @@ const description = "仕事と暮らしで使っているモノの一覧です�
     };
 
     const hide = (animate: boolean) => {
-      if (!dialog.open) return;
+      if (!dialog.open) {
+        return;
+      }
       // Closing mid-scroll lands on the thing the visitor was heading to.
       const slide = visibleSlides()[pending ?? current];
       const tile = tileOf(slide?.dataset.thing);
@@ -255,7 +267,9 @@ const description = "仕事と暮らしで使っているモノの一覧です�
       const origin = pending ?? current;
       const target = clampIndex(origin + direction, list.length);
       const slide = list[target];
-      if (!slide || target === origin) return;
+      if (!slide || target === origin) {
+        return;
+      }
       pending = target;
       renderPosition(target);
       track.scrollTo({ left: slide.offsetLeft });
@@ -271,14 +285,22 @@ const description = "仕事と暮らしで使っているモノの一覧です�
     };
 
     const settle = () => {
-      if (!dialog.open) return;
+      if (!dialog.open) {
+        return;
+      }
       const { index, slide } = measure();
-      if (!slide) return;
+      if (!slide) {
+        return;
+      }
       // A scroll the next button press interrupted: that press is still in flight.
-      if (pending !== undefined && pending !== index) return;
+      if (pending !== undefined && pending !== index) {
+        return;
+      }
       pending = undefined;
       renderPosition(index);
-      if (index === current) return;
+      if (index === current) {
+        return;
+      }
       current = index;
       if (viewerStatus) {
         viewerStatus.textContent = `${slide.dataset.name}、${visibleSlides().length}件中${index + 1}件目`;
@@ -298,16 +320,22 @@ const description = "仕事と暮らしで使っているモノの一覧です�
           settleTimer = window.setTimeout(settle, 120);
         }
         // A scripted smooth scroll already shows its target.
-        if (pending !== undefined || frame !== 0) return;
+        if (pending !== undefined || frame !== 0) {
+          return;
+        }
         frame = requestAnimationFrame(() => {
           frame = 0;
           const { index } = measure();
-          if (index >= 0) renderPosition(index);
+          if (index >= 0) {
+            renderPosition(index);
+          }
         });
       },
       { passive: true },
     );
-    if (hasScrollEnd) track.addEventListener("scrollend", settle);
+    if (hasScrollEnd) {
+      track.addEventListener("scrollend", settle);
+    }
 
     // The visitor took over mid-scroll, so the scripted target no longer holds.
     const release = () => {
@@ -317,11 +345,15 @@ const description = "仕事と暮らしで使っているモノの一覧です�
     track.addEventListener("wheel", release, { passive: true });
 
     root.addEventListener("click", (event) => {
-      if (!(event.target instanceof Element)) return;
+      if (!(event.target instanceof Element)) {
+        return;
+      }
 
       const filter = event.target.closest<HTMLElement>("[data-filter]");
       if (filter) {
-        if (filter.getAttribute("aria-pressed") === "true") return;
+        if (filter.getAttribute("aria-pressed") === "true") {
+          return;
+        }
         const update = () => applyFilter(filter.dataset.filter ?? "");
         if (!canAnimate()) {
           update();
@@ -337,7 +369,9 @@ const description = "仕事と暮らしで使っているモノの一覧です�
 
       const id = event.target.closest<HTMLElement>("[data-thing]")?.dataset.thing;
       // Modified clicks keep their browser meaning: the fragment opens the thing in the new tab.
-      if (!id || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (!id || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+        return;
+      }
       event.preventDefault();
       history.pushState({ thing: true }, "", `#${id}`);
       show(id, true);
@@ -345,7 +379,9 @@ const description = "仕事と暮らしで使っているモノの一覧です�
 
     dialog.addEventListener("click", (event) => {
       const { target } = event;
-      if (!(target instanceof Element)) return;
+      if (!(target instanceof Element)) {
+        return;
+      }
       const stepButton = target.closest<HTMLElement>("[data-viewer-step]");
       if (stepButton) {
         step(Number(stepButton.dataset.viewerStep));
@@ -362,8 +398,12 @@ const description = "仕事と暮らしで使っているモノの一覧です�
     });
 
     dialog.addEventListener("keydown", (event) => {
-      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+        return;
+      }
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") {
+        return;
+      }
       event.preventDefault();
       step(event.key === "ArrowLeft" ? -1 : 1);
     });
@@ -378,7 +418,9 @@ const description = "仕事と暮らしで使っているモノの一覧です�
     // However the dialog closed, the fragment must stop naming a thing. An
     // entry this page pushed is popped, so Back does not reopen the viewer.
     dialog.addEventListener("close", () => {
-      if (!thingIdFromHash(location.hash, ids)) return;
+      if (!thingIdFromHash(location.hash, ids)) {
+        return;
+      }
       if ((history.state as { thing?: boolean } | null)?.thing) {
         history.back();
       } else {

@@ -1,5 +1,6 @@
 ---
-import { type Favicon, getFavicon } from "@kkhys/ui/favicon";
+import { getFavicon } from "@kkhys/ui/favicon";
+import type { Favicon } from "@kkhys/ui/favicon";
 import LinkCard from "@kkhys/ui/link-card.astro";
 import type { HTMLAttributes } from "astro/types";
 import { coverImageAlt, localeOf, t } from "#/config/i18n";
@@ -11,7 +12,7 @@ interface Props extends HTMLAttributes<"a"> {
   href: string;
 }
 
-const props = Astro.props;
+const { props } = Astro;
 
 const isExternal = !props.href.startsWith(BASE_URL);
 const ownPostAddress = getOwnPost(props.href);

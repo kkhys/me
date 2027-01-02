@@ -5,6 +5,7 @@ describe("thingCategories", () => {
   it("has a unique slug and label for every category", () => {
     const slugs = thingCategories.map(({ slug }) => slug);
     const labels = thingCategories.map(({ label }) => label);
+
     expect(new Set(slugs).size).toBe(slugs.length);
     expect(new Set(labels).size).toBe(labels.length);
   });
@@ -19,6 +20,6 @@ describe("thingCategories", () => {
 
 describe("thingCategorySlugs", () => {
   it("lists the slugs in display order for the content schema", () => {
-    expect(thingCategorySlugs).toEqual(thingCategories.map(({ slug }) => slug));
+    expect(thingCategorySlugs).toStrictEqual(thingCategories.map(({ slug }) => slug));
   });
 });

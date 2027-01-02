@@ -20,8 +20,8 @@ describe("buildFashionSeries", () => {
       ]),
     );
 
-    expect(series.map(({ slug }) => slug)).toEqual(["series-2", "series-1"]);
-    expect(series[1]?.images).toEqual([
+    expect(series.map(({ slug }) => slug)).toStrictEqual(["series-2", "series-1"]);
+    expect(series[1]?.images).toStrictEqual([
       { src: "../../art-content/fashion/series-1/01.jpg", number: 1 },
       { src: "../../art-content/fashion/series-1/02.jpg", number: 2 },
     ]);
@@ -38,7 +38,7 @@ describe("buildFashionSeries", () => {
       ]),
     );
 
-    expect(series[0]?.images.map(({ number }) => number)).toEqual([2, 9, 10]);
+    expect(series[0]?.images.map(({ number }) => number)).toStrictEqual([2, 9, 10]);
   });
 
   it("throws when a series has no images", () => {
@@ -100,7 +100,7 @@ describe("buildFashionSeries", () => {
   });
 
   it("returns an empty list with no captions and no images", () => {
-    expect(buildFashionSeries([], {})).toEqual([]);
+    expect(buildFashionSeries([], {})).toStrictEqual([]);
   });
 });
 
@@ -117,11 +117,11 @@ describe("flattenFashionSheets", () => {
 
     const sheets = flattenFashionSheets(series);
 
-    expect(sheets.map((sheet) => `${sheet.series.slug}/${sheet.image.number}`)).toEqual([
+    expect(sheets.map((sheet) => `${sheet.series.slug}/${sheet.image.number}`)).toStrictEqual([
       "series-2/1",
       "series-1/1",
       "series-1/2",
     ]);
-    expect(sheets[0]?.series).toEqual({ slug: "series-2", title: "Series 2", year: 2019 });
+    expect(sheets[0]?.series).toStrictEqual({ slug: "series-2", title: "Series 2", year: 2019 });
   });
 });

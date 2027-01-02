@@ -103,7 +103,7 @@ describe("buildAskDay", () => {
   const day = buildAskDay(run("2026-10-24"));
 
   it("counts market rows per top-level category, leaving uncategorised ones out", () => {
-    expect(day.categories).toEqual({ AI: 2, Rust: 2 });
+    expect(day.categories).toStrictEqual({ AI: 2, Rust: 2 });
   });
 
   it("counts every row on the page, release notes included", () => {
@@ -111,7 +111,7 @@ describe("buildAskDay", () => {
   });
 
   it("gives each highlight its row's best score and anchor", () => {
-    expect(day.highlights).toEqual([
+    expect(day.highlights).toStrictEqual([
       { title: "Rust 2.0 が出た", source: "Lobsters", anchor: "global-lobsters-1", score: 85 },
       { title: "Opus", source: "Claude", anchor: "updates-claude-1", score: 0 },
     ]);
@@ -135,6 +135,6 @@ describe("buildAskMonth", () => {
     ]);
 
     expect(month.month).toBe("2026-10");
-    expect(month.days.map((day) => day.date)).toEqual(["2026-10-01", "2026-10-24"]);
+    expect(month.days.map((day) => day.date)).toStrictEqual(["2026-10-01", "2026-10-24"]);
   });
 });

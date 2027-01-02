@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
-type Post = {
+interface Post {
   id: string;
   filePath?: string;
   body?: string;
@@ -12,9 +12,14 @@ type Post = {
     status: "published" | "draft";
     publishedAt: Date;
   };
-};
+}
 
-type Translation = { id: string; body?: string; filePath?: string; data: { title: string } };
+interface Translation {
+  id: string;
+  body?: string;
+  filePath?: string;
+  data: { title: string };
+}
 
 const post = (id: string, overrides: Partial<Post["data"]> = {}): Post => ({
   id,
@@ -38,7 +43,11 @@ const translation = (id: string, body = ""): Translation => ({
   data: { title: `Post ${id}` },
 });
 
-type Source = { directoryName: string; post: string; translation: string | undefined };
+interface Source {
+  directoryName: string;
+  post: string;
+  translation: string | undefined;
+}
 
 const load = (posts: Post[], translations: Translation[], sources: Source[] = []) => {
   vi.doMock("#/features/blog/utils/read-post-sources", () => ({
@@ -64,7 +73,7 @@ describe("translations", () => {
 
     const pairs = pairTranslations(posts, [translation("a"), translation("b")]);
 
-    expect(pairs.map((pair) => [pair.post.id, pair.translation.data.title])).toEqual([
+    expect(pairs.map((pair) => [pair.post.id, pair.translation.data.title])).toStrictEqual([
       ["b", "Post b"],
       ["a", "Post a"],
     ]);
@@ -98,7 +107,7 @@ describe("translations", () => {
     const posts = [post("a"), post("d", { status: "draft" })];
     const { getTranslatedPosts } = await load(posts, [translation("a"), translation("d")]);
 
-    expect((await getTranslatedPosts()).map((pair) => pair.post.id)).toEqual(["a"]);
+    expect((await getTranslatedPosts()).map((pair) => pair.post.id)).toStrictEqual(["a"]);
   });
 
   it("puts a post under its English title and keeps the rest of its data", async () => {
@@ -107,7 +116,7 @@ describe("translations", () => {
 
     const english = (await getTranslatedPosts()).map((pair) => withEnglishTitle(pair));
 
-    expect(english.map(({ id, data }) => [id, data.title, data.category])).toEqual([
+    expect(english.map(({ id, data }) => [id, data.title, data.category])).toStrictEqual([
       ["b", "Post b", "Life"],
     ]);
     expect(posts[1]?.data.title).toBe("記事 b");

@@ -17,10 +17,10 @@ describe("parseSortMode", () => {
 
 describe("buildSearchOptions", () => {
   it("sorts by the run date, newest first, in date mode", () => {
-    expect(buildSearchOptions("date")).toEqual({ sort: { date: "desc" } });
+    expect(buildSearchOptions("date")).toStrictEqual({ sort: { date: "desc" } });
   });
 
   it("leaves Pagefind's relevance order alone otherwise", () => {
-    expect(buildSearchOptions("relevance")).toEqual({});
+    expect(buildSearchOptions("relevance")).toStrictEqual({});
   });
 });

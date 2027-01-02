@@ -1,12 +1,14 @@
-import { type CollectionEntry, getCollection } from "astro:content";
+import { getCollection } from "astro:content";
+import type { CollectionEntry } from "astro:content";
 import { getPublicBlogEntries } from "#/features/blog/utils/entry";
 import { readContentPostSources } from "#/features/blog/utils/read-post-sources";
-import { type PostSource, reportTranslations } from "#/features/blog/utils/translation-source";
+import { reportTranslations } from "#/features/blog/utils/translation-source";
+import type { PostSource } from "#/features/blog/utils/translation-source";
 
-export type TranslatedPost = {
+export interface TranslatedPost {
   post: CollectionEntry<"blog">;
   translation: CollectionEntry<"blogEn">;
-};
+}
 
 // A `slug` mistyped or left out would otherwise leave the translation
 // unpublished with nothing to say so.

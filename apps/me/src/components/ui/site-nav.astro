@@ -1,6 +1,7 @@
 ---
-import { t, localeOf } from "#/config/i18n";
-import { type NavItem, navItemsByLocale } from "#/config/navigation";
+import { localeOf, t } from "#/config/i18n";
+import { navItemsByLocale } from "#/config/navigation";
+import type { NavItem } from "#/config/navigation";
 import { normalizePathname } from "@kkhys/seo/pathname";
 
 const locale = localeOf(Astro.url.pathname);

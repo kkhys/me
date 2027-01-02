@@ -34,7 +34,9 @@ export const isRasterAsset = (name: string): boolean => isRasterExtension(extens
 
 export const rasterContentType = (name: string): string => {
   const extension = extensionOf(name);
-  if (!isRasterExtension(extension)) throw new Error(`Not a raster image: ${name}`);
+  if (!isRasterExtension(extension)) {
+    throw new Error(`Not a raster image: ${name}`);
+  }
   return CONTENT_TYPES[extension];
 };
 
@@ -51,7 +53,8 @@ export const imageAssetsPrefix = (): Record<string, string> & { fallback: string
   fallback: "/",
 });
 
-const escapeRegExp = (value: string): string => value.replaceAll(/[.*+?^${}()|[\]\\]/gu, "\\$&");
+const escapeRegExp = (value: string): string =>
+  value.replaceAll(/[.*+?^${}()|[\]\\]/gu, String.raw`\$&`);
 
 const decodeName = (name: string): string => {
   try {
@@ -178,11 +181,15 @@ export interface WarmTally {
 export const tallyWarm = (statuses: Iterable<string | undefined>): WarmTally => {
   const tally: WarmTally = { cached: 0, filled: 0, uncached: 0, failed: 0 };
   for (const status of statuses) {
-    if (status === undefined) tally.failed += 1;
-    else if (["HIT", "STALE", "UPDATING", "REVALIDATED"].includes(status.toUpperCase())) {
+    if (status === undefined) {
+      tally.failed += 1;
+    } else if (["HIT", "STALE", "UPDATING", "REVALIDATED"].includes(status.toUpperCase())) {
       tally.cached += 1;
-    } else if (["MISS", "EXPIRED"].includes(status.toUpperCase())) tally.filled += 1;
-    else tally.uncached += 1;
+    } else if (["MISS", "EXPIRED"].includes(status.toUpperCase())) {
+      tally.filled += 1;
+    } else {
+      tally.uncached += 1;
+    }
   }
   return tally;
 };

@@ -24,13 +24,18 @@
 <script is:inline>
   (() => {
     const nav = document.querySelector("nav.seen-filter");
-    if (!(nav instanceof HTMLElement)) return;
+    if (!(nav instanceof HTMLElement)) {
+      return;
+    }
     const KEY = "trends:seen-filter";
     const buttons = nav.querySelectorAll("button[data-mode]");
 
     const apply = (mode) => {
-      if (mode === "hide") document.documentElement.dataset.seenFilter = "hide";
-      else delete document.documentElement.dataset.seenFilter;
+      if (mode === "hide") {
+        document.documentElement.dataset.seenFilter = "hide";
+      } else {
+        delete document.documentElement.dataset.seenFilter;
+      }
       for (const button of buttons) {
         button.setAttribute("aria-pressed", String(button.dataset.mode === mode));
       }

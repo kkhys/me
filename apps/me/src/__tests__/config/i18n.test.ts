@@ -1,17 +1,17 @@
 import { describe, expect, it } from "vite-plus/test";
 import {
   coverImageAlt,
-  languageTags,
-  locales,
   hasTaxonomyPages,
+  languageTags,
   localeOf,
-  taxonomyName,
-  zoomLabel,
+  locales,
   localizePath,
   nativeLanguageNames,
   ogLocales,
   pageStatus,
   t,
+  taxonomyName,
+  zoomLabel,
 } from "#/config/i18n";
 import { resolveDescription, resolveTitle, siteConfig } from "#/config/site";
 

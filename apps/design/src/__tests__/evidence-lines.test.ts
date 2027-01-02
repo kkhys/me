@@ -2,7 +2,8 @@ import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vite-plus/test";
 import { A11Y_GROUPS, GAPS } from "#/data/accessibility";
-import { CONVENTION_GROUPS, type Evidence } from "#/data/conventions";
+import { CONVENTION_GROUPS } from "#/data/conventions";
+import type { Evidence } from "#/data/conventions";
 import { splitSourceRefs } from "#/utils/source-refs";
 
 const REPO_ROOT = path.resolve(__dirname, "../../../..");
@@ -38,7 +39,8 @@ const textsByFile = Object.fromEntries(
 describe("cited source lines", () => {
   it("point at a line that has code on it", () => {
     const empty = cited.filter((ref) => lineOf(ref) === "").map((ref) => `${ref.path}:${ref.line}`);
-    expect(empty).toEqual([]);
+
+    expect(empty).toStrictEqual([]);
   });
 
   it("still say what they said when they were cited", () => {

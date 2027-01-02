@@ -55,7 +55,7 @@ describe("[id]-[size].[format].ts API Route", () => {
     });
   });
 
-  describe("GET handler", () => {
+  describe("handler of GET", () => {
     it("should return avif for still entries", async () => {
       const context = apiContext({
         params: { id: stillEntry.id, size: "400", format: "avif" },
@@ -88,6 +88,7 @@ describe("[id]-[size].[format].ts API Route", () => {
       const response = await GET(context);
 
       const cacheControl = response.headers.get("Cache-Control");
+
       expect(cacheControl).toContain("public");
       expect(cacheControl).toContain("max-age=31536000");
       expect(cacheControl).toContain("immutable");

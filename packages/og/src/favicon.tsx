@@ -40,17 +40,14 @@ const createIconElement = (gradient: string, options?: IconStyleOptions) => {
   );
 };
 
-const generateSvg = (element: ReactElement, options: SatoriOptions) => {
-  return satori(element, {
+const generateSvg = (element: ReactElement, options: SatoriOptions) =>
+  satori(element, {
     width: options.width,
     height: options.height,
     fonts: [],
   });
-};
 
-const convertSvgToPng = (svg: string) => {
-  return sharp(Buffer.from(svg)).png().toBuffer();
-};
+const convertSvgToPng = (svg: string) => sharp(Buffer.from(svg)).png().toBuffer();
 
 /**
  * Renders a circular gradient icon via satori as an SVG string. The `gradient`

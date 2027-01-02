@@ -9,7 +9,9 @@ export const resolveReleaseVersion = (baseVersion: string, existingTags: string[
   const escaped = baseVersion.replaceAll(".", String.raw`\.`);
   const pattern = new RegExp(String.raw`^${escaped}(-\d+)?$`, "u");
   const tags = new Set(existingTags.filter((tag) => pattern.test(tag)));
-  if (!tags.has(baseVersion)) return baseVersion;
+  if (!tags.has(baseVersion)) {
+    return baseVersion;
+  }
 
   let suffixCounter = 2;
   while (tags.has(`${baseVersion}-${suffixCounter}`)) {

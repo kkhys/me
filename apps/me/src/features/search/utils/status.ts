@@ -1,7 +1,9 @@
 import type { ErrorStatus, ResultStatusInput } from "@kkhys/search/runner";
 
 const formatStatus = ({ query, total, shown, failed }: ResultStatusInput): string => {
-  if (total === 0) return `No posts match “${query}”`;
+  if (total === 0) {
+    return `No posts match “${query}”`;
+  }
 
   const results = total === 1 ? "1 result" : `${total} results`;
   const count = shown < total ? `Showing ${shown} of ${results}` : results;

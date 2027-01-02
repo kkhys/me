@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 import { IMAGE_TILES, POST_COVERS, SLIDE_COUNT } from "#/features/home/config/tile";
 
-describe("IMAGE_TILES and POST_COVERS", () => {
+describe("image tiles and post covers (IMAGE_TILES, POST_COVERS)", () => {
   it("give every image a box coverSources can size by", () => {
     for (const { ratio, desktop, mobile } of [
       ...Object.values(IMAGE_TILES),
@@ -20,7 +20,7 @@ describe("IMAGE_TILES and POST_COVERS", () => {
   });
 });
 
-describe("SLIDE_COUNT", () => {
+describe("slide count (SLIDE_COUNT)", () => {
   it("is the five slides the cross-fade in bento-slides.astro is timed for", () => {
     expect(SLIDE_COUNT).toBe(5);
   });

@@ -35,6 +35,7 @@ describe("remarkFootnoteTitle", () => {
     remarkFootnoteTitle()(tree);
 
     const [ref] = paragraphAt(tree, 1).children;
+
     expect(ref?.data?.hProperties?.title).toBe("Footnote content");
   });
 
@@ -72,6 +73,7 @@ describe("remarkFootnoteTitle", () => {
     remarkFootnoteTitle()(tree);
 
     const [ref1, ref2] = paragraphAt(tree, 2).children;
+
     expect(ref1?.data?.hProperties?.title).toBe("First footnote");
     expect(ref2?.data?.hProperties?.title).toBe("Second footnote");
   });
@@ -101,6 +103,7 @@ describe("remarkFootnoteTitle", () => {
     remarkFootnoteTitle()(tree);
 
     const [ref] = paragraphAt(tree, 1).children;
+
     expect(ref?.data?.hProperties?.title).toBe("Using console.log for debugging");
   });
 
@@ -116,6 +119,7 @@ describe("remarkFootnoteTitle", () => {
 
     const [ref] = paragraphAt(tree, 0).children;
     assert(ref?.type === "footnoteReference");
+
     expect(ref.data).toBeUndefined();
   });
 });

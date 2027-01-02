@@ -31,7 +31,7 @@ describe("buildBodyMeta", () => {
 describe("buildCategoryFilter", () => {
   it("uses the same filter key the search options send", () => {
     expect(buildCategoryFilter("Tech")).toBe(`${searchConfig.filterKey}:Tech`);
-    expect(buildSearchOptions("Tech")).toEqual({
+    expect(buildSearchOptions("Tech")).toStrictEqual({
       filters: { [searchConfig.filterKey]: "Tech" },
     });
   });

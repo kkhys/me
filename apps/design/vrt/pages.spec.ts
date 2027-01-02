@@ -16,6 +16,7 @@ const PAGES = [
 for (const { path, name } of PAGES) {
   test(name, async ({ page }) => {
     await page.goto(path);
+
     await expect(page).toHaveScreenshot(`${name}.png`, { fullPage: true });
   });
 }

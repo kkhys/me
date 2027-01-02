@@ -46,7 +46,7 @@ describe("remote image store", () => {
     it("reads back what was stored, per URL", () => {
       storeImage(URL_A, BYTES);
 
-      expect(readStoredImage(URL_A)).toEqual(BYTES);
+      expect(readStoredImage(URL_A)).toStrictEqual(BYTES);
       expect(readStoredImage("https://example.com/b.png")).toBeUndefined();
     });
 
@@ -54,7 +54,7 @@ describe("remote image store", () => {
       vi.stubEnv("REMOTE_IMAGE_STORE_DIR", join(directory, "nested", "store"));
       storeImage(URL_A, BYTES);
 
-      expect(readStoredImage(URL_A)).toEqual(BYTES);
+      expect(readStoredImage(URL_A)).toStrictEqual(BYTES);
     });
 
     it("does not throw when the store cannot be written", () => {
@@ -74,7 +74,7 @@ describe("remote image store", () => {
       const spy = answering(BYTES);
       const anyAbortSignal: unknown = expect.any(AbortSignal);
 
-      await expect(downloadImage(URL_A)).resolves.toEqual(BYTES);
+      await expect(downloadImage(URL_A)).resolves.toStrictEqual(BYTES);
       expect(spy).toHaveBeenCalledWith(URL_A, {
         headers: { accept: "image/*" },
         signal: anyAbortSignal,
@@ -99,7 +99,7 @@ describe("remote image store", () => {
       storeImage(URL_A, BYTES);
       stubFetch(() => Promise.reject(new Error("timed out")));
 
-      await expect(downloadImage(URL_A)).resolves.toEqual(BYTES);
+      await expect(downloadImage(URL_A)).resolves.toStrictEqual(BYTES);
       expect(console.warn).not.toHaveBeenCalled();
     });
 
@@ -108,8 +108,8 @@ describe("remote image store", () => {
       const spy = answering(fresh);
       keepForImageStep(URL_A, BYTES);
 
-      await expect(downloadImage(URL_A)).resolves.toEqual(fresh);
-      expect(spy).toHaveBeenCalledTimes(1);
+      await expect(downloadImage(URL_A)).resolves.toStrictEqual(fresh);
+      expect(spy).toHaveBeenCalledOnce();
     });
   });
 
@@ -119,8 +119,9 @@ describe("remote image store", () => {
       keepForImageStep(URL_A, BYTES);
 
       const response = await fetch(URL_A);
+
       expect(response.status).toBe(200);
-      expect(await bytesOf(response)).toEqual(BYTES);
+      await expect(bytesOf(response)).resolves.toStrictEqual(BYTES);
       expect(response.headers.get("etag")).toMatch(/^"[0-9a-f]{64}"$/u);
       expect(spy).not.toHaveBeenCalled();
     });
@@ -130,8 +131,9 @@ describe("remote image store", () => {
       keepForImageStep(URL_A, BYTES);
 
       const response = await fetch(new Request(URL_A), { redirect: "manual" });
-      expect(await bytesOf(response)).toEqual(BYTES);
-      expect(await bytesOf(await fetch(new URL(URL_A)))).toEqual(BYTES);
+
+      await expect(bytesOf(response)).resolves.toStrictEqual(BYTES);
+      await expect(bytesOf(await fetch(new URL(URL_A)))).resolves.toStrictEqual(BYTES);
       expect(spy).not.toHaveBeenCalled();
     });
 
@@ -141,13 +143,16 @@ describe("remote image store", () => {
       const etag = String((await fetch(URL_A)).headers.get("etag"));
 
       const revalidated = await fetch(new Request(URL_A, { headers: { "If-None-Match": etag } }));
+
       expect(revalidated.status).toBe(304);
 
       const viaInit = await fetch(URL_A, { headers: { "if-none-match": etag } });
+
       expect(viaInit.status).toBe(304);
 
       storeImage(URL_A, new Uint8Array([7, 7]));
       const changed = await fetch(URL_A, { headers: { "if-none-match": etag } });
+
       expect(changed.status).toBe(200);
     });
 
@@ -155,11 +160,13 @@ describe("remote image store", () => {
       const spy = answering(new Uint8Array([5]));
       keepForImageStep(URL_A, BYTES);
 
-      expect(await bytesOf(await fetch("https://example.com/other.png"))).toEqual(
+      await expect(bytesOf(await fetch("https://example.com/other.png"))).resolves.toStrictEqual(
         new Uint8Array([5]),
       );
+
       await fetch(URL_A, { method: "POST" });
       await fetch(new Request(URL_A, { method: "HEAD" }));
+
       expect(spy).toHaveBeenCalledTimes(3);
     });
 

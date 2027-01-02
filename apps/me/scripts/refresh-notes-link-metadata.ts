@@ -15,7 +15,8 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { unified } from "@astrojs/markdown-remark";
-import { createMetadataFetcher, type Metadata } from "@kkhys/ui/link-metadata";
+import { createMetadataFetcher } from "@kkhys/ui/link-metadata";
+import type { Metadata } from "@kkhys/ui/link-metadata";
 import {
   LINK_METADATA_PATH,
   readLinkMetadata,
@@ -45,7 +46,9 @@ const noteLinks = async (): Promise<Set<string>> => {
   const links = new Set<string>();
 
   for (const entry of readdirSync(NOTE_DIR, { withFileTypes: true })) {
-    if (!entry.isDirectory()) continue;
+    if (!entry.isDirectory()) {
+      continue;
+    }
 
     let source: string;
     try {
@@ -55,10 +58,14 @@ const noteLinks = async (): Promise<Set<string>> => {
     }
 
     const match = FRONTMATTER.exec(source);
-    if (match && HIDE_LINK_CARD.test(match[1] ?? "")) continue;
+    if (match && HIDE_LINK_CARD.test(match[1] ?? "")) {
+      continue;
+    }
 
     const link = await firstExternalLink(match ? source.slice(match[0].length) : source);
-    if (link !== undefined && link !== "") links.add(link);
+    if (link !== undefined && link !== "") {
+      links.add(link);
+    }
   }
 
   return links;

@@ -60,7 +60,7 @@ describe("parseZennFeed", () => {
   it("extracts title, url and publishedAt from a CDATA item", () => {
     const items = parseZennFeed(buildFeed([buildItem()]));
 
-    expect(items).toEqual([
+    expect(items).toStrictEqual([
       {
         id: "test-article",
         title: "テスト記事",
@@ -76,7 +76,7 @@ describe("parseZennFeed", () => {
       buildItem({ link: "https://zenn.dev/kkhys/articles/b" }),
     ]);
 
-    expect(parseZennFeed(feed).map((item) => item.id)).toEqual(["a", "b"]);
+    expect(parseZennFeed(feed).map((item) => item.id)).toStrictEqual(["a", "b"]);
   });
 
   it("decodes HTML entities in non-CDATA titles", () => {
@@ -88,17 +88,17 @@ describe("parseZennFeed", () => {
   it("skips items missing required fields", () => {
     const incomplete = "<item><title>no link or date</title></item>";
 
-    expect(parseZennFeed(buildFeed([incomplete]))).toEqual([]);
+    expect(parseZennFeed(buildFeed([incomplete]))).toStrictEqual([]);
   });
 
   it("skips items with an unparseable publication date", () => {
     const feed = buildFeed([buildItem({ pubDate: "not a date" })]);
 
-    expect(parseZennFeed(feed)).toEqual([]);
+    expect(parseZennFeed(feed)).toStrictEqual([]);
   });
 
   it("returns an empty array for a feed without items", () => {
-    expect(parseZennFeed(buildFeed([]))).toEqual([]);
+    expect(parseZennFeed(buildFeed([]))).toStrictEqual([]);
   });
 });
 

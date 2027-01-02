@@ -6,10 +6,10 @@ const MAX_LENGTH = 60;
 export const truncateLinkText = (url: string) => {
   try {
     const urlObj = new URL(url);
-    const hostname = urlObj.hostname;
-    const pathname = urlObj.pathname;
-    const search = urlObj.search;
-    const hash = urlObj.hash;
+    const { hostname } = urlObj;
+    const { pathname } = urlObj;
+    const { search } = urlObj;
+    const { hash } = urlObj;
 
     if (!pathname || pathname === "/") {
       return hostname;
@@ -39,7 +39,7 @@ const remarkTruncateLinkText = () => (tree: Root) => {
       return;
     }
 
-    const firstChild = node.children[0];
+    const [firstChild] = node.children;
     if (node.children.length === 1 && firstChild?.type === "text") {
       const originalText = firstChild.value;
 

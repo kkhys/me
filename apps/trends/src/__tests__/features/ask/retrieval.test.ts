@@ -121,12 +121,12 @@ describe("createRetriever: この日", () => {
     const material = await retriever.retrieve("Rust について", "day");
 
     expect(material.period).toBe("2026-10-24");
-    expect(material.blocks.map((block) => block.ref?.href)).toEqual([
+    expect(material.blocks.map((block) => block.ref?.href)).toStrictEqual([
       "#japan-zenn-1",
       "#japan-zenn-3",
     ]);
     expect(material.blocks[0]?.variants[0]).toBe("Rust の新版（Zenn）\n要約: Rust 2.0 の話");
-    expect(fetchJson).toHaveBeenCalledTimes(1);
+    expect(fetchJson).toHaveBeenCalledOnce();
   });
 
   it("falls back to the hero when no row matches", async () => {
@@ -145,6 +145,7 @@ describe("createRetriever: この日", () => {
     const { retriever, fetchJson } = harness(files);
 
     await expect(retriever.retrieve("Rust", "day")).rejects.toThrow("404");
+
     files["/ask/2026-10-24.json"] = today;
     await retriever.retrieve("Rust", "day");
     await retriever.retrieve("Astro", "day");
@@ -159,6 +160,7 @@ describe("createRetriever: この日", () => {
     await expect(retriever.retrieve("Rust", "day")).rejects.toThrow(
       "/ask/2026-10-24.json has an unexpected shape",
     );
+
     files["/ask/2026-10-24.json"] = today;
     const material = await retriever.retrieve("Rust", "day");
 
@@ -184,8 +186,10 @@ describe("createRetriever: 7 / 30 日間 without a topic", () => {
     const material = await retriever.retrieve("この 7 日間のまとめ", "week");
 
     expect(material.period).toBe("2026-10-18〜2026-10-24（7 日間）");
+
     const days = material.blocks.filter((block) => block.ref?.kind === "day");
-    expect(days.map((block) => block.ref?.date)).toEqual([
+
+    expect(days.map((block) => block.ref?.date)).toStrictEqual([
       "2026-10-18",
       "2026-10-19",
       "2026-10-20",
@@ -196,11 +200,13 @@ describe("createRetriever: 7 / 30 日間 without a topic", () => {
     ]);
     expect(days.at(-1)?.priority).toBe(0);
     expect(days[0]?.priority).toBe(6);
+
     const rows = material.blocks.filter((block) => block.ref?.kind === "row");
+
     expect(rows).toHaveLength(5);
     expect(rows[0]?.ref?.href).toBe("/2026-10-24#global-hackernews-1");
     expect(material.blocks.some((block) => block.ref === undefined)).toBe(false);
-    expect(fetchJson.mock.calls.map(([url]) => url)).toEqual(["/ask/months/2026-10.json"]);
+    expect(fetchJson.mock.calls.map(([url]) => url)).toStrictEqual(["/ask/months/2026-10.json"]);
   });
 
   it("adds a count table against the previous period for a trend question", async () => {
@@ -208,12 +214,15 @@ describe("createRetriever: 7 / 30 日間 without a topic", () => {
 
     const material = await retriever.retrieve("増えている話題は？", "week");
 
-    const table = material.blocks[0];
+    const [table] = material.blocks;
+
     expect(table?.ref).toBeUndefined();
     expect(table?.priority).toBe(0);
     expect(table?.variants[0]).toContain("前の期間は 9 件（3 日分）");
     expect(table?.variants[0]).toContain("AI: 14 件（前の期間 6 件、+8）");
+
     const days = material.blocks.filter((block) => block.ref?.kind === "day");
+
     expect(days.at(-1)?.priority).toBe(200);
   });
 
@@ -227,9 +236,10 @@ describe("createRetriever: 7 / 30 日間 without a topic", () => {
     const material = await retriever.retrieve("増えている話題は？", "week");
 
     const table = material.blocks[0]?.variants[0];
+
     expect(table).toContain("記事数: 21 件（7 日分）。カテゴリ別の件数:");
     expect(table).not.toContain("前の期間");
-    expect(fetchJson).toHaveBeenCalledTimes(1);
+    expect(fetchJson).toHaveBeenCalledOnce();
   });
 
   it("spans two month files for the 30 days", async () => {
@@ -241,7 +251,7 @@ describe("createRetriever: 7 / 30 日間 without a topic", () => {
     const material = await retriever.retrieve("この 30 日間のまとめ", "month");
 
     expect(material.blocks.filter((block) => block.ref?.kind === "day")).toHaveLength(16);
-    expect(fetchJson.mock.calls.map(([url]) => url)).toEqual([
+    expect(fetchJson.mock.calls.map(([url]) => url)).toStrictEqual([
       "/ask/months/2026-09.json",
       "/ask/months/2026-10.json",
     ]);
@@ -271,13 +281,13 @@ describe("createRetriever: a topic across days", () => {
     const material = await retriever.retrieve("Rust の最近の動きは？", "week");
 
     expect(search).toHaveBeenCalledWith("rust", { filters: { month: { any: ["2026-10"] } } });
-    expect(material.blocks.map((block) => block.ref?.href)).toEqual([
+    expect(material.blocks.map((block) => block.ref?.href)).toStrictEqual([
       "/2026-10-20#global-hackernews-1",
       "/2026-10-22#japan-zenn-1",
     ]);
     expect(material.blocks[0]?.variants.at(-1)).toBe("10月20日 Rust 1.99（Zenn）\n要約: リリース");
     // The September hit is out of range: its day is never fetched.
-    expect(fetchJson.mock.calls.map(([url]) => url).toSorted()).toEqual([
+    expect(fetchJson.mock.calls.map(([url]) => url).toSorted()).toStrictEqual([
       "/ask/2026-10-20.json",
       "/ask/2026-10-22.json",
     ]);
@@ -292,17 +302,18 @@ describe("createRetriever: a topic across days", () => {
     const material = await retriever.retrieve("Rust 入門", "all");
 
     const months = { any: ["2026-05", "2026-06", "2026-07", "2026-08", "2026-09", "2026-10"] };
+
     expect(search).toHaveBeenCalledWith("rust", { filters: { month: months } });
     expect(search).toHaveBeenCalledWith("入門", { filters: { month: months } });
     expect(material.period).toBe("2026-05-01〜2026-10-24（177 日間）");
     // Pages in merged order: 2026-10-22 scores 55 across both terms.
-    expect(fetchJson.mock.calls.map(([url]) => url)).toEqual([
+    expect(fetchJson.mock.calls.map(([url]) => url)).toStrictEqual([
       "/ask/2026-10-22.json",
       "/ask/2026-09-01.json",
       "/ask/2026-10-20.json",
     ]);
     // The ranker's relevance floor then keeps the one row about both words.
-    expect(material.blocks.map((block) => block.ref?.label)).toEqual(["Rust 入門"]);
+    expect(material.blocks.map((block) => block.ref?.label)).toStrictEqual(["Rust 入門"]);
   });
 
   it("keeps Pagefind's order when the ranker sees nothing in common", async () => {
@@ -313,7 +324,7 @@ describe("createRetriever: a topic across days", () => {
     // The matched row says nothing the question's tokens meet.
     const material = await retriever.retrieve("Rust", "week");
 
-    expect(material.blocks.map((block) => block.ref?.label)).toEqual(["Go 2.0"]);
+    expect(material.blocks.map((block) => block.ref?.label)).toStrictEqual(["Go 2.0"]);
   });
 
   it("hands the rows over by date for a 時系列 question", async () => {
@@ -321,7 +332,7 @@ describe("createRetriever: a topic across days", () => {
 
     const material = await retriever.retrieve("Rust の動きを時系列で", "all");
 
-    expect(material.blocks.map((block) => block.ref?.date)).toEqual([
+    expect(material.blocks.map((block) => block.ref?.date)).toStrictEqual([
       "2026-09-01",
       "2026-10-20",
       "2026-10-22",
@@ -333,7 +344,7 @@ describe("createRetriever: a topic across days", () => {
 
     const material = await retriever.retrieve("Rust", "week");
 
-    expect(material.blocks.map((block) => block.ref?.label)).toEqual(["Rust 1.99"]);
+    expect(material.blocks.map((block) => block.ref?.label)).toStrictEqual(["Rust 1.99"]);
   });
 
   it("has nothing to show for a topic no day mentions", async () => {
@@ -341,7 +352,7 @@ describe("createRetriever: a topic across days", () => {
 
     const material = await retriever.retrieve("Zig", "week");
 
-    expect(material.blocks).toEqual([]);
+    expect(material.blocks).toStrictEqual([]);
     expect(fetchJson).not.toHaveBeenCalled();
   });
 });
@@ -364,7 +375,7 @@ describe("createRetriever: 全期間 without a topic", () => {
     expect(material.blocks[0]?.variants[0]).toContain(
       "2026-05: 2 日、6 件。上位カテゴリ: AI 4、Web 2",
     );
-    expect(material.blocks.slice(1).map((block) => block.ref?.kind)).toEqual([
+    expect(material.blocks.slice(1).map((block) => block.ref?.kind)).toStrictEqual([
       "row",
       "row",
       "row",
@@ -385,15 +396,17 @@ describe("createRetriever: warm", () => {
 
     retriever.warm("day");
     await Promise.resolve();
-    expect(fetchJson.mock.calls.map(([url]) => url)).toEqual(["/ask/2026-10-24.json"]);
+
+    expect(fetchJson.mock.calls.map(([url]) => url)).toStrictEqual(["/ask/2026-10-24.json"]);
     expect(loadPagefind).not.toHaveBeenCalled();
 
     retriever.warm("week");
     await Promise.resolve();
-    expect(fetchJson.mock.calls.map(([url]) => url)).toEqual([
+
+    expect(fetchJson.mock.calls.map(([url]) => url)).toStrictEqual([
       "/ask/2026-10-24.json",
       "/ask/months/2026-10.json",
     ]);
-    expect(loadPagefind).toHaveBeenCalledTimes(1);
+    expect(loadPagefind).toHaveBeenCalledOnce();
   });
 });

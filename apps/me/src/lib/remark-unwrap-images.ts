@@ -6,7 +6,7 @@ import { SKIP, visit } from "unist-util-visit";
 // transforms images with titles into <figure> elements.
 const remarkUnwrapImages = () => (tree: Root) => {
   visit(tree, "paragraph", (node, index, parent) => {
-    const child = node.children[0];
+    const [child] = node.children;
     if (
       !parent ||
       typeof index !== "number" ||

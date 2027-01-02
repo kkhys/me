@@ -3,17 +3,17 @@ import type { CategoryTitle } from "#/features/blog/config/category";
 import { getLinkedPostIds } from "#/features/blog/utils/own-post";
 import { convertDateToString } from "#/utils/date";
 
-export type RingPost = {
+export interface RingPost {
   id: string;
   title: string;
   publishedAt: Date;
   category: CategoryTitle;
   links: readonly string[];
-};
+}
 
 type Point = readonly [x: number, y: number];
 
-type Stone = {
+interface Stone {
   id: string;
   number: number;
   title: string;
@@ -26,9 +26,9 @@ type Stone = {
   x: number;
   y: number;
   size: number;
-};
+}
 
-type Island = {
+interface Island {
   x: number;
   y: number;
   angle: number;
@@ -37,7 +37,7 @@ type Island = {
   fade: number;
   spread: number;
   shoulder: number;
-};
+}
 
 export const RINGS_SIZE = 692;
 
@@ -145,7 +145,7 @@ const mulberry32 = (seed: number) => {
   return () => {
     state += 0x6d_2b_79_f5;
     let mixed = Math.imul(state ^ (state >>> 15), 1 | state);
-    mixed = (mixed + Math.imul(mixed ^ (mixed >>> 7), 61 | mixed)) ^ mixed;
+    mixed ^= mixed + Math.imul(mixed ^ (mixed >>> 7), 61 | mixed);
 
     return ((mixed ^ (mixed >>> 14)) >>> 0) / 4_294_967_296;
   };
@@ -245,14 +245,18 @@ export const toRingPosts = (entries: readonly CollectionEntry<"blog">[]): RingPo
   }));
 
 export const createRings = (posts: readonly RingPost[]): string => {
-  if (posts.length === 0) return svg("");
+  if (posts.length === 0) {
+    return svg("");
+  }
 
   const ordered = posts.toSorted((a, b) => sortKey(a).localeCompare(sortKey(b)));
   const ids = new Set(posts.map(({ id }) => id));
   const found = new Map<string, { from: string; to: string; ways: Set<string> }>();
   for (const { id, links } of ordered) {
     for (const link of links) {
-      if (!ids.has(link) || link === id) continue;
+      if (!ids.has(link) || link === id) {
+        continue;
+      }
 
       const [from, to, way] = id < link ? [id, link, "ab"] : [link, id, "ba"];
       const pair = found.get(`${from} ${to}`) ?? { from, to, ways: new Set<string>() };

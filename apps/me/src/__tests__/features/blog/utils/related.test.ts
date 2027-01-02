@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
 const SITE = "https://example.com";
 
-type MockEntry = {
+interface MockEntry {
   id: string;
   body?: string;
   data: {
@@ -12,16 +12,16 @@ type MockEntry = {
     status: "published" | "draft";
     publishedAt: Date;
   };
-};
+}
 
-type EntryInput = {
+interface EntryInput {
   id: string;
   category?: string;
   tags?: string[] | undefined;
   status?: MockEntry["data"]["status"];
   publishedAt?: string;
   body?: string;
-};
+}
 
 const createEntry = ({ id, category, tags, status, publishedAt, body }: EntryInput): MockEntry => ({
   id,
@@ -72,7 +72,7 @@ describe("getRelatedPosts", () => {
     const ids = await relatedTo({ category: "Life", tags: ["React"] });
 
     // "a", "b", "g" are Tech posts sharing the React tag.
-    expect(ids).toEqual(expect.arrayContaining(["a", "b", "g"]));
+    expect(ids).toStrictEqual(expect.arrayContaining(["a", "b", "g"]));
   });
 
   it("excludes cross-category posts with no shared tags", async () => {
@@ -89,21 +89,21 @@ describe("getRelatedPosts", () => {
 
     // "a" and "g" (Tech, 2 shared tags, score 4) outrank "e" (Life, 1 shared
     // tag + same category, score 3), which outranks "b" and "f" (score 2).
-    expect(ids).toEqual(["a", "g", "e", "b", "f"]);
+    expect(ids).toStrictEqual(["a", "g", "e", "b", "f"]);
   });
 
   it("ranks posts with more shared tags first", async () => {
     const ids = await relatedTo({ category: "Tech", tags: ["React", "TypeScript"] });
 
     // Scores: "a" and "g" 5, "b" and "f" 3, "e" 2; "c" and "d" (1) miss the cut.
-    expect(ids).toEqual(["a", "g", "b", "f", "e"]);
+    expect(ids).toStrictEqual(["a", "g", "b", "f", "e"]);
   });
 
   it("falls back to same-category posts without shared tags", async () => {
     const ids = await relatedTo({ category: "Life", tags: undefined });
 
     // Only "e" shares the Life category; nothing else scores.
-    expect(ids).toEqual(["e"]);
+    expect(ids).toStrictEqual(["e"]);
   });
 
   it("returns at most relatedEntriesCount posts", async () => {
@@ -116,29 +116,31 @@ describe("getRelatedPosts", () => {
     const ids = await relatedTo({ category: "Tech", tags: undefined });
 
     // Every Tech post scores 1, so the first five by id are shown.
-    expect(ids).toEqual(["a", "b", "c", "d", "f"]);
+    expect(ids).toStrictEqual(["a", "b", "c", "d", "f"]);
   });
 
   it("returns empty array when nothing shares a category or tag", async () => {
     const ids = await relatedTo({ category: "DIY", tags: undefined });
 
-    expect(ids).toEqual([]);
+    expect(ids).toStrictEqual([]);
   });
 
   it("returns empty array for a post that is not in the collection", async () => {
     await relatedTo({});
     const { getRelatedPosts } = await import("#/features/blog/utils/related");
 
-    expect(await getRelatedPosts("unknown")).toEqual([]);
+    await expect(getRelatedPosts("unknown")).resolves.toStrictEqual([]);
   });
 
   it("picks the same posts in the same order however the collection is ordered", async () => {
     const current = { category: "Tech", tags: ["React"] };
     const ids = await relatedTo(current);
 
-    expect(await relatedTo(current)).toEqual(ids);
+    await expect(relatedTo(current)).resolves.toStrictEqual(ids);
+
     vi.resetModules();
-    expect(await relatedTo(current, candidates.toReversed())).toEqual(ids);
+
+    await expect(relatedTo(current, candidates.toReversed())).resolves.toStrictEqual(ids);
   });
 
   it("breaks ties by the closest publish date, then by id", async () => {
@@ -150,7 +152,13 @@ describe("getRelatedPosts", () => {
       createEntry({ id: "same-day", publishedAt: "2025-06-10" }),
     ]);
 
-    expect(ids).toEqual(["same-day", "day-after", "z-day-before", "week-after", "year-before"]);
+    expect(ids).toStrictEqual([
+      "same-day",
+      "day-after",
+      "z-day-before",
+      "week-after",
+      "year-before",
+    ]);
   });
 
   it("leaves out posts the body already links to, as a card or inline", async () => {
@@ -165,7 +173,7 @@ describe("getRelatedPosts", () => {
     const ids = await relatedTo({ category: "Tech", tags: ["React", "TypeScript"], body });
 
     // Without the links: ["a", "g", "b", "f", "e"].
-    expect(ids).toEqual(["f", "e", "c", "d"]);
+    expect(ids).toStrictEqual(["f", "e", "c", "d"]);
   });
 
   it("ranks a post that links to the current one above a single shared tag", async () => {
@@ -177,7 +185,7 @@ describe("getRelatedPosts", () => {
 
     // The link alone scores 3 against the shared tag's 2; a link to another
     // post scores nothing.
-    expect(ids).toEqual(["links-here", "same-tag"]);
+    expect(ids).toStrictEqual(["links-here", "same-tag"]);
   });
 
   it("leaves out a post linked in both directions", async () => {
@@ -186,6 +194,6 @@ describe("getRelatedPosts", () => {
       createEntry({ id: "other" }),
     ]);
 
-    expect(ids).toEqual(["other"]);
+    expect(ids).toStrictEqual(["other"]);
   });
 });

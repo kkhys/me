@@ -1,6 +1,7 @@
 import { parseHTML } from "linkedom";
 import { describe, expect, it, vi } from "vite-plus/test";
-import { cameFromThisSite, type HistoryBackWindow, initHistoryBack } from "../history-back";
+import { cameFromThisSite, initHistoryBack } from "../history-back";
+import type { HistoryBackWindow } from "../history-back";
 
 const ORIGIN = "https://notes.example";
 
@@ -19,7 +20,9 @@ const mount = (attrs = 'data-history-back-label="戻る"') => {
     `<html><body><a href="/" class="back-button" aria-label="ホームへ戻る" ${attrs}></a></body></html>`,
   );
   const link = document.querySelector<HTMLAnchorElement>("a.back-button");
-  if (!link) throw new Error("fixture has no back link");
+  if (!link) {
+    throw new Error("fixture has no back link");
+  }
   // linkedom has no MouseEvent, so the mouse fields ride on a plain Event.
   const click = (init: MouseEventInit = {}) => {
     const event = Object.assign(new Event("click", { bubbles: true, cancelable: true }), {
@@ -64,7 +67,7 @@ describe("initHistoryBack", () => {
 
     expect(link.getAttribute("aria-label")).toBe("戻る");
     expect(click().defaultPrevented).toBe(true);
-    expect(back).toHaveBeenCalledTimes(1);
+    expect(back).toHaveBeenCalledOnce();
   });
 
   it("stays a home link for a visitor from elsewhere", () => {
@@ -104,6 +107,7 @@ describe("initHistoryBack", () => {
 
   it("does nothing without a link", () => {
     const { win, back } = fakeWindow();
+
     expect(() => {
       initHistoryBack(null, win);
     }).not.toThrow();

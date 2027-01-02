@@ -40,11 +40,11 @@ describe("getBlogPostingSchema", () => {
     });
 
     expect(schema.url).toBe("https://example.com/en/blog/posts/b19rznx");
-    expect(schema.mainEntityOfPage).toEqual({
+    expect(schema.mainEntityOfPage).toStrictEqual({
       "@type": "WebPage",
       "@id": "https://example.com/en/blog/posts/b19rznx",
     });
-    expect(schema.image).toEqual({
+    expect(schema.image).toStrictEqual({
       "@type": "ImageObject",
       url: `https://example.com${ogImagePath("/blog/posts/b19rznx")}`,
     });
@@ -66,6 +66,7 @@ describe("getBlogPostingSchema", () => {
 
   it("throws error for invalid category", () => {
     const invalidData = { ...baseData, category: "Invalid" };
+
     expect(() =>
       getBlogPostingSchema({
         id: "test123",
@@ -157,6 +158,7 @@ describe("getBlogPostingSchema", () => {
     });
 
     const profiles: unknown = expect.arrayContaining([me.github.url, me.youtube]);
+
     expect(schema.author).toMatchObject({ sameAs: profiles });
   });
 });

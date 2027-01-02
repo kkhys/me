@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { type AskQuestion, createAskClient } from "#/features/ask/client";
+import { createAskClient } from "#/features/ask/client";
+import type { AskQuestion } from "#/features/ask/client";
 import { askConfig } from "#/features/ask/config";
 import type { Retriever } from "#/features/ask/retrieval";
 import type {
@@ -63,7 +64,9 @@ const createFake = (config: FakeConfig = {}) => {
               controller.error(new DOMException("aborted", "AbortError"));
               return;
             }
-            for (const chunk of config.chunks ?? ["答え"]) controller.enqueue(chunk);
+            for (const chunk of config.chunks ?? ["答え"]) {
+              controller.enqueue(chunk);
+            }
             controller.close();
           },
         });
@@ -189,8 +192,8 @@ describe("createAskClient", () => {
     expect(fake.created).toHaveLength(1);
     expect(fake.created[0]?.initialPrompts?.[0]).toMatchObject({ role: "system" });
     expect(fake.created[0]?.initialPrompts?.[0]?.content).toContain("2026-05-01 から 2026-10-24");
-    expect(fake.created[0]?.expectedOutputs).toEqual([{ type: "text", languages: ["ja"] }]);
-    expect(seen).toEqual([0.5, 1]);
+    expect(fake.created[0]?.expectedOutputs).toStrictEqual([{ type: "text", languages: ["ja"] }]);
+    expect(seen).toStrictEqual([0.5, 1]);
   });
 
   it("streams the answer and hands the model the period and the rows for the question", async () => {
@@ -200,13 +203,15 @@ describe("createAskClient", () => {
 
     const refs = await client.ask(q("Rust について"), onChunk);
 
-    expect(chunks).toEqual(["Rust", " です"]);
-    expect(refs.map((ref) => ref.href)).toEqual([
+    expect(chunks).toStrictEqual(["Rust", " です"]);
+    expect(refs.map((ref) => ref.href)).toStrictEqual([
       "#japan-zenn-1",
       "#japan-zenn-3",
       "#japan-zenn-4",
     ]);
-    const chat = fake.sessions[1];
+
+    const [, chat] = fake.sessions;
+
     expect(chat?.prompts[0]).toMatch(/^期間: 2026-10-24\n/u);
     expect(chat?.prompts[0]).toContain("[1] Rust の新版（Zenn）\n要約: Rust 2.0 の話");
     expect(chat?.prompts[0]).toContain("[3] Rust のツール（Zenn）");
@@ -222,9 +227,9 @@ describe("createAskClient", () => {
 
     expect(fake.created).toHaveLength(1);
     expect(fake.sessions).toHaveLength(3);
-    expect(fake.sessions[0]?.prompts).toEqual([]);
-    expect(fake.sessions.slice(1).map((s) => s.prompts.length)).toEqual([1, 1]);
-    expect(fake.sessions.map((s) => s.destroyed)).toEqual([false, true, true]);
+    expect(fake.sessions[0]?.prompts).toStrictEqual([]);
+    expect(fake.sessions.slice(1).map((s) => s.prompts.length)).toStrictEqual([1, 1]);
+    expect(fake.sessions.map((s) => s.destroyed)).toStrictEqual([false, true, true]);
   });
 
   it("packs the rows into the room the session reports", async () => {
@@ -239,7 +244,7 @@ describe("createAskClient", () => {
 
     const refs = await client.ask(q(question), () => {});
 
-    expect(refs.map((ref) => ref.href)).toEqual(["#japan-zenn-1", "#japan-zenn-4"]);
+    expect(refs.map((ref) => ref.href)).toStrictEqual(["#japan-zenn-1", "#japan-zenn-4"]);
   });
 
   it("lets the engine's own count drop rows the estimate let through", async () => {
@@ -261,7 +266,7 @@ describe("createAskClient", () => {
     const refs = await client.ask(q(question), () => {});
 
     expect(blocksFor(question)).toHaveLength(3);
-    expect(refs.map((ref) => ref.href)).toEqual(["#japan-zenn-1", "#japan-zenn-3"]);
+    expect(refs.map((ref) => ref.href)).toStrictEqual(["#japan-zenn-1", "#japan-zenn-3"]);
   });
 
   it("retries with less when the engine still refuses the input", async () => {
@@ -270,7 +275,7 @@ describe("createAskClient", () => {
 
     const refs = await client.ask(q("Rust"), () => {});
 
-    expect(refs.map((ref) => ref.href)).toEqual(["#japan-zenn-1"]);
+    expect(refs.map((ref) => ref.href)).toStrictEqual(["#japan-zenn-1"]);
     expect(fake.sessions[1]?.prompts).toHaveLength(2);
   });
 
@@ -308,6 +313,7 @@ describe("createAskClient", () => {
     const client = create(fake.languageModel);
 
     await expect(client.prepare()).rejects.toMatchObject({ name: "NotAllowedError" });
+
     await client.prepare();
 
     expect(fake.attempts()).toBe(2);
@@ -321,6 +327,6 @@ describe("createAskClient", () => {
     client.destroy();
     await Promise.resolve();
 
-    expect(fake.sessions.map((s) => s.destroyed)).toEqual([true, true]);
+    expect(fake.sessions.map((s) => s.destroyed)).toStrictEqual([true, true]);
   });
 });

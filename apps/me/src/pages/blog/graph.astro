@@ -74,7 +74,9 @@ const description = "これまでに書いた記事と、記事どうしのつ�
 
   const inline = async (map: HTMLElement, image: HTMLImageElement) => {
     const response = await fetch(image.src);
-    if (!response.ok) return;
+    if (!response.ok) {
+      return;
+    }
 
     const svg = new DOMParser().parseFromString(await response.text(), "image/svg+xml")
       .documentElement as unknown as SVGSVGElement;
@@ -100,14 +102,18 @@ const description = "これまでに書いた記事と、記事どうしのつ�
       for (const line of svg.querySelectorAll<SVGElement>(".web")) {
         const on = number !== undefined && [line.dataset.a, line.dataset.b].includes(number);
         line.classList.toggle("on", on);
-        if (on) touched.add(line.dataset.a).add(line.dataset.b);
+        if (on) {
+          touched.add(line.dataset.a).add(line.dataset.b);
+        }
       }
       for (const other of svg.querySelectorAll<SVGElement>("a[data-n]")) {
         other.classList.toggle("on", stone !== null && touched.has(other.dataset.n));
       }
       svg.classList.toggle("dim", stone !== null);
       card.classList.toggle("is-shown", stone !== null);
-      if (!stone) return;
+      if (!stone) {
+        return;
+      }
 
       const at = /translate\(([\d.]+) ([\d.]+)\)/u.exec(stone.getAttribute("transform") ?? "");
       card.href = stone.getAttribute("href") ?? "";
@@ -145,12 +151,16 @@ const description = "これまでに書いた記事と、記事どうしのつ�
       touching = event.pointerType !== "mouse";
     });
     svg.addEventListener("pointerover", (event) => {
-      if (event.pointerType === "mouse") show(numberOf(event));
+      if (event.pointerType === "mouse") {
+        show(numberOf(event));
+      }
     });
     card.addEventListener("pointerover", () => window.clearTimeout(leaving));
     map.addEventListener("pointerleave", () => show(undefined));
     svg.addEventListener("click", (event) => {
-      if (!touching) return;
+      if (!touching) {
+        return;
+      }
 
       event.preventDefault();
       const number = numberOf(event);
@@ -159,7 +169,9 @@ const description = "これまでに書いた記事と、記事どうしのつ�
       light(pinned);
     });
     document.addEventListener("click", (event) => {
-      if (pinned === undefined || event.composedPath().includes(map)) return;
+      if (pinned === undefined || event.composedPath().includes(map)) {
+        return;
+      }
 
       pinned = undefined;
       light(pinned);
@@ -171,8 +183,11 @@ const description = "これまでに書いた記事と、記事どうしのつ�
 
   if (map && image) {
     const start = () => void inline(map, image).catch(() => {});
-    if (image.complete) start();
-    else image.addEventListener("load", start, { once: true });
+    if (image.complete) {
+      start();
+    } else {
+      image.addEventListener("load", start, { once: true });
+    }
   }
 </script>
 

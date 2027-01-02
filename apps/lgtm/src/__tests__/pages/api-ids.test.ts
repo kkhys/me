@@ -1,5 +1,5 @@
 import { z } from "astro/zod";
-import { describe, expect, test, vi } from "vite-plus/test";
+import { describe, expect, it, vi } from "vite-plus/test";
 import { apiContext } from "#/__tests__/helpers/api-context";
 import { GET } from "#/pages/api/ids.json";
 
@@ -40,8 +40,8 @@ const bodySchema = z.strictObject({
   updatedAt: z.string(),
 });
 
-describe("GET /api/ids.json", () => {
-  test("should return 200 status with correct headers", async () => {
+describe("route GET /api/ids.json", () => {
+  it("should return 200 status with correct headers", async () => {
     const response = await GET(apiContext({ props: {} }));
 
     expect(response.status).toBe(200);
@@ -49,7 +49,7 @@ describe("GET /api/ids.json", () => {
     expect(response.headers.get("Cache-Control")).toBe("public, max-age=86400, must-revalidate");
   });
 
-  test("should return valid JSON with correct structure", async () => {
+  it("should return valid JSON with correct structure", async () => {
     const response = await GET(apiContext({ props: {} }));
     const text = await response.text();
     const data = bodySchema.parse(JSON.parse(text));
@@ -61,11 +61,11 @@ describe("GET /api/ids.json", () => {
 
     expect(Array.isArray(data.ids)).toBe(true);
     expect(Array.isArray(data.entries)).toBe(true);
-    expect(typeof data.count).toBe("number");
-    expect(typeof data.updatedAt).toBe("string");
+    expect(data.count).toBeTypeOf("number");
+    expect(data.updatedAt).toBeTypeOf("string");
   });
 
-  test("should have consistent count with arrays length", async () => {
+  it("should have consistent count with arrays length", async () => {
     const response = await GET(apiContext({ props: {} }));
     const text = await response.text();
     const data = bodySchema.parse(JSON.parse(text));
@@ -74,45 +74,47 @@ describe("GET /api/ids.json", () => {
     expect(data.count).toBe(data.entries.length);
   });
 
-  test("should return entries with format derived from animated flag", async () => {
+  it("should return entries with format derived from animated flag", async () => {
     const response = await GET(apiContext({ props: {} }));
     const text = await response.text();
     const data = bodySchema.parse(JSON.parse(text));
 
-    expect(data.entries).toEqual([
+    expect(data.entries).toStrictEqual([
       { id: "01kcy2c0k82cmr4sy2ehadrfgk", format: "avif" },
       { id: "01kczxdmaz63jrwfjcq8c1x2fj", format: "webp" },
     ]);
   });
 
-  test("should keep ids order aligned with entries order", async () => {
+  it("should keep ids order aligned with entries order", async () => {
     const response = await GET(apiContext({ props: {} }));
     const text = await response.text();
     const data = bodySchema.parse(JSON.parse(text));
 
-    expect(data.ids).toEqual(data.entries.map((entry) => entry.id));
+    expect(data.ids).toStrictEqual(data.entries.map((entry) => entry.id));
   });
 
-  test("should return valid ISO 8601 timestamp", async () => {
+  it("should return valid ISO 8601 timestamp", async () => {
     const response = await GET(apiContext({ props: {} }));
     const text = await response.text();
     const data = bodySchema.parse(JSON.parse(text));
 
     const isoPattern = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}.\d{3}Z$/u;
+
     expect(isoPattern.test(data.updatedAt)).toBe(true);
 
     const date = new Date(data.updatedAt);
+
     expect(date.toString()).not.toBe("Invalid Date");
   });
 
-  test("should return lowercase ULIDs", async () => {
+  it("should return lowercase ULIDs", async () => {
     const response = await GET(apiContext({ props: {} }));
     const text = await response.text();
     const data = bodySchema.parse(JSON.parse(text));
 
     const ulidPattern = /^[0123456789abcdefghjkmnpqrstvwxyz]{26}$/u;
     for (const id of data.ids) {
-      expect(typeof id).toBe("string");
+      expect(id).toBeTypeOf("string");
       expect(ulidPattern.test(id)).toBe(true);
     }
 

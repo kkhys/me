@@ -18,8 +18,9 @@ const blog = (files: Record<string, string>): string => {
 
 afterEach(() => {
   vi.unstubAllEnvs();
-  for (const directoryName of directories.splice(0))
+  for (const directoryName of directories.splice(0)) {
     rmSync(directoryName, { recursive: true, force: true });
+  }
 });
 
 describe("readPostSources", () => {
@@ -30,7 +31,7 @@ describe("readPostSources", () => {
       "2026-01-01/index.en.mdx": "first in English",
     });
 
-    expect(readPostSources(root)).toEqual([
+    expect(readPostSources(root)).toStrictEqual([
       { directoryName: "2026-01-01", post: "first", translation: "first in English" },
       { directoryName: "2026-02-01", post: "second", translation: undefined },
     ]);
@@ -39,7 +40,9 @@ describe("readPostSources", () => {
   it("passes over a directoryName without a post and a file beside the directories", () => {
     const root = blog({ "images/cover.png": "", "README.md": "", "2026-01-01/index.mdx": "post" });
 
-    expect(readPostSources(root).map(({ directoryName }) => directoryName)).toEqual(["2026-01-01"]);
+    expect(readPostSources(root).map(({ directoryName }) => directoryName)).toStrictEqual([
+      "2026-01-01",
+    ]);
   });
 });
 
@@ -55,6 +58,6 @@ describe("readContentPostSources", () => {
   it("reads nothing where the content is not checked out", () => {
     vi.stubEnv("USE_FIXTURE_DATA", "");
 
-    expect(readContentPostSources(blog({}))).toEqual([]);
+    expect(readContentPostSources(blog({}))).toStrictEqual([]);
   });
 });

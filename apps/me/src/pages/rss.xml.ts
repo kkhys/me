@@ -1,7 +1,8 @@
 import rss from "@astrojs/rss";
 
 import type { APIContext } from "astro";
-import { type Locale, localeOf, localizePath, t, taxonomyName } from "#/config/i18n";
+import { localeOf, localizePath, t, taxonomyName } from "#/config/i18n";
+import type { Locale } from "#/config/i18n";
 import { siteConfig } from "#/config/site";
 import { getCategoryByTitle } from "#/features/blog/config/category";
 import { getPublicBlogEntries } from "#/features/blog/utils/entry";

@@ -1,20 +1,20 @@
+import type fetchSiteMetadata from "fetch-site-metadata";
 import type { Metadata } from "fetch-site-metadata";
-import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/test";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import {
   errorFallbackMetadata,
   fallbackMetadata,
   mockMetadata,
   mockMetadataMinimal,
 } from "#/__fixtures__/notes/metadata";
+import type { readLinkMetadata } from "#/features/notes/lib/link-metadata-cache";
 
 vi.mock("fetch-site-metadata", () => ({
-  default: vi.fn<typeof import("fetch-site-metadata").default>(),
+  default: vi.fn<typeof fetchSiteMetadata>(),
 }));
 
 vi.mock("#/features/notes/lib/link-metadata-cache", () => ({
-  readLinkMetadata: vi.fn<
-    typeof import("#/features/notes/lib/link-metadata-cache").readLinkMetadata
-  >(() => ({})),
+  readLinkMetadata: vi.fn<typeof readLinkMetadata>(() => ({})),
 }));
 
 const PNG_BYTES = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
@@ -39,14 +39,14 @@ describe("getMetadata", () => {
       }));
     });
 
-    test("should return fallback metadata in development", async () => {
+    it("should return fallback metadata in development", async () => {
       const { getMetadata } = await import("#/features/notes/lib/metadata");
       const result = await getMetadata("https://example.com");
 
-      expect(result).toEqual(fallbackMetadata);
+      expect(result).toStrictEqual(fallbackMetadata);
     });
 
-    test("should cache fallback metadata for same URL", async () => {
+    it("should cache fallback metadata for same URL", async () => {
       const { getMetadata } = await import("#/features/notes/lib/metadata");
 
       const firstCall = await getMetadata("https://example.com");
@@ -55,13 +55,13 @@ describe("getMetadata", () => {
       expect(firstCall).toBe(secondCall);
     });
 
-    test("should return different fallback metadata for different URLs", async () => {
+    it("should return different fallback metadata for different URLs", async () => {
       const { getMetadata } = await import("#/features/notes/lib/metadata");
 
       const firstResult = await getMetadata("https://example.com");
       const secondResult = await getMetadata("https://different.com");
 
-      expect(firstResult).toEqual(secondResult);
+      expect(firstResult).toStrictEqual(secondResult);
       expect(firstResult).not.toBe(secondResult);
     });
   });
@@ -98,14 +98,14 @@ describe("getMetadata", () => {
       vi.unstubAllGlobals();
     });
 
-    test("should fetch and return site metadata", async () => {
+    it("should fetch and return site metadata", async () => {
       const fetchSiteMetadata = (await import("fetch-site-metadata")).default;
       vi.mocked(fetchSiteMetadata).mockResolvedValue(mockMetadata);
 
       const { getMetadata } = await import("#/features/notes/lib/metadata");
       const result = await getMetadata("https://example.com");
 
-      expect(result).toEqual(mockMetadata);
+      expect(result).toStrictEqual(mockMetadata);
       expect(fetchSiteMetadata).toHaveBeenCalledWith("https://example.com", {
         suppressAdditionalRequest: true,
         headers: {
@@ -115,7 +115,7 @@ describe("getMetadata", () => {
       });
     });
 
-    test("should cache fetched metadata", async () => {
+    it("should cache fetched metadata", async () => {
       const fetchSiteMetadata = (await import("fetch-site-metadata")).default;
       vi.mocked(fetchSiteMetadata).mockResolvedValue(mockMetadata);
 
@@ -125,20 +125,20 @@ describe("getMetadata", () => {
       const secondCall = await getMetadata("https://example.com");
 
       expect(firstCall).toBe(secondCall);
-      expect(fetchSiteMetadata).toHaveBeenCalledTimes(1);
+      expect(fetchSiteMetadata).toHaveBeenCalledOnce();
     });
 
-    test("should return fallback metadata when fetch fails", async () => {
+    it("should return fallback metadata when fetch fails", async () => {
       const fetchSiteMetadata = (await import("fetch-site-metadata")).default;
       vi.mocked(fetchSiteMetadata).mockRejectedValue(new Error("Network error"));
 
       const { getMetadata } = await import("#/features/notes/lib/metadata");
       const result = await getMetadata("https://example.com");
 
-      expect(result).toEqual(errorFallbackMetadata);
+      expect(result).toStrictEqual(errorFallbackMetadata);
     });
 
-    test("should not cache fallback metadata when fetch fails", async () => {
+    it("should not cache fallback metadata when fetch fails", async () => {
       const fetchSiteMetadata = (await import("fetch-site-metadata")).default;
       vi.mocked(fetchSiteMetadata).mockRejectedValue(new Error("Network error"));
 
@@ -150,7 +150,7 @@ describe("getMetadata", () => {
       expect(fetchSiteMetadata).toHaveBeenCalledTimes(2);
     });
 
-    test("should handle different URLs independently", async () => {
+    it("should handle different URLs independently", async () => {
       const mockMetadata1: Metadata = {
         title: "Site 1",
         description: "Description 1",
@@ -175,12 +175,12 @@ describe("getMetadata", () => {
       const result1 = await getMetadata("https://example1.com");
       const result2 = await getMetadata("https://example2.com");
 
-      expect(result1).toEqual(mockMetadata1);
-      expect(result2).toEqual(mockMetadata2);
+      expect(result1).toStrictEqual(mockMetadata1);
+      expect(result2).toStrictEqual(mockMetadata2);
       expect(fetchSiteMetadata).toHaveBeenCalledTimes(2);
     });
 
-    test("should answer from the committed cache without fetching", async () => {
+    it("should answer from the committed cache without fetching", async () => {
       const { readLinkMetadata } = await import("#/features/notes/lib/link-metadata-cache");
       vi.mocked(readLinkMetadata).mockReturnValueOnce({ "https://cached.com": mockMetadata });
       const fetchSiteMetadata = (await import("fetch-site-metadata")).default;
@@ -188,11 +188,11 @@ describe("getMetadata", () => {
       const { getMetadata } = await import("#/features/notes/lib/metadata");
       const result = await getMetadata("https://cached.com");
 
-      expect(result).toEqual(mockMetadata);
+      expect(result).toStrictEqual(mockMetadata);
       expect(fetchSiteMetadata).not.toHaveBeenCalled();
     });
 
-    test("should fetch a URL the cache does not cover", async () => {
+    it("should fetch a URL the cache does not cover", async () => {
       const { readLinkMetadata } = await import("#/features/notes/lib/link-metadata-cache");
       vi.mocked(readLinkMetadata).mockReturnValueOnce({ "https://cached.com": mockMetadata });
       const fetchSiteMetadata = (await import("fetch-site-metadata")).default;
@@ -201,11 +201,11 @@ describe("getMetadata", () => {
       const { getMetadata } = await import("#/features/notes/lib/metadata");
       const result = await getMetadata("https://example.com");
 
-      expect(result).toEqual(mockMetadataMinimal);
-      expect(fetchSiteMetadata).toHaveBeenCalledTimes(1);
+      expect(result).toStrictEqual(mockMetadataMinimal);
+      expect(fetchSiteMetadata).toHaveBeenCalledOnce();
     });
 
-    test("should handle fetch success after previous failure for different URL", async () => {
+    it("should handle fetch success after previous failure for different URL", async () => {
       const fetchSiteMetadata = (await import("fetch-site-metadata")).default;
       vi.mocked(fetchSiteMetadata)
         .mockRejectedValueOnce(new Error("Network error"))
@@ -216,13 +216,13 @@ describe("getMetadata", () => {
       const failResult = await getMetadata("https://fail.com");
       const successResult = await getMetadata("https://success.com");
 
-      expect(failResult).toEqual(errorFallbackMetadata);
-      expect(successResult).toEqual(mockMetadataMinimal);
+      expect(failResult).toStrictEqual(errorFallbackMetadata);
+      expect(successResult).toStrictEqual(mockMetadataMinimal);
     });
   });
 
   describe("edge cases", () => {
-    test("should return fallback metadata for a production build in CI", async () => {
+    it("should return fallback metadata for a production build in CI", async () => {
       vi.doUnmock("astro:env/client");
       vi.doMock("astro:env/client", () => ({
         NODE_ENV: "production",
@@ -232,7 +232,7 @@ describe("getMetadata", () => {
       const { getMetadata } = await import("#/features/notes/lib/metadata");
       const result = await getMetadata("https://example.com");
 
-      expect(result).toEqual(fallbackMetadata);
+      expect(result).toStrictEqual(fallbackMetadata);
     });
   });
 });

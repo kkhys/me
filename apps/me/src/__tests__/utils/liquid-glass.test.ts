@@ -11,7 +11,7 @@ describe("displacement", () => {
   };
 
   it("leaves the flat middle where it is", () => {
-    expect(at(30, 20)).toEqual({ x: 128, y: 128, blue: 128, alpha: 255 });
+    expect(at(30, 20)).toStrictEqual({ x: 128, y: 128, blue: 128, alpha: 255 });
   });
 
   it("looks inwards along the rim, most at the very edge", () => {
@@ -29,6 +29,7 @@ describe("displacement", () => {
 
   it("bends both ways inside a corner and not at all outside its curve", () => {
     const inside = at(4, 4);
+
     expect(inside.x).toBeGreaterThan(128);
     expect(inside.y).toBeGreaterThan(128);
     expect(at(0, 0)).toMatchObject({ x: 128, y: 128 });
@@ -145,7 +146,8 @@ describe("initLiquidGlass", () => {
     initial = [new FakeElement(100, 26)];
     await load(false);
     init();
-    expect(observed).toEqual([]);
+
+    expect(observed).toStrictEqual([]);
   });
 
   it("hands a piece its filter once the piece has a size", async () => {
@@ -154,9 +156,11 @@ describe("initLiquidGlass", () => {
     initial = [label, closed];
     await load(true);
     init();
-    expect(observed).toEqual([label, closed]);
+
+    expect(observed).toStrictEqual([label, closed]);
 
     resize([label, closed]);
+
     expect(label.style.setProperty).toHaveBeenCalledWith("--lg-filter", "url(#liquid-glass-0)");
     expect(label.dataset).toHaveProperty("refract");
     expect(appended[0]?.innerHTML).toContain('width="100" height="26"');
@@ -175,6 +179,7 @@ describe("initLiquidGlass", () => {
     await load(true);
     init();
     resize([first, same, rounder, denser]);
+
     expect(same.style.setProperty).toHaveBeenCalledWith("--lg-filter", "url(#liquid-glass-0)");
     expect(rounder.style.setProperty).toHaveBeenCalledWith("--lg-filter", "url(#liquid-glass-1)");
     expect(denser.style.setProperty).toHaveBeenCalledWith("--lg-filter", "url(#liquid-glass-2)");
@@ -192,19 +197,23 @@ describe("initLiquidGlass", () => {
     resize([piece]);
     piece.offsetWidth = 140;
     resize([piece]);
+
     expect(appended).toHaveLength(1);
 
     vi.advanceTimersByTime(150);
-    expect(appended.map(({ innerHTML }) => /width="(\d+)"/u.exec(innerHTML)?.[1])).toEqual([
+
+    expect(appended.map(({ innerHTML }) => /width="(\d+)"/u.exec(innerHTML)?.[1])).toStrictEqual([
       "100",
       "140",
     ]);
     expect(piece.style.setProperty).toHaveBeenLastCalledWith("--lg-filter", "url(#liquid-glass-1)");
-    expect(removed).toEqual(["liquid-glass-0"]);
+    expect(removed).toStrictEqual(["liquid-glass-0"]);
 
     resize([piece]);
     vi.advanceTimersByTime(150);
+
     expect(appended).toHaveLength(2);
+
     vi.useRealTimers();
   });
 
@@ -218,11 +227,13 @@ describe("initLiquidGlass", () => {
     first.offsetWidth = 140;
     resize([first]);
     vi.advanceTimersByTime(150);
-    expect(removed).toEqual([]);
+
+    expect(removed).toStrictEqual([]);
     expect(second.style.setProperty).toHaveBeenLastCalledWith(
       "--lg-filter",
       "url(#liquid-glass-0)",
     );
+
     vi.useRealTimers();
   });
 
@@ -231,6 +242,7 @@ describe("initLiquidGlass", () => {
     await load(true);
     init();
     resize([round, same]);
+
     expect(same.style.setProperty).toHaveBeenCalledWith("--lg-filter", "url(#liquid-glass-0)");
     expect(appended).toHaveLength(1);
   });
@@ -240,6 +252,7 @@ describe("initLiquidGlass", () => {
     await load(true);
     init();
     resize([dot, {}]);
+
     expect(appended[0]?.innerHTML).toContain('scale="20"');
     expect(appended[0]?.innerHTML).toContain('stdDeviation="0"');
   });
@@ -252,6 +265,7 @@ describe("initLiquidGlass", () => {
     const wrapper = new FakeElement(300, 200, "0px", "0", false);
     wrapper.children = [inner];
     mutate([late, wrapper, { nodeType: 3 }]);
-    expect(observed).toEqual([late, inner]);
+
+    expect(observed).toStrictEqual([late, inner]);
   });
 });

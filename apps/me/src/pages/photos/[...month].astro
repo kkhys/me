@@ -39,7 +39,7 @@ export const getStaticPaths = (() => {
 const { month } = Astro.params;
 const { entries, archive, newer, older } = Astro.props;
 
-const newest = entries[0];
+const [newest] = entries;
 const current = newest?.date.slice(0, 7);
 const ogImage = newest ? await buildOgImage(newest.src) : undefined;
 ---
