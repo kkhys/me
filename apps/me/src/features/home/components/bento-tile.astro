@@ -4,6 +4,8 @@ import { externalRel } from "#/features/home/utils/link";
 
 interface Props {
   size: TileSize;
+  /** Below 640px the tile is a bar instead: a square that has no pair there would leave a hole. */
+  narrowBar?: boolean | undefined;
   /** Makes the tile a link. */
   href?: string | undefined;
   /** Makes the tile a button, for the script of whoever renders it. */
@@ -17,7 +19,16 @@ interface Props {
   [data: `data-${string}`]: string | undefined;
 }
 
-const { size, href, button = false, external = false, tint, track, ...rest } = Astro.props;
+const {
+  size,
+  narrowBar = false,
+  href,
+  button = false,
+  external = false,
+  tint,
+  track,
+  ...rest
+} = Astro.props;
 
 const Tag = href ? "a" : button ? "button" : "div";
 
@@ -31,7 +42,7 @@ const tracked =
 ---
 
 <Tag
-  class:list={["tile", `tile--${size}`, tint && "tile--tint"]}
+  class:list={["tile", `tile--${size}`, narrowBar && "tile--narrow-bar", tint && "tile--tint"]}
   style={tint && `--tint: var(--c-tint-${tint})`}
   type={button ? "button" : undefined}
   {...link}
@@ -125,9 +136,23 @@ const tracked =
     padding-block: 0;
   }
 
+  .tile--2x6,
   .tile--2x8 {
     grid-row: span 2;
     grid-column: 1 / -1;
+  }
+
+  @media (width >= 640px) {
+    .tile--2x6 {
+      grid-column: span 3;
+    }
+  }
+
+  @media (width < 640px) {
+    .tile--narrow-bar {
+      grid-area: span 1 / span 2;
+      padding-block: 0;
+    }
   }
 
   .tile--tint {

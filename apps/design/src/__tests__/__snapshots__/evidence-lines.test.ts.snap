@@ -187,6 +187,9 @@ exports[`cited source lines > still say what they said when they were cited 1`] 
     "--tile-bg-hover: color-mix(in oklab, var(--tint) 12%, var(--c-bg));",
     "animation: bento-tile-in 0.5s cubic-bezier(0.2, 0.9, 0.3, 1) backwards;",
   ],
+  "apps/me/src/features/home/components/bento-tools.astro": [
+    ":global(.tile:hover) .fan {",
+  ],
   "apps/me/src/features/home/utils/tone.ts": [
     "export const labelTone = (",
   ],
@@ -299,6 +302,10 @@ exports[`cited source lines > still say what they said when they were cited 1`] 
   ],
   "apps/me/src/pages/photos/[...month].astro": [
     "alt={\`\${entry.date} / \${entry.number}\`}",
+  ],
+  "apps/me/src/pages/tools.astro": [
+    "<ToolIcon tool={tool} size={3.5} />",
+    "<a href={tool.url} target="_blank" rel="noreferrer" class="tool">",
   ],
   "apps/me/src/styles/global.css": [
     "--c-codeblock-border: light-dark(",
