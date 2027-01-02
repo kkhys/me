@@ -6,15 +6,15 @@ import { defaultLocale, localizePath } from "../config/i18n";
 
 const WIDTH = 1200;
 const HEIGHT = 630;
-const DIRECTORY = "/api/gradient/";
-const REFERENCE = /\/api\/gradient\/(home|[\da-f]{14})\.jpg/gu;
+const HOME = "home";
+/** The directory of a build the gradients are written into. */
+export const GRADIENT_DIRECTORY = "/api/gradient/";
+const REFERENCE = new RegExp(String.raw`${GRADIENT_DIRECTORY}(${HOME}|[\da-f]{14})\.jpg`, "gu");
 
 interface Stop {
   offset: number;
   color: string;
 }
-
-const HOME = "home";
 
 /**
  * The name of a page's gradient. The home page has the favicon's; any other
@@ -28,7 +28,7 @@ export const gradientName = (pathname: string): string => {
 };
 
 /** The path the gradient `name` is served at. */
-export const gradientPath = (name: string): string => `${DIRECTORY}${name}.jpg`;
+export const gradientPath = (name: string): string => `${GRADIENT_DIRECTORY}${name}.jpg`;
 
 /** The path of the OG image of the page at `pathname`. */
 export const ogImagePath = (pathname: string): string => gradientPath(gradientName(pathname));
@@ -66,7 +66,8 @@ export const oklchToHex = (lightness: number, chroma: number, hue: number): stri
     )
     .join("")}`;
 
-const between = (byte: number, from: number, to: number) => from + (byte / 255) * (to - from);
+const mix = (from: number, to: number, t: number) => from + (to - from) * t;
+const between = (byte: number, from: number, to: number) => mix(from, to, byte / 255);
 
 const STEPS = 16;
 const WHITE = { lightness: 0.97, chroma: 0.006 };
@@ -98,10 +99,10 @@ const pageStops = (name: string): Stop[] => {
     const belt = Math.cos((Math.min(1, Math.abs(t - BELT.centre) / BELT.width) * Math.PI) / 2) ** 2;
 
     return {
-      offset: reach + (1 - reach) * t,
+      offset: mix(reach, 1, t),
       color: oklchToHex(
-        WHITE.lightness + (lightness - WHITE.lightness) * depth + belt * BELT.lightness,
-        WHITE.chroma + (chroma - WHITE.chroma) * depth + belt * BELT.chroma,
+        mix(WHITE.lightness, lightness, depth) + belt * BELT.lightness,
+        mix(WHITE.chroma, chroma, depth) + belt * BELT.chroma,
         // The hue keeps most of its turn for the height.
         hue + turn * t ** 2 - belt * swing,
       ),

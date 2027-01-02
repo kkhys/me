@@ -8,6 +8,7 @@ interface Props {
   description: string;
   image: string;
   imageAlt: string;
+  imageType: string;
   type?: "website" | "article" | "profile" | undefined;
   article?:
     | {
@@ -20,7 +21,7 @@ interface Props {
     | undefined;
 }
 
-const { title, description, image, imageAlt, type = "website", article } = Astro.props;
+const { title, description, image, imageAlt, imageType, type = "website", article } = Astro.props;
 ---
 
 <OpenGraph
@@ -28,7 +29,7 @@ const { title, description, image, imageAlt, type = "website", article } = Astro
   description={description}
   image={image}
   imageAlt={imageAlt}
-  imageType="image/jpeg"
+  imageType={imageType}
   type={type}
   article={article}
   siteName={siteConfig.title}

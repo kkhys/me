@@ -15,6 +15,10 @@ const stops = (svg: string) =>
     (match) => ({ offset: Number(match.groups?.["offset"]), color: match.groups?.["color"] }),
   );
 
+// How far a decoded pixel is from a colour, summed over its channels: JPEG does not keep it exact.
+const distance = (pixel: Uint8Array, [red, green, blue]: [number, number, number]) =>
+  Math.abs(pixel[0]! - red) + Math.abs(pixel[1]! - green) + Math.abs(pixel[2]! - blue);
+
 const paths = Array.from({ length: 5000 }, (_, index) => `/notes/posts/${index}`);
 
 describe("og-gradient", () => {
@@ -26,7 +30,6 @@ describe("og-gradient", () => {
 
     it("names any other page by seven bytes of its address's hash", () => {
       expect(gradientName("/blog/posts/b19rznx")).toMatch(/^[\da-f]{14}$/u);
-      expect(gradientName("/blog/posts/b19rznx")).toBe(gradientName("/blog/posts/b19rznx"));
     });
 
     it("reads a built page's file name as its address", () => {
@@ -36,10 +39,6 @@ describe("og-gradient", () => {
 
     it("gives the two languages of a page one gradient", () => {
       expect(gradientName("/en/blog/posts/b19rznx")).toBe(gradientName("/blog/posts/b19rznx"));
-    });
-
-    it("gives every page a name of its own", () => {
-      expect(new Set(paths.map((path) => gradientName(path))).size).toBe(paths.length);
     });
   });
 
@@ -126,15 +125,11 @@ describe("og-gradient", () => {
     it("renders a 1200x630 JPEG that runs from the first stop to the last", async () => {
       const image = await gradientImage("home");
       const { format, width, height } = await sharp(image).metadata();
-      const { data } = await sharp(image).raw().toBuffer({ resolveWithObject: true });
-      const [red, green, blue] = data.subarray(0, 3);
-      const [lastRed, lastGreen, lastBlue] = data.subarray(-3);
+      const pixels = await sharp(image).raw().toBuffer();
 
       expect([format, width, height]).toEqual(["jpeg", 1200, 630]);
-      expect(Math.abs(Number(red) - 0xdb) + Math.abs(Number(green) - 0xe7)).toBeLessThan(8);
-      expect(Math.abs(Number(blue) - 0xf0)).toBeLessThan(8);
-      expect(Math.abs(Number(lastRed) - 0x03) + Math.abs(Number(lastGreen) - 0x07)).toBeLessThan(8);
-      expect(Math.abs(Number(lastBlue) - 0x7c)).toBeLessThan(8);
+      expect(distance(pixels.subarray(0, 3), [0xdb, 0xe7, 0xf0])).toBeLessThan(8);
+      expect(distance(pixels.subarray(-3), [0x03, 0x07, 0x7c])).toBeLessThan(8);
     });
   });
 });

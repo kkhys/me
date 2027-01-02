@@ -36,6 +36,7 @@ const image = new URL(ogImagePath(Astro.url.pathname), Astro.site).href;
   description={ogDescription}
   image={image}
   imageAlt={ogTitle}
+  imageType="image/jpeg"
   type={type}
   article={article}
 />
