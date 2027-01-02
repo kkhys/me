@@ -149,7 +149,7 @@ Done when, for every post touched:
 
 - `pnpm --filter @kkhys/me translations` shows it `current`, and no post
   `invalid`;
-- `pnpm --filter @kkhys/me exec vitest run src/__tests__/content` passes;
+- `pnpm --filter @kkhys/me exec vp test run src/__tests__/content` passes;
 - `astro dev` renders `/en/blog/posts/<slug>` (the English pages are behind
   the `english` flag, on in dev): the MDX compiles, every image shows, no
   Japanese is left outside code blocks and quoted names.
