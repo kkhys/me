@@ -102,7 +102,7 @@ export const setupSearchDialog = (
 
   let composing = false;
 
-  const load = (): Promise<PagefindModule> =>
+  const load = async (): Promise<PagefindModule> =>
     loadPagefind(options.bundlePath, { excerptLength: options.excerptLength });
 
   // Scrolling the button into view presses it, so the list grows on its own;

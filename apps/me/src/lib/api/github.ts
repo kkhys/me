@@ -50,8 +50,8 @@ const fetchLastUpdatedTime = async (filePath: string): Promise<LastUpdatedTimeDa
   };
 };
 
-export const getLastUpdatedTimeByFile = (filePath: string): Promise<LastUpdatedTimeData> =>
-  cache(filePath, () => fetchLastUpdatedTime(filePath));
+export const getLastUpdatedTimeByFile = async (filePath: string): Promise<LastUpdatedTimeData> =>
+  cache(filePath, async () => fetchLastUpdatedTime(filePath));
 
 // GitHub's names for how busy a day was, from nothing to the busiest quarter.
 const LEVELS = [
@@ -164,5 +164,5 @@ const fetchContributions = async (login: string): Promise<Contributions | undefi
  * The past year of a user's contribution calendar. Undefined without a token
  * or when GitHub cannot be reached, so the caller leaves the graph out.
  */
-export const getContributions = (login: string): Promise<Contributions | undefined> =>
-  contributionsCache(login, () => fetchContributions(login));
+export const getContributions = async (login: string): Promise<Contributions | undefined> =>
+  contributionsCache(login, async () => fetchContributions(login));

@@ -127,7 +127,7 @@ export const gradientSvg = (name: string): string => {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${HEIGHT}"><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">${stops}</linearGradient><rect width="100%" height="100%" fill="url(#g)"/></svg>`;
 };
 
-export const gradientImage = (name: string): Promise<Buffer> =>
+export const gradientImage = async (name: string): Promise<Buffer> =>
   sharp(Buffer.from(gradientSvg(name)))
     // Not mozjpeg: it makes a file a third smaller and a build of 2,800 of them 40 s longer.
     .jpeg({ quality: 90 })

@@ -33,7 +33,7 @@ const validateDateFormat = (dateString: string): boolean => {
   return date.toISOString().split("T")[0] === dateString;
 };
 
-const prompt = (question: string): Promise<string> =>
+const prompt = async (question: string): Promise<string> =>
   new Promise((resolve) => {
     process.stdout.write(question);
     process.stdin.once("data", (data) => {

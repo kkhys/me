@@ -131,7 +131,7 @@ export const installRemoteImageFetch = (): void => {
     return;
   }
 
-  const shim: Fetch = (input, init) => {
+  const shim: Fetch = async (input, init) => {
     const { url, method, ifNoneMatch } = requestOf(input, init);
     const bytes = method.toUpperCase() === "GET" ? readStoredImage(url) : undefined;
     if (!bytes) {
@@ -142,11 +142,9 @@ export const installRemoteImageFetch = (): void => {
     // lets it keep the files it already generated while the bytes are the same.
     const etag = `"${sha256(bytes)}"`;
     const headers = { etag, "cache-control": "no-cache" };
-    return Promise.resolve(
-      ifNoneMatch === etag
-        ? new Response(null, { status: 304, headers })
-        : new Response(Buffer.from(bytes), { status: 200, headers }),
-    );
+    return ifNoneMatch === etag
+      ? new Response(null, { status: 304, headers })
+      : new Response(Buffer.from(bytes), { status: 200, headers });
   };
   // The original's own members (Bun's `fetch.preconnect`) move to the shim too.
   globalThis.fetch = Object.assign(shim, original, { [SHIM]: current });

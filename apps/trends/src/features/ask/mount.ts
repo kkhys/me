@@ -79,7 +79,7 @@ export const mountAskDialog = (
     date,
     firstDate,
     fetchJson,
-    loadPagefind: () =>
+    loadPagefind: async () =>
       loadPagefind(searchConfig.bundlePath, { excerptLength: searchConfig.excerptLength }),
   });
 
