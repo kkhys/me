@@ -11,6 +11,7 @@ import pagefind from "astro-pagefind";
 import { getFeatures } from "./src/config/feature";
 import { defaultLocale, locales, localizePath, t } from "./src/config/i18n";
 import { useFixtureData } from "./src/features/art/config/content-path";
+import { isLaterBlogIndexPage } from "./src/features/blog/utils/routes";
 import { isLaterFeedPage } from "./src/features/notes/utils/routes";
 import { verifyPagefindIndex } from "./src/features/search/verify-index";
 import { imageAssetsPrefix, imagesOnR2 } from "./src/lib/image-host";
@@ -104,6 +105,10 @@ export default defineConfig({
 
         return !isLaterFeedPage(pathname) && !UNLISTED_PATHS.has(pathname.replace(/\/$/u, ""));
       },
+      // The option pairs every path found under both prefixes, which a later
+      // page of the blog index is without being the same page.
+      serialize: (item) =>
+        isLaterBlogIndexPage(new URL(item.url).pathname) ? { ...item, links: [] } : item,
     }),
     pagefind(),
     verifyPagefindIndex(),
