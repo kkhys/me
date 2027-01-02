@@ -225,8 +225,6 @@ export const tags = [
   },
 ] as const satisfies Tag[];
 
-export type TagTitle = (typeof tags)[number]["title"];
-
 export const allTagTitles = tags.map(({ title }) => title);
 
 export const getTagBySlug = (slug: string): (typeof tags)[number] | undefined =>

@@ -2,7 +2,7 @@ import { pairCaptionsWithImages } from "#/features/art/utils/caption";
 import type { Caption, ImageModules } from "#/features/art/utils/caption";
 import { parseSheetNumber } from "#/features/art/utils/sheet-number";
 
-export interface FashionImage<TImage> {
+interface FashionImage<TImage> {
   src: TImage;
   number: number;
 }

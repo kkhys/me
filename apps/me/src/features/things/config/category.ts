@@ -1,5 +1,4 @@
 type ThingCategory = Record<"slug" | "label", string>;
-export type ThingCategorySlug = (typeof thingCategories)[number]["slug"];
 
 export const thingCategories = [
   { slug: "device", label: "デバイス" },

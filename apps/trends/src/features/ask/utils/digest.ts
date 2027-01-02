@@ -23,7 +23,7 @@ interface RunUpdate {
   article_summary: string;
 }
 
-export interface RunSource<T> {
+interface RunSource<T> {
   id: string;
   label: string;
   items: readonly T[];

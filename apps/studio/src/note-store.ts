@@ -22,7 +22,7 @@ const TAG_PATTERN = /^[a-z0-9_]+$/u;
 const ULID_PATTERN = /^[0-9a-hjkmnp-tv-z]{26}$/u;
 const IMAGE_FILE_PATTERN = /\.(?:jpg|png)$/u;
 
-export type NoteImageExt = "jpg" | "png";
+type NoteImageExt = "jpg" | "png";
 
 export interface NoteImageInput {
   data: Uint8Array;

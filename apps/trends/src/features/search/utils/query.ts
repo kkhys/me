@@ -3,7 +3,7 @@ import { searchConfig } from "#/features/search/config";
 
 export type SortMode = "relevance" | "date";
 
-export const DEFAULT_SORT_MODE: SortMode = "relevance";
+const DEFAULT_SORT_MODE: SortMode = "relevance";
 
 /** The persisted choice, or the default for anything else (unset, stale values). */
 export const parseSortMode = (raw: string | null | undefined): SortMode =>

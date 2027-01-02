@@ -5,7 +5,7 @@ import type { AskScope } from "#/features/ask/types";
    clock, which would shift a date across midnight for some readers. */
 
 /** Days a bounded scope covers, the open day included. */
-export const SCOPE_DAYS: Record<Exclude<AskScope, "all">, number> = { day: 1, week: 7, month: 30 };
+const SCOPE_DAYS: Record<Exclude<AskScope, "all">, number> = { day: 1, week: 7, month: 30 };
 
 export const isAskScope = (value: unknown): value is AskScope =>
   value === "day" || value === "week" || value === "month" || value === "all";

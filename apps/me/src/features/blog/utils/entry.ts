@@ -3,7 +3,7 @@ import type { CollectionEntry } from "astro:content";
 import { NODE_ENV } from "astro:env/client";
 import type { ExternalSite } from "#/features/blog/config/external-site";
 
-export interface InternalEntry {
+interface InternalEntry {
   type: "internal";
   id: string;
   title: string;
@@ -14,7 +14,7 @@ export interface InternalEntry {
   publishedAt: Date;
 }
 
-export interface ExternalEntry {
+interface ExternalEntry {
   type: "external";
   title: string;
   url: string;

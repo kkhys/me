@@ -47,7 +47,7 @@ export interface RetrieverDeps {
   loadPagefind: () => Promise<PagefindModule>;
 }
 
-export interface Material {
+interface Material {
   /** `describeRange` of the scope, for the 期間 line. */
   period: string;
   blocks: Block[];
