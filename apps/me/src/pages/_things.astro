@@ -5,7 +5,6 @@ import BlurImage from "@kkhys/ui/blur-image.astro";
 import Budoux from "@kkhys/ui/budoux.astro";
 import SEO from "#/components/seo/seo.astro";
 import SiteBrand from "#/components/ui/site-brand.astro";
-import { defaultOgImage } from "#/config/constant";
 import { useFixtureData } from "#/features/art/config/content-path";
 import { getPublicBlogEntries } from "#/features/blog/utils/entry";
 import ThingViewer from "#/features/things/components/thing-viewer.astro";
@@ -67,7 +66,7 @@ const description = "仕事と暮らしで使っているモノの一覧です�
 ---
 
 <BaseLayout>
-  <SEO title="Things" description={description} image={defaultOgImage} slot="seo" />
+  <SEO title="Things" description={description} slot="seo" />
   <SiteBrand />
   <div data-things>
     <h1 class="page-title">Things</h1>

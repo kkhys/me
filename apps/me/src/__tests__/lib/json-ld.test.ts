@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { me } from "#/config/site";
 import type { TagTitle } from "#/features/blog/config/tag";
 import { getBlogPostingSchema, websiteSchema } from "#/lib/json-ld";
+import { ogImagePath } from "#/lib/og-gradient";
 
 describe("websiteSchema", () => {
   it("has correct @context", () => {
@@ -46,7 +47,7 @@ describe("getBlogPostingSchema", () => {
     });
     expect(schema.image).toEqual({
       "@type": "ImageObject",
-      url: "https://example.com/en/api/og/b19rznx.png",
+      url: `https://example.com${ogImagePath("/blog/posts/b19rznx")}`,
     });
     expect(schema.inLanguage).toBe("en-US");
   });

@@ -77,7 +77,6 @@ describe("localizePath", () => {
   it("localizes a route pattern and a file path the same way", () => {
     expect(localizePath("/blog/posts/[id]", "en")).toBe("/en/blog/posts/[id]");
     expect(localizePath("/blog/[...page]", "en")).toBe("/en/blog/[...page]");
-    expect(localizePath("/api/og/b19rznx.png", "en")).toBe("/en/api/og/b19rznx.png");
     expect(localizePath("/rss.xml", "en")).toBe("/en/rss.xml");
   });
 

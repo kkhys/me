@@ -28,7 +28,7 @@ A pnpm monorepo for kkhys's personal sites, built with [Astro](https://astro.bui
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `@kkhys/styles`    | uchu.css OKLCH palette + semantic tokens (`tokens.css`), base styles (`base.css`), component classes (`components.css`), Satori hex mirrors (`colors`) |
 | `@kkhys/seo`       | BaseSEO / OpenGraph / TwitterCard Astro primitives                                                                                                     |
-| `@kkhys/og`        | Satori OG image + favicon generators                                                                                                                   |
+| `@kkhys/og`        | Satori favicon generators + the OG image route handler                                                                                                 |
 | `@kkhys/ui`        | Shared Astro components + cached BudouX parser                                                                                                         |
 | `@kkhys/analytics` | Self-hosted Umami tracker component                                                                                                                    |
 | `@kkhys/search`    | Pagefind search dialog shell, runner, and helpers (used by me / design / trends)                                                                       |

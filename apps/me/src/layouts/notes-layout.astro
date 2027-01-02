@@ -1,7 +1,6 @@
 ---
 import Seo from "#/components/seo/seo.astro";
 import SiteBrand from "#/components/ui/site-brand.astro";
-import { defaultOgImage } from "#/config/constant";
 import SearchDialog from "#/features/notes/components/search-dialog.astro";
 import BaseLayout from "#/layouts/base-layout.astro";
 
@@ -30,7 +29,6 @@ const { title, description, noindex, type, article } = Astro.props;
   <Seo
     title={title}
     description={description}
-    image={defaultOgImage}
     type={type}
     article={article}
     noindex={noindex}

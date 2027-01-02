@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { ogImagePath } from "#/lib/og-gradient";
 
 const SITE = "https://example.com";
+const POST_IMAGE = `${SITE}${ogImagePath("/blog/posts/b1linked")}`;
 
 type MockEntry = {
   id: string;
@@ -159,10 +161,8 @@ describe("own-post", () => {
       expect(metadata?.title).toMatch(/^リンク先｜/u);
       expect(metadata?.description).toBe("リンク先の本文です。 続きの文です。");
       expect(metadata?.icon).toBe(`${SITE}/apple-touch-icon.png`);
-      expect(metadata?.image?.src).toBe(`${SITE}/api/og/b1linked.png`);
-      expect(fetchSpy).toHaveBeenCalledExactlyOnceWith(`${SITE}/api/og/b1linked.png`, {
-        method: "HEAD",
-      });
+      expect(metadata?.image?.src).toBe(POST_IMAGE);
+      expect(fetchSpy).toHaveBeenCalledExactlyOnceWith(POST_IMAGE, { method: "HEAD" });
     });
 
     it("builds the card of an English address from the translation", async () => {
@@ -173,10 +173,8 @@ describe("own-post", () => {
 
       expect(metadata?.title).toMatch(/^The linked post \| /u);
       expect(metadata?.description).toBe("The body of the linked post. Its next sentence.");
-      expect(metadata?.image?.src).toBe(`${SITE}/en/api/og/b1linked.png`);
-      expect(fetchSpy).toHaveBeenCalledExactlyOnceWith(`${SITE}/en/api/og/b1linked.png`, {
-        method: "HEAD",
-      });
+      expect(metadata?.image?.src).toBe(POST_IMAGE);
+      expect(fetchSpy).toHaveBeenCalledExactlyOnceWith(POST_IMAGE, { method: "HEAD" });
     });
 
     it("keeps the cards of the two languages of a post apart", async () => {
