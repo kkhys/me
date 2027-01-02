@@ -556,6 +556,9 @@ importers:
       remark:
         specifier: 'catalog:'
         version: 15.0.1(supports-color@10.2.2)
+      remark-gfm:
+        specifier: 4.0.1
+        version: 4.0.1(supports-color@10.2.2)
       satori:
         specifier: 'catalog:'
         version: 0.67.2

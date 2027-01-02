@@ -65,6 +65,7 @@
     "react-dom": "catalog:",
     "rehype-external-links": "3.0.0",
     "remark": "catalog:",
+    "remark-gfm": "4.0.1",
     "satori": "catalog:",
     "schema-dts": "2.1.0",
     "typescript": "catalog:",
