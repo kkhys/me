@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { normalizePathname } from "@kkhys/seo/pathname";
 import sharp from "sharp";
+import { faviconStops } from "../config/favicon";
 import { defaultLocale, localizePath } from "../config/i18n";
 
 const WIDTH = 1200;
@@ -14,12 +15,6 @@ interface Stop {
 }
 
 const HOME = "home";
-// The favicon's gradient (src/pages/api/favicon/[file].ts).
-const HOME_STOPS: Stop[] = [
-  { offset: 0, color: "#dbe7f0" },
-  { offset: 0.5, color: "#527ce0" },
-  { offset: 1, color: "#03077c" },
-];
 
 /**
  * The name of a page's gradient. The home page has the favicon's; any other
@@ -115,7 +110,8 @@ const pageStops = (name: string): Stop[] => {
 };
 
 export const gradientSvg = (name: string): string => {
-  const stops = (name === HOME ? HOME_STOPS : pageStops(name))
+  const colors: readonly Stop[] = name === HOME ? faviconStops : pageStops(name);
+  const stops = colors
     .map(({ offset, color }) => `<stop offset="${offset}" stop-color="${color}"/>`)
     .join("");
 
