@@ -130,6 +130,7 @@ const description = "仕事と暮らしで使っているモノの一覧です�
   } from "#/features/things/utils/gallery";
 
   const HERO = "thing-hero";
+  const SETTLE_DELAY_MS = 120;
 
   const canAnimate = (): boolean =>
     "startViewTransition" in document &&
@@ -319,7 +320,7 @@ const description = "仕事と暮らしで使っているモノの一覧です�
       () => {
         if (!hasScrollEnd) {
           globalThis.clearTimeout(settleTimer);
-          settleTimer = globalThis.setTimeout(settle, 120);
+          settleTimer = globalThis.setTimeout(settle, SETTLE_DELAY_MS);
         }
         // A scripted smooth scroll already shows its target.
         if (pending !== undefined || frame !== 0) {

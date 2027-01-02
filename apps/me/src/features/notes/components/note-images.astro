@@ -3,6 +3,7 @@ import { getImage } from "astro:assets";
 import BlurImage from "@kkhys/ui/blur-image.astro";
 import ArrowLeftIcon from "@kkhys/ui/icons/arrow-left.svg";
 import ImageZoom from "#/components/ui/image/image-zoom.astro";
+import { WIDTHS } from "#/features/notes/config/image-widths";
 import type { NoteImage } from "#/features/notes/utils/image";
 import { noteImageAlt } from "#/features/notes/utils/image-alt";
 import type { NoteImageAlt } from "#/features/notes/utils/image-alt";
@@ -15,8 +16,6 @@ interface Props {
 }
 
 const { images, alts, priority = false } = Astro.props;
-
-const WIDTHS = [320, 640, 1280];
 
 // The zoomed view picks from the inline files plus the source's own width,
 // so it can grow until the source runs out of pixels. Same format and quality
@@ -289,7 +288,7 @@ const frames = await Promise.all(
     scrollable,
     stepOffset,
   } from "#/features/notes/utils/gallery";
-  import { glide, releaseVelocity } from "#/utils/glide";
+  import { glide, PRIOR_SAMPLES, releaseVelocity, SETTLE_DELAY_MS } from "#/utils/glide";
   import type { DragSample } from "#/utils/glide";
 
   const isForward = (step: HTMLElement): boolean => step.dataset.galleryStep === "1";
@@ -471,7 +470,10 @@ const frames = await Promise.all(
             track.setPointerCapture(event.pointerId);
           }
           // The last few moves are what the release reads its speed from.
-          drag.samples = [...drag.samples.slice(-7), { x: event.clientX, time: event.timeStamp }];
+          drag.samples = [
+            ...drag.samples.slice(-PRIOR_SAMPLES),
+            { x: event.clientX, time: event.timeStamp },
+          ];
           track.scrollTo({ left: drag.left - travel, behavior: "instant" });
         },
         { signal },
@@ -497,7 +499,7 @@ const frames = await Promise.all(
         () => {
           if (!hasScrollEnd) {
             globalThis.clearTimeout(settleTimer);
-            settleTimer = globalThis.setTimeout(settle, 120);
+            settleTimer = globalThis.setTimeout(settle, SETTLE_DELAY_MS);
           }
           // A scripted scroll already shows where it ends.
           if (pending !== undefined || frame !== 0) {

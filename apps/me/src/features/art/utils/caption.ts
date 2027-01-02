@@ -2,11 +2,14 @@ import { z } from "astro/zod";
 
 export type CollectionKind = "works" | "fashion";
 
+const MIN_YEAR = 1900;
+const MAX_YEAR = 2100;
+
 // The slug doubles as the image file (works) or directory (fashion) name.
 export const orderedCaptionSchema = z.object({
   slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/u),
   title: z.string().min(1),
-  year: z.number().int().min(1900).max(2100),
+  year: z.number().int().min(MIN_YEAR).max(MAX_YEAR),
   /** Position in the source YAML, attached by the caption file parser. */
   order: z.number().int().nonnegative(),
 });

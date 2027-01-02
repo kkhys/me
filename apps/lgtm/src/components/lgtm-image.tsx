@@ -19,6 +19,8 @@ export const CONTENT_TYPES: Record<LgtmFormat, string> = {
 };
 
 const QUALITY = 90;
+const BASE_WIDTH = 800;
+const BASE_FONT_SIZE = 90;
 
 // Cache the font file across many renderLgtmImage calls in a single build. The
 // promise is awaited per call but the underlying readFile happens once.
@@ -36,7 +38,7 @@ const buildTextOverlay = async (
   const scale = 2;
   const renderWidth = imageWidth * scale;
   const renderHeight = imageHeight * scale;
-  const fontSize = Math.floor((renderWidth / 800) * 90);
+  const fontSize = Math.floor((renderWidth / BASE_WIDTH) * BASE_FONT_SIZE);
 
   const svg = await satori(
     <div

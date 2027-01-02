@@ -69,11 +69,12 @@ export const coverRegion = (image: Dimensions, ratio: number, region: Region): P
 };
 
 const SAMPLE = 16;
+const BYTE_MAX = 255;
 const OPAQUE_FROM = 0.9;
 const measured = createCache<Tone | undefined>();
 
 const mean = (bytes: Uint8Array): number =>
-  bytes.reduce((sum, byte) => sum + byte, 0) / bytes.length / 255;
+  bytes.reduce((sum, byte) => sum + byte, 0) / bytes.length / BYTE_MAX;
 
 /**
  * The tone of what lies behind the label of a tile of `box` that shows

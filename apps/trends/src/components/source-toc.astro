@@ -15,8 +15,10 @@ interface Props {
 
 const { updates, markets } = Astro.props;
 
+type TocDepth = 2 | 3;
+
 interface TocEntry {
-  depth: 2 | 3;
+  depth: TocDepth;
   id: string;
   label: string;
   color: string | undefined;

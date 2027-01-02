@@ -15,9 +15,12 @@ export type Favicon =
 
 const NONE: Favicon = { kind: "none" };
 
+const BYTES_PER_KIB = 1024;
+const MAX_INLINE_KIB = 50;
+
 // Inline data URIs are duplicated into every page that renders the card, so
 // oversized multi-resolution .ico files fall back to the globe icon instead.
-const MAX_INLINE_BYTES = 50 * 1024;
+const MAX_INLINE_BYTES = MAX_INLINE_KIB * BYTES_PER_KIB;
 
 // One resolution per icon URL for the whole build: a single page can render
 // many cards pointing at the same host.

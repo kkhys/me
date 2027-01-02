@@ -9,6 +9,8 @@ import { selectRelatedPosts } from "#/features/blog/utils/related";
 // year's footer if the year were not part of its key.
 const siteWideInputs = { footerYear: new Date().getFullYear() };
 
+const KEY_LENGTH = 16;
+
 // Digest the serialized value instead of storing it verbatim: `cacheKey` is
 // written to the incremental-build manifest for every path, and a page of list
 // entries serializes to several kilobytes.
@@ -16,7 +18,7 @@ export const toCacheKey = (value: unknown): string =>
   createHash("sha256")
     .update(JSON.stringify([siteWideInputs, value]))
     .digest("hex")
-    .slice(0, 16);
+    .slice(0, KEY_LENGTH);
 
 // The post page renders the entry and a related-post list picked from the
 // whole collection, so both feed the key. The list is keyed on exactly what it

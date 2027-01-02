@@ -133,11 +133,12 @@ const description = "これまでに書いた記事と、記事どうしのつ�
       ?.dataset.n;
     // The pointer crosses a gap on its way from a post to its card, so leaving
     // waits a moment.
+    const LEAVE_DELAY_MS = 180;
     let leaving: ReturnType<typeof setTimeout> | undefined;
     const show = (number: string | undefined): void => {
       globalThis.clearTimeout(leaving);
       if (number === undefined) {
-        leaving = globalThis.setTimeout(() => light(pinned), 180);
+        leaving = globalThis.setTimeout(() => light(pinned), LEAVE_DELAY_MS);
       } else {
         light(number);
       }

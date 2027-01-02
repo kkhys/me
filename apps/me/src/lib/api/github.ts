@@ -117,6 +117,8 @@ export interface Contributions {
 
 const contributionsCache = createCache<Contributions | undefined>();
 
+const CONTRIBUTIONS_TIMEOUT_MS = 10_000;
+
 const fetchContributions = async (login: string): Promise<Contributions | undefined> => {
   if (GITHUB_ACCESS_TOKEN === undefined || GITHUB_ACCESS_TOKEN === "") {
     return undefined;
@@ -128,7 +130,7 @@ const fetchContributions = async (login: string): Promise<Contributions | undefi
       headers: { Authorization: `Bearer ${GITHUB_ACCESS_TOKEN}` },
       body: JSON.stringify({ query: CONTRIBUTIONS_QUERY, variables: { login } }),
       // Without it a silent GitHub holds the build for minutes, for one tile.
-      signal: AbortSignal.timeout(10_000),
+      signal: AbortSignal.timeout(CONTRIBUTIONS_TIMEOUT_MS),
     });
 
     if (!response.ok) {

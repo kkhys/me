@@ -78,11 +78,14 @@ export const oklchToRgb = ({ l, c, h }: Oklch): Rgb => {
   };
 };
 
+const CHANNEL_MAX = 255;
+const HEX_RADIX = 16;
+
 export const toHex = ({ r, g, b }: Rgb): string =>
   `#${[r, g, b]
     .map((channel) =>
-      Math.round(channel * 255)
-        .toString(16)
+      Math.round(channel * CHANNEL_MAX)
+        .toString(HEX_RADIX)
         .padStart(2, "0"),
     )
     .join("")}`;
@@ -114,6 +117,11 @@ export type ContrastUse = "text" | "ui" | "decorative";
 
 export type ContrastGrade = "AAA" | "AA" | "AA-large" | "fail" | "exempt";
 
+const NON_TEXT_RATIO = 3;
+const LARGE_TEXT_RATIO = 3;
+const AA_RATIO = 4.5;
+const AAA_RATIO = 7;
+
 /**
  * Grades a ratio the way WCAG 2.2 does: text needs 4.5:1 (AA) or 7:1
  * (AAA), with 3:1 accepted for large text only; non-text UI parts (focus
@@ -125,15 +133,15 @@ export const gradeContrast = (ratio: number, use: ContrastUse): ContrastGrade =>
     return "exempt";
   }
   if (use === "ui") {
-    return ratio >= 3 ? "AA" : "fail";
+    return ratio >= NON_TEXT_RATIO ? "AA" : "fail";
   }
-  if (ratio >= 7) {
+  if (ratio >= AAA_RATIO) {
     return "AAA";
   }
-  if (ratio >= 4.5) {
+  if (ratio >= AA_RATIO) {
     return "AA";
   }
-  if (ratio >= 3) {
+  if (ratio >= LARGE_TEXT_RATIO) {
     return "AA-large";
   }
   return "fail";
@@ -174,6 +182,8 @@ const relativeOrigin = (value: string): { origin: string; rest: string } | null 
 
 export type Scheme = "light" | "dark";
 
+const MAX_DEPTH = 16;
+
 /**
  * Resolves a token value to the absolute OKLCH color it paints under
  * `scheme`. Handles `var()` chains, `light-dark()` at any depth, raw
@@ -187,7 +197,7 @@ export const resolveColor = (
   scheme: Scheme,
   depth = 0,
 ): Oklch | null => {
-  if (depth > 16) {
+  if (depth > MAX_DEPTH) {
     return null;
   }
   const trimmed = value.trim();

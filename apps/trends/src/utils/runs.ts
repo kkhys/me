@@ -6,9 +6,14 @@ export const sortRunsByDateDesc = <T extends { id: string }>(runs: T[]): T[] =>
 /* "2026-08-10" → "2026.08.10", the date format used across kkhys.me sites. */
 export const formatRunDate = (id: string): string => id.replaceAll("-", ".");
 
+export const ISO_MONTH_END = 7;
+const ISO_MINUTE_END = 16;
+
+export const monthOf = (date: string): string => date.slice(0, ISO_MONTH_END);
+
 /* "2026-08-10T07:30:46+09:00" → "2026.08.10 07:30" */
 export const formatGeneratedAt = (iso: string): string =>
-  iso.slice(0, 16).replace("T", " ").replaceAll("-", ".");
+  iso.slice(0, ISO_MINUTE_END).replace("T", " ").replaceAll("-", ".");
 
 export const adjacentRuns = (
   sortedIdsDesc: string[],

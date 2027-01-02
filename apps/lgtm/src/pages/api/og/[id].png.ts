@@ -4,6 +4,9 @@ import type { GetStaticPaths, InferGetStaticPropsType } from "astro";
 import sharp from "sharp";
 import { renderLgtmImage } from "#/components/lgtm-image";
 
+const OG_WIDTH = 1200;
+const OG_HEIGHT = 630;
+
 export const getStaticPaths = (async () => {
   const lgtmEntries = await getCollection("lgtm");
 
@@ -16,10 +19,10 @@ export const getStaticPaths = (async () => {
 type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 
 export const GET = createOgResponse<Props>(async ({ props }) => {
-  const lgtmImageBuffer = await renderLgtmImage(props.entry, 1200);
+  const lgtmImageBuffer = await renderLgtmImage(props.entry, OG_WIDTH);
 
   return sharp(lgtmImageBuffer)
-    .resize(1200, 630, {
+    .resize(OG_WIDTH, OG_HEIGHT, {
       fit: "cover",
       position: "center",
     })

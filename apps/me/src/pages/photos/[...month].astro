@@ -4,7 +4,7 @@ import PhotoSeo from "#/components/seo/photo-seo.astro";
 import SiteBrand from "#/components/ui/site-brand.astro";
 import PhotoArchive from "#/features/photos/components/photo-archive.astro";
 import PhotoImage from "#/features/photos/components/photo-image.astro";
-import { buildEntries, groupByMonth } from "#/features/photos/utils/entries";
+import { buildEntries, groupByMonth, monthKey } from "#/features/photos/utils/entries";
 import BaseLayout from "#/layouts/base-layout.astro";
 import { buildOgImage } from "#/lib/photo-og-image";
 
@@ -40,7 +40,7 @@ const { month } = Astro.params;
 const { entries, archive, newer, older } = Astro.props;
 
 const [newest] = entries;
-const current = newest?.date.slice(0, 7);
+const current = newest ? monthKey(newest.date) : undefined;
 const ogImage = newest ? await buildOgImage(newest.src) : undefined;
 ---
 

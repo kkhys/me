@@ -76,7 +76,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
           "目次パネルと見出しのアンカーアイコン。ポインタがない環境でも Tab で同じものが出る。",
         values: [".toc:focus-within .toc-panel", ".heading-link:focus .anchor-wrapper"],
         evidence: [
-          at("apps/me/src/features/blog/components/ui/toc.astro", 122),
+          at("apps/me/src/features/blog/components/ui/toc.astro", 124),
           at("apps/me/src/features/blog/components/ui/blocks/heading.astro", 54),
         ],
       },
@@ -144,7 +144,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
           "サイトナビ・フッターナビ・目次・ページャ・日付ナビが 1 ページに同居する。共有コンポーネントはラベルを prop で受ける(SiteFooter の navLabel、SiteHeader の backLabel)。",
         evidence: [
           at("apps/me/src/components/ui/site-nav.astro", 16),
-          at("apps/me/src/features/blog/components/ui/toc.astro", 16),
+          at("apps/me/src/features/blog/components/ui/toc.astro", 18),
           at("apps/trends/src/components/date-nav.astro", 17),
           at("apps/me/src/features/art/components/pager.astro", 16),
           at("packages/ui/src/site-footer.astro", 16),
@@ -187,7 +187,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
         evidence: [
           at("apps/me/src/pages/art/index.astro", 72),
           at("apps/me/src/pages/art/index.astro", 100),
-          at("apps/me/src/features/photos/components/photo-archive.astro", 18),
+          at("apps/me/src/features/photos/components/photo-archive.astro", 20),
         ],
       },
       {
@@ -216,10 +216,10 @@ export const A11Y_GROUPS: ConventionGroup[] = [
           at("apps/me/src/pages/art/index.astro", 78),
           at("apps/me/src/pages/photos/[...month].astro", 62),
           at("apps/me/src/features/notes/components/thread-post.astro", 104),
-          at("apps/me/src/features/art/components/art-figure.astro", 61),
+          at("apps/me/src/features/art/components/art-figure.astro", 60),
           at("apps/me/src/utils/image-alt.ts", 6),
           at("apps/me/src/content.config.ts", 174),
-          at("apps/me/src/features/notes/components/note-images.astro", 26),
+          at("apps/me/src/features/notes/components/note-images.astro", 25),
           at("apps/lgtm/src/loaders/lgtm-dir-loader.ts", 34),
           at("apps/lgtm/src/utils/alt.ts", 5),
         ],
@@ -304,7 +304,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
         detail:
           "link-card はカード全体が a。me の /notes のフィードはカード全体クリックを持たない。本文は一覧で読み切れるうえ、誤タップで無限スクロールの位置を失うので、投稿への入口は日時のリンクに絞る。",
         evidence: [
-          at("packages/ui/src/link-card.astro", 71),
+          at("packages/ui/src/link-card.astro", 72),
           at("apps/me/src/features/notes/components/post-header.astro", 51),
           at("apps/me/src/features/notes/components/quote-embed.astro", 35),
         ],
@@ -313,7 +313,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
         rule: 'スクロールする領域はキーボードでも届くようにする。tabindex="0" か、中にフォーカスできるもの',
         evidence: [
           at("apps/design/src/components/demo.astro", 206),
-          at("apps/me/src/features/blog/components/ui/toc.astro", 122),
+          at("apps/me/src/features/blog/components/ui/toc.astro", 124),
         ],
       },
       {
@@ -356,7 +356,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
         evidence: [
           at("apps/me/src/features/blog/components/link-handler.astro", 25),
           at("apps/me/src/features/blog/components/ui/entry-list.astro", 46),
-          at("packages/ui/src/link-card.astro", 80),
+          at("packages/ui/src/link-card.astro", 81),
           at("apps/trends/src/components/item-row.astro", 40),
           at("apps/me/src/features/notes/lib/markdown.ts", 29),
         ],

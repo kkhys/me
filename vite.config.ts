@@ -27,10 +27,30 @@ export default defineConfig({
       typeCheck: true,
     },
     rules: {
-      // Arbitrary size/complexity metrics — conflict with Astro pages and large test files
-      "eslint/max-lines-per-function": "off",
-      "eslint/max-lines": "off",
-      "import/max-dependencies": "off",
+      "eslint/complexity": ["error", { max: 10 }],
+      "eslint/max-lines": ["error", { max: 400, skipBlankLines: true, skipComments: true }],
+      "eslint/max-lines-per-function": [
+        "error",
+        { max: 60, skipBlankLines: true, skipComments: true },
+      ],
+      "eslint/max-params": ["error", { max: 4 }],
+      "eslint/max-statements": ["error", { max: 20 }],
+      "import/max-dependencies": ["error", { max: 15 }],
+      "unicorn/max-nested-calls": ["error", { max: 3 }],
+      "vitest/max-expects": ["error", { max: 10 }],
+      "eslint/no-magic-numbers": [
+        "error",
+        {
+          ignore: [-1, 0, 1, 2, 100],
+          ignoreArrayIndexes: true,
+          ignoreDefaultValues: true,
+          ignoreClassFieldInitialValues: true,
+          ignoreEnums: true,
+          ignoreNumericLiteralTypes: true,
+          ignoreReadonlyClassProperties: true,
+          ignoreTypeIndexes: true,
+        },
+      ],
       // Side-effect imports (CSS, polyfills) are intentional
       "import/no-unassigned-import": "off",
       // Sequential awaits are intentional (ordered ops / pacing)
@@ -147,18 +167,13 @@ export default defineConfig({
         { onlyFunctionsWithExpectInCallback: true, onlyFunctionsWithExpectInLoop: true },
       ],
 
-      // Not enforced yet. The size rules have no limit chosen for this repo
-      "eslint/complexity": "off",
-      "eslint/max-params": "off",
-      "eslint/max-statements": "off",
-      "eslint/no-magic-numbers": "off",
-      "unicorn/max-nested-calls": "off",
-      "vitest/max-expects": "off",
-      // DOM and third-party types cannot be made readonly, so it needs an
-      // `allow` list before it can run
+      // DOM and third-party types are not readonly, so nearly every signature
+      // would need an entry in its `allow` list
       "typescript/prefer-readonly-parameter-types": "off",
-      // `async` changes when a function throws and which promise it returns,
-      // and the memoised loaders must return the promise they cache
+
+      // Not enforced yet: `async` changes when a function throws and which
+      // promise it returns, and the memoised loaders must return the promise
+      // they cache
       "typescript/promise-function-async": "off",
     },
     ignorePatterns: [
@@ -184,9 +199,10 @@ export default defineConfig({
         rules: { "typescript/explicit-function-return-type": "off" },
       },
       {
-        // Astro, Vite, Vitest and Playwright read the default export
+        // Astro, Vite, Vitest and Playwright read the default export. A content
+        // schema is a chain of nested zod calls
         files: ["**/*.config.ts"],
-        rules: { "import/no-default-export": "off" },
+        rules: { "import/no-default-export": "off", "unicorn/max-nested-calls": "off" },
       },
       {
         // Command-line programs: they print their output and end with a code
@@ -209,13 +225,165 @@ export default defineConfig({
       },
       {
         // A test types the module it loads per case by `typeof import()`, and
-        // may feed the code a `javascript:` URL it must refuse
+        // may feed the code a `javascript:` URL it must refuse. A `describe`
+        // callback holds a whole suite, one statement a test, and expected
+        // values are bare numbers
         files: ["**/*.test.ts", "**/*.test.tsx"],
         rules: {
           "vitest/require-hook": "error",
           "typescript/consistent-type-imports": ["error", { disallowTypeAnnotations: false }],
           "eslint/no-script-url": "off",
+          "eslint/max-lines-per-function": "off",
+          "eslint/max-statements": "off",
+          "eslint/no-magic-numbers": "off",
         },
+      },
+      {
+        // Cited line numbers, and tables of numbers, where a name per element
+        // would say less than the table does: image widths and sizes, ratios,
+        // weather codes, field weights, colour-space coefficients, file
+        // signatures, the geometry of three drawings. In a pattern, `[[]` and
+        // `[]]` spell the brackets of a route's file name
+        files: [
+          "apps/design/src/data/accessibility.ts",
+          "apps/design/src/data/conventions.ts",
+          "apps/design/src/utils/color.ts",
+          "apps/lgtm/src/pages/[[]id[]]-[[]size[]].[[]format[]].ts",
+          "apps/me/src/components/ui/image/image.astro",
+          "apps/me/src/features/art/config/image-widths.ts",
+          "apps/me/src/features/blog/utils/rings.ts",
+          "apps/me/src/features/home/config/tile.ts",
+          "apps/me/src/features/home/utils/image.ts",
+          "apps/me/src/features/home/utils/tokyo.ts",
+          "apps/me/src/features/notes/config/image-widths.ts",
+          "apps/me/src/features/pages/components/not-found-art.astro",
+          "apps/me/src/features/pages/lib/not-found-art.ts",
+          "apps/me/src/features/photos/config/image-widths.ts",
+          "apps/me/src/lib/og-gradient.ts",
+          "apps/me/src/utils/liquid-glass.ts",
+          "apps/trends/src/features/ask/utils/rank.ts",
+          "packages/ui/src/image-signature.ts",
+        ],
+        rules: { "eslint/no-magic-numbers": "off" },
+      },
+      {
+        // Over the limit when it was set. Nothing is added to these lists: a
+        // file leaves one when it is brought under the limit
+        files: [
+          "apps/design/src/utils/color.ts",
+          "apps/lgtm/scripts/convert-videos.ts",
+          "apps/me/scripts/refresh-notes-link-metadata.ts",
+          "apps/me/scripts/render-mermaid.ts",
+          "apps/me/src/components/ui/image/image-zoom.astro",
+          "apps/me/src/features/notes/loaders/note-loader.ts",
+          "apps/me/src/lib/loaders/zenn.ts",
+          "apps/me/src/lib/rehype-mermaid-cached.ts",
+          "apps/me/src/pages/_things.astro",
+          "apps/me/src/pages/art/index.astro",
+          "apps/me/src/pages/blog/graph.astro",
+          "apps/trends/src/features/ask/client.ts",
+          "apps/trends/src/features/ask/retrieval.ts",
+          "apps/trends/src/features/ask/utils/context.ts",
+          "apps/trends/src/features/ask/utils/digest.ts",
+          "packages/search/src/excerpt.ts",
+          "packages/search/src/runner.ts",
+          "packages/ui/src/budoux.ts",
+        ],
+        rules: { "eslint/complexity": "off" },
+      },
+      {
+        // Over the limit of `eslint/max-statements`
+        files: [
+          "apps/lgtm/scripts/convert-videos.ts",
+          "apps/me/scripts/create-entry.ts",
+          "apps/me/scripts/render-mermaid.ts",
+          "apps/me/src/components/ui/image/image-zoom.astro",
+          "apps/me/src/features/blog/utils/rings.ts",
+          "apps/me/src/features/notes/components/note-images.astro",
+          "apps/me/src/features/notes/components/search-dialog.astro",
+          "apps/me/src/features/notes/loaders/note-loader.ts",
+          "apps/me/src/features/pages/components/not-found-art.astro",
+          "apps/me/src/lib/loaders/zenn.ts",
+          "apps/me/src/lib/rehype-mermaid-cached.ts",
+          "apps/me/src/pages/blog/graph.astro",
+          "apps/me/src/utils/extract-description.ts",
+          "apps/me/src/utils/liquid-glass.ts",
+          "apps/trends/src/features/ask/client.ts",
+          "apps/trends/src/features/ask/mount.ts",
+          "apps/trends/src/features/ask/retrieval.ts",
+          "apps/trends/src/features/ask/utils/context.ts",
+          "packages/release/src/index.ts",
+          "packages/search/src/dialog-setup.ts",
+          "packages/search/src/excerpt.ts",
+          "packages/search/src/runner.ts",
+          "packages/ui/src/infinite-scroll.ts",
+        ],
+        rules: { "eslint/max-statements": "off" },
+      },
+      {
+        // Over the limit of `eslint/max-lines-per-function`
+        files: [
+          "apps/me/scripts/render-mermaid.ts",
+          "apps/me/src/components/ui/image/image-zoom.astro",
+          "apps/me/src/features/blog/utils/rings.ts",
+          "apps/me/src/features/notes/components/note-images.astro",
+          "apps/me/src/features/pages/components/not-found-art.astro",
+          "apps/me/src/lib/rehype-mermaid-cached.ts",
+          "apps/me/src/pages/blog/graph.astro",
+          "apps/trends/src/features/ask/client.ts",
+          "apps/trends/src/features/ask/mount.ts",
+          "apps/trends/src/features/ask/retrieval.ts",
+          "packages/release/src/index.ts",
+          "packages/search/src/dialog-setup.ts",
+          "packages/search/src/runner.ts",
+          "packages/ui/src/infinite-scroll.ts",
+        ],
+        rules: { "eslint/max-lines-per-function": "off" },
+      },
+      {
+        // Over the limit of `eslint/max-lines`
+        files: [
+          "apps/design/src/data/accessibility.ts",
+          "apps/design/src/data/conventions.ts",
+          "apps/me/src/__tests__/features/notes/utils/note.test.ts",
+          "apps/me/src/__tests__/lib/api/metadata.test.ts",
+          "apps/me/src/components/ui/image/image-zoom.astro",
+          "packages/search/src/__tests__/runner.test.ts",
+        ],
+        rules: { "eslint/max-lines": "off" },
+      },
+      {
+        // Over the limit of `eslint/max-params`
+        files: ["apps/me/src/features/art/utils/caption.ts"],
+        rules: { "eslint/max-params": "off" },
+      },
+      {
+        // Over the limit of `unicorn/max-nested-calls`
+        files: [
+          "apps/lgtm/src/__tests__/pages/api-ids.test.ts",
+          "apps/me/src/__tests__/features/notes/lib/link-metadata-cache.test.ts",
+          "apps/me/src/__tests__/lib/api/youtube.test.ts",
+          "apps/me/src/__tests__/lib/loaders/zenn.test.ts",
+          "apps/me/src/__tests__/lib/rehype-priority-image.test.ts",
+          "apps/me/src/lib/api/github.ts",
+          "apps/me/src/pages/blog/graph.svg.ts",
+          "apps/trends/src/__tests__/features/ask/client.test.ts",
+          "packages/search/src/__tests__/runner.test.ts",
+          "packages/ui/src/__tests__/remote-image-store.test.ts",
+        ],
+        rules: { "unicorn/max-nested-calls": "off" },
+      },
+      {
+        // Over the limit of `import/max-dependencies`
+        files: [
+          "apps/lgtm/src/pages/[[]...page[]].astro",
+          "apps/me/astro.config.ts",
+          "apps/me/src/content.config.ts",
+          "apps/me/src/layouts/blog-layout.astro",
+          "apps/me/src/pages/blog/posts/[[]id[]].astro",
+          "apps/me/src/pages/index.astro",
+        ],
+        rules: { "import/max-dependencies": "off" },
       },
       {
         // Playwright specs, which Vitest never collects

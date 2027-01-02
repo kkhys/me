@@ -88,6 +88,13 @@ const memo = <T>(load: (key: string) => Promise<T>) => {
   };
 };
 
+const PRIORITY = {
+  summary: { day: 0, highlight: 100 },
+  trend: { table: 0, highlight: 1, day: 200 },
+};
+const DAY_ORDER_BASE = 1000;
+const HIGHLIGHT_ORDER_BASE = 2000;
+
 export const createRetriever = (deps: RetrieverDeps): Retriever => {
   const loadJson = <T>(url: string, guard: (body: unknown) => body is T): Promise<T> =>
     deps.fetchJson(url).then((body) => {
@@ -245,20 +252,24 @@ export const createRetriever = (deps: RetrieverDeps): Retriever => {
         scope === "all"
           ? formatMonthlyTable(days, askConfig.tableCategories)
           : formatCategoryTable(days, previous, askConfig.tableCategories);
-      blocks.push(tableBlock(table, 0, 0));
+      blocks.push(tableBlock(table, PRIORITY.trend.table, 0));
     }
     // Days pack before highlights for a summary (the leads are the story)
     // and after the table and highlights for a trend (the numbers are).
-    const dayPriority = trend ? 200 : 0;
-    const highlightPriority = trend ? 1 : 100;
+    const priority = trend ? PRIORITY.trend : PRIORITY.summary;
     for (const [i, highlight] of topHighlights(days, askConfig.topHighlights).entries()) {
-      blocks.push(highlightBlock(highlight, highlightPriority + i, 2000 + i));
+      blocks.push(highlightBlock(highlight, priority.highlight + i, HIGHLIGHT_ORDER_BASE + i));
     }
     if (scope !== "all") {
       // Newest first in priority: when days must be dropped, the oldest go.
       for (const [i, day] of days.entries()) {
         blocks.push(
-          dayBlock(day, dayPriority + (days.length - 1 - i), 1000 + i, askConfig.dayHighlights),
+          dayBlock(
+            day,
+            priority.day + (days.length - 1 - i),
+            DAY_ORDER_BASE + i,
+            askConfig.dayHighlights,
+          ),
         );
       }
     }

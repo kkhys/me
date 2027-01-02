@@ -130,7 +130,9 @@ describe("structureDifferences", () => {
     const paragraph = { type: "paragraph" as const, children: [] };
     const bare = { type: "root" as const, children: [paragraph] };
 
-    expect(structureDifferences(bare, parseBody(file("One line.\nAnother.")))).toStrictEqual([
+    const translation = parseBody(file("One line.\nAnother."));
+
+    expect(structureDifferences(bare, translation)).toStrictEqual([
       "lines of text: 1 in the post, 2 in the translation",
     ]);
   });
@@ -172,13 +174,16 @@ describe("headingsOf", () => {
 
   it("gives every heading the id the page gives it", () => {
     const rendered = renderedHeadingIds(body);
+    const headings = headingsOf(parseBody(file(body)));
 
-    expect([...headingsOf(parseBody(file(body))).keys()]).toStrictEqual(rendered);
+    expect([...headings.keys()]).toStrictEqual(rendered);
     expect(rendered).toHaveLength(4);
   });
 
   it("keeps the text each id was made from", () => {
-    expect([...headingsOf(parseBody(file(body))).values()]).toStrictEqual([
+    const headings = headingsOf(parseBody(file(body)));
+
+    expect([...headings.values()]).toStrictEqual([
       "Plain heading",
       "With code inside",
       "With a  and ",

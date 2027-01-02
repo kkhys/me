@@ -1,6 +1,7 @@
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
 import { defineCollection } from "astro:content";
+import { MAX_INTEREST } from "#/utils/stars";
 
 const item = z.object({
   title: z.string(),
@@ -13,7 +14,7 @@ const item = z.object({
   score: z.number().int().min(0).max(100),
   engagement_label: z.string().default(""),
   category: z.string().default(""),
-  interest: z.number().int().min(1).max(3),
+  interest: z.number().int().min(1).max(MAX_INTEREST),
   summary: z.string().default(""),
   discussion_summary: z.string().default(""),
   // Multi-paragraph summary of the article body itself, for sources without
@@ -46,7 +47,7 @@ const update = z.object({
   // run, so the site does not render it. "" when the feed dates entries by
   // month only (Slack).
   published_at: z.string().default(""),
-  interest: z.number().int().min(1).max(3),
+  interest: z.number().int().min(1).max(MAX_INTEREST),
   summary: z.string().default(""),
   // The notable changes of an entry that bundles several, in the same
   // multi-paragraph format as the item folds.

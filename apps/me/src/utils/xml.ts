@@ -2,6 +2,7 @@ const stripCdata = (text: string): string =>
   text.replace(/^<!\[CDATA\[(?<text>[\s\S]*?)\]\]>$/u, "$<text>");
 
 const XML_ENTITIES = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" } as const;
+const MAX_CODE_POINT = 0x10_ff_ff;
 
 // One pass over the text: sequential replaceAll calls would turn `&amp;lt;`
 // into `<` by decoding the `&` first and then the `&lt;` it produced.
@@ -22,7 +23,7 @@ const decodeEntities = (text: string): string =>
       }
       const code = decimal === undefined ? Number.parseInt(hex, 16) : Number(decimal);
       // A number that is no character stays as it was written.
-      return code <= 0x10_ff_ff ? String.fromCodePoint(code) : reference;
+      return code <= MAX_CODE_POINT ? String.fromCodePoint(code) : reference;
     },
   );
 

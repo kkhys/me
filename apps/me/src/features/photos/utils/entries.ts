@@ -11,6 +11,10 @@ export interface PhotoMonth<TImage> {
   entries: PhotoEntry<TImage>[];
 }
 
+const MONTH_KEY_LENGTH = 7;
+
+export const monthKey = (date: string): string => date.slice(0, MONTH_KEY_LENGTH);
+
 const ENTRY_PATH_PATTERN = /\/(?<date>\d{4}-\d{2}-\d{2})\/(?<fileNumber>\d+)\.jpg$/u;
 
 /**
@@ -42,7 +46,7 @@ export const buildEntries = <TImage>(
 
 /** Split entries into months, keeping their order (newest first). */
 export const groupByMonth = <TImage>(entries: PhotoEntry<TImage>[]): PhotoMonth<TImage>[] =>
-  [...Map.groupBy(entries, ({ date }) => date.slice(0, 7))].map(([key, monthEntries]) => ({
+  [...Map.groupBy(entries, ({ date }) => monthKey(date))].map(([key, monthEntries]) => ({
     key,
     entries: monthEntries,
   }));

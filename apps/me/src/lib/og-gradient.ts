@@ -59,19 +59,21 @@ const toLinearSrgb = (lightness: number, chroma: number, hue: number): number[] 
 const linearToGamma = (channel: number): number =>
   channel <= 0.0031308 ? 12.92 * channel : 1.055 * channel ** (1 / 2.4) - 0.055;
 
+const toHexByte = (channel: number): string => {
+  const clamped = Math.min(1, Math.max(0, channel));
+
+  return Math.round(linearToGamma(clamped) * 255)
+    .toString(16)
+    .padStart(2, "0");
+};
+
 export const oklchToHex = (lightness: number, chroma: number, hue: number): string => {
   const channels = toLinearSrgb(lightness, chroma, hue);
   if (channels.some((channel) => channel < -GAMUT_TOLERANCE || channel > 1 + GAMUT_TOLERANCE)) {
     throw new RangeError(`oklch(${lightness} ${chroma} ${hue}) is outside sRGB`);
   }
 
-  return `#${channels
-    .map((channel) =>
-      Math.round(linearToGamma(Math.min(1, Math.max(0, channel))) * 255)
-        .toString(16)
-        .padStart(2, "0"),
-    )
-    .join("")}`;
+  return `#${channels.map((channel) => toHexByte(channel)).join("")}`;
 };
 
 const mix = (from: number, to: number, t: number): number => from + (to - from) * t;

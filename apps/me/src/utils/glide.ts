@@ -11,6 +11,8 @@ export interface DragSample {
   time: number;
 }
 
+export const PRIOR_SAMPLES = 7;
+
 /** How far back, in ms, the moves of a drag still say how fast it was let go. */
 const VELOCITY_WINDOW = 100;
 
@@ -49,6 +51,12 @@ export const springAt = (
   const offset = (distance + slope * elapsed) * decay;
   return { offset, velocity: slope * decay - SPRING * offset };
 };
+
+/**
+ * How long, in ms, a scroll stays still before it counts as ended, in a
+ * browser without `scrollend`.
+ */
+export const SETTLE_DELAY_MS = 120;
 
 /** Within this of the target, in px and px/ms, the glide is over. */
 const REST_OFFSET = 0.5;
