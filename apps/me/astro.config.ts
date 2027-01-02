@@ -15,6 +15,7 @@ import { isLaterBlogIndexPage } from "./src/features/blog/utils/routes";
 import { isLaterFeedPage } from "./src/features/notes/utils/routes";
 import { verifyPagefindIndex } from "./src/features/search/verify-index";
 import { imageAssetsPrefix, imagesOnR2 } from "./src/lib/image-host";
+import { ogGradients } from "./src/lib/og-gradient-files";
 import { expressiveCodeOptions } from "./src/lib/expressive-code";
 import rehypeBudoux from "./src/lib/rehype-budoux";
 import rehypeEnglishFootnotes from "./src/lib/rehype-english-footnotes";
@@ -39,7 +40,6 @@ const bilingualPages = {
   "/about": "./src/pages/about.astro",
   "/blog/[...page]": "./src/pages/blog/[...page].astro",
   "/blog/posts/[id]": "./src/pages/blog/posts/[id].astro",
-  "/api/og/[id].png": "./src/pages/api/og/[id].png.ts",
   "/rss.xml": "./src/pages/rss.xml.ts",
   // Cloudflare Pages answers a missing address with the nearest 404.html up
   // the tree, so one under /en reaches an English reader.
@@ -115,6 +115,7 @@ export default defineConfig({
     englishRoutes,
     featureRoutes,
     remoteImageStore,
+    ogGradients(),
   ],
   build: {
     format: "file",

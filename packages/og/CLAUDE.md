@@ -1,7 +1,7 @@
 # CLAUDE.md
 
-`@kkhys/og` — Satori-based OG image and favicon generation, consumed as
-source by me and lgtm in full; trends uses only the
+`@kkhys/og` — Satori-based favicon generation and the OG image route
+handler, consumed as source by lgtm in full; me and trends use only the
 favicon route (`src/pages/api/favicon/[file].ts`).
 
 ## Exports
@@ -15,8 +15,6 @@ favicon route (`src/pages/api/favicon/[file].ts`).
   `createOgResponse(generator)`: production OG-image route handler. The
   generator receives the route context (`props` from `getStaticPaths`) and
   may return a `Response` of its own (a 404 for an entry without a title).
-- `./og` — `createSiteOgImage`: the fixed-layout site OG card. me and
-  lgtm keep bespoke Satori layouts app-local instead.
 
 ## Notes
 

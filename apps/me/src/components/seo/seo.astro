@@ -4,11 +4,11 @@ import OpenGraph from "#/components/seo/open-graph.astro";
 import TwitterCard from "#/components/seo/twitter-card.astro";
 import { localeOf } from "#/config/i18n";
 import { resolveDescription, resolveTitle } from "#/config/site";
+import { ogImagePath } from "#/lib/og-gradient";
 
 interface Props {
   title?: string | undefined;
   description?: string | undefined;
-  image?: string | undefined;
   type?: "website" | "article" | "profile" | undefined;
   article?:
     | {
@@ -22,22 +22,22 @@ interface Props {
   noindex?: boolean | undefined;
 }
 
-const { title, description, image, type = "website", article, noindex } = Astro.props;
+const { title, description, type = "website", article, noindex } = Astro.props;
 
 const locale = localeOf(Astro.url.pathname);
 const ogTitle = resolveTitle(title, locale);
 const ogDescription = resolveDescription(description, locale);
+const image = new URL(ogImagePath(Astro.url.pathname), Astro.site).href;
 ---
 
 <BaseSEO title={title} description={description} noindex={noindex} />
-{image && (
-  <OpenGraph
-    title={ogTitle}
-    description={ogDescription}
-    image={image}
-    imageAlt={ogTitle}
-    type={type}
-    article={article}
-  />
-  <TwitterCard title={ogTitle} description={ogDescription} image={image} imageAlt={ogTitle} />
-)}
+<OpenGraph
+  title={ogTitle}
+  description={ogDescription}
+  image={image}
+  imageAlt={ogTitle}
+  imageType="image/jpeg"
+  type={type}
+  article={article}
+/>
+<TwitterCard title={ogTitle} description={ogDescription} image={image} imageAlt={ogTitle} />

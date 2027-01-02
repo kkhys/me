@@ -33,7 +33,7 @@ const isActive = (href: string) =>
 
 <button
   type="button"
-  class="menu-button"
+  class="menu-button glass"
   popovertarget="site-menu"
   aria-label={labels.openSiteMenu}
 >
@@ -51,7 +51,7 @@ const isActive = (href: string) =>
     <path d="M4 18h16" />
   </svg>
 </button>
-<div id="site-menu" popover class="site-menu">
+<div id="site-menu" popover class="site-menu glass glass--panel">
   <nav aria-label={labels.siteMenu}>
     <ul class="site-menu-list">
       {navItems.map(({ label, href }) => (
@@ -131,10 +131,8 @@ const isActive = (href: string) =>
     height: 1.5rem;
     appearance: none;
     padding: 0;
-    background: var(--c-bg);
-    border: 1px solid var(--c-border);
     border-radius: var(--radius-full);
-    color: var(--c-sub);
+    color: var(--c-text);
     cursor: pointer;
     transition: color 0.2s;
     anchor-name: --menu-button;
@@ -176,10 +174,7 @@ const isActive = (href: string) =>
     margin-top: var(--space-2);
     min-width: 8rem;
     padding: var(--space-1);
-    background: var(--c-bg);
-    border: 1px solid var(--c-border);
     border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-sm);
     opacity: 1;
     translate: 0 0;
     transition:
