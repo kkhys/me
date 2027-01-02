@@ -32,10 +32,11 @@ const requireElement = <T extends Element>(
   return element;
 };
 
-const fetchJson = async <T>(url: string): Promise<T> => {
+const fetchJson = async (url: string): Promise<unknown> => {
   const response = await fetch(url);
   if (!response.ok) throw new Error(`ask-dialog: ${url} answered ${response.status}`);
-  return (await response.json()) as T;
+  const body: unknown = await response.json();
+  return body;
 };
 
 // Techmeme rows are titled with the whole headline; keep the list a line.
@@ -49,7 +50,9 @@ export const mountAskDialog = (
   availability: Exclude<LanguageModelAvailability, "unavailable">,
 ): void => {
   const { date, firstDate } = dialog.dataset;
-  if (!date || !firstDate) throw new Error("ask-dialog: missing data-date / data-first-date");
+  if (date === undefined || date === "" || firstDate === undefined || firstDate === "") {
+    throw new Error("ask-dialog: missing data-date / data-first-date");
+  }
 
   const setup = requireElement(dialog, ".ask-setup", HTMLElement);
   const download = requireElement(dialog, ".ask-download", HTMLButtonElement);
@@ -132,16 +135,16 @@ export const mountAskDialog = (
      question examples, and the field's placeholder names it. */
   const applyScope = (next: AskScope) => {
     scope = next;
-    dialog.dataset["scope"] = next;
+    dialog.dataset.scope = next;
     for (const button of scopeButtons) {
-      button.setAttribute("aria-pressed", String(button.dataset["scope"] === next));
+      button.setAttribute("aria-pressed", String(button.dataset.scope === next));
     }
     const config = askConfig.scopes.find((entry) => entry.id === next);
     if (config) input.placeholder = config.placeholder;
   };
 
   const renderTurn = (question: string) => {
-    const node = template.content.cloneNode(true) as DocumentFragment;
+    const node = document.importNode(template.content, true);
     requireElement(node, ".ask-q", HTMLElement).textContent = question;
     const answer = requireElement(node, ".ask-a", HTMLElement);
     const refs = requireElement(node, ".ask-refs", HTMLElement);
@@ -189,7 +192,10 @@ export const mountAskDialog = (
       link.textContent = `[${i + 1}] ${dated ? `${formatRunDate(ref.date)} ` : ""}${label}`;
       // A row on this page sits behind the modal; close it and let the hash
       // jump run. Other pages navigate away, which closes it anyway.
-      if (ref.href.startsWith("#")) link.addEventListener("click", () => dialog.close());
+      if (ref.href.startsWith("#"))
+        link.addEventListener("click", () => {
+          dialog.close();
+        });
       element.append(link);
     });
     element.hidden = false;
@@ -248,12 +254,16 @@ export const mountAskDialog = (
     }
     showSetup(false);
     input.focus();
-    prepare().catch((error: unknown) => fail(error, "この端末ではモデルを用意できませんでした"));
+    prepare().catch((error: unknown) => {
+      fail(error, "この端末ではモデルを用意できませんでした");
+    });
   };
 
   // The download needs a user activation, which this click provides.
   download.addEventListener("click", () => {
-    prepare().catch((error: unknown) => fail(error, "モデルを用意できませんでした"));
+    prepare().catch((error: unknown) => {
+      fail(error, "モデルを用意できませんでした");
+    });
   });
 
   scopeGroup.addEventListener("click", (event) => {
@@ -261,7 +271,7 @@ export const mountAskDialog = (
       event.target instanceof Element
         ? event.target.closest<HTMLButtonElement>("button[data-scope]")
         : null;
-    const next = button?.dataset["scope"];
+    const next = button?.dataset.scope;
     if (!isAskScope(next) || next === scope) return;
     applyScope(next);
     retriever.warm(next);
@@ -289,7 +299,7 @@ export const mountAskDialog = (
   dialog.addEventListener("click", (event) => {
     const button = event.target instanceof Element ? event.target.closest(".ask-suggestion") : null;
     if (!button || inFlight) return;
-    input.value = button.textContent?.trim() ?? "";
+    input.value = button.textContent.trim();
     form.requestSubmit();
   });
 
@@ -315,7 +325,9 @@ export const mountAskDialog = (
 
   // Only the JSON on hover: creating the session would load the model into
   // memory, or start its download, before any intent to ask.
-  const warmCurrent = () => retriever.warm(scope);
+  const warmCurrent = () => {
+    retriever.warm(scope);
+  };
 
   applyScope(DEFAULT_SCOPE);
   for (const trigger of triggers) {

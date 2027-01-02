@@ -2,6 +2,13 @@ import type { PagefindIndexOptions, PagefindModule } from "./types";
 
 const loaded = new Map<string, Promise<PagefindModule>>();
 
+const isPagefindModule = (module: unknown): module is PagefindModule =>
+  typeof module === "object" &&
+  module !== null &&
+  ["options", "init", "search", "debouncedSearch"].every(
+    (name) => typeof Reflect.get(module, name) === "function",
+  );
+
 /**
  * Imports and initialises the Pagefind bundle at `${bundlePath}pagefind.js`
  * once per page. `pagefind.init()` is not idempotent (it reloads the entry,
@@ -20,10 +27,11 @@ export const loadPagefind = (
   let promise = loaded.get(url);
   if (promise === undefined) {
     promise = (async () => {
-      const pagefind = (await import(
+      const pagefind: unknown = await import(
         /* @vite-ignore */
         url
-      )) as PagefindModule;
+      );
+      if (!isPagefindModule(pagefind)) throw new TypeError(`${url} is not a Pagefind bundle`);
       await pagefind.options(options);
       await pagefind.init();
       return pagefind;

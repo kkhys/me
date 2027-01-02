@@ -14,11 +14,9 @@ const DEFAULT_AVATAR = "profile.jpg";
 let userMapPromise: Promise<Map<string, User>> | null = null;
 
 const getUserMap = (): Promise<Map<string, User>> => {
-  if (!userMapPromise) {
-    userMapPromise = getCollection("noteUsers").then(
-      (users) => new Map(users.map((user) => [user.data.slug, user])),
-    );
-  }
+  userMapPromise ??= getCollection("noteUsers").then(
+    (users) => new Map(users.map((user) => [user.data.slug, user])),
+  );
   return userMapPromise;
 };
 

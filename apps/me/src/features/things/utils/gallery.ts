@@ -2,7 +2,7 @@
    arithmetic of the viewer carousel. The DOM wiring lives in
    pages/things.astro. */
 
-export const countByCategory = <T extends { category: string }>(items: readonly T[]) => {
+export const countByCategory = (items: readonly { category: string }[]) => {
   const counts = new Map<string, number>();
   for (const { category } of items) {
     counts.set(category, (counts.get(category) ?? 0) + 1);

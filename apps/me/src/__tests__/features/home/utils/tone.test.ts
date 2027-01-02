@@ -128,4 +128,10 @@ describe("labelTone", () => {
   it("has no tone for an image that is not a file of the build", () => {
     expect(labelTone(size, box)).toBeUndefined();
   });
+
+  it("has no tone for an image whose path is empty", () => {
+    const image = { ...size, fsPath: "" };
+
+    expect(labelTone(image, box)).toBeUndefined();
+  });
 });

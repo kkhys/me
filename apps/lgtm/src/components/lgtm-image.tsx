@@ -86,10 +86,7 @@ const buildTextOverlay = async (imageWidth: number, imageHeight: number) => {
 const generateStillAvif = async (baseImage: Buffer, width: number): Promise<Buffer> => {
   const resizedImage = await sharp(baseImage).resize(width).toBuffer();
   const metadata = await sharp(resizedImage).metadata();
-  const imageWidth = metadata.width ?? width;
-  const imageHeight = metadata.height ?? width;
-
-  const textOverlay = await buildTextOverlay(imageWidth, imageHeight);
+  const textOverlay = await buildTextOverlay(metadata.width, metadata.height);
 
   return sharp(resizedImage)
     .composite([{ input: textOverlay, blend: "over" }])

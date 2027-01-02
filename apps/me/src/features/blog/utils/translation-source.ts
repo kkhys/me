@@ -6,7 +6,7 @@ type Parsed = ReturnType<typeof parseFrontmatter>;
 const hashOf = ({ frontmatter, content }: Parsed): string => {
   const body = content.replaceAll("\r\n", "\n").trim();
   const digest = createHash("sha256")
-    .update(`${String(frontmatter["title"] ?? "")}\n${body}`)
+    .update(`${String(frontmatter.title ?? "")}\n${body}`)
     .digest("hex")
     .slice(0, 15);
 
@@ -60,14 +60,14 @@ const describeTranslation = (
   const { frontmatter } = parsed;
   // The site pairs a translation with the post of the same slug, wherever the
   // file sits: one copied from another post would be published as that post's.
-  if (frontmatter["slug"] !== slug) {
+  if (frontmatter.slug !== slug) {
     return {
       status: "invalid",
-      problem: `index.en.mdx: slug is ${String(frontmatter["slug"])}, the post's is ${slug}`,
+      problem: `index.en.mdx: slug is ${String(frontmatter.slug)}, the post's is ${slug}`,
     };
   }
 
-  return { status: frontmatter["sourceHash"] === hash ? "current" : "stale" };
+  return { status: frontmatter.sourceHash === hash ? "current" : "stale" };
 };
 
 export const reportTranslations = (sources: PostSource[]): TranslationReport[] =>
@@ -86,15 +86,15 @@ export const reportTranslations = (sources: PostSource[]): TranslationReport[] =
     }
 
     const { frontmatter } = parsed;
-    const slug = String(frontmatter["slug"] ?? "");
+    const slug = String(frontmatter.slug ?? "");
     const hash = hashOf(parsed);
 
     return {
       directoryName,
       ...describeTranslation(translation, slug, hash),
-      category: String(frontmatter["category"] ?? ""),
+      category: String(frontmatter.category ?? ""),
       slug,
-      published: frontmatter["status"] === "published",
+      published: frontmatter.status === "published",
       sourceHash: hash,
     };
   });

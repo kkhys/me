@@ -1,19 +1,22 @@
-import { get } from "node:https";
 import { PassThrough } from "node:stream";
-import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import { assert, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { getOnNewConnection } from "#/lib/api/fresh-connection";
 
-vi.mock("node:https", () => ({ get: vi.fn<typeof get>() }));
-
 type Listener = (response: PassThrough & { statusCode: number | undefined }) => void;
+
+const get = vi.hoisted(() =>
+  vi.fn<(url: string, options: unknown, callback: Listener) => PassThrough>(),
+);
+
+vi.mock("node:https", () => ({ get }));
 
 const stubGet = () => {
   const requestStandIn = new PassThrough();
   let listener: Listener | undefined;
-  vi.mocked(get).mockImplementation(((_url: unknown, _options: unknown, callback: Listener) => {
+  get.mockImplementation((_url, _options, callback) => {
     listener = callback;
     return requestStandIn;
-  }) as never);
+  });
 
   const answer = (statusCode: number | undefined) => {
     const response = Object.assign(new PassThrough(), { statusCode });
@@ -25,7 +28,7 @@ const stubGet = () => {
 
 describe("getOnNewConnection", () => {
   beforeEach(() => {
-    vi.mocked(get).mockReset();
+    get.mockReset();
   });
 
   it("asks without an agent, so no connection is kept for the next call", async () => {
@@ -47,9 +50,9 @@ describe("getOnNewConnection", () => {
     void getOnNewConnection("https://example.com/feed", 5000);
 
     expect(timeout).toHaveBeenCalledExactlyOnceWith(5000);
-    expect(vi.mocked(get).mock.calls[0]?.[1]).toMatchObject({
-      signal: timeout.mock.results[0]?.value,
-    });
+    const [result] = timeout.mock.results;
+    assert(result?.type === "return");
+    expect(get.mock.calls[0]?.[1]).toMatchObject({ signal: result.value });
     timeout.mockRestore();
   });
 

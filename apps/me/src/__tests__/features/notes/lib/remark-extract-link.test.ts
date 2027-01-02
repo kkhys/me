@@ -3,7 +3,7 @@ import { describe, expect, test } from "vite-plus/test";
 import { createVFile } from "#/__fixtures__/notes/vfile-helpers";
 import remarkExtractLink from "#/features/notes/lib/remark-extract-link";
 
-const processContent = async (content: string) => {
+const processContent = async (content: string): Promise<unknown> => {
   const result = await remark().use(remarkExtractLink).process(content);
   return result.data.astro?.frontmatter?.firstExternalLink;
 };

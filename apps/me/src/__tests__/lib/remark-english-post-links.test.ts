@@ -20,7 +20,9 @@ const checkFile = (path: string | undefined, children: RootContent[]) => {
   });
 };
 
-const check = (children: RootContent[]) => checkFile(ENGLISH_FILE, children);
+const check = (children: RootContent[]) => {
+  checkFile(ENGLISH_FILE, children);
+};
 
 const post = (slug: string, status: string) =>
   `---\ntitle: 記事\nstatus: ${status}\nslug: ${slug}\n---\n本文`;
@@ -51,19 +53,21 @@ describe("englishPostSlug", () => {
 
 describe("remarkEnglishPostLinks", () => {
   it("accepts a link to the English page of a translated post", () => {
-    expect(() => check([link("/en/blog/posts/b1done")])).not.toThrow();
+    expect(() => {
+      check([link("/en/blog/posts/b1done")]);
+    }).not.toThrow();
   });
 
   it("fails over a link to the English page of a post without a translation", () => {
-    expect(() =>
-      check([link("/en/blog/posts/b1todo"), link(`${SITE}/en/blog/posts/b1none`)]),
-    ).toThrow(
+    expect(() => {
+      check([link("/en/blog/posts/b1todo"), link(`${SITE}/en/blog/posts/b1none`)]);
+    }).toThrow(
       `${ENGLISH_FILE}: links to posts that have no English page: /en/blog/posts/b1todo, /en/blog/posts/b1none.`,
     );
   });
 
   it("follows a reference-style link to its definition", () => {
-    expect(() =>
+    expect(() => {
       check([
         {
           type: "paragraph",
@@ -77,37 +81,41 @@ describe("remarkEnglishPostLinks", () => {
           ],
         },
         { type: "definition", identifier: "r", url: "/en/blog/posts/b1todo" },
-      ]),
-    ).toThrow("/en/blog/posts/b1todo");
+      ]);
+    }).toThrow("/en/blog/posts/b1todo");
   });
 
   it("leaves code alone, fenced or inline", () => {
-    expect(() =>
+    expect(() => {
       check([
         {
           type: "code",
           value: "[x](/en/blog/posts/b1todo)\nhttps://example.com/en/blog/posts/b1todo",
         },
         { type: "paragraph", children: [{ type: "inlineCode", value: "/en/blog/posts/b1todo" }] },
-      ]),
-    ).not.toThrow();
+      ]);
+    }).not.toThrow();
   });
 
   it("leaves other addresses alone", () => {
-    expect(() =>
+    expect(() => {
       check([
         link("https://other.example/en/blog/posts/b1todo"),
         link("/blog/posts/b1todo"),
         link("/notes/posts/01abc"),
-      ]),
-    ).not.toThrow();
+      ]);
+    }).not.toThrow();
   });
 
   it("checks English files only", () => {
     const japanese = "/repo/me-content/blog/2026-01-01/index.mdx";
 
-    expect(() => checkFile(japanese, [link("/en/blog/posts/b1todo")])).not.toThrow();
-    expect(() => checkFile(undefined, [link("/en/blog/posts/b1todo")])).not.toThrow();
+    expect(() => {
+      checkFile(japanese, [link("/en/blog/posts/b1todo")]);
+    }).not.toThrow();
+    expect(() => {
+      checkFile(undefined, [link("/en/blog/posts/b1todo")]);
+    }).not.toThrow();
   });
 });
 
@@ -142,9 +150,11 @@ describe("the plugin as the site configures it", () => {
     vi.stubEnv("USE_FIXTURE_DATA", "true");
     const plugin = remarkEnglishPostLinks({ site: SITE });
 
-    expect(() => plugin(linkTo("fixt001"), { path: ENGLISH_FILE })).not.toThrow();
-    expect(() => plugin(linkTo("fixt002"), { path: ENGLISH_FILE })).toThrow(
-      "/en/blog/posts/fixt002",
-    );
+    expect(() => {
+      plugin(linkTo("fixt001"), { path: ENGLISH_FILE });
+    }).not.toThrow();
+    expect(() => {
+      plugin(linkTo("fixt002"), { path: ENGLISH_FILE });
+    }).toThrow("/en/blog/posts/fixt002");
   });
 });

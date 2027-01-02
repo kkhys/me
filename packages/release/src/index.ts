@@ -1,6 +1,6 @@
 import { $ } from "bun";
 
-import { buildReleaseBody } from "./github";
+import { buildReleaseBody, readString } from "./github";
 import { resolveReleaseVersion } from "./version";
 
 interface ReleaseOptions {
@@ -27,7 +27,7 @@ export const release = async ({
 }: ReleaseOptions) => {
   const githubAccessToken = process.env.GITHUB_ACCESS_TOKEN;
 
-  if (!dryRun && !githubAccessToken) {
+  if (!dryRun && (githubAccessToken === undefined || githubAccessToken === "")) {
     console.error(
       "[ERROR] GitHub token is missing. Set GITHUB_ACCESS_TOKEN in your environment variables.",
     );
@@ -79,14 +79,14 @@ export const release = async ({
     });
 
     if (response.ok) {
-      const releases = (await response.json()) as { tag_name: string }[];
-      if (releases && releases.length > 0 && releases[0]?.tag_name) {
-        return releases[0].tag_name;
-      }
+      const releases: unknown = await response.json();
+      const latest: unknown = Array.isArray(releases) ? releases[0] : undefined;
+      const tag = readString(latest, "tag_name");
+      if (tag !== undefined && tag !== "") return tag;
     } else {
       console.error("[ERROR] Failed to fetch releases from GitHub.");
-      const errorData = (await response.json()) as { message: string };
-      console.error(`Error: ${errorData.message}`);
+      const errorData: unknown = await response.json();
+      console.error(`Error: ${readString(errorData, "message")}`);
     }
 
     return null;
@@ -112,14 +112,14 @@ export const release = async ({
     });
 
     if (response.ok) {
-      const responseData = (await response.json()) as { html_url: string };
-      console.log(`[SUCCESS] GitHub Release created: ${responseData.html_url}`);
+      const responseData: unknown = await response.json();
+      console.log(`[SUCCESS] GitHub Release created: ${readString(responseData, "html_url")}`);
       return true;
     }
 
-    const errorData = (await response.json()) as { message: string };
+    const errorData: unknown = await response.json();
     console.error("[ERROR] Failed to create GitHub release.");
-    console.error(`Error: ${errorData.message}`);
+    console.error(`Error: ${readString(errorData, "message")}`);
     return false;
   };
 

@@ -84,7 +84,7 @@ describe("getMetadata", () => {
         vi.fn<(input: string | URL | Request, options?: RequestInit) => Promise<Response>>(
           (_input, options) =>
             Promise.resolve(
-              (options?.headers as Record<string, string> | undefined)?.accept === "image/*"
+              new Headers(options?.headers).get("accept") === "image/*"
                 ? new Response(PNG_BYTES, { headers: { "content-type": "image/png" } })
                 : new Response(EMPTY_PAGE, {
                     headers: { "content-type": "text/html; charset=utf-8" },

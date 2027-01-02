@@ -16,7 +16,7 @@ interface Frontmatter {
 const getTodayDate = () => {
   const today = new Date();
   const datePart = today.toISOString().split("T")[0];
-  if (!datePart) {
+  if (datePart === undefined || datePart === "") {
     throw new Error("Failed to extract date part from ISO string");
   }
   return datePart;
@@ -35,7 +35,9 @@ const validateDateFormat = (dateString: string) => {
 const prompt = (question: string): Promise<string> =>
   new Promise((resolve) => {
     process.stdout.write(question);
-    process.stdin.once("data", (data) => resolve(data.toString().trim()));
+    process.stdin.once("data", (data) => {
+      resolve(data.toString().trim());
+    });
   });
 
 const selectCategory = async (): Promise<CategoryTitle> => {
@@ -56,7 +58,7 @@ const selectCategory = async (): Promise<CategoryTitle> => {
   }
 
   console.log("無効な選択です。最初のカテゴリーを選択します。");
-  return categories[0]?.title || "Tech";
+  return categories[0].title;
 };
 
 const inputPublishedDate = async () => {

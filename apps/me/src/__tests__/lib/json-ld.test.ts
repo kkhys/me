@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
 import { me } from "#/config/site";
-import type { TagTitle } from "#/features/blog/config/tag";
 import { getBlogPostingSchema, websiteSchema } from "#/lib/json-ld";
 import { ogImagePath } from "#/lib/og-gradient";
 
@@ -66,8 +65,7 @@ describe("getBlogPostingSchema", () => {
   });
 
   it("throws error for invalid category", () => {
-    // Cast past the literal type: the guard under test is runtime behavior.
-    const invalidData = { ...baseData, category: "Invalid" as typeof baseData.category };
+    const invalidData = { ...baseData, category: "Invalid" };
     expect(() =>
       getBlogPostingSchema({
         id: "test123",
@@ -89,12 +87,8 @@ describe("getBlogPostingSchema", () => {
   });
 
   it("falls back to raw tag title when tag is not found in config", () => {
-    const schema = getBlogPostingSchema({
-      id: "test123",
-      // Cast past the literal type: the fallback under test is runtime behavior.
-      data: { ...baseData, tags: ["NonExistentTag" as TagTitle] },
-      description: "test",
-    });
+    const data = { ...baseData, tags: ["NonExistentTag"] };
+    const schema = getBlogPostingSchema({ id: "test123", data, description: "test" });
 
     expect(schema.keywords).toBe("NonExistentTag");
   });
@@ -146,7 +140,7 @@ describe("getBlogPostingSchema", () => {
   it("names the category and the tags in English on an English page", () => {
     const schema = getBlogPostingSchema({
       id: "test123",
-      data: { ...baseData, tags: ["Camera"] as never },
+      data: { ...baseData, tags: ["Camera"] },
       description: "test",
       locale: "en",
     });
@@ -162,8 +156,7 @@ describe("getBlogPostingSchema", () => {
       description: "test",
     });
 
-    expect(schema.author).toMatchObject({
-      sameAs: expect.arrayContaining([me.github.url, me.youtube]),
-    });
+    const profiles: unknown = expect.arrayContaining([me.github.url, me.youtube]);
+    expect(schema.author).toMatchObject({ sameAs: profiles });
   });
 });

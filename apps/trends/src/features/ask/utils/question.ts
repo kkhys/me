@@ -21,7 +21,7 @@ const TIMELINE = /時系列|経緯|流れ|順に|順番|推移|変遷|いつか�
 /* Grammar and the phrasing a question is made of rather than about, as
    Intl.Segmenter cuts them. */
 const GRAMMAR = [
-  ..."のはがをにでとへもやかねよなだて",
+  ...Array.from("のはがをにでとへもやかねよなだて"),
   "から",
   "まで",
   "より",
@@ -203,7 +203,9 @@ const segmenter =
 
 const words = (text: string): string[] =>
   segmenter
-    ? [...segmenter.segment(text)].filter((part) => part.isWordLike).map((part) => part.segment)
+    ? [...segmenter.segment(text)]
+        .filter((part) => part.isWordLike === true)
+        .map((part) => part.segment)
     : text.split(/\s+/u);
 
 /**
@@ -216,7 +218,7 @@ export const searchTerms = (question: string): string[] => {
     const word = raw.toLowerCase();
     if (STOP.has(word) || /^\d+$/u.test(word)) continue;
     // A one-character Japanese word (新, を) says too little to search for.
-    if (!/^[a-z0-9]/u.test(word) && [...word].length < 2) continue;
+    if (!/^[a-z0-9]/u.test(word) && Array.from(word).length < 2) continue;
     terms.add(word);
   }
   return [...terms];

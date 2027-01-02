@@ -8,7 +8,8 @@ name: CI
 # unchecked PR.
 on:
   pull_request:
-    branches: ["*"]
+    # `**`, not `*`: a stacked PR targets a branch whose name has a slash.
+    branches: ["**"]
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}

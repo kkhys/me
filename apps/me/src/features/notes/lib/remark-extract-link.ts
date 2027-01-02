@@ -13,7 +13,7 @@ const remarkExtractLink = () => (tree: Root, file: VFile) => {
   let firstExternalLink: string | null = null;
 
   visit(tree, "link", (node) => {
-    if (firstExternalLink) return;
+    if (firstExternalLink !== null) return;
 
     const url = node.url;
 
@@ -22,13 +22,8 @@ const remarkExtractLink = () => (tree: Root, file: VFile) => {
     }
   });
 
-  if (!file.data.astro) {
-    file.data.astro = {};
-  }
-
-  if (!file.data.astro.frontmatter) {
-    file.data.astro.frontmatter = {};
-  }
+  file.data.astro ??= {};
+  file.data.astro.frontmatter ??= {};
 
   file.data.astro.frontmatter.firstExternalLink = firstExternalLink;
 };

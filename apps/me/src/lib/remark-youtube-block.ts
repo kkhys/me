@@ -31,7 +31,7 @@ const extractYoutubeId = (url: string): string | null => {
 
   for (const pattern of patterns) {
     const match = url.match(pattern);
-    if (match?.[1]) {
+    if (match?.[1] !== undefined) {
       return match[1];
     }
   }
@@ -78,7 +78,7 @@ const remarkYoutubeBlock = () => (tree: Root) => {
 
     const videoId = extractYoutubeId(child.url);
 
-    if (!videoId) {
+    if (videoId === null) {
       return;
     }
 

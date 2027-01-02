@@ -5,7 +5,7 @@ import type {
   PagefindSearchResult,
 } from "@kkhys/search/types";
 import { askConfig } from "#/features/ask/config";
-import type { AskDigest, AskItem, AskMonth, AskScope } from "#/features/ask/types";
+import type { AskItem, AskScope } from "#/features/ask/types";
 import {
   type Block,
   dayBlock,
@@ -15,6 +15,7 @@ import {
   tableBlock,
 } from "#/features/ask/utils/context";
 import { formatCategoryTable, formatMonthlyTable, topHighlights } from "#/features/ask/utils/days";
+import { isAskDigest, isAskMonth } from "#/features/ask/utils/guards";
 import { classifyQuestion } from "#/features/ask/utils/question";
 import { rankItems } from "#/features/ask/utils/rank";
 import {
@@ -42,7 +43,7 @@ export interface RetrieverDeps {
   /** The open page and the first run. */
   date: string;
   firstDate: string;
-  fetchJson: <T>(url: string) => Promise<T>;
+  fetchJson: (url: string) => Promise<unknown>;
   loadPagefind: () => Promise<PagefindModule>;
 }
 
@@ -88,8 +89,14 @@ const memo = <T>(load: (key: string) => Promise<T>) => {
 };
 
 export const createRetriever = (deps: RetrieverDeps): Retriever => {
-  const loadDay = memo((date) => deps.fetchJson<AskDigest>(askConfig.endpoint(date)));
-  const loadMonth = memo((month) => deps.fetchJson<AskMonth>(askConfig.monthEndpoint(month)));
+  const loadJson = <T>(url: string, guard: (body: unknown) => body is T): Promise<T> =>
+    deps.fetchJson(url).then((body) => {
+      if (!guard(body)) throw new TypeError(`ask-dialog: ${url} has an unexpected shape`);
+      return body;
+    });
+
+  const loadDay = memo((date) => loadJson(askConfig.endpoint(date), isAskDigest));
+  const loadMonth = memo((month) => loadJson(askConfig.monthEndpoint(month), isAskMonth));
 
   const loadDays = async (range: DateRange) => {
     const months = await Promise.all(monthsOf(range).map((month) => loadMonth(month)));

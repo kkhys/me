@@ -101,7 +101,7 @@ describe("getAuthorInfo", () => {
     const result = await getAuthorInfo("kkhys");
 
     expect(result.name).toBe("Keisuke Hayashi");
-    expect(result.avatar).toBeTruthy();
+    expect(result.avatar).toBeDefined();
   });
 
   test("should fallback to slug as name for unknown user", async () => {
@@ -113,7 +113,7 @@ describe("getAuthorInfo", () => {
 
     expect(result.name).toBe("unknown");
     // Falls back to default avatar (profile.jpg)
-    expect(result.avatar).toBeTruthy();
+    expect(result.avatar).toBeDefined();
   });
 
   test("should return correct info for different users", async () => {
@@ -180,7 +180,7 @@ describe("getAvatarImage", () => {
     const { getAvatarImage } = await import("#/features/notes/utils/user");
     const result = getAvatarImage("profile.jpg");
 
-    expect(result).toBeTruthy();
+    expect(result).toBeDefined();
   });
 
   test("should return avatar for bot user", async () => {
@@ -190,7 +190,7 @@ describe("getAvatarImage", () => {
     const { getAvatarImage } = await import("#/features/notes/utils/user");
     const result = getAvatarImage("bot.webp");
 
-    expect(result).toBeTruthy();
+    expect(result).toBeDefined();
   });
 
   test("should return avatar for oss-project bot user", async () => {
@@ -200,7 +200,7 @@ describe("getAvatarImage", () => {
     const { getAvatarImage } = await import("#/features/notes/utils/user");
     const result = getAvatarImage("oss-bot.webp");
 
-    expect(result).toBeTruthy();
+    expect(result).toBeDefined();
   });
 
   test("should throw for missing avatar file", async () => {

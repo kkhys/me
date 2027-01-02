@@ -80,7 +80,7 @@ export const labelTone = (
   box: ImageTile,
 ): Promise<Tone | undefined> | undefined => {
   const path = sourcePath(image);
-  if (!path) return undefined;
+  if (path === undefined || path === "") return undefined;
 
   return measured(`${path}|${box.ratio}|${box.desktop}`, async () => {
     // Opened as the blur placeholder opens it: orientation applied, and a

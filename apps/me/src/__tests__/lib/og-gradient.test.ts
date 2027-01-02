@@ -12,7 +12,7 @@ import {
 
 const stops = (svg: string) =>
   [...svg.matchAll(/<stop offset="(?<offset>[^"]+)" stop-color="(?<color>[^"]+)"\/>/gu)].map(
-    (match) => ({ offset: Number(match.groups?.["offset"]), color: match.groups?.["color"] }),
+    (match) => ({ offset: Number(match.groups?.offset), color: match.groups?.color }),
   );
 
 // How far a decoded pixel is from a colour, summed over its channels: JPEG does not keep it exact.

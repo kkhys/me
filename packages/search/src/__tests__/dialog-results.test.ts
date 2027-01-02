@@ -1,7 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { setupSearchDialog } from "../dialog-setup";
 import { loadPagefind } from "../loader";
-import type { PagefindModule, PagefindSearchFragment } from "../types";
+import type {
+  PagefindIndexesSearchResults,
+  PagefindSearchFragment,
+  PagefindSearchResult,
+} from "../types";
+import { stubbed } from "./stubbed";
 
 vi.mock("../loader", () => ({ loadPagefind: vi.fn<typeof loadPagefind>() }));
 
@@ -27,21 +32,46 @@ class FakeElement extends EventTarget {
   }
 }
 
+const fragment = (url: string): PagefindSearchFragment => ({
+  url,
+  raw_url: url,
+  content: "",
+  excerpt: "",
+  word_count: 0,
+  meta: {},
+  filters: {},
+  sub_results: [],
+});
+
+const response = (results: PagefindSearchResult[]): PagefindIndexesSearchResults => ({
+  results,
+  unfilteredResultCount: results.length,
+  filters: {},
+  totalFilters: {},
+  timings: { preload: 0, search: 0, total: 0 },
+});
+
 const respondWith = (urlByQuery: Record<string, Promise<string>>) => {
   const debouncedSearch = async (query: string) => {
     const url = await urlByQuery[query];
-    return { results: [{ data: () => Promise.resolve({ url } as PagefindSearchFragment) }] };
+    if (url === undefined) throw new Error(`no response set for "${query}"`);
+    return response([{ id: url, score: 1, words: [], data: () => Promise.resolve(fragment(url)) }]);
   };
-  vi.mocked(loadPagefind).mockResolvedValue({ debouncedSearch } as unknown as PagefindModule);
+  vi.mocked(loadPagefind).mockResolvedValue({
+    options: () => Promise.resolve(),
+    init: () => Promise.resolve(),
+    search: () => Promise.resolve(response([])),
+    debouncedSearch,
+  });
 };
 
 const setup = () => {
+  const list = new FakeElement();
   const parts: Record<string, FakeElement> = {
     ".search-input": new FakeElement(),
     ".search-form": new FakeElement(),
-    ".search-results": new FakeElement(),
+    ".search-results": list,
   };
-  const list = parts[".search-results"] as FakeElement;
   const dialog = Object.assign(new FakeElement(), {
     id: "search-dialog",
     open: true,
@@ -51,13 +81,13 @@ const setup = () => {
       dialog.dispatchEvent(new Event("close"));
     }),
   });
-  const { input, runSearch } = setupSearchDialog(dialog as unknown as HTMLDialogElement, {
+  const { input, runSearch } = setupSearchDialog(stubbed(dialog, HTMLDialogElement), {
     bundlePath: "/pagefind/",
     excerptLength: 30,
     pageSize: 10,
     debounceMs: 0,
     noun: "記事",
-    renderResult: ({ url }) => new FakeElement(url) as unknown as Node,
+    renderResult: ({ url }) => stubbed(new FakeElement(url), Node),
   });
   return {
     dialog,
@@ -84,6 +114,7 @@ const clickOn = (list: FakeElement, url: string, modifiers: { metaKey?: boolean 
 
 beforeEach(() => {
   for (const name of [
+    "Node",
     "Element",
     "HTMLElement",
     "HTMLInputElement",
@@ -109,19 +140,28 @@ describe("Enter in the field", () => {
     respondWith({ old: Promise.resolve("/old"), new: next.promise });
     const { list, type, pressEnter } = setup();
     type("old");
-    await vi.waitFor(() => expect(list.rows).toHaveLength(1));
+    await vi.waitFor(() => {
+      expect(list.rows).toHaveLength(1);
+    });
     const [stale] = list.rows;
 
     type("new");
     pressEnter();
     next.resolve("/new");
-    await vi.waitFor(() => expect(list.rows[0]?.click).toHaveBeenCalledTimes(1));
+    await vi.waitFor(() => {
+      expect(list.rows[0]?.click).toHaveBeenCalledTimes(1);
+    });
     expect(list.rows[0]?.href).toBe("https://example.com/new");
     expect(stale?.click).not.toHaveBeenCalled();
   });
 
   it.each([
-    ["the dialog closed", ({ dialog }: ReturnType<typeof setup>) => dialog.close()],
+    [
+      "the dialog closed",
+      ({ dialog }: ReturnType<typeof setup>) => {
+        dialog.close();
+      },
+    ],
     [
       "the dialog closed and opened again",
       ({ dialog }: ReturnType<typeof setup>) => {
@@ -131,7 +171,9 @@ describe("Enter in the field", () => {
     ],
     [
       "an IME started composing",
-      ({ startComposing }: ReturnType<typeof setup>) => startComposing(),
+      ({ startComposing }: ReturnType<typeof setup>) => {
+        startComposing();
+      },
     ],
   ])("follows nothing when %s before the results arrive", async (_, interrupt) => {
     const next = Promise.withResolvers<string>();
@@ -141,7 +183,9 @@ describe("Enter in the field", () => {
     search.pressEnter();
     interrupt(search);
     next.resolve("/a");
-    await vi.waitFor(() => expect(search.list.rows).toHaveLength(1));
+    await vi.waitFor(() => {
+      expect(search.list.rows).toHaveLength(1);
+    });
     await flush();
     expect(search.list.rows[0]?.click).not.toHaveBeenCalled();
   });
@@ -153,7 +197,9 @@ describe("Enter in the field", () => {
     type("old");
     pressEnter();
     type("new");
-    await vi.waitFor(() => expect(list.rows).toHaveLength(1));
+    await vi.waitFor(() => {
+      expect(list.rows).toHaveLength(1);
+    });
     old.resolve("/old");
     await flush();
     expect(list.rows[0]?.click).not.toHaveBeenCalled();

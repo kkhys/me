@@ -24,27 +24,27 @@ describe("countIndexedPages", () => {
 
 describe("assertIndexCoversPages", () => {
   it("passes when the index covers every page", () => {
-    expect(() =>
-      assertIndexCoversPages({ indexed: 6, pages: 6, noun: "post pages" }),
-    ).not.toThrow();
+    expect(() => {
+      assertIndexCoversPages({ indexed: 6, pages: 6, noun: "post pages" });
+    }).not.toThrow();
   });
 
   it("fails when pages are missing from the index", () => {
-    expect(() => assertIndexCoversPages({ indexed: 0, pages: 6, noun: "post pages" })).toThrow(
-      "0 pages indexed, 6 post pages built",
-    );
+    expect(() => {
+      assertIndexCoversPages({ indexed: 0, pages: 6, noun: "post pages" });
+    }).toThrow("0 pages indexed, 6 post pages built");
   });
 
   it("fails when more than the indexable pages were indexed", () => {
-    expect(() => assertIndexCoversPages({ indexed: 40, pages: 6, noun: "doc pages" })).toThrow(
-      "40 pages indexed, 6 doc pages built",
-    );
+    expect(() => {
+      assertIndexCoversPages({ indexed: 40, pages: 6, noun: "doc pages" });
+    }).toThrow("40 pages indexed, 6 doc pages built");
   });
 
   it("fails when no indexable pages exist at all", () => {
-    expect(() => assertIndexCoversPages({ indexed: 0, pages: 0, noun: "post pages" })).toThrow(
-      "no post pages were built",
-    );
+    expect(() => {
+      assertIndexCoversPages({ indexed: 0, pages: 0, noun: "post pages" });
+    }).toThrow("no post pages were built");
   });
 });
 
@@ -55,9 +55,8 @@ const runHook = async (dir: URL) => {
     noun: "post pages",
     countPages: (out) => countFiles(new URL("./posts/", out), isHtml),
   }).hooks["astro:build:done"];
-  if (!hook) throw new Error("astro:build:done hook is not registered");
   const logger = { info: vi.fn<(message: string) => void>() };
-  await hook({ dir, logger } as unknown as Parameters<typeof hook>[0]);
+  await hook({ dir, logger });
   return logger;
 };
 
@@ -108,5 +107,22 @@ describe("verifyPagefindIndex", () => {
       entry: JSON.stringify({ languages: { ja: { page_count: 9 } } }),
     });
     await expect(runHook(dir)).rejects.toThrow("9 pages indexed, 3 post pages built");
+  });
+
+  it.each([
+    ["is not an object", "null"],
+    ["has no languages", "{}"],
+    ["has languages that are not an object", JSON.stringify({ languages: 3 })],
+    ["has a language that is not an object", JSON.stringify({ languages: { ja: 3 } })],
+    ["has a language without a page count", JSON.stringify({ languages: { ja: {} } })],
+    [
+      "has a page count that is not a number",
+      JSON.stringify({ languages: { ja: { page_count: "3" } } }),
+    ],
+  ])("fails the build when the entry file %s", async (_, entry) => {
+    const dir = await buildDir({ posts: 3, entry });
+    await expect(runHook(dir)).rejects.toThrow(
+      /pagefind-entry\.json is not a Pagefind entry file/u,
+    );
   });
 });

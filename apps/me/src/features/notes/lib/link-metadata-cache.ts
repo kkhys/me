@@ -1,6 +1,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import type { Metadata } from "@kkhys/ui/link-metadata";
+import { isRecord } from "#/utils/is-record";
 
 /**
  * Link-card metadata resolved ahead of the build and committed next to the
@@ -32,36 +33,36 @@ const text = (value: unknown): string | undefined => {
   return trimmed === "" ? undefined : trimmed;
 };
 
-const toMetadata = (value: unknown): Metadata | undefined => {
-  if (typeof value !== "object" || value === null) return undefined;
+const toMetadata = (entry: unknown): Metadata | undefined => {
+  if (!isRecord(entry)) return undefined;
 
-  const entry = value as Record<string, unknown>;
   const title = text(entry.title);
   // A titleless entry is the blank card this cache exists to prevent; let the
   // build retry over the network instead of pinning the empty result.
-  if (!title) return undefined;
+  if (title === undefined) return undefined;
 
   const src = text(entry.image);
   return {
     title,
     description: text(entry.description),
     icon: text(entry.icon),
-    image: src ? { src, width: undefined, height: undefined, alt: undefined } : undefined,
+    image:
+      src === undefined ? undefined : { src, width: undefined, height: undefined, alt: undefined },
   };
 };
 
 const toStored = (metadata: Metadata): StoredEntry | undefined => {
   const title = text(metadata.title);
-  if (!title) return undefined;
+  if (title === undefined) return undefined;
 
   const description = text(metadata.description);
   const icon = text(metadata.icon);
   const image = text(metadata.image?.src);
   return {
     title,
-    ...(description && { description }),
-    ...(icon && { icon }),
-    ...(image && { image }),
+    ...(description !== undefined && { description }),
+    ...(icon !== undefined && { icon }),
+    ...(image !== undefined && { image }),
   };
 };
 
@@ -77,7 +78,7 @@ export const readLinkMetadata = (path: string = LINK_METADATA_PATH): Record<stri
   } catch {
     return {};
   }
-  if (typeof parsed !== "object" || parsed === null) return {};
+  if (!isRecord(parsed)) return {};
 
   const entries: Record<string, Metadata> = {};
   for (const [url, value] of Object.entries(parsed)) {

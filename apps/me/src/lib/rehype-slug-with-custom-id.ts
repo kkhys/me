@@ -18,8 +18,7 @@ export const isHeadingId = (fragment: string): boolean => /^h1[a-z0-9]+$/u.test(
 const rehypeSlugWithCustomId = () => (tree: Root) => {
   visit(tree, "element", (node) => {
     if (node.tagName && /^h[1-6]$/u.test(node.tagName)) {
-      node.properties = node.properties || {};
-      node.properties.id = headingId(node.children);
+      node.properties = { ...node.properties, id: headingId(node.children) };
     }
   });
 };

@@ -1,11 +1,11 @@
-import type { Link, Paragraph, Root, Text } from "mdast";
-import { describe, expect, it } from "vite-plus/test";
+import type { Link, Paragraph, Root } from "mdast";
+import { assert, describe, expect, it } from "vite-plus/test";
 import remarkLinkCard from "#/lib/remark-link-card";
 
 const makeBareLink = (url: string): Link => ({
   type: "link",
   url,
-  children: [{ type: "text", value: url } as Text],
+  children: [{ type: "text", value: url }],
 });
 
 const makeParagraph = (children: Paragraph["children"]): Paragraph => ({
@@ -25,9 +25,9 @@ describe("remarkLinkCard", () => {
 
     remarkLinkCard()(tree);
 
-    const node = tree.children[0] as Link;
-    expect(node.type).toBe("link");
-    expect(node.data?.hProperties).toEqual({ dataLinkCard: true });
+    const node = tree.children[0];
+    expect(node?.type).toBe("link");
+    expect(node?.data?.hProperties).toEqual({ dataLinkCard: true });
   });
 
   it("extracts link from paragraph (unwraps)", () => {
@@ -36,8 +36,8 @@ describe("remarkLinkCard", () => {
 
     remarkLinkCard()(tree);
 
-    const node = tree.children[0] as Link;
-    expect(node.type).toBe("link");
+    const node = tree.children[0];
+    assert(node?.type === "link");
     expect(node.url).toBe(url);
   });
 
@@ -47,15 +47,14 @@ describe("remarkLinkCard", () => {
         {
           type: "link",
           url: "/about",
-          children: [{ type: "text", value: "/about" } as Text],
+          children: [{ type: "text", value: "/about" }],
         },
       ]),
     ]);
 
     remarkLinkCard()(tree);
 
-    const node = tree.children[0] as Paragraph;
-    expect(node.type).toBe("paragraph");
+    expect(tree.children[0]?.type).toBe("paragraph");
   });
 
   it("skips links where text differs from URL", () => {
@@ -64,27 +63,23 @@ describe("remarkLinkCard", () => {
         {
           type: "link",
           url: "https://example.com",
-          children: [{ type: "text", value: "Click here" } as Text],
+          children: [{ type: "text", value: "Click here" }],
         },
       ]),
     ]);
 
     remarkLinkCard()(tree);
 
-    const node = tree.children[0] as Paragraph;
-    expect(node.type).toBe("paragraph");
+    expect(tree.children[0]?.type).toBe("paragraph");
   });
 
   it("skips paragraphs with multiple children", () => {
     const url = "https://example.com";
-    const tree = makeTree([
-      makeParagraph([makeBareLink(url), { type: "text", value: " extra" } as Text]),
-    ]);
+    const tree = makeTree([makeParagraph([makeBareLink(url), { type: "text", value: " extra" }])]);
 
     remarkLinkCard()(tree);
 
-    const node = tree.children[0] as Paragraph;
-    expect(node.type).toBe("paragraph");
+    expect(tree.children[0]?.type).toBe("paragraph");
   });
 
   it("preserves existing data properties", () => {
@@ -94,9 +89,8 @@ describe("remarkLinkCard", () => {
 
     remarkLinkCard()(tree);
 
-    const node = tree.children[0] as Link;
-    const data = node.data as Record<string, unknown> | undefined;
-    expect(data?.existing).toBe(true);
+    const data = tree.children[0]?.data;
+    expect(data).toHaveProperty("existing", true);
     expect(data?.hProperties).toEqual({ dataLinkCard: true });
   });
 });

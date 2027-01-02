@@ -32,8 +32,9 @@ export const renderExcerptParts = (element: HTMLElement, parts: readonly Excerpt
 };
 
 /** Fills `element` with the excerpt as text nodes plus real `<mark>`s. */
-export const renderExcerpt = (element: HTMLElement, excerpt: string) =>
+export const renderExcerpt = (element: HTMLElement, excerpt: string) => {
   renderExcerptParts(element, parseExcerpt(excerpt));
+};
 
 export interface SearchDialogOptions extends SearchRunnerConfig {
   /** Leading and trailing slash required: `pagefind.js` is appended verbatim. */
@@ -184,7 +185,7 @@ export const setupSearchDialog = (
   const focusableItems = () => [
     input,
     ...list.querySelectorAll<HTMLAnchorElement>(".search-result"),
-    ...(more.hidden ? [] : [more]),
+    ...(more.hidden === false ? [more] : []),
   ];
 
   const onOpened = () => {
@@ -311,7 +312,9 @@ export const setupSearchDialog = (
       event.target instanceof Element
         ? event.target.closest<HTMLAnchorElement>("a.search-result")
         : null;
-    if (row?.hash && withoutHash(row.href) === withoutHash(location.href)) dialog.close();
+    if (row && row.hash !== "" && withoutHash(row.href) === withoutHash(location.href)) {
+      dialog.close();
+    }
   });
 
   return { input, runSearch, openDialog };

@@ -42,7 +42,9 @@ search icon in `src/dialog.astro`).
   renderers. All four apps use `mountSearchDialog`.
 - `loader` — `loadPagefind(bundlePath, options)`: imports
   `${bundlePath}pagefind.js`, applies the index options and runs `init()`,
-  once per URL per page (the promise is memoised, rejections included).
+  once per URL per page (the promise is memoised, rejections included). A
+  module without `options` / `init` / `search` / `debouncedSearch` rejects
+  as "not a Pagefind bundle".
   `pagefind.init()` reloads the entry, metadata and WASM on every call, so
   anything else on a page that searches — trends' AI dialog — goes through
   this and shares the dialog's load.
@@ -64,8 +66,9 @@ search icon in `src/dialog.astro`).
 - `verify-index` — `verifyPagefindIndex({ noun, countPages })`, the Astro
   integration registered after `pagefind()` in every app: astro-pagefind
   logs an indexing failure and returns, so this hook reads
-  `dist/pagefind/pagefind-entry.json` and fails the build unless the index
-  covers exactly the pages `countPages(dir)` reports (the ones carrying
+  `dist/pagefind/pagefind-entry.json` and fails the build unless it is an
+  entry file (`languages.<lang>.page_count`) and the index covers exactly
+  the pages `countPages(dir)` reports (the ones carrying
   `data-pagefind-body`). `countFiles(dir, isPage)` is the readdir helper the
   apps pass; `countIndexedPages` / `assertIndexCoversPages` are the pure
   pieces.

@@ -1,3 +1,5 @@
+import { isRecord } from "#/utils/is-record";
+
 const timeFormat = new Intl.DateTimeFormat("en-GB", {
   timeZone: "Asia/Tokyo",
   hour: "2-digit",
@@ -54,17 +56,10 @@ const KINDS = [
 
 /** The weather in a forecast response, or undefined when it is not one. */
 export const readWeather = (response: unknown): Weather | undefined => {
-  const current =
-    typeof response === "object" && response !== null && "current" in response
-      ? response.current
-      : undefined;
-  if (typeof current !== "object" || current === null) return undefined;
+  const current = isRecord(response) ? response.current : undefined;
+  if (!isRecord(current)) return undefined;
 
-  const {
-    temperature_2m: temperature,
-    weather_code: code,
-    is_day: isDay,
-  } = current as Record<string, unknown>;
+  const { temperature_2m: temperature, weather_code: code, is_day: isDay } = current;
   if (typeof temperature !== "number" || typeof code !== "number") return undefined;
 
   const kind = KINDS.find(([highest]) => code <= highest)?.[1];

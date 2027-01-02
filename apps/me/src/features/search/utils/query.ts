@@ -15,7 +15,8 @@ export const buildSearchOptions = (
   { english = false }: { english?: boolean } = {},
 ): PagefindSearchOptions => ({
   filters: {
-    [searchConfig.filterKey]: category || { any: [...categoryTitles] },
+    [searchConfig.filterKey]:
+      category === undefined || category === "" ? { any: [...categoryTitles] } : category,
     ...(english && { [searchConfig.languageFilterKey]: "en" }),
   },
 });

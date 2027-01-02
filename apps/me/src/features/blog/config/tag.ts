@@ -227,8 +227,7 @@ export const tags = [
 
 export type TagTitle = (typeof tags)[number]["title"];
 
-// Restore the tuple shape map() erases so z.enum keeps the literal types.
-export const allTagTitles = tags.map(({ title }) => title) as [TagTitle, ...TagTitle[]];
+export const allTagTitles = tags.map(({ title }) => title);
 
 export const getTagBySlug = (slug: string) => tags.find((tag) => tag.slug === slug);
 

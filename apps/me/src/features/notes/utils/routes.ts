@@ -17,8 +17,8 @@ export const isLaterFeedPage = (pathname: string): boolean =>
  * memo.kkhys.me, which posts written before the move still carry.
  */
 export const extractNoteId = (url: string): string | null => {
-  const match = url.match(
-    /^https?:\/\/(?:memo\.kkhys\.me|kkhys\.me\/notes)\/posts?\/([a-z0-9]+)$/iu,
+  const match = /^https?:\/\/(?:memo\.kkhys\.me|kkhys\.me\/notes)\/posts?\/([a-z0-9]+)$/iu.exec(
+    url,
   );
   return match?.[1]?.toLowerCase() ?? null;
 };

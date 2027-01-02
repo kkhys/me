@@ -174,10 +174,12 @@ pass-through of everything else),
 `history-back` (same-origin referrer check, label swap, modified clicks
 left to the browser),
 `infinite-scroll` (trigger margin, page append, spinner minimum, end /
-error announcements, re-init on replaced markup), `link-metadata`
+error announcements, empty or missing paging attributes read as their
+defaults, re-init on replaced markup), `link-metadata`
 (disabled placeholder, caching, failure retry, an error page refused by
 its status, SVG og:image dropped,
-YouTube oEmbed routing and thumbnail fallback, `preloaded` hits bypassing
+YouTube oEmbed routing and thumbnail fallback, a malformed oEmbed answer
+left to the scraper, `preloaded` hits bypassing
 the network, whole-document re-read when the stream yielded no title),
 and `toc-active`
 (`pickActiveId`).

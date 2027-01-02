@@ -1,4 +1,3 @@
-import type { CollectionEntry } from "astro:content";
 import type { BlogPosting, Person, WebSite, WithContext } from "schema-dts";
 
 import {
@@ -38,15 +37,25 @@ export const websiteSchema: WithContext<WebSite> = {
   inLanguage: "ja_JP",
 };
 
+interface BlogPostingSource {
+  id: string;
+  description: string;
+  data: {
+    title: string;
+    category: string;
+    publishedAt: Date;
+    updatedAt?: Date | undefined;
+    tags?: readonly string[] | undefined;
+  };
+  locale?: Locale | undefined;
+}
+
 export const getBlogPostingSchema = ({
   id,
   data,
   description,
   locale = defaultLocale,
-}: Pick<CollectionEntry<"blog">, "id" | "data"> & {
-  description: string;
-  locale?: Locale | undefined;
-}): WithContext<BlogPosting> => {
+}: BlogPostingSource): WithContext<BlogPosting> => {
   const categoryObject = getCategoryByTitle(data.category);
 
   if (!categoryObject) {
@@ -78,7 +87,7 @@ export const getBlogPostingSchema = ({
       keywords: data.tags
         .map((title) => {
           const tag = getTagByTitle(title);
-          return tag ? taxonomyName(tag, locale) : title;
+          return tag === undefined ? title : taxonomyName(tag, locale);
         })
         .join(", "),
     }),

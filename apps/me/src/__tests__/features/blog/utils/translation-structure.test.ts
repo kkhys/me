@@ -1,4 +1,3 @@
-import type { Root } from "hast";
 import { toHast } from "mdast-util-to-hast";
 import { describe, expect, it } from "vite-plus/test";
 import {
@@ -143,11 +142,12 @@ describe("structureDifferences", () => {
 });
 
 const renderedHeadingIds = (body: string) => {
-  const tree = toHast(parseBody(file(body))) as Root;
+  const tree = toHast(parseBody(file(body)));
+  if (tree.type !== "root") throw new Error("the body did not become a root");
   rehypeSlugWithCustomId()(tree);
 
   return tree.children.flatMap((node) =>
-    node.type === "element" && /^h[1-6]$/u.test(node.tagName) ? [node.properties["id"]] : [],
+    node.type === "element" && /^h[1-6]$/u.test(node.tagName) ? [node.properties.id] : [],
   );
 };
 

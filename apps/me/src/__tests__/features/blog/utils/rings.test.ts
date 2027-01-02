@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import type { CollectionEntry } from "astro:content";
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import type { RingPost } from "#/features/blog/utils/rings";
 
@@ -54,10 +55,17 @@ const pathPoints = (path: string) => {
   });
 };
 
-const entry = (id: string, body?: string) => ({
+const entry = (id: string, body?: string): CollectionEntry<"blog"> => ({
   id,
-  body,
-  data: { title: `title of ${id}`, publishedAt: new Date("2025-01-01"), category: "Life" },
+  collection: "blog",
+  ...(body !== undefined && { body }),
+  data: {
+    title: `title of ${id}`,
+    emoji: "📝",
+    category: "Life",
+    status: "published",
+    publishedAt: new Date("2025-01-01"),
+  },
 });
 
 const CENTER = 346;
@@ -245,10 +253,7 @@ describe("rings-map", () => {
   describe("toRingPosts", () => {
     it("carries the posts each post links to", async () => {
       const { toRingPosts } = await loadModule();
-      const entries = [
-        entry("a", "[b](/blog/posts/b) と [c](/blog/posts/c)"),
-        entry("b"),
-      ] as unknown as Parameters<typeof toRingPosts>[0];
+      const entries = [entry("a", "[b](/blog/posts/b) と [c](/blog/posts/c)"), entry("b")];
 
       expect(
         toRingPosts(entries).map(({ id, title, category, links }) => [id, title, category, links]),

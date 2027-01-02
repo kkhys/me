@@ -37,6 +37,7 @@ src/
     utils/question.ts         # searchTerms / classifyQuestion — Intl.Segmenter words minus grammar / phrasing / period words, plus the trend and timeline flags (pure, unit-tested)
     utils/days.ts             # topHighlights, formatCategoryTable, formatMonthlyTable — the counting the model cannot do (pure, unit-tested)
     utils/rank.ts             # tokenize / questionTokens / rankItems — lexical retrieval over rows: Latin words + Japanese bigrams + lone kanji, question phrasing cut out, BM25-style with a relevance floor, no model call (pure, unit-tested)
+    utils/guards.ts           # isAskDigest / isAskMonth — shape checks of the fetched day / month JSON; retrieval.ts rejects a body that fails them (pure, unit-tested)
     utils/plain.ts            # plainText — strips the Markdown markers the model writes anyway (bullets → ・, **, #, `) before the answer hits textContent (pure, unit-tested)
     utils/context.ts          # estimateTokens, buildSystemPrompt, Block + packBlocks (tiered packing), rowBlock / heroBlocks / dayBlock / highlightBlock / tableBlock, buildQuestionMessage (pure, unit-tested)
     components/ask-button.astro     # Header icon button beside the search button, shipped `hidden`; mount.ts reveals it when the Prompt API is usable

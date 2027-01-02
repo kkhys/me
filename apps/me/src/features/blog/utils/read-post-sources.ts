@@ -28,7 +28,7 @@ export const readPostSources = (blogDirectory: string): PostSource[] =>
 export const readContentPostSources = (root = "."): PostSource[] => {
   const blogDirectory = join(
     root,
-    process.env["USE_FIXTURE_DATA"] === "true" ? "src/__fixtures__/content" : "me-content",
+    process.env.USE_FIXTURE_DATA === "true" ? "src/__fixtures__/content" : "me-content",
     "blog",
   );
 

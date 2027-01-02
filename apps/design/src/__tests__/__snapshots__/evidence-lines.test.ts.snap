@@ -415,7 +415,7 @@ exports[`cited source lines > still say what they said when they were cited 1`] 
     "a {",
   ],
   "packages/search/src/dialog-setup.ts": [
-    "...(more.hidden ? [] : [more]),",
+    "...(more.hidden === false ? [more] : []),",
     "? new IntersectionObserver(",
     "append: (fragments) => {",
     "document.addEventListener("keydown", (event) => {",

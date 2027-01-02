@@ -11,8 +11,8 @@ export type TranslatedPost = {
 // A `slug` mistyped or left out would otherwise leave the translation
 // unpublished with nothing to say so.
 export const assertEveryTranslationHasPost = (
-  posts: CollectionEntry<"blog">[],
-  translations: CollectionEntry<"blogEn">[],
+  posts: readonly { id: string }[],
+  translations: readonly { id: string; filePath?: string | undefined }[],
 ): void => {
   const ids = new Set(posts.map(({ id }) => id));
   const orphans = translations.filter(({ id }) => !ids.has(id));
@@ -24,10 +24,10 @@ export const assertEveryTranslationHasPost = (
   }
 };
 
-export const pairTranslations = (
-  publicPosts: CollectionEntry<"blog">[],
-  translations: CollectionEntry<"blogEn">[],
-): TranslatedPost[] => {
+export const pairTranslations = <Post extends { id: string }, Translation extends { id: string }>(
+  publicPosts: readonly Post[],
+  translations: readonly Translation[],
+): { post: Post; translation: Translation }[] => {
   const byId = new Map(translations.map((translation) => [translation.id, translation]));
 
   return publicPosts.flatMap((post) => {

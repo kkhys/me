@@ -100,8 +100,16 @@ const entry = (title: string | undefined, image?: string): Metadata => ({
   title,
   description: undefined,
   icon: undefined,
-  image: image ? { src: image, width: "1200", height: "630", alt: "" } : undefined,
+  image: image === undefined ? undefined : { src: image, width: "1200", height: "630", alt: "" },
 });
+
+const readStored = (path: string): object => {
+  const stored: unknown = JSON.parse(readFileSync(path, "utf8"));
+  if (typeof stored !== "object" || stored === null) {
+    throw new Error(`${path} does not hold a JSON object`);
+  }
+  return stored;
+};
 
 describe("writeLinkMetadata", () => {
   test("should sort by URL and keep only the image src", () => {
@@ -111,14 +119,12 @@ describe("writeLinkMetadata", () => {
       path,
     );
 
-    expect(JSON.parse(readFileSync(path, "utf8"))).toEqual({
+    const stored = readStored(path);
+    expect(stored).toEqual({
       "https://a.example": { title: "A" },
       "https://b.example": { title: "B", image: IMAGE },
     });
-    expect(Object.keys(JSON.parse(readFileSync(path, "utf8")))).toEqual([
-      "https://a.example",
-      "https://b.example",
-    ]);
+    expect(Object.keys(stored)).toEqual(["https://a.example", "https://b.example"]);
   });
 
   test("should drop an entry the fetcher could not resolve", () => {

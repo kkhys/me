@@ -14,7 +14,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { createMarkdownProcessor } from "@astrojs/markdown-remark";
+import { unified } from "@astrojs/markdown-remark";
 import { createMetadataFetcher, type Metadata } from "@kkhys/ui/link-metadata";
 import {
   LINK_METADATA_PATH,
@@ -31,13 +31,13 @@ const HIDE_LINK_CARD = /^hideLinkCard:\s*true\s*$/mu;
 
 // Same plugins the build runs ahead of link extraction, so a note whose body
 // only gets its link once the escaping pass is done resolves identically here.
-const processor = await createMarkdownProcessor({
+const processor = await unified({
   remarkPlugins: [remarkEscapeSyntax, remarkExtractLink],
-});
+}).createRenderer({});
 
 const firstExternalLink = async (body: string): Promise<string | undefined> => {
   const { metadata } = await processor.render(body);
-  const link = metadata.frontmatter.firstExternalLink;
+  const link: unknown = metadata.frontmatter.firstExternalLink;
   return typeof link === "string" ? link : undefined;
 };
 
@@ -58,7 +58,7 @@ const noteLinks = async (): Promise<Set<string>> => {
     if (match && HIDE_LINK_CARD.test(match[1] ?? "")) continue;
 
     const link = await firstExternalLink(match ? source.slice(match[0].length) : source);
-    if (link) links.add(link);
+    if (link !== undefined && link !== "") links.add(link);
   }
 
   return links;
@@ -87,7 +87,7 @@ for (const url of [...(await noteLinks())].toSorted()) {
   }
 
   const metadata = await fetchMetadata(url);
-  if (metadata.title) {
+  if (metadata.title !== undefined && metadata.title !== "") {
     resolved[url] = metadata;
     added += 1;
   } else {

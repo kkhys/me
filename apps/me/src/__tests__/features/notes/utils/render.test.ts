@@ -9,12 +9,11 @@ vi.mock("astro:content", () => ({
 
 type Rendered = Awaited<ReturnType<typeof render>>;
 
-const rendered = (frontmatter: Record<string, unknown>): Rendered =>
-  ({
-    Content: () => null,
-    headings: [],
-    remarkPluginFrontmatter: frontmatter,
-  }) as unknown as Rendered;
+const rendered = (frontmatter: Record<string, unknown>): Rendered => ({
+  Content: () => new Response(null),
+  headings: [],
+  remarkPluginFrontmatter: frontmatter,
+});
 
 const note = mockNotes[0]!;
 

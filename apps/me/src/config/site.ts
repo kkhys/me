@@ -11,13 +11,13 @@ export const siteConfig = {
 
 // Single source for how page titles/descriptions resolve, so <title> and
 // og:title can never drift apart.
-export const resolveTitle = (title?: string | undefined, locale: Locale = defaultLocale): string =>
-  title ? `${title}${t(locale).titleSeparator}${siteConfig.title}` : siteConfig.title;
+export const resolveTitle = (title?: string, locale: Locale = defaultLocale): string =>
+  title === undefined || title === ""
+    ? siteConfig.title
+    : `${title}${t(locale).titleSeparator}${siteConfig.title}`;
 
-export const resolveDescription = (
-  description?: string | undefined,
-  locale: Locale = defaultLocale,
-): string => description ?? t(locale).siteDescription;
+export const resolveDescription = (description?: string, locale: Locale = defaultLocale): string =>
+  description ?? t(locale).siteDescription;
 
 export const me = {
   name: "Keisuke Hayashi",

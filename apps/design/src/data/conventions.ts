@@ -613,8 +613,8 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         evidence: [
           at("packages/search/src/dialog.astro", 61),
           at("packages/search/src/runner.ts", 188),
-          at("packages/search/src/dialog-setup.ts", 108),
-          at("packages/search/src/dialog-setup.ts", 134),
+          at("packages/search/src/dialog-setup.ts", 109),
+          at("packages/search/src/dialog-setup.ts", 135),
         ],
       },
       {
@@ -633,7 +633,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         detail: "終端と失敗はテキストで告知する。",
         values: ['rootMargin: "200px"', "500ms"],
         evidence: [
-          at("packages/ui/src/infinite-scroll.ts", 142),
+          at("packages/ui/src/infinite-scroll.ts", 145),
           at("packages/ui/src/infinite-scroll.ts", 9),
           at("apps/lgtm/src/pages/[...page].astro", 113),
         ],

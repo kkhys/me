@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { setupSearchDialog } from "../dialog-setup";
+import { stubbed } from "./stubbed";
 
 // The tests run without a DOM, so the shell is wired to the few members it
 // touches while it sets up, opens and closes.
@@ -41,13 +42,13 @@ const press = (init: { key: string; metaKey?: boolean }) => {
 
 const setup = (onShortcutOpen?: () => void) => {
   const dialog = createDialog();
-  const api = setupSearchDialog(dialog as unknown as HTMLDialogElement, {
+  const api = setupSearchDialog(stubbed(dialog, HTMLDialogElement), {
     bundlePath: "/pagefind/",
     excerptLength: 30,
     pageSize: 10,
     debounceMs: 0,
     noun: "記事",
-    renderResult: () => new FakeElement() as unknown as Node,
+    renderResult: () => stubbed(new FakeElement(), Node),
     onShortcutOpen,
   });
   return { dialog, api };
@@ -56,6 +57,7 @@ const setup = (onShortcutOpen?: () => void) => {
 describe("setupSearchDialog", () => {
   beforeEach(() => {
     for (const name of [
+      "Node",
       "HTMLElement",
       "HTMLInputElement",
       "HTMLFormElement",

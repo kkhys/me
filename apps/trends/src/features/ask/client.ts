@@ -149,9 +149,17 @@ export const createAskClient = ({
   };
 
   const destroy = () => {
-    basePromise?.then((base) => base.destroy()).catch(() => {});
+    basePromise
+      ?.then((base) => {
+        base.destroy();
+      })
+      .catch(() => {});
     basePromise = undefined;
   };
 
-  return { prepare: async () => void (await prepareBase()), ask, destroy };
+  const prepare = async () => {
+    await prepareBase();
+  };
+
+  return { prepare, ask, destroy };
 };

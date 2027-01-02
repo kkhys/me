@@ -18,15 +18,14 @@ const remarkFootnoteTitle = () => (tree: Root) => {
   });
 
   visit(tree, isFootnoteReference, (n) => {
-    if (!footnotes[n.identifier]) {
+    const title = footnotes[n.identifier];
+    if (title === undefined || title === "") {
       return;
     }
 
     n.data = {
       ...n.data,
-      hProperties: {
-        title: footnotes[n.identifier],
-      },
+      hProperties: { title },
     };
   });
 };

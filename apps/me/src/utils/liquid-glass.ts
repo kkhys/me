@@ -201,7 +201,9 @@ export const initLiquidGlass = (): void => {
       clearTimeout(settling.get(target));
       settling.set(
         target,
-        setTimeout(() => refract(target), SETTLE_MS),
+        setTimeout(() => {
+          refract(target);
+        }, SETTLE_MS),
       );
     }
   });

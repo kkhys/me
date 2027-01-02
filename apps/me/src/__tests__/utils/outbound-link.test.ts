@@ -60,7 +60,10 @@ describe("trackOutboundLinks", () => {
     vi.stubGlobal("window", { umami: { track } });
     vi.stubGlobal("document", {
       addEventListener: (type: string, listener: (event: { target: unknown }) => void) => {
-        if (type === "click") click = (target) => listener({ target });
+        if (type === "click")
+          click = (target) => {
+            listener({ target });
+          };
       },
     });
     trackOutboundLinks();
@@ -91,6 +94,8 @@ describe("trackOutboundLinks", () => {
 
   it("does not throw while the tracker has not loaded", () => {
     vi.stubGlobal("window", {});
-    expect(() => click(new FakeElement("https://zenn.dev/"))).not.toThrow();
+    expect(() => {
+      click(new FakeElement("https://zenn.dev/"));
+    }).not.toThrow();
   });
 });

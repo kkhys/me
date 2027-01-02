@@ -104,7 +104,9 @@ describe("initHistoryBack", () => {
 
   it("does nothing without a link", () => {
     const { win, back } = fakeWindow();
-    expect(() => initHistoryBack(null, win)).not.toThrow();
+    expect(() => {
+      initHistoryBack(null, win);
+    }).not.toThrow();
     expect(back).not.toHaveBeenCalled();
   });
 });

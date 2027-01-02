@@ -2,14 +2,31 @@ import { DOMParser, parseHTML } from "linkedom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { initInfiniteScroll } from "../infinite-scroll";
 
-class FakeIntersectionObserver {
+const EMPTY_RECT: DOMRectReadOnly = {
+  x: 0,
+  y: 0,
+  width: 0,
+  height: 0,
+  top: 0,
+  right: 0,
+  bottom: 0,
+  left: 0,
+  toJSON: () => ({}),
+};
+
+class FakeIntersectionObserver implements IntersectionObserver {
   static instances: FakeIntersectionObserver[] = [];
   readonly observed = new Set<Element>();
+  readonly root = null;
+  readonly rootMargin: string;
+  readonly scrollMargin = "0px";
+  readonly thresholds = [0];
 
   constructor(
     readonly callback: IntersectionObserverCallback,
     readonly options: IntersectionObserverInit | undefined,
   ) {
+    this.rootMargin = options?.rootMargin ?? "0px";
     FakeIntersectionObserver.instances.push(this);
   }
 
@@ -25,10 +42,24 @@ class FakeIntersectionObserver {
     this.observed.clear();
   }
 
+  takeRecords(): IntersectionObserverEntry[] {
+    return [];
+  }
+
   intersect(element: Element) {
     this.callback(
-      [{ isIntersecting: true, target: element } as IntersectionObserverEntry],
-      this as unknown as IntersectionObserver,
+      [
+        {
+          boundingClientRect: EMPTY_RECT,
+          intersectionRatio: 1,
+          intersectionRect: EMPTY_RECT,
+          isIntersecting: true,
+          rootBounds: null,
+          target: element,
+          time: 0,
+        },
+      ],
+      this,
     );
   }
 }
@@ -69,6 +100,12 @@ const ids = (document: Document) =>
 const scrollerOf = (document: Document) => {
   const element = document.querySelector<HTMLElement>(".scroller");
   if (!element) throw new Error("fixture has no scroller");
+  return element;
+};
+
+const triggerOf = (document: Document) => {
+  const element = document.querySelector("#scroll-trigger");
+  if (!element) throw new Error("fixture has no trigger");
   return element;
 };
 
@@ -117,13 +154,13 @@ describe("initInfiniteScroll", () => {
     initInfiniteScroll(root);
     const observer = lastObserver();
     expect(observer.options).toEqual({ rootMargin: "200px" });
-    expect(observer.observed.has(document.querySelector("#scroll-trigger") as Element)).toBe(true);
+    expect(observer.observed.has(triggerOf(document))).toBe(true);
   });
 
   it("appends the next page's items and hides the spinner again", async () => {
     const { document, root } = mount();
     initInfiniteScroll(root);
-    const trigger = document.querySelector("#scroll-trigger") as Element;
+    const trigger = triggerOf(document);
 
     lastObserver().intersect(trigger);
     await vi.advanceTimersByTimeAsync(0);
@@ -140,7 +177,7 @@ describe("initInfiniteScroll", () => {
   it("keeps the spinner up for at least 500ms", async () => {
     const { document, root } = mount();
     initInfiniteScroll(root);
-    lastObserver().intersect(document.querySelector("#scroll-trigger") as Element);
+    lastObserver().intersect(triggerOf(document));
 
     await vi.advanceTimersByTimeAsync(300);
     expect(ids(document)).toHaveLength(3);
@@ -151,7 +188,7 @@ describe("initInfiniteScroll", () => {
   it("announces the end as a status after the last page and drops the trigger", async () => {
     const { document, root } = mount();
     initInfiniteScroll(root);
-    const trigger = document.querySelector("#scroll-trigger") as Element;
+    const trigger = triggerOf(document);
     const observer = lastObserver();
 
     observer.intersect(trigger);
@@ -169,7 +206,7 @@ describe("initInfiniteScroll", () => {
     const { document, root } = mount(4);
     initInfiniteScroll(root);
     const observer = lastObserver();
-    const trigger = document.querySelector("#scroll-trigger") as Element;
+    const trigger = triggerOf(document);
 
     observer.intersect(trigger);
     await settle();
@@ -187,7 +224,7 @@ describe("initInfiniteScroll", () => {
   it("ignores intersections while a page is loading", async () => {
     const { document, root } = mount();
     initInfiniteScroll(root);
-    const trigger = document.querySelector("#scroll-trigger") as Element;
+    const trigger = triggerOf(document);
     const observer = lastObserver();
 
     observer.intersect(trigger);
@@ -196,6 +233,17 @@ describe("initInfiniteScroll", () => {
 
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(ids(document)).toHaveLength(6);
+  });
+
+  it("reads an empty or missing paging attribute as its default", async () => {
+    const { document } = parseHTML(
+      `<html><body><ol id="feed" data-base-path="" data-total-pages="2">${items([1])}</ol>${rootMarkup}</body></html>`,
+    );
+    initInfiniteScroll(document.querySelector<HTMLElement>(".infinite-scroll-root"));
+    lastObserver().intersect(triggerOf(document));
+    await settle();
+
+    expect(fetchMock).toHaveBeenCalledWith("/2");
   });
 
   it("does nothing without a root or with incomplete markup", () => {
@@ -210,10 +258,10 @@ describe("initInfiniteScroll", () => {
   it("starts over on markup that replaced an earlier feed", async () => {
     const { document, root } = mount();
     const scroller = scrollerOf(document);
-    const pristine = scroller.cloneNode(true) as HTMLElement;
+    const pristine = scroller.cloneNode(true);
     initInfiniteScroll(root);
     const first = lastObserver();
-    const staleTrigger = document.querySelector("#scroll-trigger") as Element;
+    const staleTrigger = triggerOf(document);
     first.intersect(staleTrigger);
     await settle();
     expect(ids(document)).toHaveLength(6);
@@ -227,7 +275,7 @@ describe("initInfiniteScroll", () => {
     await settle();
     expect(ids(document)).toEqual(["1", "2", "3"]);
 
-    lastObserver().intersect(document.querySelector("#scroll-trigger") as Element);
+    lastObserver().intersect(triggerOf(document));
     await settle();
     expect(ids(document)).toEqual(["1", "2", "3", "4", "5", "6"]);
   });

@@ -55,7 +55,8 @@ export const inRange = (date: string, range: DateRange): boolean =>
 export const monthsOf = (range: DateRange): string[] => {
   const months: string[] = [];
   const last = monthOf(range.end);
-  let [year, month] = range.start.split("-").map(Number) as [number, number];
+  let year = Number(range.start.slice(0, 4));
+  let month = Number(range.start.slice(5, 7));
   for (;;) {
     const id = `${year}-${String(month).padStart(2, "0")}`;
     months.push(id);

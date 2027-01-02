@@ -31,7 +31,7 @@ export const trackOutboundLinks = (): void => {
     if (!(event.target instanceof Element)) return;
     // The tracker already reports a link that names its own event.
     const anchor = event.target.closest<HTMLAnchorElement>("a[href]:not([data-umami-event])");
-    const host = anchor && outboundHost(anchor.href, location.origin);
-    if (host) window.umami?.track("outbound", { host });
+    const host = anchor === null ? undefined : outboundHost(anchor.href, location.origin);
+    if (host !== undefined && host !== "") window.umami?.track("outbound", { host });
   });
 };

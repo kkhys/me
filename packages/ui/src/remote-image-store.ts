@@ -121,7 +121,8 @@ const requestOf = (
  * store. Every other request goes to the network untouched. Idempotent.
  */
 export const installRemoteImageFetch = (): void => {
-  const current: ShimmedFetch = globalThis.fetch;
+  const original = globalThis.fetch;
+  const current: ShimmedFetch = original;
   if (current[SHIM]) return;
 
   const shim: Fetch = (input, init) => {
@@ -139,7 +140,8 @@ export const installRemoteImageFetch = (): void => {
         : new Response(Buffer.from(bytes), { status: 200, headers }),
     );
   };
-  globalThis.fetch = Object.assign(shim, { [SHIM]: current }) as unknown as typeof globalThis.fetch;
+  // The original's own members (Bun's `fetch.preconnect`) move to the shim too.
+  globalThis.fetch = Object.assign(shim, original, { [SHIM]: current });
 };
 
 /** Stores a validated image and makes sure this process answers Astro's image step from the store. */

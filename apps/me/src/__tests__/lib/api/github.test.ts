@@ -20,10 +20,9 @@ describe("getLastUpdatedTimeByFile", () => {
   });
 
   it("returns lastUpdatedTime from successful response", async () => {
-    vi.mocked(fetch).mockResolvedValueOnce({
-      ok: true,
-      json: () => Promise.resolve([{ commit: { committer: { date: "2024-01-15T00:00:00Z" } } }]),
-    } as Response);
+    vi.mocked(fetch).mockResolvedValueOnce(
+      Response.json([{ commit: { committer: { date: "2024-01-15T00:00:00Z" } } }]),
+    );
 
     const result = await getLastUpdatedTimeByFile("me-content/blog/test.mdx");
     expect(result.lastUpdatedTime).toBe("2024-01-15T00:00:00Z");
@@ -31,10 +30,7 @@ describe("getLastUpdatedTimeByFile", () => {
 
   it("returns undefined for empty array response", async () => {
     const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
-    vi.mocked(fetch).mockResolvedValueOnce({
-      ok: true,
-      json: () => Promise.resolve([]),
-    } as Response);
+    vi.mocked(fetch).mockResolvedValueOnce(Response.json([]));
 
     const result = await getLastUpdatedTimeByFile("me-content/blog/empty.mdx");
     expect(result.lastUpdatedTime).toBeUndefined();
@@ -43,10 +39,7 @@ describe("getLastUpdatedTimeByFile", () => {
 
   it("returns undefined and warns on HTTP error", async () => {
     const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
-    vi.mocked(fetch).mockResolvedValueOnce({
-      ok: false,
-      status: 404,
-    } as Response);
+    vi.mocked(fetch).mockResolvedValueOnce(new Response(null, { status: 404 }));
 
     const result = await getLastUpdatedTimeByFile("me-content/blog/error.mdx");
     expect(result.lastUpdatedTime).toBeUndefined();
@@ -67,19 +60,17 @@ describe("getLastUpdatedTimeByFile", () => {
   });
 
   it("caches results (fetch called once for same path)", async () => {
-    vi.mocked(fetch).mockResolvedValue({
-      ok: true,
-      json: () => Promise.resolve([{ commit: { committer: { date: "2024-01-15T00:00:00Z" } } }]),
-    } as Response);
+    vi.mocked(fetch).mockImplementation(() =>
+      Promise.resolve(Response.json([{ commit: { committer: { date: "2024-01-15T00:00:00Z" } } }])),
+    );
 
     await getLastUpdatedTimeByFile("me-content/blog/cached.mdx");
     await getLastUpdatedTimeByFile("me-content/blog/cached.mdx");
 
-    // fetch is called once for this path
-    const calls = vi
-      .mocked(fetch)
-      .mock.calls.filter((call) => (call[0] as string).includes("cached.mdx"));
-    expect(calls).toHaveLength(1);
+    expect(fetch).toHaveBeenCalledExactlyOnceWith(
+      expect.stringContaining("cached.mdx"),
+      expect.anything(),
+    );
   });
 });
 
@@ -117,16 +108,14 @@ describe("getContributions", () => {
   });
 
   it("maps each day's level to a number, week by week", async () => {
-    vi.mocked(fetch).mockResolvedValueOnce({
-      ok: true,
-      json: () =>
-        Promise.resolve(
-          calendar([
-            ["NONE", "FIRST_QUARTILE", "SECOND_QUARTILE"],
-            ["THIRD_QUARTILE", "FOURTH_QUARTILE"],
-          ]),
-        ),
-    } as Response);
+    vi.mocked(fetch).mockResolvedValueOnce(
+      Response.json(
+        calendar([
+          ["NONE", "FIRST_QUARTILE", "SECOND_QUARTILE"],
+          ["THIRD_QUARTILE", "FOURTH_QUARTILE"],
+        ]),
+      ),
+    );
 
     expect(await (await load())("kkhys")).toEqual({
       total: 7,
@@ -148,7 +137,7 @@ describe("getContributions", () => {
 
   it("returns undefined and warns on an HTTP error", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-    vi.mocked(fetch).mockResolvedValueOnce({ ok: false, status: 401 } as Response);
+    vi.mocked(fetch).mockResolvedValueOnce(new Response(null, { status: 401 }));
 
     expect(await (await load())("kkhys")).toBeUndefined();
     expect(warn).toHaveBeenCalled();
@@ -156,10 +145,9 @@ describe("getContributions", () => {
 
   it("returns undefined and warns on an unexpected body", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-    vi.mocked(fetch).mockResolvedValueOnce({
-      ok: true,
-      json: () => Promise.resolve({ errors: [{ message: "Bad credentials" }] }),
-    } as Response);
+    vi.mocked(fetch).mockResolvedValueOnce(
+      Response.json({ errors: [{ message: "Bad credentials" }] }),
+    );
 
     expect(await (await load())("kkhys")).toBeUndefined();
     expect(warn).toHaveBeenCalled();
@@ -174,10 +162,7 @@ describe("getContributions", () => {
   });
 
   it("asks once per user", async () => {
-    vi.mocked(fetch).mockResolvedValue({
-      ok: true,
-      json: () => Promise.resolve(calendar([["NONE"]])),
-    } as Response);
+    vi.mocked(fetch).mockImplementation(() => Promise.resolve(Response.json(calendar([["NONE"]]))));
     const getContributions = await load();
 
     await getContributions("kkhys");

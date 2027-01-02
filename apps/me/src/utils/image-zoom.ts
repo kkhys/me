@@ -31,7 +31,7 @@ export const parseSrcset = (srcset: string): ZoomCandidate[] =>
     .flatMap((entry) => {
       const [url, descriptor] = entry.trim().split(/\s+/u);
       const width = Number(/^(\d+)w$/u.exec(descriptor ?? "")?.[1]);
-      return url && width > 0 ? [{ url, width }] : [];
+      return url !== undefined && url !== "" && width > 0 ? [{ url, width }] : [];
     })
     .toSorted((a, b) => a.width - b.width);
 

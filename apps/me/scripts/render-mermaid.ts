@@ -27,7 +27,7 @@ const extractMermaidBlocks = (content: string): string[] => {
   const blocks: string[] = [];
   const regex = /```mermaid\n([\s\S]*?)```/gu;
   for (const match of content.matchAll(regex)) {
-    if (match[1]) {
+    if (match[1] !== undefined && match[1] !== "") {
       blocks.push(match[1].trim());
     }
   }
@@ -96,13 +96,13 @@ const main = async () => {
   const sources = toRender.map(({ source }) => source);
 
   const lightConfig = {
-    theme: (rehypeMermaidOptions.mermaidConfig.theme ?? "base") as "base",
+    theme: rehypeMermaidOptions.mermaidConfig.theme ?? "base",
     fontFamily: rehypeMermaidOptions.mermaidConfig.fontFamily ?? "monospace",
     themeVariables: rehypeMermaidOptions.mermaidConfig.themeVariables ?? {},
   };
 
   const darkConfig = {
-    theme: (rehypeMermaidOptions.dark.theme ?? "base") as "base",
+    theme: rehypeMermaidOptions.dark.theme ?? "base",
     fontFamily: rehypeMermaidOptions.dark.fontFamily ?? "monospace",
     themeVariables: rehypeMermaidOptions.dark.themeVariables ?? {},
   };

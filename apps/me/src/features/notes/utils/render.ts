@@ -14,6 +14,6 @@ export const renderNote = async (note: CollectionEntry<"notes">) => {
   if (!Object.hasOwn(remarkPluginFrontmatter, "firstExternalLink")) {
     throw new Error(`Note ${note.id} was not rendered by the note Markdown pipeline`);
   }
-  const link: unknown = remarkPluginFrontmatter["firstExternalLink"];
+  const link: unknown = remarkPluginFrontmatter.firstExternalLink;
   return { Content, firstExternalLink: typeof link === "string" ? link : undefined };
 };

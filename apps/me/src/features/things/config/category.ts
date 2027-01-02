@@ -11,8 +11,4 @@ export const thingCategories = [
   { slug: "wear", label: "身につけるもの" },
 ] as const satisfies ThingCategory[];
 
-// Restore the tuple shape map() erases so z.enum keeps the literal types.
-export const thingCategorySlugs = thingCategories.map(({ slug }) => slug) as [
-  ThingCategorySlug,
-  ...ThingCategorySlug[],
-];
+export const thingCategorySlugs = thingCategories.map(({ slug }) => slug);

@@ -23,8 +23,8 @@ export const buildEntries = <TImage>(
 ): PhotoEntry<TImage>[] =>
   Object.entries(modules)
     .map(([path, mod]) => {
-      const match = path.match(ENTRY_PATH_PATTERN);
-      if (!match?.[1] || !match[2]) return null;
+      const match = ENTRY_PATH_PATTERN.exec(path);
+      if (match?.[1] === undefined || match[2] === undefined) return null;
       return { src: mod.default, date: match[1], fileNumber: match[2] };
     })
     .filter((entry) => entry !== null)

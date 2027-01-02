@@ -258,8 +258,8 @@ export const A11Y_GROUPS: ConventionGroup[] = [
         detail: "自前で書くのは「開いたら入力欄へ」「Esc で入力を保持したまま閉じる」の 2 点だけ。",
         evidence: [
           at("packages/search/src/dialog.astro", 30),
-          at("packages/search/src/dialog-setup.ts", 192),
-          at("packages/search/src/dialog-setup.ts", 237),
+          at("packages/search/src/dialog-setup.ts", 193),
+          at("packages/search/src/dialog-setup.ts", 238),
           at("apps/me/src/components/ui/site-nav.astro", 53),
           at("apps/me/src/features/blog/components/ui/pagination.astro", 114),
         ],
@@ -269,9 +269,9 @@ export const A11Y_GROUPS: ConventionGroup[] = [
         detail:
           "isComposing のあいだは Esc も矢印も候補選択に使われるので、ダイアログは何もしない。",
         evidence: [
-          at("packages/search/src/dialog-setup.ts", 246),
-          at("packages/search/src/dialog-setup.ts", 236),
-          at("packages/search/src/dialog-setup.ts", 187),
+          at("packages/search/src/dialog-setup.ts", 247),
+          at("packages/search/src/dialog-setup.ts", 237),
+          at("packages/search/src/dialog-setup.ts", 188),
         ],
       },
       {
@@ -334,7 +334,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
           "WCAG 2.1.4 は単キーのショートカットに無効化か付け替えを求める。設定画面のない静的サイトではどちらも用意できないので、検索を開く / は持たない。Alt を除外するのは AltGr で文字を打つ配列のため。",
         evidence: [
           at("packages/search/src/keyboard.ts", 5),
-          at("packages/search/src/dialog-setup.ts", 274),
+          at("packages/search/src/dialog-setup.ts", 275),
         ],
       },
       {
@@ -392,8 +392,8 @@ export const A11Y_GROUPS: ConventionGroup[] = [
           "既定の文言は英語。日本語サイトは endMessage / errorMessage / loadingLabel を渡す。",
         evidence: [
           at("packages/ui/src/infinite-scroll.astro", 31),
-          at("packages/ui/src/infinite-scroll.ts", 63),
-          at("packages/ui/src/infinite-scroll.ts", 72),
+          at("packages/ui/src/infinite-scroll.ts", 66),
+          at("packages/ui/src/infinite-scroll.ts", 75),
           at("apps/me/src/features/notes/components/paginated-feed.astro", 31),
         ],
       },

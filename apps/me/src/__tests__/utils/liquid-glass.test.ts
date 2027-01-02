@@ -79,23 +79,36 @@ describe("initLiquidGlass", () => {
       "navigator",
       chromium ? { userAgentData: { brands: [{ brand: "Chromium" }] } } : {},
     );
-    vi.stubGlobal("ImageData", function ImageData() {});
+    // The three stubs below are called with `new`, which an arrow function refuses.
+    vi.stubGlobal("ImageData", function ImageData(this: { data: unknown }, data: unknown) {
+      this.data = data;
+    });
     vi.stubGlobal("getComputedStyle", (element: FakeElement) => ({
       borderTopLeftRadius: element.radius,
       getPropertyValue: () => element.blur,
     }));
     vi.stubGlobal(
       "ResizeObserver",
-      function ResizeObserver(callback: (entries: { target: unknown }[]) => void) {
-        resize = (targets) => callback(targets.map((target) => ({ target })));
-        return { observe: (target: unknown) => observed.push(target) };
+      function ResizeObserver(
+        this: { observe: (target: unknown) => number },
+        callback: (entries: { target: unknown }[]) => void,
+      ) {
+        resize = (targets) => {
+          callback(targets.map((target) => ({ target })));
+        };
+        this.observe = (target) => observed.push(target);
       },
     );
     vi.stubGlobal(
       "MutationObserver",
-      function MutationObserver(callback: (records: { addedNodes: unknown[] }[]) => void) {
-        mutate = (addedNodes) => callback([{ addedNodes }]);
-        return { observe: () => {} };
+      function MutationObserver(
+        this: { observe: () => void },
+        callback: (records: { addedNodes: unknown[] }[]) => void,
+      ) {
+        mutate = (addedNodes) => {
+          callback([{ addedNodes }]);
+        };
+        this.observe = () => {};
       },
     );
     const svg = () => ({

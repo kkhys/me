@@ -25,7 +25,7 @@ const PARTICLES = new Set("のはがをにでとへもやかね");
    a word split by a particle (型の話) still meet the rows. Kana alone say
    nothing (ス, ー), so they only count inside a bigram. */
 const cjkGrams = (run: string): string[] => {
-  const chars = [...run];
+  const chars = Array.from(run);
   const grams: string[] = [];
   chars.forEach((a, i) => {
     if (HAN.test(a)) grams.push(a);

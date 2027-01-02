@@ -21,21 +21,23 @@ export const getPublishedNotes = async () => {
   const notes = await getCollection("notes");
   const isDev = NODE_ENV === "development";
 
-  const filtered = notes.filter(({ data, body }) => (isDev || !data.isDraft) && body);
+  const filtered = notes.filter(
+    ({ data, body }) => (isDev || !data.isDraft) && body !== undefined && body !== "",
+  );
 
   return sortByDate(filtered, "desc");
 };
 
 export const getMainNotes = async () => {
   const notes = await getPublishedNotes();
-  return notes.filter(({ data }) => !data.comment);
+  return notes.filter(({ data }) => data.comment === undefined);
 };
 
 const buildCommentMap = (notes: Note[]): Map<string, Note[]> => {
   const commentMap = new Map<string, Note[]>();
 
   for (const note of notes) {
-    if (note.data.comment) {
+    if (note.data.comment !== undefined) {
       const existing = commentMap.get(note.data.comment) ?? [];
       commentMap.set(note.data.comment, [...existing, note]);
     }
@@ -75,7 +77,7 @@ export const getCommentsByNoteId = async (noteId: string) => {
 
 export const getNotesWithCommentsAndPinned = async () => {
   const allNotes = await getPublishedNotes();
-  const mainNotes = allNotes.filter(({ data }) => !data.comment);
+  const mainNotes = allNotes.filter(({ data }) => data.comment === undefined);
   const commentMap = buildCommentMap(allNotes);
 
   const pinnedNotes = mainNotes.filter(({ data }) => data.isPinned);
@@ -89,7 +91,7 @@ export const getNotesWithCommentsAndPinned = async () => {
 
 export const getNotesByTag = async (tag: string) => {
   const allNotes = await getPublishedNotes();
-  const mainNotes = allNotes.filter(({ data }) => !data.comment);
+  const mainNotes = allNotes.filter(({ data }) => data.comment === undefined);
   const taggedMainNotes = mainNotes.filter(({ data }) => data.tag === tag);
   const commentMap = buildCommentMap(allNotes);
   return attachComments(taggedMainNotes, commentMap);

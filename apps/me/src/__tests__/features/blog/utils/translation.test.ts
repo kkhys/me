@@ -62,7 +62,7 @@ describe("translations", () => {
     const posts = [post("b"), post("a"), post("c")];
     const { pairTranslations } = await load(posts, []);
 
-    const pairs = pairTranslations(posts as never, [translation("a"), translation("b")] as never);
+    const pairs = pairTranslations(posts, [translation("a"), translation("b")]);
 
     expect(pairs.map((pair) => [pair.post.id, pair.translation.data.title])).toEqual([
       ["b", "Post b"],
@@ -74,21 +74,18 @@ describe("translations", () => {
     const posts = [post("a")];
     const { assertEveryTranslationHasPost } = await load(posts, []);
 
-    expect(() =>
-      assertEveryTranslationHasPost(posts as never, [translation("zzz")] as never),
-    ).toThrow("blog/zzz/index.en.mdx");
+    expect(() => {
+      assertEveryTranslationHasPost(posts, [translation("zzz")]);
+    }).toThrow("blog/zzz/index.en.mdx");
   });
 
   it("names a translation by its id when it has no file path", async () => {
     const posts = [post("a")];
     const { assertEveryTranslationHasPost } = await load(posts, []);
 
-    expect(() =>
-      assertEveryTranslationHasPost(
-        posts as never,
-        [{ id: "zzz", data: { title: "Post zzz" } }] as never,
-      ),
-    ).toThrow("Translations without a post: zzz.");
+    expect(() => {
+      assertEveryTranslationHasPost(posts, [{ id: "zzz" }]);
+    }).toThrow("Translations without a post: zzz.");
   });
 
   it("fails the build over a translation whose slug matches no post", async () => {

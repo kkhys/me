@@ -10,9 +10,14 @@ import { ogGradients } from "#/lib/og-gradient-files";
 const page = (pathname: string) =>
   `<meta property="og:image" content="https://example.com${ogImagePath(pathname)}">`;
 
-type Hook = (options: never) => unknown;
-const hook = (name: string) =>
-  (ogGradients().hooks as Record<string, Hook | undefined>)[name] as (options: unknown) => unknown;
+type Hook = (options: unknown) => unknown;
+const isHook = (value: unknown): value is Hook => typeof value === "function";
+const hook = (name: string) => {
+  const [, found] = Object.entries(ogGradients().hooks).find(([key]) => key === name) ?? [];
+  if (!isHook(found)) throw new Error(`the integration has no ${name} hook`);
+
+  return found;
+};
 
 describe("og-gradient-files", () => {
   let root: string;

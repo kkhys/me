@@ -1,5 +1,5 @@
-import type { Heading, Image, Paragraph, Root, Text } from "mdast";
-import { describe, expect, it } from "vite-plus/test";
+import type { Image, Paragraph, Root } from "mdast";
+import { assert, describe, expect, it } from "vite-plus/test";
 import remarkUnwrapImages from "#/lib/remark-unwrap-images";
 
 const makeImage = (url: string, alt = ""): Image => ({
@@ -24,29 +24,27 @@ describe("remarkUnwrapImages", () => {
 
     remarkUnwrapImages()(tree);
 
-    const node = tree.children[0] as Image;
-    expect(node.type).toBe("image");
+    const node = tree.children[0];
+    assert(node?.type === "image");
     expect(node.url).toBe("./photo.jpg");
   });
 
   it("skips paragraphs with multiple children", () => {
     const tree = makeTree([
-      makeParagraph([makeImage("./photo.jpg"), { type: "text", value: " caption" } as Text]),
+      makeParagraph([makeImage("./photo.jpg"), { type: "text", value: " caption" }]),
     ]);
 
     remarkUnwrapImages()(tree);
 
-    const node = tree.children[0] as Paragraph;
-    expect(node.type).toBe("paragraph");
+    expect(tree.children[0]?.type).toBe("paragraph");
   });
 
   it("skips paragraphs with non-image children", () => {
-    const tree = makeTree([makeParagraph([{ type: "text", value: "hello" } as Text])]);
+    const tree = makeTree([makeParagraph([{ type: "text", value: "hello" }])]);
 
     remarkUnwrapImages()(tree);
 
-    const node = tree.children[0] as Paragraph;
-    expect(node.type).toBe("paragraph");
+    expect(tree.children[0]?.type).toBe("paragraph");
   });
 
   it("handles multiple images in separate paragraphs", () => {
@@ -58,27 +56,26 @@ describe("remarkUnwrapImages", () => {
     remarkUnwrapImages()(tree);
 
     expect(tree.children).toHaveLength(2);
-    expect((tree.children[0] as Image).type).toBe("image");
-    expect((tree.children[0] as Image).url).toBe("./a.jpg");
-    expect((tree.children[1] as Image).type).toBe("image");
-    expect((tree.children[1] as Image).url).toBe("./b.jpg");
+    const [first, second] = tree.children;
+    assert(first?.type === "image");
+    expect(first.url).toBe("./a.jpg");
+    assert(second?.type === "image");
+    expect(second.url).toBe("./b.jpg");
   });
 
   it("preserves non-paragraph siblings", () => {
     const tree = makeTree([
       { type: "heading", depth: 1, children: [] },
       makeParagraph([makeImage("./photo.jpg")]),
-      makeParagraph([{ type: "text", value: "text" } as Text]),
+      makeParagraph([{ type: "text", value: "text" }]),
     ]);
 
     remarkUnwrapImages()(tree);
 
     expect(tree.children).toHaveLength(3);
-    const first = tree.children[0] as Heading;
-    const second = tree.children[1] as Image;
-    const third = tree.children[2] as Paragraph;
-    expect(first.type).toBe("heading");
-    expect(second.type).toBe("image");
-    expect(third.type).toBe("paragraph");
+    const [first, second, third] = tree.children;
+    expect(first?.type).toBe("heading");
+    expect(second?.type).toBe("image");
+    expect(third?.type).toBe("paragraph");
   });
 });

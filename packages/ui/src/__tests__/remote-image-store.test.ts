@@ -13,9 +13,6 @@ import {
 const URL_A = "https://example.com/a.png";
 const BYTES = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 1, 2, 3]);
 
-// Spelled from the Response constructor: this package type-checks against
-// bun's lib, which has no DOM globals.
-type ResponseBody = ConstructorParameters<typeof Response>[0];
 type FetchCall = (input: string | URL | Request, options?: RequestInit) => Promise<Response>;
 
 const stubFetch = (implementation: FetchCall) => {
@@ -24,8 +21,8 @@ const stubFetch = (implementation: FetchCall) => {
   return spy;
 };
 
-const answering = (bytes: Uint8Array, init?: ResponseInit) =>
-  stubFetch(() => Promise.resolve(new Response(bytes as unknown as ResponseBody, init)));
+const answering = (bytes: Uint8Array<ArrayBuffer>, init?: ResponseInit) =>
+  stubFetch(() => Promise.resolve(new Response(bytes, init)));
 
 const bytesOf = async (response: Response) => new Uint8Array(await response.arrayBuffer());
 
@@ -65,7 +62,9 @@ describe("remote image store", () => {
       writeFileSync(file, "");
       vi.stubEnv("REMOTE_IMAGE_STORE_DIR", file);
 
-      expect(() => storeImage(URL_A, BYTES)).not.toThrow();
+      expect(() => {
+        storeImage(URL_A, BYTES);
+      }).not.toThrow();
       expect(readStoredImage(URL_A)).toBeUndefined();
     });
   });
@@ -73,11 +72,12 @@ describe("remote image store", () => {
   describe("downloadImage", () => {
     it("returns the bytes the host answers, asking for an image with a timeout", async () => {
       const spy = answering(BYTES);
+      const anyAbortSignal: unknown = expect.any(AbortSignal);
 
       await expect(downloadImage(URL_A)).resolves.toEqual(BYTES);
       expect(spy).toHaveBeenCalledWith(URL_A, {
         headers: { accept: "image/*" },
-        signal: expect.any(AbortSignal),
+        signal: anyAbortSignal,
       });
     });
 

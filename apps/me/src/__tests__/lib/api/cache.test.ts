@@ -33,7 +33,9 @@ describe("createCache", () => {
     const fetcher = vi.fn<() => Promise<string>>(
       () =>
         new Promise<string>((resolve) => {
-          setTimeout(() => resolve("v"), 10);
+          setTimeout(() => {
+            resolve("v");
+          }, 10);
         }),
     );
 

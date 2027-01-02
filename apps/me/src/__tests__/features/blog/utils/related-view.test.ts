@@ -1,19 +1,23 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { trackRelatedView } from "#/features/blog/utils/related-view";
 
+type FakeEntry = { isIntersecting: boolean; target: object };
+
 class FakeIntersectionObserver {
   static instances: FakeIntersectionObserver[] = [];
-  readonly observed = new Set<Element>();
+  readonly observed = new Set<object>();
 
-  constructor(readonly callback: IntersectionObserverCallback) {
+  constructor(
+    readonly callback: (entries: FakeEntry[], observer: FakeIntersectionObserver) => void,
+  ) {
     FakeIntersectionObserver.instances.push(this);
   }
 
-  observe(element: Element) {
+  observe(element: object) {
     this.observed.add(element);
   }
 
-  unobserve(element: Element) {
+  unobserve(element: object) {
     this.observed.delete(element);
   }
 
@@ -21,8 +25,8 @@ class FakeIntersectionObserver {
   notify(isIntersecting: boolean) {
     if (this.observed.size === 0) return;
     this.callback(
-      [...this.observed].map((target) => ({ isIntersecting, target }) as IntersectionObserverEntry),
-      this as unknown as IntersectionObserver,
+      [...this.observed].map((target) => ({ isIntersecting, target })),
+      this,
     );
   }
 }
@@ -33,15 +37,17 @@ const lastObserver = () => {
   return observer;
 };
 
-const target = {} as Element;
+const target = {};
 
 describe("trackRelatedView", () => {
   const track = vi.fn<(event: string) => void>();
+  const querySelector = vi.fn<(selector: string) => object | null>(() => target);
 
   beforeEach(() => {
     FakeIntersectionObserver.instances = [];
     vi.stubGlobal("IntersectionObserver", FakeIntersectionObserver);
     vi.stubGlobal("window", { umami: { track } });
+    vi.stubGlobal("document", { querySelector });
   });
 
   afterEach(() => {
@@ -50,7 +56,7 @@ describe("trackRelatedView", () => {
   });
 
   it("sends nothing while the related posts are outside the viewport", () => {
-    trackRelatedView(target);
+    trackRelatedView();
 
     lastObserver().notify(false);
 
@@ -58,7 +64,7 @@ describe("trackRelatedView", () => {
   });
 
   it("sends related-view once, however often the related posts come back into view", () => {
-    trackRelatedView(target);
+    trackRelatedView();
     const observer = lastObserver();
 
     observer.notify(false);
@@ -72,17 +78,16 @@ describe("trackRelatedView", () => {
 
   it("does not throw when the tracker is not loaded", () => {
     vi.stubGlobal("window", {});
-    trackRelatedView(target);
+    trackRelatedView();
     const observer = lastObserver();
 
-    expect(() => observer.notify(true)).not.toThrow();
+    expect(() => {
+      observer.notify(true);
+    }).not.toThrow();
     expect(observer.observed.size).toBe(0);
   });
 
   it("finds the related posts by their class", () => {
-    const querySelector = vi.fn<(selector: string) => Element | null>(() => target);
-    vi.stubGlobal("document", { querySelector });
-
     trackRelatedView();
 
     expect(querySelector).toHaveBeenCalledExactlyOnceWith(".related-posts");
