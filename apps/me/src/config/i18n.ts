@@ -70,6 +70,12 @@ const ja = {
   filterByCategory: "カテゴリで絞り込み",
   allCategories: "すべて",
   notFound: "見つかりませんでした",
+  toolsDescription: "仕事と暮らしで使っているソフトウェアの一覧です。",
+  photosDescription: "日付を添えた写真の記録です。",
+  photoArchive: "月別アーカイブ",
+  adjacentMonths: "前後の月",
+  artDescription: "描いた絵とファッションデザインの作品集です。",
+  adjacentWorks: "前後の作品",
   notFoundArt: "ゆるやかに流れる線の模様。ポインタを避けて割れ、クリックで波紋が広がる",
 };
 
@@ -103,6 +109,12 @@ const en: Record<keyof typeof ja, string> = {
   filterByCategory: "Filter by category",
   allCategories: "All",
   notFound: "Not found",
+  toolsDescription: "The software I use for work and everyday life.",
+  photosDescription: "Photographs, each with the date it was taken.",
+  photoArchive: "Archive by month",
+  adjacentMonths: "Newer and older months",
+  artDescription: "My drawings and fashion designs.",
+  adjacentWorks: "Previous and next pieces",
   notFoundArt:
     "A pattern of slowly flowing lines. It parts around the pointer, and a click sends out ripples",
 };
@@ -125,6 +137,18 @@ export const coverImageAlt = {
   ja: (title: string) => `${title}のカバー画像`,
   en: (title: string) => `Cover image of ${title}`,
 } as const satisfies Record<Locale, (title: string) => string>;
+
+export const workDescription = {
+  ja: (title: string, year: number) => `${title}（${year}年）。Keisuke Hayashiの作品です。`,
+  en: (title: string, year: number) => `${title} (${year}). A work by Keisuke Hayashi.`,
+} as const satisfies Record<Locale, (title: string, year: number) => string>;
+
+export const sheetDescription = {
+  ja: (title: string, sheet: string, year: number) =>
+    `${title}のシート${sheet}（${year}年）。Keisuke Hayashiのファッションデザインです。`,
+  en: (title: string, sheet: string, year: number) =>
+    `Sheet ${sheet} of ${title} (${year}). A fashion design by Keisuke Hayashi.`,
+} as const satisfies Record<Locale, (title: string, sheet: string, year: number) => string>;
 
 export const languageTags = {
   ja: "ja-JP",
