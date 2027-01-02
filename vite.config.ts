@@ -226,13 +226,15 @@ export default defineConfig({
       {
         // A test types the module it loads per case by `typeof import()`, and
         // may feed the code a `javascript:` URL it must refuse. A `describe`
-        // callback holds a whole suite, and expected values are bare numbers
+        // callback holds a whole suite, one statement a test, and expected
+        // values are bare numbers
         files: ["**/*.test.ts", "**/*.test.tsx"],
         rules: {
           "vitest/require-hook": "error",
           "typescript/consistent-type-imports": ["error", { disallowTypeAnnotations: false }],
           "eslint/no-script-url": "off",
           "eslint/max-lines-per-function": "off",
+          "eslint/max-statements": "off",
           "eslint/no-magic-numbers": "off",
         },
       },
@@ -296,9 +298,6 @@ export default defineConfig({
           "apps/lgtm/scripts/convert-videos.ts",
           "apps/me/scripts/create-entry.ts",
           "apps/me/scripts/render-mermaid.ts",
-          "apps/me/src/__tests__/lib/api/metadata.test.ts",
-          "apps/me/src/__tests__/lib/api/youtube.test.ts",
-          "apps/me/src/__tests__/utils/extract-description.test.ts",
           "apps/me/src/components/ui/image/image-zoom.astro",
           "apps/me/src/features/blog/utils/rings.ts",
           "apps/me/src/features/notes/components/note-images.astro",
