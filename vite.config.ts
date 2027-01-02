@@ -242,7 +242,7 @@ export default defineConfig({
         // Cited line numbers, and tables of numbers, where a name per element
         // would say less than the table does: image widths and sizes, ratios,
         // weather codes, field weights, colour-space coefficients, file
-        // signatures, the geometry of two drawings. In a pattern, `[[]` and
+        // signatures, the geometry of three drawings. In a pattern, `[[]` and
         // `[]]` spell the brackets of a route's file name
         files: [
           "apps/design/src/data/accessibility.ts",
@@ -259,6 +259,8 @@ export default defineConfig({
           "apps/me/src/features/pages/components/not-found-art.astro",
           "apps/me/src/features/pages/lib/not-found-art.ts",
           "apps/me/src/features/photos/config/image-widths.ts",
+          "apps/me/src/lib/og-gradient.ts",
+          "apps/me/src/utils/liquid-glass.ts",
           "apps/trends/src/features/ask/utils/rank.ts",
           "packages/ui/src/image-signature.ts",
         ],
@@ -305,6 +307,7 @@ export default defineConfig({
           "apps/me/src/lib/rehype-mermaid-cached.ts",
           "apps/me/src/pages/blog/graph.astro",
           "apps/me/src/utils/extract-description.ts",
+          "apps/me/src/utils/liquid-glass.ts",
           "apps/trends/src/features/ask/client.ts",
           "apps/trends/src/features/ask/mount.ts",
           "apps/trends/src/features/ask/retrieval.ts",

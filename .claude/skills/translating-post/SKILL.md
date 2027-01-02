@@ -73,14 +73,19 @@ nothing named, ask which posts.
 3. Body: every sentence, in order. Nothing summarised, dropped or added; the
    claims, the hedges ("apparently", "I think") and the numbers say what the
    Japanese says. The headings, lists, tables, alerts (`> [!NOTE]`), footnote
-   labels and image lines keep their place, so the two files line up section
-   by section.
+   labels and image lines keep their place, and a line of the post is a line
+   of the translation, so the two files line up line by line. The test in
+   Check counts both.
 
 ### What stays as written
 
-- Code: every fenced block's code, its info string (`title="..."`, `diff
-  lang="json"`), commands and their output. Japanese inside a block is
-  translated only where it is a comment.
+- Code: every fenced block's code, its info string (`diff lang="json"`, a
+  `title` that is a file name), commands and their output. Japanese inside a
+  block is translated only where the author speaks to the reader: a comment,
+  a note such as `（中略）` (`(snip)`). A document quoted in a block stays
+  Japanese: a prompt, what a model answered, sample text, a string literal.
+- A `title="..."` of a block that is a label for the reader, not a file name,
+  is translated: `title="ターミナル"` becomes `title="Terminal"`.
 - `import` lines and JSX: the tags and props stay, their visible text is
   translated.
 - URLs, product names, identifiers, quoted English.
@@ -95,6 +100,11 @@ nothing named, ask which posts.
   `https://kkhys.me/en/blog/posts/<slug>` / `/en/blog/posts/<slug>`. Otherwise
   keep the Japanese address, and say so after an inline link: `(in Japanese)`.
   The build fails on an `/en/` link to a post without a translation.
+- A link to a heading (`/blog/posts/<slug>#h1abcde`, or `#h1abcde` within
+  the post): the id is made from the heading's text, so the English heading
+  has another one. On an `/en/` address and within the translation, write the
+  id of the English heading; the test in Check fails on any other and lists
+  the ids that page has.
 - Links to /notes, /art and /photos keep their address: those pages are
   Japanese only.
 - Every other link stays as it is.
@@ -102,8 +112,17 @@ nothing named, ask which posts.
 ### Mermaid
 
 Translate the labels; leave the node ids and the syntax. A diagram with
-translated labels is a new diagram: run `pnpm --filter @kkhys/me render:mermaid`
-before the next build, which fails on a diagram without a cached SVG.
+translated labels is a new diagram, and a build fails on a diagram without a
+cached SVG. The cache (`apps/me/.cache/mermaid/`) is tracked, so render on the
+branch that will move the submodule pointer, once the translations are in its
+copy of the content, and commit the SVGs there:
+
+```bash
+pnpm --filter @kkhys/me render:mermaid
+```
+
+Rendered in the primary checkout, the SVGs stay behind untracked and stop the
+pull of the PR that adds them.
 
 ### Voice
 
@@ -115,7 +134,8 @@ what they think of it.
   leaves room for improvement".
 - No exclamation marks, bold, emoji, or address to the reader ("you guys",
   "dear reader"). The Japanese style bans them and so does this.
-- Headings in sentence case, as short as the Japanese ones.
+- Headings in sentence case, as short as the Japanese ones. A dated addendum
+  (`## 20240519追記`) is `## Update 20240519`.
 - A Japanese term with no English word keeps its romanised form with a gloss
   in parentheses the first time: `nomikai (a drinking party with colleagues)`.
 - Natural English over word order: recast a sentence that reads translated.
@@ -141,7 +161,10 @@ fixed in a Japanese particle) needs the hash alone.
 One post per subagent, each handed this file and one directory. Before
 dispatching, list the slugs of the `published` posts that will have a translation when
 the run ends (`current`, plus every post being translated) and pass it along: that list
-decides which links become `/en/`.
+decides which links become `/en/`. A subagent is done when the test in Check
+passes for its post, not when the file is written. A fragment into a post
+another subagent is still translating cannot be settled yet: settle those
+once every file is in.
 
 ## Check
 
@@ -149,7 +172,12 @@ Done when, for every post touched:
 
 - `pnpm --filter @kkhys/me translations` shows it `current`, and no post
   `invalid`;
-- `pnpm --filter @kkhys/me exec vp test run src/__tests__/content` passes;
+- `pnpm --filter @kkhys/me exec vp test run src/__tests__/content` passes. It
+  fails for a translation that is stale or invalid, whose body has another
+  shape than its post's (`h2 headings: 5 in the post, 4 in the translation`,
+  and the same for code blocks and their lines, paragraphs and their lines,
+  list items, table rows, footnotes, images, links, block quotes, JSX tags
+  and imports), or that links to a heading its target does not have;
 - `astro dev` renders `/en/blog/posts/<slug>`: the MDX compiles, every image
   shows, no Japanese is left outside code blocks and quoted names.
 
@@ -159,8 +187,9 @@ Only when the user asks. Inside `apps/me/me-content` (main, pushed directly,
 no PR): `post(blog): add English translation of <topic>`, or
 `post(blog): add English translations of <n> <category> posts` for a batch;
 an update is `fix(blog): update English translation of <topic>`. Push, then
-commit the pointer in the repository root as
-`chore(me): update me-content submodule`.
+commit the pointer on a branch of the repository as
+`chore(me): update me-content submodule`, with the Mermaid cache in a commit
+of its own when a diagram was translated.
 
 ## Report
 
