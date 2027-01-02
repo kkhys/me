@@ -1,5 +1,5 @@
 import type { ImageMetadata } from "astro";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vite-plus/test";
 import { buildOgImage } from "#/lib/photo-og-image";
 
 const getImage = vi.hoisted(() =>

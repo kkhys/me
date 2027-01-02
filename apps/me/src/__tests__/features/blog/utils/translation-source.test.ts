@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import { reportTranslations, sourceHash } from "#/features/blog/utils/translation-source";
 
 const post = (overrides: { title?: string; tags?: string; body?: string; status?: string } = {}) =>

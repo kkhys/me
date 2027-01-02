@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import { readPostSources } from "#/features/blog/utils/read-post-sources";
 import { reportTranslations } from "#/features/blog/utils/translation-source";
 import { reportTranslationBodies } from "#/features/blog/utils/translation-structure";

@@ -7,8 +7,8 @@
     "check": "pnpm -r check",
     "test": "pnpm -r test",
     "coverage": "pnpm -r coverage",
-    "lint": "oxlint && oxfmt --check",
-    "lint:fix": "oxlint --fix && oxfmt",
+    "lint": "vp lint && vp fmt --check",
+    "lint:fix": "vp lint --fix && vp fmt",
     "build:me": "pnpm --filter @kkhys/me build",
     "dev:me": "pnpm --filter @kkhys/me dev",
     "deploy:me": "pnpm --filter @kkhys/me run deploy",
@@ -25,8 +25,7 @@
   },
   "devDependencies": {
     "@kkhys/release": "workspace:*",
-    "oxfmt": "catalog:",
-    "oxlint": "catalog:"
+    "vite-plus": "catalog:"
   },
   "engines": {
     "node": ">=24"

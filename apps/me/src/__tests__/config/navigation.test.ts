@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import { locales } from "#/config/i18n";
 import { siteNameHrefs, navItems, navItemsByLocale } from "#/config/navigation";
 

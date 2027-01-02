@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import { figureAlt } from "#/utils/image-alt";
 
 describe("figureAlt", () => {

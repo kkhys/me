@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { loadPagefind } from "../loader";
 
 /* A `/pagefind/pagefind.js` stand-in: `import()` of a data URL runs the

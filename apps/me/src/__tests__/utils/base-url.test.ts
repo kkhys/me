@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 
 describe("BASE_URL", () => {
   it("returns site URL from import.meta.env.SITE", async () => {

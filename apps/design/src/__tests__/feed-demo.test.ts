@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import { FEED_DEMO, FEED_DEMO_ITEMS, feedDemoPage, feedDemoPageCount } from "#/utils/feed-demo";
 
 const itemIds = (page: number): number[] =>

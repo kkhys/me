@@ -1,6 +1,6 @@
 import { get } from "node:https";
 import { PassThrough } from "node:stream";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { getOnNewConnection } from "#/lib/api/fresh-connection";
 
 vi.mock("node:https", () => ({ get: vi.fn<typeof get>() }));

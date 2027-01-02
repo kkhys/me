@@ -1,5 +1,5 @@
 import type { APIContext } from "astro";
-import { describe, expect, test, vi } from "vitest";
+import { describe, expect, test, vi } from "vite-plus/test";
 import { GET } from "#/pages/api/ids.json";
 
 vi.mock("astro:content", () => ({

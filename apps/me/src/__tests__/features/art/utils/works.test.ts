@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import { ContentMismatchError } from "#/features/art/utils/caption";
 import { buildWorks, tallestAspectRatio } from "#/features/art/utils/works";
 

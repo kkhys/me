@@ -1,5 +1,5 @@
 import { remark } from "remark";
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "vite-plus/test";
 import { createVFile } from "#/__fixtures__/notes/vfile-helpers";
 import remarkExtractLink from "#/features/notes/lib/remark-extract-link";
 

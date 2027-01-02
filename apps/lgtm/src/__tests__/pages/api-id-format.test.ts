@@ -1,5 +1,5 @@
 import { getCollection } from "astro:content";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { GET, getStaticPaths } from "#/pages/[id].[format]";
 
 const stillEntry = {

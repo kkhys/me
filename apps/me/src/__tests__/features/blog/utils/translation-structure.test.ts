@@ -1,6 +1,6 @@
 import type { Root } from "hast";
 import { toHast } from "mdast-util-to-hast";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import {
   brokenHeadingLinks,
   headingsOf,

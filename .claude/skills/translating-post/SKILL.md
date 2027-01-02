@@ -172,7 +172,7 @@ Done when, for every post touched:
 
 - `pnpm --filter @kkhys/me translations` shows it `current`, and no post
   `invalid`;
-- `pnpm --filter @kkhys/me exec vitest run src/__tests__/content` passes. It
+- `pnpm --filter @kkhys/me exec vp test run src/__tests__/content` passes. It
   fails for a translation that is stale or invalid, whose body has another
   shape than its post's (`h2 headings: 5 in the post, 4 in the translation`,
   and the same for code blocks and their lines, paragraphs and their lines,

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import { filterByPrefix, parseCustomProperties, splitLightDark } from "#/utils/tokens";
 
 describe("parseCustomProperties", () => {

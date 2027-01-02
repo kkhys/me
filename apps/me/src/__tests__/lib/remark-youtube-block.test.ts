@@ -1,6 +1,6 @@
 import type { Link, Paragraph, Root, Text } from "mdast";
 import type { MdxJsxAttribute, MdxJsxFlowElement } from "mdast-util-mdx-jsx";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import remarkYoutubeBlock from "#/lib/remark-youtube-block";
 
 const makeBareLink = (url: string): Link => ({

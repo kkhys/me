@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vite-plus/test";
 import { loadFashionSeries, loadWorks } from "#/features/art/lib/gallery";
 
 // The data store returns entries sorted by id; feed them in that order so the

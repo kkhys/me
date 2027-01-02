@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "vite-plus/test";
 import { generateRssEntryId, parseRssItems } from "#/features/notes/loaders/rss-parser";
 
 const validRss = `<?xml version="1.0" encoding="UTF-8"?>

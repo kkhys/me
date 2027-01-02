@@ -1,6 +1,6 @@
 import { fromHtml } from "hast-util-from-html";
 import { toHtml } from "hast-util-to-html";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import rehypeBudoux from "#/lib/rehype-budoux";
 
 const process = (html: string, options?: { targetTagNames?: string[] }) => {

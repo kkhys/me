@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { readFeedCache, writeFeedCache } from "#/lib/api/feed-cache";
 import { getOnNewConnection } from "#/lib/api/fresh-connection";
 import { parseLatestVideo } from "#/lib/api/youtube";

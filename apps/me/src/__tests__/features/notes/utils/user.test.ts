@@ -1,5 +1,5 @@
 import type { CollectionEntry } from "astro:content";
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
 vi.mock("astro:content", () => ({
   getCollection: vi.fn<typeof import("astro:content").getCollection>(),

@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { resolveContentBase, useFixtureData } from "#/features/art/config/content-path";
 
 describe("useFixtureData", () => {

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import { excerpts, noteExcerpt, ownNotes } from "#/features/home/utils/notes";
 
 const note = (body: string | undefined, isBot = false) => ({ body, data: { isBot } });

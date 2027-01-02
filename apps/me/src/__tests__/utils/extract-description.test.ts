@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import { extractDescription } from "#/utils/extract-description";
 
 describe("extractDescription", () => {

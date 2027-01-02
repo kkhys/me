@@ -59,6 +59,9 @@
 
             shellHook = ''
               [ ! -d node_modules ] && pnpm install
+              # Vite+ (`vp`) is not in nixpkgs (`pkgs.vp` is an unrelated image
+              # viewer), so the shell exposes the workspace's own devDependency.
+              export PATH="$(git rev-parse --show-toplevel)/node_modules/.bin:$PATH"
             '';
           };
         }

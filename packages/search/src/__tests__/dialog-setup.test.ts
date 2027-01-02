@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { setupSearchDialog } from "../dialog-setup";
 
 // The tests run without a DOM, so the shell is wired to the few members it

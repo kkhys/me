@@ -1,5 +1,5 @@
 import { parseHTML } from "linkedom";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vite-plus/test";
 import { cameFromThisSite, type HistoryBackWindow, initHistoryBack } from "../history-back";
 
 const ORIGIN = "https://notes.example";

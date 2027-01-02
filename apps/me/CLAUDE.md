@@ -183,7 +183,7 @@ Read these when your task involves their domain:
 - `src/content.config.ts` — Collection schemas and validation rules
 - `src/features/art/utils/` — Gallery caption pairing, sheet numbering, routes
 - `src/features/blog/config/` — Category and tag definitions
-- `../../.oxlintrc.json` / `../../.oxfmtrc.json` — Linter / formatter configuration (shared across the monorepo)
+- `../../vite.config.ts` — Linter / formatter configuration in its `lint` / `fmt` blocks (shared across the monorepo)
 
 ## Gotchas
 

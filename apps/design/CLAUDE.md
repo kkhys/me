@@ -128,7 +128,7 @@ vrt/
   Line numbers drift when a cited file gains or loses a line above them:
   `src/__tests__/evidence-lines.test.ts` holds the text of every cited
   line in a snapshot and fails when it changes. Move the line number to
-  where the text went; run `pnpm exec vitest run -u` only for a line
+  where the text went; run `pnpm exec vp test run -u` only for a line
   whose text was meant to change. The
   component pages carry short 使う / 使わない / 配慮 guidance in the DADS
   style (spec, usage, caveats) above each stage.

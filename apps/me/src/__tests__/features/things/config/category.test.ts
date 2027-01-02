@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import { thingCategories, thingCategorySlugs } from "#/features/things/config/category";
 
 describe("thingCategories", () => {

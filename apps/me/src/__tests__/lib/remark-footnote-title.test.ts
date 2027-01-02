@@ -1,5 +1,5 @@
 import type { FootnoteReference, Paragraph, Root } from "mdast";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import remarkFootnoteTitle from "#/lib/remark-footnote-title";
 
 interface FootnoteReferenceWithTitle extends FootnoteReference {

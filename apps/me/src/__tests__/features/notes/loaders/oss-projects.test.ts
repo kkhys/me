@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "vite-plus/test";
 import { generateOssEntryId } from "#/features/notes/loaders/note-loader";
 
 describe("generateOssEntryId", () => {

@@ -1,5 +1,5 @@
 import { remark } from "remark";
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "vite-plus/test";
 import remarkEscapeSyntax from "#/features/notes/lib/remark-escape-syntax";
 
 const processMarkdown = async (markdown: string) => {

@@ -44,6 +44,7 @@ A pnpm monorepo for kkhys's personal sites, built with [Astro](https://astro.bui
 - [TypeScript](https://www.typescriptlang.org/) — Strictest mode type safety
 - [Vitest](https://vitest.dev/) — Unit testing
 - [oxlint](https://oxc.rs/docs/guide/usage/linter.html) + [oxfmt](https://oxc.rs/docs/guide/usage/formatter.html) — Linting and formatting
+- [Vite+](https://viteplus.dev/) — One toolchain (`vp`) that runs Vitest, oxlint and oxfmt
 - [pnpm](https://pnpm.io/) workspaces — Monorepo management
 - [Cloudflare Pages](https://pages.cloudflare.com/) — Hosting and deployment
 

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import { englishStatus } from "#/features/search/utils/status";
 
 const { formatStatus, errorStatus } = englishStatus;

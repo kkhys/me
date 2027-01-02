@@ -1,5 +1,5 @@
 import type { Link, Paragraph, Root, Text } from "mdast";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import remarkLinkCard from "#/lib/remark-link-card";
 
 const makeBareLink = (url: string): Link => ({

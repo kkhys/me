@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { outboundHost, trackOutboundLinks } from "#/utils/outbound-link";
 
 const ORIGIN = "https://kkhys.me";

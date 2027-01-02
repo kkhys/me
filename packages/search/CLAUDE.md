@@ -90,6 +90,6 @@ the note one, keeps its own config, meta builders and result row in
 pages. design has no `features/` dir: the dialog is
 `src/components/search-dialog.astro`, config lives in `src/utils/search.ts`,
 and the wrapper is `src/integrations/verify-pagefind-index.ts` over
-`src/utils/pagefind-index.ts` (`isDocPage`). `vitest run` covers runner /
+`src/utils/pagefind-index.ts` (`isDocPage`). `vp test run` covers runner /
 loader / keyboard / excerpt / query / sub-result / verify-index, and the
 dialog's Enter and result clicks on a stand-in for the DOM.

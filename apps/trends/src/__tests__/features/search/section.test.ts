@@ -1,5 +1,5 @@
 import type { PagefindSubResult } from "@kkhys/search/types";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 
 import { isItemSection } from "#/features/search/utils/section";
 

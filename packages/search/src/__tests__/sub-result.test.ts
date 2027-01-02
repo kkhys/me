@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import { pickSubResult } from "../sub-result";
 import type { PagefindSearchFragment, PagefindSubResult } from "../types";
 

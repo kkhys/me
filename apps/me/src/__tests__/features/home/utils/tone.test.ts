@@ -2,7 +2,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import sharp from "sharp";
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vite-plus/test";
 import { IMAGE_TILES, LABEL_BOX } from "#/features/home/config/tile";
 import { coverRegion, labelRegion, labelTone, toneOfLuma } from "#/features/home/utils/tone";
 

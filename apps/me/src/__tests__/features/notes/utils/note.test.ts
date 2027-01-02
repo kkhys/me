@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 import { mockNotes } from "#/__fixtures__/notes/note-collection";
 import type { NoteWithComments } from "#/features/notes/utils/note";
 

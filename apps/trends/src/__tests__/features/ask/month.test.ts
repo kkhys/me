@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 
 import type { AskRun } from "#/features/ask/utils/digest";
 import { buildAskDay, buildAskMonth, topCategory } from "#/features/ask/utils/month";

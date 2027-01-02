@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "vite-plus/test";
 import { noteMarkdownProcessor } from "#/features/notes/lib/markdown";
 
 const render = async (content: string) => {
