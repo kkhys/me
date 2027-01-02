@@ -20,6 +20,7 @@ exports[`cited source lines > still say what they said when they were cited 1`] 
   ],
   "apps/design/src/components/theme-init.astro": [
     "theme = localStorage.getItem("theme");",
+    "theme = localStorage.getItem("theme");",
   ],
   "apps/design/src/components/theme-toggle.astro": [
     "label::before {",
@@ -28,6 +29,7 @@ exports[`cited source lines > still say what they said when they were cited 1`] 
   ],
   "apps/design/src/styles/global.css": [
     "--site-width: 84rem;",
+    ":root[data-theme="dark"] {",
     "scroll-margin-block-start: var(--space-6);",
   ],
   "apps/lgtm/src/components/legal-layout.astro": [
@@ -113,6 +115,9 @@ exports[`cited source lines > still say what they said when they were cited 1`] 
     "popovertarget="site-menu"",
     "transition:",
     "transition: color 0.2s;",
+  ],
+  "apps/me/src/components/ui/site-preferences.astro": [
+    "animation: scheme-reveal 0.5s cubic-bezier(0.4, 0, 0.2, 1);",
   ],
   "apps/me/src/content.config.ts": [
     ".optional(),",
@@ -319,11 +324,14 @@ exports[`cited source lines > still say what they said when they were cited 1`] 
     "<a href={tool.url} target="_blank" rel="noreferrer" class="tool">",
   ],
   "apps/me/src/styles/global.css": [
+    "&:has(> head > meta[name="color-scheme"][content="dark"]) {",
+    "&:has(> head > meta[name="color-scheme"][content="dark"]) {",
     "--c-codeblock-border: light-dark(",
     "--c-prose-text: light-dark(var(--uchu-yin-8), var(--uchu-gray-2));",
     "--shadow-glass:",
     ".glass {",
     ".glass--panel {",
+    ":root:has(> head > meta[name="color-scheme"][content="dark"]) .scheme-light {",
     "@layer reset, tokens, base, layout, components, utilities;",
     "@media (prefers-reduced-transparency: reduce) {",
   ],
@@ -335,6 +343,9 @@ exports[`cited source lines > still say what they said when they were cited 1`] 
     "border-bottom: 1px solid light-dark(var(--uchu-gray-2), var(--uchu-yin-8));",
     "font-size: var(--fs-sm);",
     "scroll-timeline: --table-scroll inline;",
+  ],
+  "apps/me/src/utils/color-scheme.ts": [
+    "export const colorSchemeBootScript = \`try{const s=localStorage.getItem(\${JSON.stringify(COLOR_SCHEME_KEY)});if(s==="light"||s==="dark")document.querySelector(\${JSON.stringify(META_SELECTOR)}).content=s}catch{}\`;",
   ],
   "apps/me/src/utils/glide.ts": [
     "const still = matchMedia("(prefers-reduced-motion: reduce)").matches;",
