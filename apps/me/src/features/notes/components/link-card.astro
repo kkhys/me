@@ -10,7 +10,7 @@ interface Props extends HTMLAttributes<"a"> {
   href: string;
 }
 
-const props = Astro.props;
+const { props } = Astro;
 
 const { title, image, icon } = await getMetadata(props.href);
 

@@ -35,7 +35,7 @@ export const initInfiniteScroll = (
     return;
   }
 
-  const containerId = root.dataset.containerId;
+  const { containerId } = root.dataset;
   const endMessage = root.dataset.endMessage ?? "";
   const errorMessage = root.dataset.errorMessage ?? "";
   // `#` alone is an invalid selector and would throw instead of returning.

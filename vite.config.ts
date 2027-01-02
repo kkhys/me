@@ -80,6 +80,20 @@ export default defineConfig({
       "unicorn/number-literal-case": "off",
       // Its fix spreads a string, which `typescript/no-misused-spread` rejects
       "unicorn/prefer-spread": "off",
+      // Keys stand in the order that reads best (a schema, a config), not in
+      // the alphabet's
+      "eslint/sort-keys": "off",
+      // `x`, `y`, `i`, `a` and `b` are the names coordinates, indexes and
+      // comparators go by
+      "eslint/id-length": "off",
+      // The default timeout of Vitest covers every test
+      "vitest/require-test-timeout": "off",
+      // The names inside the braces are sorted. The order of the import
+      // statements is left alone: nothing fixes it automatically
+      "eslint/sort-imports": ["error", { ignoreDeclarationSort: true, ignoreCase: true }],
+      // An element past the first reads better as `list[2]` than as
+      // `[, , third]`, which `unicorn/no-unreadable-array-destructuring` rejects
+      "eslint/prefer-destructuring": ["error", { array: false, object: true }],
       // One declaration per statement: the default joins them into one
       "eslint/one-var": ["error", "never"],
       // A type-only import stands beside the value import of the same module,
@@ -93,7 +107,6 @@ export default defineConfig({
       "eslint/class-methods-use-this": "off",
       "eslint/complexity": "off",
       "eslint/func-style": "off",
-      "eslint/id-length": "off",
       "eslint/init-declarations": "off",
       "eslint/max-params": "off",
       "eslint/max-statements": "off",
@@ -108,11 +121,8 @@ export default defineConfig({
       "eslint/no-script-url": "off",
       "eslint/no-template-curly-in-string": "off",
       "eslint/no-use-before-define": "off",
-      "eslint/prefer-destructuring": "off",
       "eslint/prefer-named-capture-group": "off",
       "eslint/prefer-object-spread": "off",
-      "eslint/sort-imports": "off",
-      "eslint/sort-keys": "off",
       "import/exports-last": "off",
       "import/group-exports": "off",
       "import/no-default-export": "off",
@@ -156,7 +166,6 @@ export default defineConfig({
       "vitest/prefer-called-with": "off",
       "vitest/prefer-expect-assertions": "off",
       "vitest/require-hook": "off",
-      "vitest/require-test-timeout": "off",
       "vitest/require-top-level-describe": "off",
     },
     ignorePatterns: [

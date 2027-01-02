@@ -102,7 +102,7 @@ const generateAnimatedWebp = async (baseImage: Buffer, width: number): Promise<B
   // the animated raw strip lets libvips do the disposal/composition for us so
   // each slice is the actual visible frame.
   const probeMeta = await sharp(baseImage, { animated: true }).metadata();
-  const delay = probeMeta.delay;
+  const { delay } = probeMeta;
   const loop = probeMeta.loop ?? 0;
 
   const strip = await sharp(baseImage, { animated: true })
@@ -114,7 +114,7 @@ const generateAnimatedWebp = async (baseImage: Buffer, width: number): Promise<B
   const pageWidth = strip.info.width;
   const pageCount = strip.info.pages ?? 1;
   const pageHeight = strip.info.pageHeight ?? Math.floor(strip.info.height / pageCount);
-  const channels = strip.info.channels;
+  const { channels } = strip.info;
   const bytesPerPage = pageWidth * pageHeight * channels;
 
   const textOverlay = await buildTextOverlay(pageWidth, pageHeight);

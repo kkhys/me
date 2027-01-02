@@ -1,5 +1,5 @@
 import { render } from "astro:content";
-import { beforeEach, describe, expect, vi, it } from "vite-plus/test";
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { mockNotes } from "#/__fixtures__/notes/note-collection";
 import { renderNote } from "#/features/notes/utils/render";
 

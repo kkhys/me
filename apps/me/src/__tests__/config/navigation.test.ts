@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 import { locales } from "#/config/i18n";
-import { siteNameHrefs, navItems, navItemsByLocale } from "#/config/navigation";
+import { navItems, navItemsByLocale, siteNameHrefs } from "#/config/navigation";
 
 describe("navItems", () => {
   it("has a unique label and href for every item", () => {

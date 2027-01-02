@@ -1,5 +1,5 @@
 import { z } from "astro/zod";
-import { describe, expect, vi, it } from "vite-plus/test";
+import { describe, expect, it, vi } from "vite-plus/test";
 import { apiContext } from "#/__tests__/helpers/api-context";
 import { GET } from "#/pages/api/ids.json";
 

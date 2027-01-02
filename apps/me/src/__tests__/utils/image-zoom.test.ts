@@ -5,9 +5,9 @@ import {
   flipTransform,
   parseSrcset,
   pickCandidate,
+  slideGap,
   ZOOM_MARGIN,
   zoomedSize,
-  slideGap,
 } from "#/utils/image-zoom";
 
 const candidates = [

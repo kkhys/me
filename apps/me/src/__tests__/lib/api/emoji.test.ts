@@ -5,8 +5,7 @@ describe("getIconCode", () => {
 
   beforeEach(async () => {
     vi.resetModules();
-    const mod = await import("#/lib/api/emoji");
-    getIconCode = mod.getIconCode;
+    ({ getIconCode } = await import("#/lib/api/emoji"));
   });
 
   it("converts ASCII character to code point", () => {
@@ -43,8 +42,7 @@ describe("getFirstGrapheme", () => {
 
   beforeEach(async () => {
     vi.resetModules();
-    const mod = await import("#/lib/api/emoji");
-    getFirstGrapheme = mod.getFirstGrapheme;
+    ({ getFirstGrapheme } = await import("#/lib/api/emoji"));
   });
 
   it("returns the first grapheme of a simple string", () => {
@@ -84,8 +82,7 @@ describe("loadEmoji", () => {
         text: () => Promise.resolve("<svg>mock</svg>"),
       }),
     );
-    const mod = await import("#/lib/api/emoji");
-    loadEmoji = mod.loadEmoji;
+    ({ loadEmoji } = await import("#/lib/api/emoji"));
   });
 
   afterEach(() => {

@@ -17,7 +17,7 @@ const remarkExtractLink = () => (tree: Root, file: VFile) => {
       return;
     }
 
-    const url = node.url;
+    const { url } = node;
 
     if (/^https?:\/\//iu.test(url)) {
       firstExternalLink = url;

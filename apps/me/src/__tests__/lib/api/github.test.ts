@@ -11,8 +11,7 @@ describe("getLastUpdatedTimeByFile", () => {
     vi.doMock("astro:env/server", () => ({
       GITHUB_ACCESS_TOKEN: "test-token",
     }));
-    const mod = await import("#/lib/api/github");
-    getLastUpdatedTimeByFile = mod.getLastUpdatedTimeByFile;
+    ({ getLastUpdatedTimeByFile } = await import("#/lib/api/github"));
   });
 
   afterEach(() => {

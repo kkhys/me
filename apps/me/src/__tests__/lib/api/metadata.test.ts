@@ -71,8 +71,7 @@ describe("getMetadata", () => {
       vi.doMock("fetch-site-metadata", () => ({
         default: vi.fn<typeof fetchSiteMetadata>(),
       }));
-      const mod = await import("#/lib/api/metadata");
-      getMetadata = mod.getMetadata;
+      ({ getMetadata } = await import("#/lib/api/metadata"));
     });
 
     afterEach(() => {
@@ -104,8 +103,7 @@ describe("getMetadata", () => {
       vi.doMock("fetch-site-metadata", () => ({
         default: vi.fn<typeof fetchSiteMetadata>(),
       }));
-      const mod = await import("#/lib/api/metadata");
-      getMetadata = mod.getMetadata;
+      ({ getMetadata } = await import("#/lib/api/metadata"));
     });
 
     afterEach(() => {
@@ -149,8 +147,7 @@ describe("getMetadata", () => {
       vi.doMock("fetch-site-metadata", () => ({
         default: mockFetchSiteMetadata,
       }));
-      const mod = await import("#/lib/api/metadata");
-      getMetadata = mod.getMetadata;
+      ({ getMetadata } = await import("#/lib/api/metadata"));
     });
 
     afterEach(() => {

@@ -75,7 +75,7 @@ const toHttps = (src: string): string =>
   src.startsWith("http://") ? `https://${src.slice("http://".length)}` : src;
 
 const dropUnprocessableImage = async (metadata: Metadata): Promise<Metadata> => {
-  const image = metadata.image;
+  const { image } = metadata;
   if (image === undefined || image.src === "") {
     return metadata;
   }

@@ -57,7 +57,7 @@ const { fill = false, size = "md", preview, class: className } = Astro.props;
         return;
       }
       const mobile = toggle.getAttribute("aria-pressed") !== "true";
-      const src = frame.dataset["src"];
+      const { src } = frame.dataset;
       if (mobile && src !== undefined && frame.getAttribute("src") === null) {
         frame.src = src;
       }

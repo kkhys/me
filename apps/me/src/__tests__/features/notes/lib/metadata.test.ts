@@ -1,6 +1,6 @@
 import type fetchMetadata from "fetch-site-metadata";
 import type { Metadata } from "fetch-site-metadata";
-import { afterEach, beforeEach, describe, expect, vi, it } from "vite-plus/test";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import {
   errorFallbackMetadata,
   fallbackMetadata,
