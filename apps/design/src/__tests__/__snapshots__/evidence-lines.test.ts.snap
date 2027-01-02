@@ -108,6 +108,7 @@ exports[`cited source lines > still say what they said when they were cited 1`] 
     "transition: color 0.2s;",
   ],
   "apps/me/src/content.config.ts": [
+    ".optional(),",
     "images: z",
   ],
   "apps/me/src/features/art/components/art-figure.astro": [
@@ -325,9 +326,6 @@ exports[`cited source lines > still say what they said when they were cited 1`] 
   "apps/me/src/utils/image-alt.ts": [
     "export const figureAlt = (alt: string, caption: string | null | undefined): string =>",
     "export const figureAlt = (alt: string, caption: string | null | undefined): string =>",
-  ],
-  "apps/studio/src/note-store.ts": [
-    "return alt === "" ? [] : [{ file: imageNames[index] as string, alt }];",
   ],
   "apps/trends/src/components/date-nav.astro": [
     "<nav class:list={["date-nav", position]} aria-label={label}>",
