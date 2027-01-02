@@ -15,7 +15,7 @@ Packages:
 
 - `packages/styles` — `@kkhys/styles`, uchu.css OKLCH palette + shared semantic tokens (`tokens.css`), base styles (`base.css`), component classes (`components.css`: `.btn` and its modifiers), and Satori hex mirrors (`colors`).
 - `packages/seo` — `@kkhys/seo`, BaseSEO / OpenGraph / TwitterCard Astro primitives.
-- `packages/og` — `@kkhys/og`, Satori OG image + favicon generators.
+- `packages/og` — `@kkhys/og`, Satori favicon generators + the OG image route handler.
 - `packages/ui` — `@kkhys/ui`, shared Astro components: site header / footer chrome, head meta, skip link, blur-up images, link card, infinite scroll + paginated guard, TOC scrollspy, link-metadata fetcher, Lucide icons, and the BudouX wrapper + cached parser.
 - `packages/analytics` — `@kkhys/analytics`, self-hosted Umami tracker component.
 - `packages/search` — `@kkhys/search`, the Pagefind search dialog shell, setup script, runner, memoised bundle loader, and helpers shared by me, design, and trends.

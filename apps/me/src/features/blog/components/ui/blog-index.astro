@@ -2,7 +2,6 @@
 import type { Page } from "astro";
 import SEO from "#/components/seo/seo.astro";
 import SiteBrand from "#/components/ui/site-brand.astro";
-import { defaultOgImage } from "#/config/constant";
 import CategoryNavigation from "#/features/blog/components/ui/category-navigation.astro";
 import EntryList from "#/features/blog/components/ui/entry-list.astro";
 import Pagination from "#/features/blog/components/ui/pagination.astro";
@@ -30,7 +29,7 @@ const {
 ---
 
 <BaseLayout translated={translated}>
-  <SEO title={title} description={description} image={defaultOgImage} slot="seo" />
+  <SEO title={title} description={description} slot="seo" />
   <slot name="head" slot="head" />
   <SiteBrand />
   <section>

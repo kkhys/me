@@ -14,6 +14,8 @@ interface Props {
   placeholder: string;
   /** Accessible names and the button text of the shell, for a page in another language. */
   labels?: Record<"query" | "close" | "results" | "more", string> | undefined;
+  /** Classes of the app's own, for one that restyles the dialog's ground. */
+  class?: string | undefined;
 }
 
 const {
@@ -21,10 +23,11 @@ const {
   label,
   placeholder,
   labels = { query: "検索キーワード", close: "閉じる", results: "検索結果", more: "さらに表示" },
+  class: className,
 } = Astro.props;
 ---
 
-<dialog id={id} class="search-dialog" closedby="any" aria-label={label}>
+<dialog id={id} class:list={["search-dialog", className]} closedby="any" aria-label={label}>
   <search class="search">
     <form class="search-form">
       <div class="search-field">
@@ -83,11 +86,13 @@ const {
     margin: 12vh auto auto;
     padding: 0;
     overflow: hidden;
-    background: var(--c-bg);
+    background: var(--search-dialog-bg, var(--c-bg));
+    backdrop-filter: var(--search-dialog-backdrop, none);
     color: var(--c-text);
-    border: 1px solid var(--c-border);
+    border: var(--search-dialog-border, 1px solid var(--c-border));
     border-radius: var(--radius-lg);
     box-shadow:
+      var(--search-dialog-rim, 0 0 transparent),
       0 14px 28px -6px oklch(var(--uchu-yin-raw) / 20%),
       0 2px 4px -1px oklch(var(--uchu-yin-raw) / 12%);
     opacity: 1;

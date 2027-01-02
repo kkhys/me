@@ -99,9 +99,9 @@ describe("findImageReferences", () => {
   });
 
   it("ignores images outside the assets directory", () => {
-    expect(findImageReferences('<img src="/api/og/default.png"><img src="/icon-192.png">')).toEqual(
-      { host: [], local: [] },
-    );
+    expect(
+      findImageReferences('<img src="/api/gradient/home.jpg"><img src="/icon-192.png">'),
+    ).toEqual({ host: [], local: [] });
   });
 
   it("does not take a longer extension for a raster one", () => {

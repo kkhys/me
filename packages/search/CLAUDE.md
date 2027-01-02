@@ -10,9 +10,14 @@ search icon in `src/dialog.astro`).
   scroller, so the button follows the last row and scrolling to it loads
   the next page), and the shared CSS
   (open/close transitions, light dismiss look). Props: `id`, `label`,
-  `placeholder`, and `labels` for a page in another language: all four of
-  the field / close button / results / more labels, Japanese by default (検索キーワード /
-  閉じる / 検索結果 / さらに表示). Slots: `filters`
+  `placeholder`, `labels` for a page in another language (all four of
+  the field / close button / results / more labels, Japanese by default:
+  検索キーワード / 閉じる / 検索結果 / さらに表示), and `class` for an app
+  that restyles the dialog's ground: it does so through four custom
+  properties, each falling back to the shared look (`--search-dialog-bg`,
+  `--search-dialog-backdrop`, `--search-dialog-border`, and
+  `--search-dialog-rim`, shadows laid over the dialog's own: me's
+  `.glass--panel` sets them, trends and design pass no class). Slots: `filters`
   (optional chips under the field) and `template` (the app's
   `<template class="search-result-template">` for one result row).
 - `dialog-setup` (`src/dialog-setup.ts`) —
