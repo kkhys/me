@@ -40,6 +40,9 @@ const bilingualPages = {
   "/blog/posts/[id]": "./src/pages/blog/posts/[id].astro",
   "/api/og/[id].png": "./src/pages/api/og/[id].png.ts",
   "/rss.xml": "./src/pages/rss.xml.ts",
+  // Cloudflare Pages answers a missing address with the nearest 404.html up
+  // the tree, so one under /en reaches an English reader.
+  "/404": "./src/pages/404.astro",
 };
 
 const englishRoutes: AstroIntegration = {

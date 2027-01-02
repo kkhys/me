@@ -68,6 +68,8 @@ const ja = {
   showMore: "さらに表示",
   filterByCategory: "カテゴリで絞り込み",
   allCategories: "すべて",
+  notFound: "見つかりませんでした",
+  notFoundArt: "ゆるやかに流れる線の模様。ポインタを避けて割れ、クリックで波紋が広がる",
 };
 
 const en: Record<keyof typeof ja, string> = {
@@ -98,6 +100,9 @@ const en: Record<keyof typeof ja, string> = {
   showMore: "Show more",
   filterByCategory: "Filter by category",
   allCategories: "All",
+  notFound: "Not found",
+  notFoundArt:
+    "A pattern of slowly flowing lines. It parts around the pointer, and a click sends out ripples",
 };
 
 const ui = { ja, en } satisfies Record<Locale, typeof ja>;
