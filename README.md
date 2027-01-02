@@ -85,6 +85,7 @@ Per-app commands are documented in each app's README ([me](./apps/me/README.md),
 
 - `.github/workflows/ci.yml` — runs on pull requests: lint, test, type check, and build across the workspace against fixtures.
 - me, lgtm, trends, and design are built and deployed locally via `pnpm deploy:me` / `pnpm deploy:lgtm` / `pnpm deploy:trends` / `pnpm deploy:design`. trends is normally published end-to-end by the `creating-trend-digest` Claude Code skill in `.claude/skills/` (data commit → deploy → push). Nothing deploys from CI: the notes at kkhys.me/notes ship with `pnpm deploy:me`, which studio can run after a sync.
+- `pnpm deploy:me` also uploads the raster images of me to the R2 bucket behind assets.kkhys.me and leaves them out of the Pages upload. It needs the R2 credentials in `apps/me/.env`.
 
 ## License
 
