@@ -8,7 +8,7 @@
     "test": "pnpm -r test",
     "coverage": "pnpm -r coverage",
     "lint": "pnpm -r --parallel run types && vp lint && vp fmt --check && knip",
-    "lint:fix": "pnpm -r --parallel run types && vp lint --fix && vp fmt",
+    "lint:fix": "pnpm -r --parallel run types && vp lint --fix && vp fmt && knip",
     "build:me": "pnpm --filter @kkhys/me build",
     "dev:me": "pnpm --filter @kkhys/me dev",
     "deploy:me": "pnpm --filter @kkhys/me run deploy",
