@@ -83,9 +83,10 @@ export const pairCaptionsWithImages = <TImage, TResult>(
   }
 
   const captioned = new Set(captions.map(({ slug }) => slug));
-  const orphanImages = [...images.keys()]
-    .filter((slug) => !captioned.has(slug))
-    .concat(strayImages);
+  const orphanImages = [
+    ...[...images.keys()].filter((slug) => !captioned.has(slug)),
+    ...strayImages,
+  ];
   if (missingImages.length > 0 || orphanImages.length > 0) {
     throw new ContentMismatchError({ kind, missingImages, orphanImages });
   }

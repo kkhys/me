@@ -161,8 +161,7 @@ describe("createMetadataFetcher", () => {
 
       expect(first).toStrictEqual(SITE);
       expect(second).toBe(first);
-      await expect(fetched()).resolves.toHaveBeenCalledOnce();
-      await expect(fetched()).resolves.toHaveBeenCalledWith("https://example.com", {
+      await expect(fetched()).resolves.toHaveBeenCalledExactlyOnceWith("https://example.com", {
         suppressAdditionalRequest: true,
         headers: SHARED_HEADERS,
       });

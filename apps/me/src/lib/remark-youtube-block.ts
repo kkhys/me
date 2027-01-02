@@ -70,7 +70,7 @@ const remarkYoutubeBlock = () => (tree: Root) => {
       return;
     }
 
-    const child = node.children[0];
+    const [child] = node.children;
 
     if (!isBareExternalLink(child)) {
       return;

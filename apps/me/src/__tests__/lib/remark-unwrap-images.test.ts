@@ -24,7 +24,7 @@ describe("remarkUnwrapImages", () => {
 
     remarkUnwrapImages()(tree);
 
-    const node = tree.children[0];
+    const [node] = tree.children;
     assert(node?.type === "image");
 
     expect(node.url).toBe("./photo.jpg");

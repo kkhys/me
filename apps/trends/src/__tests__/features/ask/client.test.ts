@@ -210,7 +210,7 @@ describe("createAskClient", () => {
       "#japan-zenn-4",
     ]);
 
-    const chat = fake.sessions[1];
+    const [, chat] = fake.sessions;
 
     expect(chat?.prompts[0]).toMatch(/^期間: 2026-10-24\n/u);
     expect(chat?.prompts[0]).toContain("[1] Rust の新版（Zenn）\n要約: Rust 2.0 の話");

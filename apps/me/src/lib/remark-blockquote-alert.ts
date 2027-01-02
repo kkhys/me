@@ -25,7 +25,7 @@ const remarkBlockQuoteAlert = () => (tree: Root) => {
         return item;
       }
 
-      const firstNode = item.children[0];
+      const [firstNode] = item.children;
       if (firstNode?.type !== "text") {
         return item;
       }

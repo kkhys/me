@@ -22,9 +22,9 @@ const rehypeBudoux =
       if (typeof index !== "number" || !isTargetNode(node, targetTagNames)) {
         return undefined;
       }
-      const newNode = fromHtml(budouxProcess(toHtml(node)), {
-        fragment: true,
-      }).children[0];
+      const {
+        children: [newNode],
+      } = fromHtml(budouxProcess(toHtml(node)), { fragment: true });
       if (newNode) {
         parent?.children.splice(index, 1, newNode);
       }

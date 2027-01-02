@@ -14,7 +14,7 @@ import ArtLayout from "#/layouts/art-layout.astro";
 const works = await loadWorks();
 const series = await loadFashionSeries();
 
-const featured = works[0];
+const [featured] = works;
 const ogImage = featured ? await buildOgImage(featured.src) : undefined;
 
 const description = "描いた絵とファッションデザインの作品集です。";

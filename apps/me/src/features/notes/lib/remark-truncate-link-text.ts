@@ -39,7 +39,7 @@ const remarkTruncateLinkText = () => (tree: Root) => {
       return;
     }
 
-    const firstChild = node.children[0];
+    const [firstChild] = node.children;
     if (node.children.length === 1 && firstChild?.type === "text") {
       const originalText = firstChild.value;
 

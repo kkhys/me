@@ -67,10 +67,12 @@ export default defineConfig({
       // A describe block is titled with a string, which `vitest/valid-title`
       // checks
       "vitest/prefer-describe-function-title": "off",
-      // A factory mocks the part of a module its test touches, and
-      // `vi.mock(import(...))` types it against the whole module
+      // `vi.mock(import(...))` holds every export a factory returns to its real
+      // signature, overloads included, which a `vi.fn` stand-in does not meet
       "vitest/prefer-import-in-mock": "off",
-      "vitest/consistent-test-it": ["error", { fn: "it", withinDescribe: "it" }],
+      // Each of the seven `padding-around-*` rules it bundles is on
+      "vitest/padding-around-all": "off",
+      "vitest/consistent-test-it": ["error", { fn: "it" }],
       // Build scripts, loaders and integrations run in Node
       "import/no-nodejs-modules": "off",
       // TypeScript reports an undefined name, and this rule does not know the
@@ -78,27 +80,19 @@ export default defineConfig({
       "eslint/no-undef": "off",
       // oxfmt prints hex digits in lower case, and this rule asks for upper case
       "unicorn/number-literal-case": "off",
-      // Its fix spreads a string, which `typescript/no-misused-spread` rejects
-      "unicorn/prefer-spread": "off",
       // Keys stand in the order that reads best (a schema, a config), not in
       // the alphabet's
       "eslint/sort-keys": "off",
-      // `x`, `y`, `i`, `a` and `b` are the names coordinates, indexes and
-      // comparators go by
-      "eslint/id-length": "off",
-      // The default timeout of Vitest covers every test
+      // Every test runs under the timeout its Vitest config sets
       "vitest/require-test-timeout": "off",
-      // The names inside the braces are sorted. The order of the import
-      // statements is left alone: nothing fixes it automatically
+      // `import/no-duplicates` reports the same import, and lets a type-only
+      // import stand beside the value import of its module
+      "eslint/no-duplicate-imports": "off",
+      // The names inside the braces. The statements stay as written: sorting
+      // them (oxfmt's `sortImports`) reorders the CSS the Astro pages emit
       "eslint/sort-imports": ["error", { ignoreDeclarationSort: true, ignoreCase: true }],
-      // An element past the first reads better as `list[2]` than as
-      // `[, , third]`, which `unicorn/no-unreadable-array-destructuring` rejects
-      "eslint/prefer-destructuring": ["error", { array: false, object: true }],
       // One declaration per statement: the default joins them into one
       "eslint/one-var": ["error", "never"],
-      // A type-only import stands beside the value import of the same module,
-      // the form `import/consistent-type-specifier-style` asks for
-      "eslint/no-duplicate-imports": ["error", { allowSeparateTypeImports: true }],
 
       // Not enforced yet: these report on code written before every category
       // was on. Each follow-up PR of this stack fixes a group and deletes its
@@ -107,6 +101,9 @@ export default defineConfig({
       "eslint/class-methods-use-this": "off",
       "eslint/complexity": "off",
       "eslint/func-style": "off",
+      // Needs `exceptions` for the names coordinates, indexes and comparators go
+      // by, then the other one-letter names spelled out
+      "eslint/id-length": "off",
       "eslint/init-declarations": "off",
       "eslint/max-params": "off",
       "eslint/max-statements": "off",
@@ -180,6 +177,17 @@ export default defineConfig({
         files: ["apps/design/vrt/**"],
         rules: {
           "vitest/consistent-test-filename": "off",
+        },
+      },
+      {
+        // These split a string into code points with `Array.from`, the form
+        // `typescript/no-misused-spread` asks for
+        files: [
+          "apps/trends/src/features/ask/utils/question.ts",
+          "apps/trends/src/features/ask/utils/rank.ts",
+        ],
+        rules: {
+          "unicorn/prefer-spread": "off",
         },
       },
     ],

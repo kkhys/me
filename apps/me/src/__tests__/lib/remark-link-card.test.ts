@@ -25,7 +25,7 @@ describe("remarkLinkCard", () => {
 
     remarkLinkCard()(tree);
 
-    const node = tree.children[0];
+    const [node] = tree.children;
 
     expect(node?.type).toBe("link");
     expect(node?.data?.hProperties).toStrictEqual({ dataLinkCard: true });
@@ -37,7 +37,7 @@ describe("remarkLinkCard", () => {
 
     remarkLinkCard()(tree);
 
-    const node = tree.children[0];
+    const [node] = tree.children;
     assert(node?.type === "link");
 
     expect(node.url).toBe(url);

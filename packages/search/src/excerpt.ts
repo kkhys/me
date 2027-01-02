@@ -83,7 +83,7 @@ export const stripLeadingText = (parts: readonly ExcerptPart[], prefix: string):
     return [...parts];
   }
   const rest = carry === undefined ? parts.slice(index) : [carry, ...parts.slice(index)];
-  const first = rest[0];
+  const [first] = rest;
   if (first !== undefined && !first.marked) {
     rest[0] = { text: first.text.replace(SEPARATOR_PATTERN, ""), marked: false };
   }

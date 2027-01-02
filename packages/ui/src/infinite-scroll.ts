@@ -117,9 +117,7 @@ export const initInfiniteScroll = (
 
       await ensureMinDelay(startTime);
 
-      for (const item of Array.from(nextContainer.children)) {
-        container.append(item);
-      }
+      container.append(...nextContainer.children);
 
       currentPage = nextPage;
 
@@ -143,7 +141,7 @@ export const initInfiniteScroll = (
 
   const observer = new IntersectionObserver(
     (entries) => {
-      const firstEntry = entries[0];
+      const [firstEntry] = entries;
       if (firstEntry && firstEntry.isIntersecting && !isLoading && currentPage < totalPages) {
         void loadMore();
       }

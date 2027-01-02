@@ -6,7 +6,6 @@ describe("getBudouxParser", () => {
   it("returns a parser instance", () => {
     const parser = getBudouxParser();
 
-    expect(parser).toBeDefined();
     expect(parser).toHaveProperty("translateHTMLString", expect.any(Function));
   });
 

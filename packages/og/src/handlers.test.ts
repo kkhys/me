@@ -46,7 +46,7 @@ describe("createFaviconRoutes", () => {
 
     const bytes = new Uint8Array(await response.arrayBuffer());
 
-    expect(Array.from(bytes.slice(0, 4))).toStrictEqual([0x89, 0x50, 0x4e, 0x47]);
+    expect(bytes.slice(0, 4)).toStrictEqual(new Uint8Array([0x89, 0x50, 0x4e, 0x47]));
   });
 
   it("returns 404 for unknown files", async () => {

@@ -276,7 +276,7 @@ describe("getAllTags", () => {
     const { getAllTags } = await import("#/features/notes/utils/note");
     const result = await getAllTags();
 
-    const uniqueTags = Array.from(new Set(result));
+    const uniqueTags = [...new Set(result)];
 
     expect(result).toStrictEqual(uniqueTags);
   });

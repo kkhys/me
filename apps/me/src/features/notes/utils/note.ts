@@ -98,7 +98,7 @@ export const getNotesByTag = async (tag: string) => {
 export const getAllTags = async () => {
   const mainNotes = await getMainNotes();
   const tags = mainNotes.map(({ data }) => data.tag).filter((tag) => tag !== undefined);
-  return Array.from(new Set(tags)).toSorted();
+  return [...new Set(tags)].toSorted();
 };
 
 export const getQuotedNote = async (quoteId: string): Promise<Note | undefined> => {

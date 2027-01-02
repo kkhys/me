@@ -214,7 +214,7 @@ describe("createRetriever: 7 / 30 日間 without a topic", () => {
 
     const material = await retriever.retrieve("増えている話題は？", "week");
 
-    const table = material.blocks[0];
+    const [table] = material.blocks;
 
     expect(table?.ref).toBeUndefined();
     expect(table?.priority).toBe(0);

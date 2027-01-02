@@ -16,7 +16,7 @@ interface Frontmatter {
 
 const getTodayDate = () => {
   const today = new Date();
-  const datePart = today.toISOString().split("T")[0];
+  const [datePart] = today.toISOString().split("T");
   if (datePart === undefined || datePart === "") {
     throw new Error("Failed to extract date part from ISO string");
   }

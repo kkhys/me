@@ -18,7 +18,7 @@ const imageMap = new Map<string, ImageMetadata>(
       if (!match) {
         return null;
       }
-      const key = match[1];
+      const [, key] = match;
       return [key, module.default] as const;
     })
     .filter((entry): entry is readonly [string, ImageMetadata] => entry !== null),
@@ -28,7 +28,7 @@ export const getImagesForNote = (noteId: string): NoteImage[] => {
   const dirName = noteId.replace(/\/index\.md$/u, "");
   const prefix = `${dirName}/`;
 
-  return Array.from(imageMap.entries())
+  return [...imageMap.entries()]
     .filter(([key]) => key.startsWith(prefix))
     .toSorted(([a], [b]) => a.localeCompare(b))
     .map(([key, src]) => ({ file: key.slice(prefix.length), src }));

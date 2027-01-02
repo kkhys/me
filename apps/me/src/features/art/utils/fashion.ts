@@ -28,7 +28,7 @@ export const buildFashionSeries = <TImage>(
     if (match?.[1] === undefined || match[2] === undefined) {
       continue;
     }
-    const slug = match[1];
+    const [, slug] = match;
     const number = parseSheetNumber(match[2]);
     if (number === undefined) {
       strays.push(`${slug}/${match[2]}.jpg`);
