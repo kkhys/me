@@ -50,7 +50,7 @@ const loadMoreButton = getElement("load-more", HTMLButtonElement);
 const searchInput = getElement("search", HTMLInputElement);
 
 let notes: NoteSummary[] = [];
-let attachedImages: { file: File; alt: string }[] = [];
+const attachedImages: { file: File; alt: string }[] = [];
 let replyTarget: { type: "comment" | "quote"; note: NoteSummary } | null = null;
 let feedLimit = FEED_PAGE_SIZE;
 
@@ -65,42 +65,41 @@ const updateCounter = (): void => {
 };
 
 const renderPreviews = (): void => {
-  previews.replaceChildren(
-    ...attachedImages.map((attachment, index) => {
-      const item = document.createElement("figure");
-      item.className = "compose__preview";
+  previews.replaceChildren();
+  for (const [index, attachment] of attachedImages.entries()) {
+    const item = document.createElement("figure");
+    item.className = "compose__preview";
 
-      const img = document.createElement("img");
-      img.src = URL.createObjectURL(attachment.file);
-      img.alt = attachment.file.name;
-      img.addEventListener("load", () => {
-        URL.revokeObjectURL(img.src);
-      });
+    const img = document.createElement("img");
+    img.src = URL.createObjectURL(attachment.file);
+    img.alt = attachment.file.name;
+    img.addEventListener("load", () => {
+      URL.revokeObjectURL(img.src);
+    });
 
-      const remove = document.createElement("button");
-      remove.type = "button";
-      remove.className = "compose__preview-remove";
-      remove.setAttribute("aria-label", `Remove image ${index + 1}`);
-      remove.textContent = "×";
-      remove.addEventListener("click", () => {
-        attachedImages = attachedImages.filter((_, i) => i !== index);
-        renderPreviews();
-      });
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "compose__preview-remove";
+    remove.setAttribute("aria-label", `Remove image ${index + 1}`);
+    remove.textContent = "×";
+    remove.addEventListener("click", () => {
+      attachedImages.splice(index, 1);
+      renderPreviews();
+    });
 
-      const alt = document.createElement("input");
-      alt.type = "text";
-      alt.className = "compose__input compose__preview-alt";
-      alt.placeholder = "Alt text";
-      alt.value = attachment.alt;
-      alt.setAttribute("aria-label", `Alt text for image ${index + 1}`);
-      alt.addEventListener("input", () => {
-        attachment.alt = alt.value;
-      });
+    const alt = document.createElement("input");
+    alt.type = "text";
+    alt.className = "compose__input compose__preview-alt";
+    alt.placeholder = "Alt text";
+    alt.value = attachment.alt;
+    alt.setAttribute("aria-label", `Alt text for image ${index + 1}`);
+    alt.addEventListener("input", () => {
+      attachment.alt = alt.value;
+    });
 
-      item.append(img, remove, alt);
-      return item;
-    }),
-  );
+    item.append(img, remove, alt);
+    previews.append(item);
+  }
 };
 
 const addImages = (files: Iterable<File>): void => {
@@ -289,7 +288,7 @@ const postNote = async (): Promise<void> => {
     }
 
     form.reset();
-    attachedImages = [];
+    attachedImages.length = 0;
     renderPreviews();
     clearReplyTarget();
     updateCounter();
