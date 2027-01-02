@@ -6,7 +6,7 @@ A pnpm monorepo for kkhys's personal sites, built with [Astro](https://astro.bui
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./docs/architecture/architecture-dark.svg">
-  <img alt="System architecture of the kkhys monorepo: content submodules feed the Astro apps in the pnpm workspace, which deploy to Cloudflare Pages from a developer machine" src="./docs/architecture/architecture-light.svg">
+  <img alt="System architecture of the kkhys monorepo: content submodules feed the Astro apps in the pnpm workspace, which a developer machine deploys to Cloudflare Pages, with the images of me on Cloudflare R2" src="./docs/architecture/architecture-light.svg">
 </picture>
 
 <!-- The diagram is generated with [Archify](https://github.com/tt-a1i/archify) from [`docs/architecture/kkhys-monorepo.architecture.json`](./docs/architecture/kkhys-monorepo.architecture.json). To update it, edit the JSON, run `archify deliver architecture <json> <html> --quality showcase`, and re-export the light and dark SVGs from the viewer's Export menu. -->
@@ -86,6 +86,7 @@ Per-app commands are documented in each app's README ([me](./apps/me/README.md),
 
 - `.github/workflows/ci.yml` — runs on pull requests: lint, test, type check, and build across the workspace against fixtures.
 - me, lgtm, trends, and design are built and deployed locally via `pnpm deploy:me` / `pnpm deploy:lgtm` / `pnpm deploy:trends` / `pnpm deploy:design`. trends is normally published end-to-end by the `creating-trend-digest` Claude Code skill in `.claude/skills/` (data commit → deploy → push). Nothing deploys from CI: the notes at kkhys.me/notes ship with `pnpm deploy:me`, which studio can run after a sync.
+- `pnpm deploy:me` also uploads the raster images of me to the R2 bucket behind assets.kkhys.me and leaves them out of the Pages upload. It needs the R2 credentials in `apps/me/.env`.
 
 ## License
 

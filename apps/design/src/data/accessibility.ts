@@ -107,7 +107,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
         values: ["<SkipLink label={t(locale).skipLink} />", '<main id="main">'],
         evidence: [
           at("packages/ui/src/skip-link.astro", 15),
-          at("apps/me/src/layouts/base-layout.astro", 87),
+          at("apps/me/src/layouts/base-layout.astro", 85),
           at("apps/lgtm/src/layouts/layout.astro", 35),
           at("apps/trends/src/layouts/base-layout.astro", 35),
         ],
@@ -123,7 +123,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
         detail:
           "me は /en 配下が英語なので、レイアウトがアドレスの接頭辞から lang を決める。lgtm の法務ページは日本語版があるので、レイアウトが lang を prop で受ける。",
         evidence: [
-          at("apps/me/src/layouts/base-layout.astro", 45),
+          at("apps/me/src/layouts/base-layout.astro", 43),
           at("apps/lgtm/src/layouts/layout.astro", 25),
           at("apps/lgtm/src/components/legal-page.astro", 25),
         ],
@@ -133,7 +133,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
         detail:
           "レイアウトが main を持つのが基本形。trends はページ側(digest-view、About、Archive)が持つ。",
         evidence: [
-          at("apps/me/src/layouts/base-layout.astro", 90),
+          at("apps/me/src/layouts/base-layout.astro", 88),
           at("apps/trends/src/components/digest-view.astro", 57),
           at("apps/trends/src/pages/archive.astro", 14),
         ],
@@ -218,7 +218,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
           at("apps/me/src/features/notes/components/thread-post.astro", 103),
           at("apps/me/src/features/art/components/art-figure.astro", 57),
           at("apps/me/src/utils/image-alt.ts", 6),
-          at("apps/me/src/content.config.ts", 153),
+          at("apps/me/src/content.config.ts", 171),
           at("apps/me/src/features/notes/components/note-images.astro", 27),
           at("apps/lgtm/src/loaders/lgtm-dir-loader.ts", 34),
           at("apps/lgtm/src/utils/alt.ts", 5),
@@ -227,15 +227,15 @@ export const A11Y_GROUPS: ConventionGroup[] = [
       {
         rule: 'canvas の演出は role="img" + aria-label、noscript でテキスト代替',
         evidence: [
-          at("apps/me/src/features/pages/components/not-found-art.astro", 8),
-          at("apps/me/src/features/pages/components/not-found-art.astro", 13),
+          at("apps/me/src/features/pages/components/not-found-art.astro", 12),
+          at("apps/me/src/features/pages/components/not-found-art.astro", 17),
         ],
       },
       {
         rule: "JS 無効でも画像が見えるよう、全レイアウトが BlurLoadNoscript でぼかしを解く",
         evidence: [
           at("packages/ui/src/blur-load-noscript.astro", 12),
-          at("apps/me/src/layouts/base-layout.astro", 77),
+          at("apps/me/src/layouts/base-layout.astro", 75),
         ],
       },
       {

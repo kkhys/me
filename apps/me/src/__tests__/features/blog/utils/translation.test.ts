@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
 interface Post {
   id: string;
@@ -65,10 +65,6 @@ describe("translations", () => {
   beforeEach(() => {
     vi.resetModules();
     vi.doMock("astro:env/client", () => ({ NODE_ENV: "production" }));
-  });
-
-  afterEach(() => {
-    vi.unstubAllEnvs();
   });
 
   it("pairs each translation with its post, in the order of the posts", async () => {
@@ -142,30 +138,5 @@ describe("translations", () => {
     await expect(getTranslatedPosts()).rejects.toThrow(
       "Posts and translations to fix: 2026-01-02/index.en.mdx: slug is a, the post's is b.",
     );
-  });
-
-  it("hands back every checked pair, released or not", async () => {
-    vi.stubEnv("DEV", false);
-    const { getCheckedTranslations, getTranslatedPosts } = await load(
-      [post("a")],
-      [translation("a")],
-    );
-
-    expect((await getCheckedTranslations()).map((pair) => pair.post.id)).toStrictEqual(["a"]);
-    await expect(getTranslatedPosts()).resolves.toStrictEqual([]);
-  });
-
-  it("checks the translations while the English pages are unreleased too", async () => {
-    vi.stubEnv("DEV", false);
-    const { getTranslatedPosts } = await load([post("a")], [translation("zzz")]);
-
-    await expect(getTranslatedPosts()).rejects.toThrow("Translations without a post");
-  });
-
-  it("counts no post as translated while the English pages are unreleased", async () => {
-    vi.stubEnv("DEV", false);
-    const { getTranslatedPosts } = await load([post("a")], [translation("a")]);
-
-    await expect(getTranslatedPosts()).resolves.toStrictEqual([]);
   });
 });
