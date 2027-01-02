@@ -1,4 +1,6 @@
 ---
+import { localeOf, t } from "#/config/i18n";
+
 interface Link {
   href: string;
   label: string;
@@ -13,7 +15,7 @@ interface Props {
 const { prev, next, back } = Astro.props;
 ---
 
-<nav class="pager" aria-label="前後の作品">
+<nav class="pager" aria-label={t(localeOf(Astro.url.pathname)).adjacentWorks}>
   {prev ? (
     <a href={prev.href} rel="prev">
       ← {prev.label}

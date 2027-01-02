@@ -1,4 +1,6 @@
 ---
+import { localeOf, t } from "#/config/i18n";
+
 interface Props {
   /** Every month that has photos, newest first. */
   months: { key: string; href: string }[];
@@ -16,7 +18,7 @@ const years = [...Map.groupBy(months, ({ key }) => key.slice(0, YEAR_LENGTH))];
 {/* Only the months that have photos: every link lands on something, which a
     day calendar of sparse photos would not. */}
 {years.length > 0 && (
-  <nav class="archive" aria-label="月別アーカイブ">
+  <nav class="archive" aria-label={t(localeOf(Astro.url.pathname)).photoArchive}>
     <ul role="list" class="years">
       {years.map(([year, yearMonths]) => (
         <li class="year">

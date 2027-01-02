@@ -1,5 +1,6 @@
 ---
 import type { GetStaticPaths, InferGetStaticPropsType } from "astro";
+import { localeOf, localizePath, workDescription } from "#/config/i18n";
 import ArtFigure from "#/features/art/components/art-figure.astro";
 import Pager from "#/features/art/components/pager.astro";
 import { loadWorks } from "#/features/art/lib/gallery";
@@ -22,11 +23,13 @@ type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 const { work, prev, next, stageRatio } = Astro.props;
 
 const ogImage = await buildOgImage(work.src);
+const locale = localeOf(Astro.url.pathname);
+const to = (path: string): string => localizePath(path, locale);
 ---
 
 <ArtLayout
   title={`${work.title} (${work.year})`}
-  description={`${work.title}（${work.year}年）。Keisuke Hayashiの作品です。`}
+  description={workDescription[locale](work.title, work.year)}
   image={ogImage}
 >
   <ArtFigure
@@ -37,8 +40,8 @@ const ogImage = await buildOgImage(work.src);
     stageRatio={stageRatio}
   />
   <Pager
-    prev={prev && { href: workPath(prev.slug), label: prev.title }}
-    next={next && { href: workPath(next.slug), label: next.title }}
-    back={{ href: thumbnailPath(workTransitionName(work.slug)), label: "Works" }}
+    prev={prev && { href: to(workPath(prev.slug)), label: prev.title }}
+    next={next && { href: to(workPath(next.slug)), label: next.title }}
+    back={{ href: to(thumbnailPath(workTransitionName(work.slug))), label: "Works" }}
   />
 </ArtLayout>

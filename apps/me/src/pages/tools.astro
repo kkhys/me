@@ -3,6 +3,7 @@ import { getEntry } from "astro:content";
 import Budoux from "@kkhys/ui/budoux.astro";
 import SEO from "#/components/seo/seo.astro";
 import SiteBrand from "#/components/ui/site-brand.astro";
+import { localeOf, t } from "#/config/i18n";
 import ToolIcon from "#/features/tools/components/tool-icon.astro";
 import { toolCategories } from "#/features/tools/config/category";
 import BaseLayout from "#/layouts/base-layout.astro";
@@ -18,10 +19,11 @@ const groups = toolCategories.flatMap(({ slug, label }) => {
   return tools.length === 0 ? [] : [{ slug, label, tools }];
 });
 
-const description = "仕事と暮らしで使っているソフトウェアの一覧です。";
+const labels = t(localeOf(Astro.url.pathname));
+const description = labels.toolsDescription;
 ---
 
-<BaseLayout>
+<BaseLayout translated>
   <SEO title="Tools" description={description} slot="seo" />
   <SiteBrand />
   <h1 class="page-title">Tools</h1>
@@ -40,7 +42,7 @@ const description = "仕事と暮らしで使っているソフトウェアの�
               <ToolIcon tool={tool} size={3.5} />
               <span class="tool-name">
                 {tool.name}
-                <span class="sr-only">(新しいタブで開く)</span>
+                <span class="sr-only">({labels.opensInNewTab})</span>
               </span>
             </a>
           </li>

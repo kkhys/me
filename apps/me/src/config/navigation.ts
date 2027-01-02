@@ -1,9 +1,10 @@
-import { localeOf, localizePath } from "#/config/i18n";
+import { defaultLocale, localeOf, localizePath } from "#/config/i18n";
 import type { Locale } from "#/config/i18n";
 
 export interface NavItem {
   label: string;
   href: string;
+  hreflang?: Locale | undefined;
 }
 
 // No "Home" item: the site name pinned to the top-left (breadcrumb) is the
@@ -32,16 +33,13 @@ export const navItems = [
   },
 ] as const satisfies NavItem[];
 
-const englishNavItems = [
-  {
-    label: "Blog",
-    href: "/en/blog",
-  },
-  {
-    label: "About",
-    href: "/en/about",
-  },
-] as const satisfies NavItem[];
+const japaneseOnly: ReadonlySet<string> = new Set(["/notes"]);
+
+const englishNavItems = navItems.map(({ label, href }): NavItem =>
+  japaneseOnly.has(href)
+    ? { label, href, hreflang: defaultLocale }
+    : { label, href: localizePath(href, "en") },
+);
 
 export const navItemsByLocale = {
   ja: navItems,

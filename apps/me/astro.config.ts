@@ -38,6 +38,13 @@ const UNLISTED_PATHS = new Set(["/blog/graph"]);
 // picks its content by the prefix of its address.
 const bilingualPages = {
   "/about": "./src/pages/about.astro",
+  "/privacy": "./src/pages/privacy.astro",
+  "/copyright": "./src/pages/copyright.astro",
+  "/tools": "./src/pages/tools.astro",
+  "/photos/[...month]": "./src/pages/photos/[...month].astro",
+  "/art": "./src/pages/art/index.astro",
+  "/art/works/[slug]": "./src/pages/art/works/[slug].astro",
+  "/art/fashion/[series]/[number]": "./src/pages/art/fashion/[series]/[number].astro",
   "/blog/[...page]": "./src/pages/blog/[...page].astro",
   "/blog/posts/[id]": "./src/pages/blog/posts/[id].astro",
   "/rss.xml": "./src/pages/rss.xml.ts",

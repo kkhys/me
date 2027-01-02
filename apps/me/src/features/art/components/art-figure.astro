@@ -3,6 +3,7 @@ import type { ImageMetadata } from "astro";
 import { getImage } from "astro:assets";
 import BlurImage from "@kkhys/ui/blur-image.astro";
 import ImageZoom from "#/components/ui/image/image-zoom.astro";
+import { localeOf, zoomLabel } from "#/config/i18n";
 import { WIDTHS } from "#/features/art/config/image-widths";
 
 interface Props {
@@ -68,7 +69,11 @@ const zoomSrcset = srcSet.attribute;
       />
       {/* A real button over the image, so the zoom is reachable by keyboard
           without nesting the picture's block markup inside a button. */}
-      <button type="button" class="zoom-button" aria-label={`拡大表示: ${title}`}></button>
+      <button
+        type="button"
+        class="zoom-button"
+        aria-label={zoomLabel[localeOf(Astro.url.pathname)](title)}
+      ></button>
     </div>
   </div>
 </figure>

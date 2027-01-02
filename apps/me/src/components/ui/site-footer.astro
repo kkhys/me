@@ -1,5 +1,5 @@
 ---
-import { defaultLocale, localeOf, localizePath, nativeLanguageNames } from "#/config/i18n";
+import { localeOf, localizePath, nativeLanguageNames } from "#/config/i18n";
 import type { Locale } from "#/config/i18n";
 import { me } from "#/config/site";
 
@@ -12,7 +12,6 @@ const { otherLanguage } = Astro.props;
 
 const currentYear = new Date().getFullYear();
 const locale = localeOf(Astro.url.pathname);
-const untranslatedHreflang = locale === defaultLocale ? undefined : defaultLocale;
 ---
 
 <footer class="site-footer">
@@ -22,10 +21,10 @@ const untranslatedHreflang = locale === defaultLocale ? undefined : defaultLocal
         © {currentYear} {me.name}
       </span>
       <div class="footer-meta-links">
-        <a href="/copyright" class="footer-link" hreflang={untranslatedHreflang}>
+        <a href={localizePath("/copyright", locale)} class="footer-link">
           Copyright
         </a>
-        <a href="/privacy" class="footer-link" hreflang={untranslatedHreflang}>
+        <a href={localizePath("/privacy", locale)} class="footer-link">
           Privacy
         </a>
         <a href={localizePath("/rss.xml", locale)} class="footer-link" data-astro-prefetch="false">

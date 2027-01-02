@@ -2,6 +2,7 @@
 import type { GetStaticPaths, ImageMetadata } from "astro";
 import PhotoSeo from "#/components/seo/photo-seo.astro";
 import SiteBrand from "#/components/ui/site-brand.astro";
+import { localeOf, localizePath, t } from "#/config/i18n";
 import PhotoArchive from "#/features/photos/components/photo-archive.astro";
 import PhotoImage from "#/features/photos/components/photo-image.astro";
 import { buildEntries, groupByMonth, monthKey } from "#/features/photos/utils/entries";
@@ -11,7 +12,7 @@ import { buildOgImage } from "#/lib/photo-og-image";
 // One page per month, so a page stays light however many photos there are and
 // every month has an address that never moves. /photos shows the newest month
 // too: the same photos as that month's own page.
-export const getStaticPaths = (() => {
+export const getStaticPaths = (({ routePattern }) => {
   const months = groupByMonth(
     buildEntries(
       import.meta.glob<{ default: ImageMetadata }>("../../../photos-content/photos/**/*.jpg", {
@@ -19,7 +20,10 @@ export const getStaticPaths = (() => {
       }),
     ),
   );
-  const archive = months.map(({ key }) => ({ key, href: `/photos/${key}` }));
+  const archive = months.map(({ key }) => ({
+    key,
+    href: localizePath(`/photos/${key}`, localeOf(routePattern)),
+  }));
   const pages = months.map(({ key, entries }, i) => ({
     params: { month: key },
     props: { entries, archive, newer: archive[i - 1], older: archive[i + 1] },
@@ -42,12 +46,14 @@ const { entries, archive, newer, older } = Astro.props;
 const [newest] = entries;
 const current = newest ? monthKey(newest.date) : undefined;
 const ogImage = newest ? await buildOgImage(newest.src) : undefined;
+const locale = localeOf(Astro.url.pathname);
+const labels = t(locale);
 ---
 
-<BaseLayout>
+<BaseLayout translated>
   <PhotoSeo
     title={month ? `Photos ${month}` : "Photos"}
-    description="日付を添えた写真の記録です。"
+    description={labels.photosDescription}
     image={ogImage}
     slot="seo"
   />
@@ -62,14 +68,14 @@ const ogImage = newest ? await buildOgImage(newest.src) : undefined;
         alt={`${entry.date} / ${entry.number}`}
         date={entry.date}
         number={entry.number}
-        href={`/photos/${current}#${entry.number}`}
+        href={localizePath(`/photos/${current}#${entry.number}`, locale)}
         priority={i === 0}
       />
     ))}
   </div>
 
   {(newer || older) && (
-    <nav class="pager" aria-label="前後の月">
+    <nav class="pager" aria-label={labels.adjacentMonths}>
       {newer ? <a href={newer.href}>← {newer.key}</a> : <span />}
       {older ? <a href={older.href}>{older.key} →</a> : <span />}
     </nav>

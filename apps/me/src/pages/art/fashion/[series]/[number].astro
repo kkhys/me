@@ -1,5 +1,6 @@
 ---
 import type { GetStaticPaths, InferGetStaticPropsType } from "astro";
+import { localeOf, localizePath, sheetDescription } from "#/config/i18n";
 import ArtFigure from "#/features/art/components/art-figure.astro";
 import Pager from "#/features/art/components/pager.astro";
 import { loadFashionSeries } from "#/features/art/lib/gallery";
@@ -27,11 +28,13 @@ const label = (target: FashionSheet<unknown>): string =>
   `${target.series.title} ${padNumber(target.image.number)}`;
 
 const ogImage = await buildOgImage(image.src);
+const locale = localeOf(Astro.url.pathname);
+const to = (path: string): string => localizePath(path, locale);
 ---
 
 <ArtLayout
   title={`${label(sheet)} (${series.year})`}
-  description={`${series.title}のシート${padNumber(image.number)}（${series.year}年）。Keisuke Hayashiのファッションデザインです。`}
+  description={sheetDescription[locale](series.title, padNumber(image.number), series.year)}
   image={ogImage}
 >
   <ArtFigure
@@ -42,10 +45,14 @@ const ogImage = await buildOgImage(image.src);
     fitHeight
   />
   <Pager
-    prev={prev && { href: fashionPath(prev.series.slug, prev.image.number), label: label(prev) }}
-    next={next && { href: fashionPath(next.series.slug, next.image.number), label: label(next) }}
+    prev={
+      prev && { href: to(fashionPath(prev.series.slug, prev.image.number)), label: label(prev) }
+    }
+    next={
+      next && { href: to(fashionPath(next.series.slug, next.image.number)), label: label(next) }
+    }
     back={{
-      href: thumbnailPath(fashionTransitionName(series.slug, image.number)),
+      href: to(thumbnailPath(fashionTransitionName(series.slug, image.number))),
       label: "Fashion Design",
     }}
   />

@@ -8,9 +8,12 @@ import {
   localizePath,
   nativeLanguageNames,
   ogLocales,
+  pageEntryId,
   pageStatus,
+  sheetDescription,
   t,
   taxonomyName,
+  workDescription,
   zoomLabel,
 } from "#/config/i18n";
 import { resolveDescription, resolveTitle, siteConfig } from "#/config/site";
@@ -86,6 +89,13 @@ describe("localizePath", () => {
   });
 });
 
+describe("pageEntryId", () => {
+  it("names a translation by the directory of its language", () => {
+    expect(pageEntryId("about", "ja")).toBe("about");
+    expect(pageEntryId("about", "en")).toBe("en/about");
+  });
+});
+
 describe("ui strings", () => {
   it("has a non-empty string for every key in every language", () => {
     expect.hasAssertions();
@@ -96,6 +106,10 @@ describe("ui strings", () => {
       expect(ogLocales[locale]).toMatch(/^[a-z]{2}_[A-Z]{2}$/u);
       expect(languageTags[locale]).toMatch(/^[a-z]{2}-[A-Z]{2}$/u);
       expect(pageStatus[locale](2, 5)).toMatch(/2.*5|5.*2/u);
+      expect(workDescription[locale]("Harbor", 2024)).toMatch(/Harbor.*2024/u);
+      expect(sheetDescription[locale]("Series", "03", 2024)).toMatch(
+        /Series.*03.*2024|03.*Series.*2024/u,
+      );
     }
   });
 });

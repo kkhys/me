@@ -1,4 +1,5 @@
 ---
+import { localeOf, localizePath, t } from "#/config/i18n";
 import GalleryThumb from "#/features/art/components/gallery-thumb.astro";
 import { loadFashionSeries, loadWorks } from "#/features/art/lib/gallery";
 import { buildOgImage } from "#/lib/photo-og-image";
@@ -17,7 +18,8 @@ const series = await loadFashionSeries();
 const [featured] = works;
 const ogImage = featured ? await buildOgImage(featured.src) : undefined;
 
-const description = "描いた絵とファッションデザインの作品集です。";
+const locale = localeOf(Astro.url.pathname);
+const description = t(locale).artDescription;
 ---
 
 <ArtLayout title="Art" description={description} image={ogImage}>
@@ -73,7 +75,7 @@ const description = "描いた絵とファッションデザインの作品集�
       {works.map((work, i) => (
         <li id={workTransitionName(work.slug)}>
           <GalleryThumb
-            href={workPath(work.slug)}
+            href={localizePath(workPath(work.slug), locale)}
             src={work.src}
             alt={work.title}
             title={work.title}
@@ -101,7 +103,7 @@ const description = "描いた絵とファッションデザインの作品集�
           {entry.images.map((image) => (
             <li id={fashionTransitionName(entry.slug, image.number)}>
               <GalleryThumb
-                href={fashionPath(entry.slug, image.number)}
+                href={localizePath(fashionPath(entry.slug, image.number), locale)}
                 src={image.src}
                 alt={`${entry.title} / ${padNumber(image.number)}`}
                 meta={padNumber(image.number)}

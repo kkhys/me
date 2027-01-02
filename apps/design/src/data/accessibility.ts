@@ -146,14 +146,14 @@ export const A11Y_GROUPS: ConventionGroup[] = [
           at("apps/me/src/components/ui/site-nav.astro", 16),
           at("apps/me/src/features/blog/components/ui/toc.astro", 18),
           at("apps/trends/src/components/date-nav.astro", 17),
-          at("apps/me/src/features/art/components/pager.astro", 16),
+          at("apps/me/src/features/art/components/pager.astro", 18),
           at("packages/ui/src/site-footer.astro", 16),
         ],
       },
       {
         rule: 'ナビの現在地は aria-current="page"。見た目は --fw-medium + --c-text',
         evidence: [
-          at("apps/me/src/components/ui/site-nav.astro", 23),
+          at("apps/me/src/components/ui/site-nav.astro", 24),
           at("apps/me/src/features/blog/components/ui/pagination.astro", 123),
           at("apps/design/src/components/site-sidebar.astro", 38),
         ],
@@ -185,9 +185,9 @@ export const A11Y_GROUPS: ConventionGroup[] = [
         detail:
           'Safari は list-style: none のリストをリストとして読まない。kiso.css は list-style-type: "" で全体を守っているので、明示は me の /art のグリッドと /photos の月別アーカイブだけ。',
         evidence: [
-          at("apps/me/src/pages/art/index.astro", 72),
-          at("apps/me/src/pages/art/index.astro", 100),
-          at("apps/me/src/features/photos/components/photo-archive.astro", 20),
+          at("apps/me/src/pages/art/index.astro", 74),
+          at("apps/me/src/pages/art/index.astro", 102),
+          at("apps/me/src/features/photos/components/photo-archive.astro", 22),
         ],
       },
       {
@@ -213,10 +213,10 @@ export const A11Y_GROUPS: ConventionGroup[] = [
           "LGTM over <description>",
         ],
         evidence: [
-          at("apps/me/src/pages/art/index.astro", 78),
-          at("apps/me/src/pages/photos/[...month].astro", 62),
+          at("apps/me/src/pages/art/index.astro", 80),
+          at("apps/me/src/pages/photos/[...month].astro", 68),
           at("apps/me/src/features/notes/components/thread-post.astro", 104),
-          at("apps/me/src/features/art/components/art-figure.astro", 60),
+          at("apps/me/src/features/art/components/art-figure.astro", 61),
           at("apps/me/src/utils/image-alt.ts", 6),
           at("apps/me/src/content.config.ts", 174),
           at("apps/me/src/features/notes/components/note-images.astro", 25),
@@ -261,7 +261,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
           at("packages/search/src/dialog.astro", 30),
           at("packages/search/src/dialog-setup.ts", 206),
           at("packages/search/src/dialog-setup.ts", 259),
-          at("apps/me/src/components/ui/site-nav.astro", 54),
+          at("apps/me/src/components/ui/site-nav.astro", 55),
           at("apps/me/src/features/blog/components/ui/pagination.astro", 115),
         ],
       },
