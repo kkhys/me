@@ -51,7 +51,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
           at("apps/trends/src/components/source-toc.astro", 157),
         ],
         deviation:
-          "me のトップページのタイルは、ページを開いたときに 0.5s の @keyframes で順に現れる。状態の変化ではなく登場の演出で、transition では書けない(apps/me/src/features/home/components/bento-tile.astro:82)。pointer を乗せたタイルの icon と cover は 0.32s、行き過ぎて戻る easing で動き、画像だけのタイルの写真は 0.6s かけて拡大する(apps/me/src/features/home/components/bento-icon.astro:35)。",
+          "me のトップページのタイルは、ページを開いたときに 0.5s の @keyframes で順に現れる。状態の変化ではなく登場の演出で、transition では書けない(apps/me/src/features/home/components/bento-tile.astro:93)。pointer を乗せたタイルの icon と cover は 0.32s、行き過ぎて戻る easing で動き、画像だけのタイルの写真は 0.6s かけて拡大する(apps/me/src/features/home/components/bento-icon.astro:35)。Tools のタイルは 3 つのアイコンを片側へずらした札の山のように重ね、pointer を乗せると同じ easing で広がる(apps/me/src/features/home/components/bento-tools.astro:70)。",
       },
       {
         rule: "blur-up の解除は例外なく filter 250ms ease-in-out",
@@ -101,7 +101,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
           at("apps/trends/src/pages/archive.astro", 72),
         ],
         deviation:
-          "me のトップページのタイルのうち地色を持つものは、hover で同じ色相を濃くする。無彩色の --c-surface を重ねると地色が濁るため(apps/me/src/features/home/components/bento-tile.astro:135)。",
+          "me のトップページのタイルのうち地色を持つものは、hover で同じ色相を濃くする。無彩色の --c-surface を重ねると地色が濁るため(apps/me/src/features/home/components/bento-tile.astro:160)。",
       },
       {
         rule: "popover / dialog の開閉は入り口と出口の両端を必ず対で宣言する",
@@ -199,6 +199,8 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
           at("apps/me/src/features/things/components/thing-viewer.astro", 355),
           at("apps/me/src/features/blog/components/ui/entry-list.astro", 149),
         ],
+        deviation:
+          "me の /tools はアイコンと名前だけの格子で、全項目が外部リンクなので矢印を付けない。新しいタブで開くことは sr-only の文言で伝える(apps/me/src/pages/tools.astro:40)。",
       },
     ],
   },
@@ -303,7 +305,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         detail: "42rem をフルに使う。",
         values: ["padding-inline: 1rem", "@media (width >= 640px) { padding-inline: 0 }"],
         evidence: [
-          at("apps/me/src/layouts/base-layout.astro", 128),
+          at("apps/me/src/layouts/base-layout.astro", 126),
           at("apps/me/src/components/ui/site-footer.astro", 61),
           at("apps/trends/src/components/digest-view.astro", 106),
         ],
@@ -312,7 +314,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         rule: "ブレークポイントは 640 / 768 / 1280px の 3 段。range syntax で書く",
         values: ["(width >= 640px)", "(width >= 768px)", "(width >= 1280px)"],
         evidence: [
-          at("apps/me/src/layouts/base-layout.astro", 134),
+          at("apps/me/src/layouts/base-layout.astro", 132),
           at("apps/me/src/pages/art/index.astro", 183),
         ],
       },
@@ -386,7 +388,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         rule: "JS 無効時は noscript でブラーを解く。全レイアウトが BlurLoadNoscript を置く",
         evidence: [
           at("packages/ui/src/blur-load-noscript.astro", 8),
-          at("apps/me/src/layouts/base-layout.astro", 77),
+          at("apps/me/src/layouts/base-layout.astro", 75),
         ],
       },
       {
@@ -577,6 +579,8 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
           at("packages/styles/components.css", 51),
           at("apps/me/src/features/search/components/search-button.astro", 53),
         ],
+        deviation:
+          "me の /tools のアプリアイコンは UI の記号ではなく内容そのものなので 3.5rem で出す。SVG のロゴは macOS のアイコン本体と同じ大きさの板に載せて揃える(apps/me/src/pages/tools.astro:41)。",
       },
       {
         rule: "装飾アイコンは aria-hidden、意味を持つものは親に aria-label",
@@ -657,7 +661,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
           "ダーク環境での白フラッシュ防止。同じコメントが 4 アプリにある。lang は文書の言語に合わせる(lgtm は en)。",
         values: ['<meta name="color-scheme" content="light dark">'],
         evidence: [
-          at("apps/me/src/layouts/base-layout.astro", 47),
+          at("apps/me/src/layouts/base-layout.astro", 45),
           at("apps/lgtm/src/layouts/layout.astro", 27),
           at("apps/trends/src/layouts/base-layout.astro", 25),
         ],
@@ -671,7 +675,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
           "manifest.webmanifest",
         ],
         evidence: [
-          at("apps/me/src/layouts/base-layout.astro", 47),
+          at("apps/me/src/layouts/base-layout.astro", 45),
           at("apps/trends/src/layouts/base-layout.astro", 25),
         ],
       },
@@ -698,7 +702,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
           "計測対象はナビ、検索、記事内の導線、外部リンク。検索語のような自由入力は送らない。",
         values: ["data-umami-event", "data-umami-event-*"],
         evidence: [
-          at("apps/me/src/layouts/base-layout.astro", 70),
+          at("apps/me/src/layouts/base-layout.astro", 68),
           at("apps/me/src/components/ui/site-nav.astro", 23),
         ],
       },
