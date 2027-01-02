@@ -1,7 +1,6 @@
 ---
 import Budoux from "@kkhys/ui/budoux.astro";
 import SEO from "#/components/seo/seo.astro";
-import { defaultOgImage } from "#/config/constant";
 import RingsHelp from "#/features/blog/components/ui/rings-help.astro";
 import { categories } from "#/features/blog/config/category";
 import { RINGS_SIZE, RINGS_TINT_SHARE, RINGS_TINTS } from "#/features/blog/utils/rings";
@@ -12,7 +11,7 @@ const description = "これまでに書いた記事と、記事どうしのつ�
 ---
 
 <BaseLayout>
-  <SEO title={title} description={description} image={defaultOgImage} noindex slot="seo" />
+  <SEO title={title} description={description} noindex slot="seo" />
   <div>
     <h1 class="rings-page-title">{title}</h1>
     <Budoux>

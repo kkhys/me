@@ -162,7 +162,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
         detail:
           "lgtm の一覧・詳細は SiteHeader の heading がその形。lgtm の法務ページはタイトルを h1 として描く。me の /notes はスレッドとタグの戻るボタン横のタイトルを h1 にする。",
         evidence: [
-          at("apps/me/src/layouts/blog-layout.astro", 128),
+          at("apps/me/src/layouts/blog-layout.astro", 125),
           at("apps/me/src/features/notes/components/note-header.astro", 25),
           at("apps/trends/src/components/digest-hero.astro", 17),
           at("packages/ui/src/site-header.astro", 44),
@@ -448,13 +448,13 @@ export const GAPS: Gap[] = [
   {
     issue: "alt 未記入の note 添付画像",
     impact:
-      'frontmatter に images[].alt を持たない note(旧 note だけで 151 件、155 枚)は "Image 1" のような番号だけで、何が写っているか伝わらない。studio の alt は任意入力なので、未記入の新規投稿でも増える。',
+      'frontmatter に images[].alt を持たない note(旧 note だけで 151 件、155 枚)は "Image 1" のような番号だけで、何が写っているか伝わらない。images は schema で任意なので、未記入の新規 note でも増える。',
     fix: "notes-content の各 index.md に images[].alt を書く(コンテンツ側の作業)。書いた分から番号の alt が消える。",
     sc: "1.1.1 Non-text Content",
     severity: "medium",
     evidence: [
       at("apps/me/src/features/notes/utils/image-alt.ts", 15),
-      at("apps/studio/src/note-store.ts", 199),
+      at("apps/me/src/content.config.ts", 178),
     ],
   },
   {
