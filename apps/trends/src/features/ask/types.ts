@@ -10,12 +10,12 @@ export type LanguageModelAvailability =
   | "downloading"
   | "available";
 
-export interface LanguageModelMessage {
+interface LanguageModelMessage {
   role: "system" | "user" | "assistant";
   content: string;
 }
 
-export interface LanguageModelPromptOptions {
+interface LanguageModelPromptOptions {
   signal?: AbortSignal | undefined;
 }
 
@@ -32,7 +32,7 @@ export interface LanguageModelSession {
 }
 
 /** A modality the session will see or produce, with its languages (BCP 47). */
-export interface LanguageModelExpectation {
+interface LanguageModelExpectation {
   type: "text";
   languages?: string[] | undefined;
 }

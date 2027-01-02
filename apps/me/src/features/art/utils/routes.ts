@@ -1,6 +1,6 @@
 import { padNumber } from "#/features/art/utils/sheet-number";
 
-export const ART_PATH = "/art";
+const ART_PATH = "/art";
 
 export const workPath = (slug: string): string => `${ART_PATH}/works/${slug}`;
 
