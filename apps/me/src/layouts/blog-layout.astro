@@ -7,18 +7,27 @@ import SEO from "#/components/seo/seo.astro";
 import EmojiEyeCatch from "#/components/ui/emoji-eye-catch.astro";
 import SiteBrand from "#/components/ui/site-brand.astro";
 import Separator from "#/components/ui/separator.astro";
+import {
+  defaultLocale,
+  hasTaxonomyPages,
+  localeOf,
+  localizePath,
+  t,
+  taxonomyName,
+} from "#/config/i18n";
 import { me } from "#/config/site";
 import EntryList from "#/features/blog/components/ui/entry-list.astro";
 import TagCloud from "#/features/blog/components/ui/tag-cloud.astro";
 import Toc from "#/features/blog/components/ui/toc.astro";
 import { getCategoryByTitle } from "#/features/blog/config/category";
 import { tags as allTags } from "#/features/blog/config/tag";
-import { toListEntries } from "#/features/blog/utils/entry";
+import { type ListEntry, toListEntries } from "#/features/blog/utils/entry";
 import { getRelatedPosts } from "#/features/blog/utils/related";
 import {
   buildBodyMeta,
   buildCategoryFilter,
   buildDateMeta,
+  englishFilter,
   buildTitleMeta,
 } from "#/features/search/utils/meta";
 import BaseLayout from "#/layouts/base-layout.astro";
@@ -30,6 +39,8 @@ interface Props extends InferEntrySchema<"blog"> {
   publishedAtString: string;
   updatedAtString?: string | undefined;
   headings: MarkdownHeading[];
+  related?: ListEntry[] | undefined;
+  translated?: boolean | undefined;
 }
 
 const {
@@ -45,7 +56,12 @@ const {
   description,
   status,
   headings,
+  related,
+  translated = false,
 } = Astro.props;
+
+const locale = localeOf(Astro.url.pathname);
+const labels = t(locale);
 
 const updatedInfo =
   updatedAt && updatedAtString ? { date: updatedAt, label: updatedAtString } : undefined;
@@ -68,9 +84,14 @@ const allTagCloudItems = await Promise.all(
 
 const tagCloudItems = allTagCloudItems.filter(({ title: tagTitle }) => tags?.includes(tagTitle));
 
-const relatedPosts = await getRelatedPosts(id);
+const relatedEntries = related ?? toListEntries(await getRelatedPosts(id));
+const showTags = hasTaxonomyPages(locale) && tagCloudItems.length > 0;
 
-const seoImage = `${BASE_URL}/api/og/${id}.png`;
+const seoImage = `${BASE_URL}${localizePath(`/api/og/${id}.png`, locale)}`;
+const otherLanguagePath = localizePath(
+  `/blog/posts/${id}`,
+  locale === defaultLocale ? "en" : defaultLocale,
+);
 
 const pagefindTitleMeta = buildTitleMeta(emoji);
 const pagefindDateMeta = buildDateMeta();
@@ -78,7 +99,7 @@ const pagefindBodyMeta = buildBodyMeta();
 const pagefindCategoryFilter = buildCategoryFilter(category);
 ---
 
-<BaseLayout>
+<BaseLayout translated={translated}>
   <SEO
     title={title}
     description={description}
@@ -88,8 +109,8 @@ const pagefindCategoryFilter = buildCategoryFilter(category);
       publishedTime: publishedAt.toISOString(),
       modifiedTime: (updatedAt ?? publishedAt).toISOString(),
       authors: [me.name],
-      section: categoryObject.label,
-      tags: tagCloudItems.map((tag) => tag.label),
+      section: taxonomyName(categoryObject, locale),
+      tags: tagCloudItems.map((tag) => taxonomyName(tag, locale)),
     }}
     slot="seo"
   />
@@ -140,7 +161,27 @@ const pagefindCategoryFilter = buildCategoryFilter(category);
           {publishedAtString}
         </time>
       )}
+      {translated && locale === defaultLocale && (
+        <a
+          href={otherLanguagePath}
+          class="post-language-link"
+          lang="en"
+          hreflang="en"
+          data-umami-event="language-switch"
+          data-umami-event-target="en"
+        >
+          Read in English
+        </a>
+      )}
     </div>
+    {locale === "en" && (
+      <p class="post-translation-note" data-pagefind-filter={englishFilter}>
+        Translated from Japanese by AI.{" "}
+        <a href={otherLanguagePath} hreflang="ja">
+          Read the original
+        </a>
+      </p>
+    )}
   </section>
   <section class="post-body">
     <article
@@ -151,13 +192,13 @@ const pagefindCategoryFilter = buildCategoryFilter(category);
     >
       <slot />
     </article>
-    {tagCloudItems.length > 0 && <TagCloud tags={tagCloudItems} class="post-tags" />}
-    {relatedPosts.length > 0 && (
+    {showTags && <TagCloud tags={tagCloudItems} class="post-tags" />}
+    {relatedEntries.length > 0 && (
       <Fragment>
         <Separator class="post-separator" />
         <div class="related-posts">
-          <div class="related-posts-title">こちらもおすすめ</div>
-          <EntryList entries={toListEntries(relatedPosts)} umamiEvent="related-post" />
+          <div class="related-posts-title">{labels.relatedPosts}</div>
+          <EntryList entries={relatedEntries} umamiEvent="related-post" />
         </div>
       </Fragment>
     )}
@@ -198,6 +239,30 @@ const pagefindCategoryFilter = buildCategoryFilter(category);
     display: flex;
     align-items: center;
     justify-content: space-between;
+  }
+
+  .post-language-link,
+  .post-translation-note {
+    font-size: var(--fs-xs);
+    color: var(--c-sub);
+  }
+
+  .post-language-link {
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .post-language-link:hover {
+    color: var(--c-text);
+  }
+
+  .post-translation-note {
+    margin-top: var(--space-2);
+  }
+
+  .post-translation-note a {
+    color: inherit;
+    text-decoration: underline;
   }
 
   .post-date {

@@ -16,6 +16,7 @@
     "playwright-install": "pnpm dlx playwright-core install chromium",
     "render:mermaid": "bun run scripts/render-mermaid.ts",
     "create:entry": "bun run scripts/create-entry.ts",
+    "translations": "bun run scripts/translations.ts",
     "notes:link-metadata": "bun run scripts/refresh-notes-link-metadata.ts",
     "deploy": "bun run scripts/deploy.ts"
   },

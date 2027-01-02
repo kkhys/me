@@ -36,9 +36,6 @@ const alternates =
       }))
     : [];
 const otherLanguage = alternates.find((alternate) => alternate.locale !== locale);
-// The search index of a language holds the pages written in it, and no
-// English page is indexed yet.
-const showSearch = locale === defaultLocale;
 
 // A deploy build's images come from another host: opening that connection
 // early hides its handshake from the first image.
@@ -48,7 +45,12 @@ const preconnectImageHost = imagesOnR2(process.env);
 <html lang={locale}>
   <head>
     <HeadMeta />
-    <link rel="alternate" type="application/rss+xml" title={siteConfig.title} href="/rss.xml" />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title={siteConfig.title}
+      href={localizePath("/rss.xml", locale)}
+    />
     {preconnectImageHost && <link rel="preconnect" href={IMAGE_HOST} />}
     {alternates.map((alternate) => (
       <link
@@ -84,18 +86,16 @@ const preconnectImageHost = imagesOnR2(process.env);
   <body>
     <SkipLink label={t(locale).skipLink} />
     <SiteNav />
-    {showSearch && <SearchButton label={searchLabel} />}
+    <SearchButton label={searchLabel} />
     <main id="main">
       <div class:list={["content", className]}>
         <slot />
       </div>
     </main>
     {showFooter && <SiteFooter otherLanguage={otherLanguage} />}
-    {showSearch && (
-      <slot name="search-dialog">
-        <SearchDialog />
-      </slot>
-    )}
+    <slot name="search-dialog">
+      <SearchDialog />
+    </slot>
   </body>
 </html>
 

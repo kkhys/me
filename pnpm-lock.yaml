@@ -190,8 +190,8 @@ catalogs:
       specifier: 7.4.0
       version: 7.4.0
     '@astrojs/react':
-      specifier: 7.1.11
-      version: 7.1.11
+      specifier: 7.1.12
+      version: 7.1.12
     '@astrojs/sitemap':
       specifier: 3.7.8
       version: 3.7.8
@@ -217,8 +217,8 @@ catalogs:
       specifier: 5.1.2
       version: 5.1.2
     astro:
-      specifier: 7.5.5
-      version: 7.5.5
+      specifier: 7.5.7
+      version: 7.5.7
     astro-pagefind:
       specifier: 2.0.1
       version: 2.0.1
@@ -309,10 +309,10 @@ importers:
         version: link:../../packages/ui
       astro:
         specifier: 'catalog:'
-        version: 7.5.5(@astrojs/markdown-remark@7.4.0(supports-color@10.2.2))(@types/node@26.6.11)(aws4fetch@1.0.20)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1)
+        version: 7.5.7(@astrojs/markdown-remark@7.4.0(supports-color@10.2.2))(@types/node@26.6.11)(aws4fetch@1.0.20)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1)
       astro-pagefind:
         specifier: 'catalog:'
-        version: 2.0.1(astro@7.5.5(@astrojs/markdown-remark@7.4.0(supports-color@10.2.2))(@types/node@26.6.11)(aws4fetch@1.0.20)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1))
+        version: 2.0.1(astro@7.5.7(@astrojs/markdown-remark@7.4.0(supports-color@10.2.2))(@types/node@26.6.11)(aws4fetch@1.0.20)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1))
       kiso.css:
         specifier: 'catalog:'
         version: 1.2.5
@@ -355,7 +355,7 @@ importers:
     dependencies:
       '@astrojs/react':
         specifier: 'catalog:'
-        version: 7.1.11(@types/react-dom@19.1.6(@types/react@19.3.4))(@types/react@19.3.4)(astro@7.5.5(@astrojs/markdown-remark@7.4.0(supports-color@10.2.2))(@types/node@26.6.11)(aws4fetch@1.0.20)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1))
+        version: 7.1.12(@types/react-dom@19.1.6(@types/react@19.3.4))(@types/react@19.3.4)(astro@7.5.7(@astrojs/markdown-remark@7.4.0(supports-color@10.2.2))(@types/node@26.6.11)(aws4fetch@1.0.20)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1))
       '@kkhys/analytics':
         specifier: workspace:*
         version: link:../../packages/analytics
@@ -373,7 +373,7 @@ importers:
         version: link:../../packages/ui
       astro:
         specifier: 'catalog:'
-        version: 7.5.5(@astrojs/markdown-remark@7.4.0(supports-color@10.2.2))(@types/node@26.6.11)(aws4fetch@1.0.20)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1)
+        version: 7.5.7(@astrojs/markdown-remark@7.4.0(supports-color@10.2.2))(@types/node@26.6.11)(aws4fetch@1.0.20)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1)
       kiso.css:
         specifier: 'catalog:'
         version: 1.2.5
@@ -434,10 +434,10 @@ importers:
         version: 0.9.12(prettier@3.9.10)(typescript@6.0.3)
       '@astrojs/mdx':
         specifier: 8.2.1
-        version: 8.2.1(@astrojs/markdown-remark@7.4.0(supports-color@10.2.2))(@astrojs/markdown-satteri@0.5.1)(astro@7.5.5(@astrojs/markdown-remark@7.4.0(supports-color@10.2.2))(@types/node@26.6.11)(aws4fetch@1.0.20)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1))
+        version: 8.2.1(@astrojs/markdown-remark@7.4.0(supports-color@10.2.2))(@astrojs/markdown-satteri@0.5.1)(astro@7.5.7(@astrojs/markdown-remark@7.4.0(supports-color@10.2.2))(@types/node@26.6.11)(aws4fetch@1.0.20)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1))
       '@astrojs/react':
         specifier: 'catalog:'
-        version: 7.1.11(@types/react-dom@19.1.6(@types/react@19.3.4))(@types/react@19.3.4)(astro@7.5.5(@astrojs/markdown-remark@7.4.0(supports-color@10.2.2))(@types/node@26.6.11)(aws4fetch@1.0.20)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1))
+        version: 7.1.12(@types/react-dom@19.1.6(@types/react@19.3.4))(@types/react@19.3.4)(astro@7.5.7(@astrojs/markdown-remark@7.4.0(supports-color@10.2.2))(@types/node@26.6.11)(aws4fetch@1.0.20)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1))
       '@astrojs/rss':
         specifier: 4.0.20
         version: 4.0.20
@@ -467,13 +467,13 @@ importers:
         version: link:../../packages/ui
       astro:
         specifier: 'catalog:'
-        version: 7.5.5(@astrojs/markdown-remark@7.4.0(supports-color@10.2.2))(@types/node@26.6.11)(aws4fetch@1.0.20)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1)
+        version: 7.5.7(@astrojs/markdown-remark@7.4.0(supports-color@10.2.2))(@types/node@26.6.11)(aws4fetch@1.0.20)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1)
       astro-expressive-code:
         specifier: 0.44.4
-        version: 0.44.4(astro@7.5.5(@astrojs/markdown-remark@7.4.0(supports-color@10.2.2))(@types/node@26.6.11)(aws4fetch@1.0.20)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1))
+        version: 0.44.4(astro@7.5.7(@astrojs/markdown-remark@7.4.0(supports-color@10.2.2))(@types/node@26.6.11)(aws4fetch@1.0.20)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1))
       astro-pagefind:
         specifier: 'catalog:'
-        version: 2.0.1(astro@7.5.5(@astrojs/markdown-remark@7.4.0(supports-color@10.2.2))(@types/node@26.6.11)(aws4fetch@1.0.20)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1))
+        version: 2.0.1(astro@7.5.7(@astrojs/markdown-remark@7.4.0(supports-color@10.2.2))(@types/node@26.6.11)(aws4fetch@1.0.20)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1))
       kiso.css:
         specifier: 'catalog:'
         version: 1.2.5
@@ -637,10 +637,10 @@ importers:
         version: link:../../packages/ui
       astro:
         specifier: 'catalog:'
-        version: 7.5.5(@astrojs/markdown-remark@7.4.0(supports-color@10.2.2))(@types/node@26.6.11)(aws4fetch@1.0.20)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1)
+        version: 7.5.7(@astrojs/markdown-remark@7.4.0(supports-color@10.2.2))(@types/node@26.6.11)(aws4fetch@1.0.20)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1)
       astro-pagefind:
         specifier: 'catalog:'
-        version: 2.0.1(astro@7.5.5(@astrojs/markdown-remark@7.4.0(supports-color@10.2.2))(@types/node@26.6.11)(aws4fetch@1.0.20)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1))
+        version: 2.0.1(astro@7.5.7(@astrojs/markdown-remark@7.4.0(supports-color@10.2.2))(@types/node@26.6.11)(aws4fetch@1.0.20)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1))
       kiso.css:
         specifier: 'catalog:'
         version: 1.2.5
@@ -680,7 +680,7 @@ importers:
     devDependencies:
       astro:
         specifier: 'catalog:'
-        version: 7.5.5(@astrojs/markdown-remark@7.4.0(supports-color@10.2.2))(@types/node@26.6.11)(aws4fetch@1.0.20)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1)
+        version: 7.5.7(@astrojs/markdown-remark@7.4.0(supports-color@10.2.2))(@types/node@26.6.11)(aws4fetch@1.0.20)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1)
 
   packages/og:
     dependencies:
@@ -705,7 +705,7 @@ importers:
         version: 5.1.2(vitest@5.1.2)
       astro:
         specifier: 'catalog:'
-        version: 7.5.5(@astrojs/markdown-remark@7.4.0(supports-color@10.2.2))(@types/node@26.6.11)(aws4fetch@1.0.20)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1)
+        version: 7.5.7(@astrojs/markdown-remark@7.4.0(supports-color@10.2.2))(@types/node@26.6.11)(aws4fetch@1.0.20)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1)
       typescript:
         specifier: 'catalog:'
         version: 6.0.3
@@ -745,7 +745,7 @@ importers:
         version: 5.1.2(vitest@5.1.2)
       astro:
         specifier: 'catalog:'
-        version: 7.5.5(@astrojs/markdown-remark@7.4.0(supports-color@10.2.2))(@types/node@26.6.11)(aws4fetch@1.0.20)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1)
+        version: 7.5.7(@astrojs/markdown-remark@7.4.0(supports-color@10.2.2))(@types/node@26.6.11)(aws4fetch@1.0.20)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1)
       typescript:
         specifier: 'catalog:'
         version: 6.0.3
@@ -760,7 +760,7 @@ importers:
         version: 5.1.2(vitest@5.1.2)
       astro:
         specifier: 'catalog:'
-        version: 7.5.5(@astrojs/markdown-remark@7.4.0(supports-color@10.2.2))(@types/node@26.6.11)(aws4fetch@1.0.20)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1)
+        version: 7.5.7(@astrojs/markdown-remark@7.4.0(supports-color@10.2.2))(@types/node@26.6.11)(aws4fetch@1.0.20)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1)
       typescript:
         specifier: 'catalog:'
         version: 6.0.3
@@ -806,7 +806,7 @@ importers:
         version: 5.1.2(vitest@5.1.2)
       astro:
         specifier: 'catalog:'
-        version: 7.5.5(@astrojs/markdown-remark@7.4.0(supports-color@10.2.2))(@types/node@26.6.11)(aws4fetch@1.0.20)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1)
+        version: 7.5.7(@astrojs/markdown-remark@7.4.0(supports-color@10.2.2))(@types/node@26.6.11)(aws4fetch@1.0.20)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1)
       typescript:
         specifier: 'catalog:'
         version: 6.0.3
@@ -909,6 +909,9 @@ packages:
   '@astrojs/internal-helpers@0.14.1':
     resolution: {integrity: sha512-Rwzc8NdRBQAaL+G2W9NyyT6BYrVuaBUPrjSF8hKCr3EG2W/74ALLy6hByL59t8XqJ4if9p1gYr8VITX6Cdtzxw==}
 
+  '@astrojs/internal-helpers@0.14.2':
+    resolution: {integrity: sha512-d/qsqQs4sg4jgWD8sRhNOYm/tLt6UNFPHR/+AL2gsZnYibPwYHeyWroPNAI+Qar5FSlsBRTFlWDQbPwZmlnpfA==}
+
   '@astrojs/language-server@2.17.3':
     resolution: {integrity: sha512-QIAFu1e/4quJMTPdmBOm+ZPXc5NDGZE4/YQjgR3EgjhGLl/tdidaWJDr5WmO2lesVc+BW1qN/xNBURmuePDG2A==}
     hasBin: true
@@ -942,16 +945,16 @@ packages:
     resolution: {integrity: sha512-jMrUEpFDarDO1KWPvVc9eSa8DSfwBlwEOHwX+8zvZQpiqXRGDxFnOXHsYqV6DP7w+0qIgTr98gS1GdQlm8ypWg==}
     engines: {node: '>=22.23.4'}
 
-  '@astrojs/react-renderer@0.1.6':
-    resolution: {integrity: sha512-g8b18PEW2qnt6bXXG9hNehzRflYOI1qRKMSEgBEBlu9cQh/9ZCkIPZM7VgKbuIj0rw7HtAsAzykCIYrlRHb6rQ==}
+  '@astrojs/react-renderer@0.1.7':
+    resolution: {integrity: sha512-y+198MSY4I02mZcorh3Wws+gnxoitDppEdtztOdgJKz4U9VaMjGrMOAKOZSx+A+SoMiJLFIvHJ2rCh5HgZ2Wjg==}
     peerDependencies:
       '@types/react': ^17.0.50 || ^18.0.21 || ^19.0.0
       '@types/react-dom': ^17.0.17 || ^18.0.6 || ^19.0.0
       react: ^17.0.2 || ^18.0.0 || ^19.0.0
       react-dom: ^17.0.2 || ^18.0.0 || ^19.0.0
 
-  '@astrojs/react@7.1.11':
-    resolution: {integrity: sha512-1Jb+QqIj5IB+UohBYnsrnPknp6JcS9Wm/U2a/b8wDrDM9bU4zhtJ0QLRxQgqxdO89qf9WT3zLdX+V2q6baZ5SQ==}
+  '@astrojs/react@7.1.12':
+    resolution: {integrity: sha512-G3DIiMK/YIbhvndooTHuKP4KykzFV3sFcV/zhJhuosIWab14PvlrNASb6S2RdTcuPUz5hldfVpmbcRx7v7j8GQ==}
     engines: {node: '>=22.23.4'}
     peerDependencies:
       '@types/react': ^17.0.50 || ^18.0.21 || ^19.0.0
@@ -967,11 +970,8 @@ packages:
   '@astrojs/rss@4.0.20':
     resolution: {integrity: sha512-sCVmRCW0JabcHFx0K7KI/FTik9RRDpJUimOtJgW1YC0A6sHCIk572PcUkadVlm50IRtu8zWSvZ8ik/4rvilyEg==}
 
-  '@astrojs/runtime@0.1.5':
-    resolution: {integrity: sha512-2smueWkFk4XpGB7z9a5k5BIExf4U+1bB8fivFC2tHApTsgUeVMFNS4V90AdJJjhTdYMPPApyEnMMT786hejfrg==}
-
-  '@astrojs/runtime@0.1.7':
-    resolution: {integrity: sha512-soDcf4W4YUNhbH1v5KnDvIacVBVWOI1hfnsKxUhdVlD6Nq+JepvVJg4AYp4Yfj9Re49UtWQcIl3lTEPzWfJa2Q==}
+  '@astrojs/runtime@0.1.8':
+    resolution: {integrity: sha512-H7No7i5EKCByhHET7d4fTYH0D/2n5DuI8zP6PMKtvTUWJG7i9uPti0qRcO3SEkGPhsihzhz0jI2MLWPqOtlFaQ==}
 
   '@astrojs/sitemap@3.7.8':
     resolution: {integrity: sha512-lr8eMIai3zuuLKhDMFsiCyw7TzE4yZnoVD75Y8rXRCADeRepu+vVYFHCjFWLy0W2CYHoGALjgHHANCme/9QU0A==}
@@ -980,8 +980,8 @@ packages:
     resolution: {integrity: sha512-2JOMRUxJrBSfiVDfeKLv1wBmvSIx1Y6u2YEO8awZ9qSq3u/rNAiUyFdOYi8dHv91kHrmYEQX7pRDw0J4xyj3UA==}
     engines: {node: '>=22.23.4'}
 
-  '@astrojs/vite-plugin-astro@0.1.9':
-    resolution: {integrity: sha512-X3OPR5eJ4wrJYO7DmCMGBBd8BwpDJdgle25q+meh0dRl7R+UDvmasF3AWLNDZVHggFYfscOTyEm14nSF+cGzgg==}
+  '@astrojs/vite-plugin-astro@0.1.10':
+    resolution: {integrity: sha512-lgKNjQsvbKpO1kfAY99/AkqsJlBD80nE9mcDtSq61Q286kZJhd6FOCmZrN3xrpuDdc+n4F6TADMTeq+R0Okq0g==}
     peerDependencies:
       vite: ^8.3.3
 
@@ -2699,8 +2699,8 @@ packages:
     peerDependencies:
       astro: ^2.0.4 || ^3 || ^4 || ^5 || ^6 || ^7
 
-  astro@7.5.5:
-    resolution: {integrity: sha512-vPxGQhnruSR17WgLkh49xVuyiJsj6FIhF/QYocqws2H4yK1I5td9LVAUOeVPORxXkw7s4qtsnzr9n7IXk6vgsw==}
+  astro@7.5.7:
+    resolution: {integrity: sha512-6O4vmBzAU9rIXatNIRrmiwBp/YF68GQbfL083IZesS6YkBugKlY2k85HYDKmQTmEk4ryIa/Dv+JpzhKSpuCZeQ==}
     engines: {node: '>=22.23.4', npm: '>=9.6.5', pnpm: '>=7.1.0'}
     hasBin: true
     peerDependencies:
@@ -5020,6 +5020,17 @@ snapshots:
       unified: 11.0.6
       yaml: 2.9.1
 
+  '@astrojs/internal-helpers@0.14.2':
+    dependencies:
+      '@types/hast': 3.0.5
+      '@types/mdast': 4.0.4
+      picomatch: 4.0.7
+      retext-smartypants: 6.2.0
+      shiki: 4.6.1
+      smol-toml: 1.9.1
+      unified: 11.0.6
+      yaml: 2.9.1
+
   '@astrojs/language-server@2.17.3(prettier@3.9.10)(typescript@6.0.3)':
     dependencies:
       '@astrojs/astro2tsx': 0.1.3
@@ -5073,16 +5084,16 @@ snapshots:
 
   '@astrojs/markdown-satteri@0.5.1':
     dependencies:
-      '@astrojs/internal-helpers': 0.14.1
+      '@astrojs/internal-helpers': 0.14.2
       '@astrojs/prism': 4.1.2
       github-slugger: 2.0.0
       satteri: 0.11.7
 
-  '@astrojs/mdx@8.2.1(@astrojs/markdown-remark@7.4.0(supports-color@10.2.2))(@astrojs/markdown-satteri@0.5.1)(astro@7.5.5(@astrojs/markdown-remark@7.4.0(supports-color@10.2.2))(@types/node@26.6.11)(aws4fetch@1.0.20)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1))':
+  '@astrojs/mdx@8.2.1(@astrojs/markdown-remark@7.4.0(supports-color@10.2.2))(@astrojs/markdown-satteri@0.5.1)(astro@7.5.7(@astrojs/markdown-remark@7.4.0(supports-color@10.2.2))(@types/node@26.6.11)(aws4fetch@1.0.20)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1))':
     dependencies:
       '@astrojs/internal-helpers': 0.14.1
       '@astrojs/markdown-satteri': 0.5.1
-      astro: 7.5.5(@astrojs/markdown-remark@7.4.0(supports-color@10.2.2))(@types/node@26.6.11)(aws4fetch@1.0.20)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1)
+      astro: 7.5.7(@astrojs/markdown-remark@7.4.0(supports-color@10.2.2))(@types/node@26.6.11)(aws4fetch@1.0.20)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1)
       es-module-lexer: 3.0.5
     optionalDependencies:
       '@astrojs/markdown-remark': 7.4.0(supports-color@10.2.2)
@@ -5091,10 +5102,10 @@ snapshots:
     dependencies:
       prismjs: 1.30.0
 
-  '@astrojs/react-renderer@0.1.6(@types/react-dom@19.1.6(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1))':
+  '@astrojs/react-renderer@0.1.7(@types/react-dom@19.1.6(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1))':
     dependencies:
-      '@astrojs/internal-helpers': 0.14.1
-      '@astrojs/runtime': 0.1.5
+      '@astrojs/internal-helpers': 0.14.2
+      '@astrojs/runtime': 0.1.8
       '@types/react': 19.3.4
       '@types/react-dom': 19.1.6(@types/react@19.3.4)
       '@vitejs/plugin-react': 6.4.0(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1))
@@ -5108,14 +5119,14 @@ snapshots:
       - oxc-transform-react
       - vite
 
-  '@astrojs/react@7.1.11(@types/react-dom@19.1.6(@types/react@19.3.4))(@types/react@19.3.4)(astro@7.5.5(@astrojs/markdown-remark@7.4.0(supports-color@10.2.2))(@types/node@26.6.11)(aws4fetch@1.0.20)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1))':
+  '@astrojs/react@7.1.12(@types/react-dom@19.1.6(@types/react@19.3.4))(@types/react@19.3.4)(astro@7.5.7(@astrojs/markdown-remark@7.4.0(supports-color@10.2.2))(@types/node@26.6.11)(aws4fetch@1.0.20)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1))':
     dependencies:
-      '@astrojs/internal-helpers': 0.14.1
-      '@astrojs/react-renderer': 0.1.6(@types/react-dom@19.1.6(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1))
+      '@astrojs/internal-helpers': 0.14.2
+      '@astrojs/react-renderer': 0.1.7(@types/react-dom@19.1.6(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1))
       '@types/react': 19.3.4
       '@types/react-dom': 19.1.6(@types/react@19.3.4)
       '@vitejs/plugin-react': 6.4.0(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1))
-      astro: 7.5.5(@astrojs/markdown-remark@7.4.0(supports-color@10.2.2))(@types/node@26.6.11)(aws4fetch@1.0.20)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1)
+      astro: 7.5.7(@astrojs/markdown-remark@7.4.0(supports-color@10.2.2))(@types/node@26.6.11)(aws4fetch@1.0.20)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
     transitivePeerDependencies:
@@ -5129,12 +5140,7 @@ snapshots:
       piccolore: 0.1.3
       zod: 4.6.7
 
-  '@astrojs/runtime@0.1.5':
-    dependencies:
-      '@oslojs/encoding': 1.1.0
-      clsx: 2.1.1
-
-  '@astrojs/runtime@0.1.7':
+  '@astrojs/runtime@0.1.8':
     dependencies:
       '@oslojs/encoding': 1.1.0
       clsx: 2.1.1
@@ -5151,11 +5157,11 @@ snapshots:
       is-docker: 4.0.0
       package-manager-detector: 1.10.0
 
-  '@astrojs/vite-plugin-astro@0.1.9(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1))':
+  '@astrojs/vite-plugin-astro@0.1.10(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1))':
     dependencies:
       '@astrojs/compiler-rs': 0.6.0
-      '@astrojs/internal-helpers': 0.14.1
-      '@astrojs/runtime': 0.1.7
+      '@astrojs/internal-helpers': 0.14.2
+      '@astrojs/runtime': 0.1.8
       common-ancestor-path: 2.0.0
       devalue: 6.0.4
       magic-string: 1.4.5
@@ -5945,7 +5951,7 @@ snapshots:
       '@playform/pipe': 0.1.7
       '@types/csso': 5.0.5
       '@types/html-minifier-terser': 7.0.2
-      astro: 7.5.5(@astrojs/markdown-remark@7.4.0(supports-color@10.2.2))(@types/node@26.6.11)(aws4fetch@1.0.20)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1)
+      astro: 7.5.7(@astrojs/markdown-remark@7.4.0(supports-color@10.2.2))(@types/node@26.6.11)(aws4fetch@1.0.20)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1)
       commander: 15.1.0
       csso: 5.0.5
       deepmerge-ts: 8.0.2
@@ -6548,27 +6554,27 @@ snapshots:
 
   astring@1.9.0: {}
 
-  astro-expressive-code@0.44.4(astro@7.5.5(@astrojs/markdown-remark@7.4.0(supports-color@10.2.2))(@types/node@26.6.11)(aws4fetch@1.0.20)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1)):
+  astro-expressive-code@0.44.4(astro@7.5.7(@astrojs/markdown-remark@7.4.0(supports-color@10.2.2))(@types/node@26.6.11)(aws4fetch@1.0.20)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1)):
     dependencies:
-      astro: 7.5.5(@astrojs/markdown-remark@7.4.0(supports-color@10.2.2))(@types/node@26.6.11)(aws4fetch@1.0.20)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1)
+      astro: 7.5.7(@astrojs/markdown-remark@7.4.0(supports-color@10.2.2))(@types/node@26.6.11)(aws4fetch@1.0.20)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1)
       rehype-expressive-code: 0.44.4
       url-extras: 0.1.0
 
-  astro-pagefind@2.0.1(astro@7.5.5(@astrojs/markdown-remark@7.4.0(supports-color@10.2.2))(@types/node@26.6.11)(aws4fetch@1.0.20)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1)):
+  astro-pagefind@2.0.1(astro@7.5.7(@astrojs/markdown-remark@7.4.0(supports-color@10.2.2))(@types/node@26.6.11)(aws4fetch@1.0.20)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1)):
     dependencies:
       '@pagefind/component-ui': 1.5.2
-      astro: 7.5.5(@astrojs/markdown-remark@7.4.0(supports-color@10.2.2))(@types/node@26.6.11)(aws4fetch@1.0.20)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1)
+      astro: 7.5.7(@astrojs/markdown-remark@7.4.0(supports-color@10.2.2))(@types/node@26.6.11)(aws4fetch@1.0.20)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1)
       pagefind: 1.5.2
       sirv: 3.0.2
 
-  astro@7.5.5(@astrojs/markdown-remark@7.4.0(supports-color@10.2.2))(@types/node@26.6.11)(aws4fetch@1.0.20)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1):
+  astro@7.5.7(@astrojs/markdown-remark@7.4.0(supports-color@10.2.2))(@types/node@26.6.11)(aws4fetch@1.0.20)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1):
     dependencies:
       '@astrojs/compiler-rs': 0.6.0
-      '@astrojs/internal-helpers': 0.14.1
+      '@astrojs/internal-helpers': 0.14.2
       '@astrojs/markdown-satteri': 0.5.1
-      '@astrojs/runtime': 0.1.7
+      '@astrojs/runtime': 0.1.8
       '@astrojs/telemetry': 3.4.2
-      '@astrojs/vite-plugin-astro': 0.1.9(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1))
+      '@astrojs/vite-plugin-astro': 0.1.10(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(terser@5.51.4)(yaml@2.9.1))
       '@capsizecss/unpack': 4.0.1
       '@clack/prompts': 1.9.0
       '@oslojs/encoding': 1.1.0

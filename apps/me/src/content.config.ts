@@ -21,7 +21,7 @@ const contentDir =
   process.env.USE_FIXTURE_DATA === "true" ? "src/__fixtures__/content" : "me-content";
 
 const blog = defineCollection({
-  loader: glob({ pattern: "**/*.mdx", base: `./${contentDir}/blog` }),
+  loader: glob({ pattern: ["**/*.mdx", "!**/*.en.mdx"], base: `./${contentDir}/blog` }),
   schema: z.object({
     title: z.string(),
     emoji: z.string(),
@@ -30,6 +30,17 @@ const blog = defineCollection({
     status: z.enum(["draft", "published"]).default("draft"),
     publishedAt: z.date(),
     updatedAt: z.date().optional(),
+  }),
+});
+
+// A post's English translation sits beside it as `index.en.mdx` and repeats
+// its `slug`, which the glob loader takes for the id: a translation and its
+// post share one id.
+const blogEn = defineCollection({
+  loader: glob({ pattern: "**/index.en.mdx", base: `./${contentDir}/blog` }),
+  schema: z.object({
+    title: z.string(),
+    sourceHash: z.string(),
   }),
 });
 
@@ -167,6 +178,7 @@ const noteUsers = defineCollection({
 
 export const collections = {
   blog,
+  blogEn,
   pages,
   bucketList,
   things,
