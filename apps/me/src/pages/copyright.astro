@@ -1,10 +1,10 @@
 ---
 import { getEntry, render } from "astro:content";
-import { localeOf, localizedEntryId } from "#/config/i18n";
+import { localeOf, pageEntryId } from "#/config/i18n";
 import ContentWrapper from "#/features/pages/components/content-wrapper.astro";
 import PageLayout from "#/layouts/page-layout.astro";
 
-const page = await getEntry("pages", localizedEntryId("copyright", localeOf(Astro.url.pathname)));
+const page = await getEntry("pages", pageEntryId("copyright", localeOf(Astro.url.pathname)));
 
 if (!page) {
   throw new Error(`The page "${Astro.url.pathname}" has no text in its language.`);

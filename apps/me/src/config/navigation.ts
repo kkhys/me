@@ -4,7 +4,6 @@ import type { Locale } from "#/config/i18n";
 export interface NavItem {
   label: string;
   href: string;
-  /** The language of the page, when it is not the language of the nav. */
   hreflang?: Locale | undefined;
 }
 
@@ -34,8 +33,6 @@ export const navItems = [
   },
 ] as const satisfies NavItem[];
 
-// The notes are written in Japanese and have no English pages: their item
-// leads to the Japanese feed and says so.
 const japaneseOnly: ReadonlySet<string> = new Set(["/notes"]);
 
 const englishNavItems = navItems.map(({ label, href }): NavItem =>

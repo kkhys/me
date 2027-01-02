@@ -36,8 +36,6 @@ describe("navItemsByLocale", () => {
     expect(navItemsByLocale.en.find(({ label }) => label === "Blog")?.href).toBe("/en/blog");
   });
 
-  // A page without an English version is named as Japanese, so the link says
-  // what language it leads to.
   it("keeps English visitors under /en, or says the page is in another language", () => {
     const items: readonly NavItem[] = navItemsByLocale.en;
     const elsewhere = items.filter(({ href }) => !href.startsWith("/en/"));

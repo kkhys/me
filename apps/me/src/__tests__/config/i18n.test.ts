@@ -5,10 +5,10 @@ import {
   languageTags,
   localeOf,
   locales,
-  localizedEntryId,
   localizePath,
   nativeLanguageNames,
   ogLocales,
+  pageEntryId,
   pageStatus,
   sheetDescription,
   t,
@@ -89,10 +89,10 @@ describe("localizePath", () => {
   });
 });
 
-describe("localizedEntryId", () => {
+describe("pageEntryId", () => {
   it("names a translation by the directory of its language", () => {
-    expect(localizedEntryId("about", "ja")).toBe("about");
-    expect(localizedEntryId("about", "en")).toBe("en/about");
+    expect(pageEntryId("about", "ja")).toBe("about");
+    expect(pageEntryId("about", "en")).toBe("en/about");
   });
 });
 
