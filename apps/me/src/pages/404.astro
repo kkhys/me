@@ -2,20 +2,33 @@
 import Budoux from "@kkhys/ui/budoux.astro";
 import SEO from "#/components/seo/seo.astro";
 import SiteBrand from "#/components/ui/site-brand.astro";
+import { defaultLocale, localeOf, t } from "#/config/i18n";
 import NotFoundArt from "#/features/pages/components/not-found-art.astro";
 import BaseLayout from "#/layouts/base-layout.astro";
+
+const locale = localeOf(Astro.url.pathname);
 ---
 
 <BaseLayout>
-  <SEO title="見つかりませんでした" noindex slot="seo" />
+  <SEO title={t(locale).notFound} noindex slot="seo" />
   <SiteBrand />
   <h1 class="page-title">404</h1>
   <Budoux>
     <div class="prose">
-      <p>
-        ページが見つかりませんでした。<a href="/blog">ブログの一覧</a>か<a href="/">ホーム</a>
-        からお探しください。
-      </p>
+      {locale === defaultLocale ? (
+        <p>
+          ページが見つかりませんでした。<a href="/blog">ブログの一覧</a>か<a href="/">ホーム</a>
+          からお探しください。
+        </p>
+      ) : (
+        <p>
+          This page could not be found. Try the <a href="/en/blog">blog</a>, or the{" "}
+          <a href="/" hreflang="ja">
+            Japanese home page
+          </a>
+          .
+        </p>
+      )}
     </div>
   </Budoux>
   <NotFoundArt />
