@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 import { locales } from "#/config/i18n";
 import { languageHref, navItems, navItemsByLocale, siteNameHrefs } from "#/config/navigation";
+import type { NavItem } from "#/config/navigation";
 
 describe("navItems", () => {
   it("has a unique label and href for every item", () => {
@@ -28,11 +29,19 @@ describe("navItemsByLocale", () => {
     expect(navItemsByLocale.ja).toBe(navItems);
   });
 
-  it("keeps English visitors under /en", () => {
-    const items = navItemsByLocale.en;
+  it("lists the same pages in English, in the same order", () => {
+    expect(navItemsByLocale.en.map(({ label }) => label)).toStrictEqual(
+      navItems.map(({ label }) => label),
+    );
+  });
 
-    expect(items.length).toBeGreaterThan(0);
-    expect(items.every(({ href }) => href.startsWith("/en/"))).toBe(true);
+  // A page without an English version is named as Japanese, so the link says
+  // what language it leads to.
+  it("keeps English visitors under /en, or says the page is in another language", () => {
+    const items: readonly NavItem[] = navItemsByLocale.en;
+    const elsewhere = items.filter(({ href }) => !href.startsWith("/en/"));
+
+    expect(elsewhere.map(({ hreflang }) => hreflang)).toStrictEqual(elsewhere.map(() => "ja"));
   });
 });
 

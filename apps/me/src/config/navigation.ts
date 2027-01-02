@@ -4,6 +4,8 @@ import type { Locale } from "#/config/i18n";
 export interface NavItem {
   label: string;
   href: string;
+  /** The language of the page, when it is not the language of the nav. */
+  hreflang?: Locale | undefined;
 }
 
 // No "Home" item: the site name pinned to the top-left (breadcrumb) is the
@@ -32,6 +34,8 @@ export const navItems = [
   },
 ] as const satisfies NavItem[];
 
+// The notes are written in Japanese and have no English pages: the item leads
+// to the Japanese feed and says so.
 const englishNavItems = [
   {
     label: "Blog",
@@ -40,6 +44,19 @@ const englishNavItems = [
   {
     label: "About",
     href: "/en/about",
+  },
+  {
+    label: "Notes",
+    href: "/notes",
+    hreflang: "ja",
+  },
+  {
+    label: "Photos",
+    href: "/en/photos",
+  },
+  {
+    label: "Art",
+    href: "/en/art",
   },
 ] as const satisfies NavItem[];
 

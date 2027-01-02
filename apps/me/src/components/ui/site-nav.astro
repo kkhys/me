@@ -15,10 +15,11 @@ const isActive = (href: string): boolean =>
 
 <nav class="site-nav" aria-label={labels.siteNav}>
   <ul class="site-nav-list">
-    {navItems.map(({ label, href }) => (
+    {navItems.map(({ label, href, hreflang }) => (
       <li>
         <a
           href={href}
+          hreflang={hreflang}
           class:list={["site-nav-link", isActive(href) && "site-nav-link--active"]}
           aria-current={isActive(href) ? "page" : undefined}
           data-umami-event="sidebar-nav"
@@ -54,10 +55,11 @@ const isActive = (href: string): boolean =>
 <div id="site-menu" popover class="site-menu glass glass--panel">
   <nav aria-label={labels.siteMenu}>
     <ul class="site-menu-list">
-      {navItems.map(({ label, href }) => (
+      {navItems.map(({ label, href, hreflang }) => (
         <li>
           <a
             href={href}
+            hreflang={hreflang}
             class:list={["site-menu-link", isActive(href) && "site-menu-link--active"]}
             aria-current={isActive(href) ? "page" : undefined}
             data-umami-event="menu-nav"
