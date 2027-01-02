@@ -20,7 +20,7 @@ const ogImageUrl = image ? new URL(image.src, Astro.site).href : undefined;
 <BaseSEO title={title} description={description} />
 
 {/* The OG image is one of the page's own images: a variable-height JPEG, not
-    the 1200x630 PNG card the rest of the site uses, so this calls the
+    the 1200x630 gradient the rest of the site uses, so this calls the
     @kkhys/seo primitives instead of the app's wrappers. */}
 <OpenGraph
   title={ogTitle}

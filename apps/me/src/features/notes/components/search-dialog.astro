@@ -3,7 +3,12 @@ import SearchDialog from "@kkhys/search/dialog.astro";
 import { searchConfig } from "#/features/notes/config/search";
 ---
 
-<SearchDialog id={searchConfig.dialogId} label="ノートを検索" placeholder="ノートを検索">
+<SearchDialog
+  id={searchConfig.dialogId}
+  label="ノートを検索"
+  placeholder="ノートを検索"
+  class="glass glass--panel"
+>
   <Fragment slot="template">
     <template class="search-result-template">
       <li class="search-results-item">

@@ -3,7 +3,6 @@ import { getEntry } from "astro:content";
 import Budoux from "@kkhys/ui/budoux.astro";
 import SEO from "#/components/seo/seo.astro";
 import SiteBrand from "#/components/ui/site-brand.astro";
-import { defaultOgImage } from "#/config/constant";
 import ToolIcon from "#/features/tools/components/tool-icon.astro";
 import { toolCategories } from "#/features/tools/config/category";
 import BaseLayout from "#/layouts/base-layout.astro";
@@ -23,7 +22,7 @@ const description = "仕事と暮らしで使っているソフトウェアの�
 ---
 
 <BaseLayout>
-  <SEO title="Tools" description={description} image={defaultOgImage} slot="seo" />
+  <SEO title="Tools" description={description} slot="seo" />
   <SiteBrand />
   <h1 class="page-title">Tools</h1>
   <Budoux>

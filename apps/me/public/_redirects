@@ -32,3 +32,9 @@
 # /memo became /notes, and its tag pages moved from /tag to /tags
 /memo/tag/* /notes/tags/:splat 301
 /memo/* /notes/:splat 301
+
+# /api/og/<id>.png was a post's OG image. Its gradient under /api/gradient is
+# named by a hash no rule here can compute, so an old address that is still
+# hotlinked gets the home page's.
+/api/og/* /api/gradient/home.jpg 301
+/en/api/og/* /api/gradient/home.jpg 301

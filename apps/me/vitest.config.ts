@@ -1,13 +1,8 @@
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite-plus";
 
 export default defineConfig({
-  // opengraph-image.test.ts imports the Satori .tsx layouts. Astro's tsconfig
-  // sets jsx: "preserve", which Vite 8 leaves untransformed in tests; the React
-  // plugin transforms the JSX (automatic runtime) so the modules can load.
-  plugins: [react()],
   resolve: {
     alias: {
       "#art-images": resolve(import.meta.dirname, "./src/features/art/lib/images/fixtures.ts"),
@@ -32,10 +27,10 @@ export default defineConfig({
         "src/features/*/config/image-widths.ts",
       ],
       thresholds: {
-        lines: 98.52,
-        functions: 97.8,
-        branches: 96.81,
-        statements: 98.29,
+        lines: 98.77,
+        functions: 98.09,
+        branches: 97.28,
+        statements: 98.58,
         autoUpdate: true,
       },
     },

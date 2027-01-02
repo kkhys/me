@@ -491,9 +491,6 @@ importers:
       '@types/unist':
         specifier: 3.0.3
         version: 3.0.3
-      '@vitejs/plugin-react':
-        specifier: 'catalog:'
-        version: 6.4.0(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.11)(@volar/typescript@2.4.28(typescript@6.0.3))(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(typescript@6.0.3)(yaml@2.9.1))
       '@vitest/coverage-v8':
         specifier: 'catalog:'
         version: 5.1.2(@vitest/browser@5.1.2)(vitest@5.1.2)
@@ -539,6 +536,12 @@ importers:
       remark:
         specifier: 'catalog:'
         version: 15.0.1(supports-color@10.2.2)
+      remark-gfm:
+        specifier: 4.0.1
+        version: 4.0.1(supports-color@10.2.2)
+      remark-mdx:
+        specifier: 3.1.0
+        version: 3.1.0(supports-color@10.2.2)
       satori:
         specifier: 'catalog:'
         version: 0.67.2
