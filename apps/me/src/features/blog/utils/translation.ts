@@ -1,6 +1,5 @@
 import { getCollection } from "astro:content";
 import type { CollectionEntry } from "astro:content";
-import { getFeatures } from "#/config/feature";
 import { getPublicBlogEntries } from "#/features/blog/utils/entry";
 import { readContentPostSources } from "#/features/blog/utils/read-post-sources";
 import { reportTranslations } from "#/features/blog/utils/translation-source";
@@ -60,17 +59,11 @@ export const assertTranslationFilesAreValid = (sources: PostSource[]): void => {
   }
 };
 
-export const getCheckedTranslations = async (): Promise<TranslatedPost[]> => {
+export const getTranslatedPosts = async (): Promise<TranslatedPost[]> => {
   const translations = await getCollection("blogEn");
   assertEveryTranslationHasPost(await getCollection("blog"), translations);
 
   assertTranslationFilesAreValid(readContentPostSources());
 
   return pairTranslations(await getPublicBlogEntries(), translations);
-};
-
-export const getTranslatedPosts = async (): Promise<TranslatedPost[]> => {
-  const translated = await getCheckedTranslations();
-
-  return getFeatures(import.meta.env.DEV).english ? translated : [];
 };

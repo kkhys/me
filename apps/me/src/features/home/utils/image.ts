@@ -7,7 +7,8 @@ interface Dimensions {
 // any density; 6 is for a wide phone, where the box is half again as large
 // and the screen has 3 device pixels a pixel.
 const DENSITIES = [1, 2, 3, 4, 6];
-const REM = 16;
+/** CSS pixels in a rem, at the root font size the site leaves alone. */
+export const REM = 16;
 
 const FLOAT_NOISE = 1e-9;
 

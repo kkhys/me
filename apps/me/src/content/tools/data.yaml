@@ -1,0 +1,86 @@
+data:
+  - name: Google Chrome
+    icon: google-chrome
+    category: app
+    url: https://www.google.com/chrome/
+  - name: CleanShot X
+    icon: cleanshot-x
+    category: app
+    url: https://cleanshot.com/
+  - name: Karabiner-Elements
+    icon: karabiner-elements
+    category: app
+    url: https://karabiner-elements.pqrs.org/
+  - name: Adobe Lightroom
+    icon: adobe-lightroom
+    category: app
+    url: https://www.adobe.com/jp/products/photoshop-lightroom.html
+  - name: Notion
+    icon: notion
+    category: app
+    url: https://www.notion.com/
+  - name: Gmail
+    icon: gmail
+    category: app
+    url: https://mail.google.com/
+  - name: Google Calendar
+    icon: google-calendar
+    category: app
+    url: https://calendar.google.com/
+  - name: Reminders
+    icon: apple-reminders
+    category: app
+    url: https://apps.apple.com/jp/app/id1108187841
+  - name: Music
+    icon: apple-music
+    category: app
+    url: https://apps.apple.com/jp/app/id1108187390
+  - name: Journal
+    icon: apple-journal
+    category: app
+    url: https://apps.apple.com/jp/app/id6447391597
+  - name: Passwords
+    icon: apple-passwords
+    category: app
+    url: https://apps.apple.com/jp/app/id6473799789
+  - name: Orca
+    icon: orca
+    category: agent
+    url: https://orca.dev/
+  - name: Rex
+    icon: rex
+    category: agent
+    url: https://www.superlogical.com/rex
+  - name: Claude
+    icon: claude
+    category: agent
+    url: https://claude.ai/
+  - name: Codex
+    icon: openai
+    category: agent
+    url: https://openai.com/codex/
+  - name: Starship
+    icon: starship
+    category: cli
+    url: https://starship.rs/
+  - name: fzf
+    category: cli
+    url: https://github.com/junegunn/fzf
+  - name: bat
+    icon: bat
+    category: cli
+    url: https://github.com/sharkdp/bat
+  - name: eza
+    category: cli
+    url: https://eza.rocks/
+  - name: ghq
+    category: cli
+    url: https://github.com/x-motemen/ghq
+  - name: Nix
+    icon: nix
+    category: environment
+    url: https://nixos.org/
+  - name: mise
+    icon: mise
+    category: environment
+    url: https://mise.jdx.dev/

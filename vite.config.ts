@@ -382,6 +382,7 @@ export default defineConfig({
         files: [
           "apps/lgtm/src/pages/[[]...page[]].astro",
           "apps/me/astro.config.ts",
+          "apps/me/src/content.config.ts",
           "apps/me/src/layouts/blog-layout.astro",
           "apps/me/src/pages/blog/posts/[[]id[]].astro",
           "apps/me/src/pages/index.astro",
