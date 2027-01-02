@@ -1,14 +1,14 @@
 ---
 import type { HTMLAttributes } from "astro/types";
 
-type Props = HTMLAttributes<"picture">;
+type Props = HTMLAttributes<"div">;
 
 const { props } = Astro;
 ---
 
-<picture class="mermaid-block" {...props}>
+<div class="mermaid-block" {...props}>
   <slot />
-</picture>
+</div>
 
 <style>
   .mermaid-block {

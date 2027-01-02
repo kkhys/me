@@ -53,7 +53,7 @@ describe("rehypeMermaidCached", () => {
 
     const figure = elementAt(tree, 0);
 
-    expect(figure.tagName).toBe("span");
+    expect(figure.tagName).toBe("mermaid-block");
     expect(figure.children).toHaveLength(2);
   });
 

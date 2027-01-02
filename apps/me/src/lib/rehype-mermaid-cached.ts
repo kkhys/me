@@ -11,6 +11,9 @@ const CACHE_DIR = join(import.meta.dirname, "..", "..", ".cache", "mermaid");
 
 const HASH_LENGTH = 16;
 
+/** The element a diagram is emitted as; the post's MDX components give it its frame. */
+export const MERMAID_BLOCK_TAG = "mermaid-block";
+
 export const getMermaidHash = (source: string): string =>
   createHash("sha256").update(source).digest("hex").slice(0, HASH_LENGTH);
 
@@ -86,7 +89,7 @@ export const rehypeMermaidCached =
 
       parent.children[index] = {
         type: "element",
-        tagName: "span",
+        tagName: MERMAID_BLOCK_TAG,
         properties: {},
         children: [image("light", lightSvg), image("dark", darkSvg)],
       };
