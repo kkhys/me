@@ -200,7 +200,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
           at("apps/me/src/features/blog/components/ui/entry-list.astro", 149),
         ],
         deviation:
-          "me の /tools はアイコンと名前だけの格子で、全項目が外部リンクなので矢印を付けない。新しいタブで開くことは sr-only の文言で伝える(apps/me/src/pages/tools.astro:40)。",
+          "me の /tools はアイコンと名前だけの格子で、全項目が外部リンクなので矢印を付けない。新しいタブで開くことは sr-only の文言で伝える(apps/me/src/pages/tools.astro:39)。",
       },
     ],
   },
@@ -214,7 +214,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         evidence: [
           at("packages/styles/base.css", 47),
           at("packages/styles/base.css", 76),
-          at("apps/me/src/layouts/blog-layout.astro", 137),
+          at("apps/me/src/layouts/blog-layout.astro", 134),
           at("apps/trends/src/components/item-row.astro", 37),
         ],
       },
@@ -322,7 +322,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         rule: "右サイドバー(目次)は 1280px 以上でのみ fixed で出す",
         values: ["position: fixed", "top: 13rem", "right: 2rem"],
         evidence: [
-          at("apps/me/src/layouts/blog-layout.astro", 209),
+          at("apps/me/src/layouts/blog-layout.astro", 206),
           at("apps/trends/src/components/digest-view.astro", 88),
           at("apps/me/src/features/blog/components/ui/toc.astro", 41),
         ],
@@ -333,7 +333,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
           "margin / padding / gap でトークンと一致する値は var(--space-*) で書く。0.125rem や 2.5rem のようにトークンのない値だけ生 rem。",
         values: ["--space-1: 0.25rem", "--space-3: 0.75rem", "--space-8: 2rem", "--space-12: 3rem"],
         evidence: [
-          at("apps/me/src/layouts/blog-layout.astro", 352),
+          at("apps/me/src/layouts/blog-layout.astro", 349),
           at("apps/me/src/features/notes/components/thread-post.astro", 265),
         ],
       },
@@ -504,7 +504,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         evidence: [
           at("apps/me/src/components/ui/site-nav.astro", 139),
           at("apps/me/src/features/blog/components/ui/pagination.astro", 202),
-          at("apps/me/src/layouts/blog-layout.astro", 281),
+          at("apps/me/src/layouts/blog-layout.astro", 278),
         ],
       },
       {
@@ -580,7 +580,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
           at("apps/me/src/features/search/components/search-button.astro", 53),
         ],
         deviation:
-          "me の /tools のアプリアイコンは UI の記号ではなく内容そのものなので 3.5rem で出す。SVG のロゴは macOS のアイコン本体と同じ大きさの板に載せて揃える(apps/me/src/pages/tools.astro:41)。",
+          "me の /tools のアプリアイコンは UI の記号ではなく内容そのものなので 3.5rem で出す。SVG のロゴは macOS のアイコン本体と同じ大きさの板に載せて揃える(apps/me/src/pages/tools.astro:40)。",
       },
       {
         rule: "装飾アイコンは aria-hidden、意味を持つものは親に aria-label",
@@ -680,13 +680,23 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         ],
       },
       {
-        rule: "Web フォントは読まない。本文は system-ui、Inter は OG 画像専用",
+        rule: "Web フォントは読まない。本文は system-ui、フォントファイルは Satori が描く画像専用",
         values: ["font-family: system-ui, sans-serif"],
-        evidence: [at("packages/styles/base.css", 17), at("packages/og/src/og.tsx", 60)],
+        evidence: [
+          at("packages/styles/base.css", 17),
+          at("apps/me/src/components/emoji-svg.tsx", 18),
+          at("apps/lgtm/src/components/seo/opengraph-image.tsx", 10),
+        ],
       },
       {
-        rule: "OG カードは 1200×630、左下寄せ、padding 80px、fontSize 70px",
-        evidence: [at("packages/og/src/og.tsx", 31), at("packages/seo/src/open-graph.astro", 47)],
+        rule: "OG 画像は 1200×630。中身はアプリごとに決める",
+        detail:
+          "me はページのアドレスから描く文字のないグラデーション。正方形に切り抜かれても欠けるものがない。lgtm は LGTM の文字を中央に置くカード。",
+        evidence: [
+          at("packages/seo/src/open-graph.astro", 47),
+          at("apps/me/src/lib/og-gradient.ts", 7),
+          at("apps/lgtm/src/components/seo/opengraph-image.tsx", 38),
+        ],
       },
       {
         rule: "description は 200 字に切る。既定値をどのアプリも上書きしない",
