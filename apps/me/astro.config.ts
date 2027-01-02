@@ -42,6 +42,17 @@ const bilingualPages = {
   "/rss.xml": "./src/pages/rss.xml.ts",
 };
 
+const englishRoutes: AstroIntegration = {
+  name: "english-routes",
+  hooks: {
+    "astro:config:setup": ({ injectRoute }) => {
+      for (const [path, entrypoint] of Object.entries(bilingualPages)) {
+        injectRoute({ pattern: localizePath(path, "en"), entrypoint });
+      }
+    },
+  },
+};
+
 // A flagged page is `_`-prefixed so file-based routing skips it, and its route
 // is injected only while the flag is on. A guard inside the page would still
 // leave the route in the sitemap and its script and styles in the build.
@@ -53,11 +64,6 @@ const featureRoutes: AstroIntegration = {
 
       if (features.things) {
         injectRoute({ pattern: "/things", entrypoint: "./src/pages/_things.astro" });
-      }
-      if (features.english) {
-        for (const [path, entrypoint] of Object.entries(bilingualPages)) {
-          injectRoute({ pattern: localizePath(path, "en"), entrypoint });
-        }
       }
     },
   },
@@ -98,6 +104,7 @@ export default defineConfig({
     }),
     pagefind(),
     verifyPagefindIndex(),
+    englishRoutes,
     featureRoutes,
     remoteImageStore,
   ],
