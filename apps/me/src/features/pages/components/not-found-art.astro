@@ -35,6 +35,7 @@ import { localeOf, t } from "#/config/i18n";
     VERTEX_SHADER_SOURCE,
   } from "#/features/pages/lib/not-found-art";
   import type { Ripple } from "#/features/pages/lib/not-found-art";
+  import { onColorSchemeChange } from "#/utils/color-scheme";
 
   /** Time (in seconds) baked into the single frame drawn for reduced motion. */
   const STATIC_TIME = 100;
@@ -90,8 +91,8 @@ import { localeOf, t } from "#/config/i18n";
    * A 2D canvas does the parsing so any color syntax the browser understands
    * (oklch included) works without a hand-written parser.
    */
-  const resolveCssColor = (variable: string): [number, number, number] => {
-    const fallback: [number, number, number] = [0.5, 0.5, 0.5];
+  const resolveCssColor = (variable: string): [number, number, number, number] => {
+    const fallback: [number, number, number, number] = [0.5, 0.5, 0.5, 0.55];
     const probe = document.createElement("span");
     probe.style.color = `var(${variable})`;
     document.body.append(probe);
@@ -107,11 +108,11 @@ import { localeOf, t } from "#/config/i18n";
     }
     ctx.fillStyle = resolved;
     ctx.fillRect(0, 0, 1, 1);
-    const [red, green, blue] = ctx.getImageData(0, 0, 1, 1).data;
-    if (red === undefined || green === undefined || blue === undefined) {
+    const [red, green, blue, alpha] = ctx.getImageData(0, 0, 1, 1).data;
+    if (red === undefined || green === undefined || blue === undefined || alpha === undefined) {
       return fallback;
     }
-    return [red / 255, green / 255, blue / 255];
+    return [red / 255, green / 255, blue / 255, alpha / 255];
   };
 
   /**
@@ -216,7 +217,6 @@ import { localeOf, t } from "#/config/i18n";
     let pressed = false;
     let grip = 0;
     const reducedMotion = globalThis.matchMedia("(prefers-reduced-motion: reduce)");
-    const darkScheme = globalThis.matchMedia("(prefers-color-scheme: dark)");
     let frame = 0;
 
     const draw = (time: number): void => {
@@ -232,9 +232,9 @@ import { localeOf, t } from "#/config/i18n";
     };
 
     const applyThemeColors = (): void => {
-      gl.uniform3fv(uLineColor, resolveCssColor("--c-sub"));
-      // The dark theme needs stronger lines to stay visible on near-black.
-      gl.uniform1f(uLineAlpha, darkScheme.matches ? 0.8 : 0.55);
+      const [red, green, blue, alpha] = resolveCssColor("--c-not-found-line");
+      gl.uniform3fv(uLineColor, [red, green, blue]);
+      gl.uniform1f(uLineAlpha, alpha);
     };
 
     const resize = (): void => {
@@ -364,12 +364,14 @@ import { localeOf, t } from "#/config/i18n";
       }
     });
 
-    darkScheme.addEventListener("change", () => {
+    const followScheme = (): void => {
       applyThemeColors();
       if (reducedMotion.matches) {
         draw(STATIC_TIME);
       }
-    });
+    };
+
+    onColorSchemeChange(followScheme);
 
     applyThemeColors();
     new ResizeObserver(resize).observe(canvas);

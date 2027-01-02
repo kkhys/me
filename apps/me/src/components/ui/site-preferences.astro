@@ -1,0 +1,367 @@
+---
+import MonitorIcon from "@kkhys/ui/icons/monitor.svg";
+import MoonIcon from "@kkhys/ui/icons/moon.svg";
+import PreferencesIcon from "@kkhys/ui/icons/settings-2.svg";
+import SunIcon from "@kkhys/ui/icons/sun.svg";
+import { normalizePathname } from "@kkhys/seo/pathname";
+import { localeOf, locales, nativeLanguageNames, t } from "#/config/i18n";
+import { languageHref } from "#/config/navigation";
+
+interface Props {
+  /** The page exists in every language, under the same path. */
+  translated: boolean;
+}
+
+const { translated } = Astro.props;
+
+const pathname = normalizePathname(Astro.url.pathname);
+const locale = localeOf(pathname);
+
+const schemes = [
+  { choice: "auto", label: "Auto", Icon: MonitorIcon },
+  { choice: "light", label: "Light", Icon: SunIcon },
+  { choice: "dark", label: "Dark", Icon: MoonIcon },
+];
+---
+
+<button
+  type="button"
+  class="preferences-button glass"
+  popovertarget="site-preferences"
+  aria-label={t(locale).openPreferences}
+  data-umami-event="preferences-open"
+>
+  <PreferencesIcon />
+</button>
+<div id="site-preferences" popover class="preferences glass glass--panel">
+  <div class="field" role="group" aria-labelledby="preferences-language">
+    <span id="preferences-language" class="field-label">
+      Language
+    </span>
+    <div class="segments">
+      {locales.map((language) => (
+        <a
+          href={languageHref(pathname, language, translated)}
+          class="segment"
+          lang={language}
+          hreflang={language}
+          aria-current={language === locale ? "true" : undefined}
+          data-umami-event="language-switch"
+          data-umami-event-target={language}
+          data-umami-event-via="preferences"
+        >
+          {nativeLanguageNames[language]}
+        </a>
+      ))}
+    </div>
+  </div>
+  <fieldset class="field appearance">
+    <legend class="field-label">Appearance</legend>
+    <div class="segments">
+      {schemes.map(({ choice, label, Icon }) => (
+        <label class="segment">
+          <input
+            type="radio"
+            class="sr-only"
+            name="color-scheme"
+            value={choice}
+            checked={choice === "auto"}
+          />
+          <Icon />
+          {label}
+        </label>
+      ))}
+    </div>
+  </fieldset>
+</div>
+
+<script>
+  import {
+    applyChoice,
+    COLOR_SCHEME_KEY,
+    currentChoice,
+    readChoice,
+    revealRadius,
+    storeChoice,
+    toChoice,
+  } from "#/utils/color-scheme";
+
+  const root = document.documentElement;
+  const radios = document.querySelectorAll<HTMLInputElement>(
+    '#site-preferences input[name="color-scheme"]',
+  );
+
+  const sync = (): void => {
+    const choice = readChoice();
+    if (choice !== currentChoice()) {
+      applyChoice(choice);
+    }
+    for (const radio of radios) {
+      radio.checked = radio.value === choice;
+    }
+  };
+
+  let latest: ViewTransition | undefined;
+
+  const reveal = async (origin: Element, update: () => void): Promise<void> => {
+    if (
+      !("startViewTransition" in document) ||
+      matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      update();
+      return;
+    }
+
+    const box = origin.getBoundingClientRect();
+    const point = { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+    const radius = revealRadius(point, { width: innerWidth, height: innerHeight });
+
+    root.style.setProperty("--scheme-reveal-x", `${point.x}px`);
+    root.style.setProperty("--scheme-reveal-y", `${point.y}px`);
+    root.style.setProperty("--scheme-reveal-radius", `${radius}px`);
+    root.dataset.schemeReveal = "";
+
+    const transition = document.startViewTransition(update);
+    latest = transition;
+
+    try {
+      await transition.finished;
+    } finally {
+      // A choice made meanwhile skipped this transition: the reveal is the
+      // later one's to end.
+      if (latest === transition) {
+        delete root.dataset.schemeReveal;
+      }
+    }
+  };
+
+  for (const radio of radios) {
+    radio.addEventListener("change", async () => {
+      const choice = toChoice(radio.value);
+      storeChoice(choice);
+      await reveal(radio.closest("label") ?? radio, () => {
+        applyChoice(choice);
+      });
+      globalThis.umami?.track("color-scheme", { choice });
+    });
+  }
+
+  // Another tab chose, or this page came back from the back/forward cache
+  // after the choice was made elsewhere.
+  addEventListener("storage", (event) => {
+    if (event.key === COLOR_SCHEME_KEY || event.key === null) {
+      sync();
+    }
+  });
+  addEventListener("pageshow", sync);
+</script>
+
+<style>
+  .preferences-button {
+    position: fixed;
+    top: 1.5rem;
+    right: calc(1rem + 2 * var(--chrome-button-step));
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    appearance: none;
+    padding: 0;
+    border-radius: var(--radius-full);
+    color: var(--c-text);
+    cursor: pointer;
+    anchor-name: --preferences-button;
+  }
+
+  .preferences-button svg {
+    width: 0.875rem;
+    height: 0.875rem;
+  }
+
+  .preferences-button::before {
+    content: "";
+    position: absolute;
+    inset: -0.25rem;
+  }
+
+  @media (width >= 1280px) {
+    .preferences-button {
+      top: 1.75rem;
+      right: calc(var(--chrome-inset) + var(--chrome-button-step));
+    }
+  }
+
+  .preferences {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    position-anchor: --preferences-button;
+    top: anchor(bottom);
+    right: anchor(right);
+    position-try-fallbacks: flip-block;
+    margin-top: var(--space-2);
+    width: 14.5rem;
+    max-width: calc(100vw - 2rem);
+    padding: var(--space-3);
+    border-radius: var(--radius-lg);
+    color: var(--c-text);
+    opacity: 1;
+    translate: 0 0;
+    transition:
+      opacity 0.2s,
+      translate 0.2s,
+      display 0.2s allow-discrete,
+      overlay 0.2s allow-discrete;
+  }
+
+  .preferences:popover-open {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  @supports not (anchor-name: --preferences-button) {
+    .preferences {
+      inset: 3.5rem 1rem auto auto;
+    }
+
+    @media (width >= 1280px) {
+      .preferences {
+        inset: 3.75rem var(--chrome-inset) auto auto;
+      }
+    }
+  }
+
+  @starting-style {
+    .preferences:popover-open {
+      opacity: 0;
+      translate: 0 -4px;
+    }
+  }
+
+  .preferences:not(:popover-open) {
+    opacity: 0;
+    translate: 0 -4px;
+  }
+
+  .field {
+    display: grid;
+    gap: 0.375rem;
+    min-width: 0;
+  }
+
+  .field-label {
+    padding: 0 var(--space-1);
+    font-size: var(--fs-2xs);
+    color: var(--c-sub);
+    letter-spacing: 0.04em;
+  }
+
+  @media (scripting: none) {
+    .appearance {
+      display: none;
+    }
+  }
+
+  .segments {
+    --count: 2;
+    --index: 0;
+    --pad: 2px;
+
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(var(--count), 1fr);
+    padding: var(--pad);
+    border-radius: var(--radius-full);
+    background: var(--c-surface);
+  }
+
+  .segments:has(.segment:nth-child(3)) {
+    --count: 3;
+  }
+
+  /* :has() does not nest, so the two kinds of segment are spelled out. */
+  .segments:has(.segment:nth-child(2)[aria-current], .segment:nth-child(2) :checked) {
+    --index: 1;
+  }
+
+  .segments:has(.segment:nth-child(3) :checked) {
+    --index: 2;
+  }
+
+  .segments::before {
+    content: "";
+    position: absolute;
+    inset-block: var(--pad);
+    left: var(--pad);
+    width: calc((100% - var(--pad) * 2) / var(--count));
+    border-radius: var(--radius-full);
+    background: var(--c-bg);
+    box-shadow:
+      0 0 0 0.5px var(--c-glass-edge),
+      var(--shadow-sm);
+    translate: calc(var(--index) * 100%) 0;
+    transition: translate 0.3s cubic-bezier(0.3, 1.2, 0.4, 1);
+  }
+
+  .segment {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3rem;
+    height: 1.75rem;
+    border-radius: var(--radius-full);
+    font-size: var(--fs-xs);
+    color: var(--c-sub);
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: color 0.2s;
+  }
+
+  .segment:hover,
+  .segment:is([aria-current], :has(:checked)) {
+    color: var(--c-text);
+  }
+
+  .segment:is([aria-current], :has(:checked)) {
+    font-weight: var(--fw-medium);
+  }
+
+  .segment:has(:focus-visible) {
+    outline: var(--ring-width) solid var(--ring);
+    outline-offset: var(--ring-offset);
+  }
+
+  .segment svg {
+    width: 0.75rem;
+    height: 0.75rem;
+  }
+</style>
+
+<style is:global>
+  /* The pseudo-elements hang off the root, so the rules cannot be scoped. */
+  :root[data-scheme-reveal]::view-transition-old(root),
+  :root[data-scheme-reveal]::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+
+  :root[data-scheme-reveal]::view-transition-new(root) {
+    animation: scheme-reveal 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  @keyframes scheme-reveal {
+    from {
+      clip-path: circle(0 at var(--scheme-reveal-x) var(--scheme-reveal-y));
+    }
+
+    to {
+      clip-path: circle(
+        var(--scheme-reveal-radius) at var(--scheme-reveal-x) var(--scheme-reveal-y)
+      );
+    }
+  }
+</style>

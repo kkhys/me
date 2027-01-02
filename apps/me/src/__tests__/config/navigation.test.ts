@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 import { locales } from "#/config/i18n";
-import { navItems, navItemsByLocale, siteNameHrefs } from "#/config/navigation";
+import { languageHref, navItems, navItemsByLocale, siteNameHrefs } from "#/config/navigation";
 
 describe("navItems", () => {
   it("has a unique label and href for every item", () => {
@@ -45,5 +45,22 @@ describe("siteNameHrefs", () => {
     }
 
     expect(siteNameHrefs.en.startsWith("/en/")).toBe(true);
+  });
+});
+
+describe("languageHref", () => {
+  it("leads to the same page in the other language when it is translated", () => {
+    expect(languageHref("/about", "en", true)).toBe("/en/about");
+    expect(languageHref("/en/blog/posts/b19rznx", "ja", true)).toBe("/blog/posts/b19rznx");
+  });
+
+  it("leads to the other language's front page when the page is not translated", () => {
+    expect(languageHref("/notes", "en", false)).toBe(siteNameHrefs.en);
+    expect(languageHref("/en/404", "ja", false)).toBe(siteNameHrefs.ja);
+  });
+
+  it("stays on the page for its own language, translated or not", () => {
+    expect(languageHref("/notes", "ja", false)).toBe("/notes");
+    expect(languageHref("/en/about", "en", true)).toBe("/en/about");
   });
 });

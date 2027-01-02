@@ -1,3 +1,4 @@
+import { localeOf, localizePath } from "#/config/i18n";
 import type { Locale } from "#/config/i18n";
 
 export interface NavItem {
@@ -51,3 +52,12 @@ export const siteNameHrefs = {
   ja: "/",
   en: "/en/blog",
 } as const satisfies Record<Locale, string>;
+
+/**
+ * Where the language switch leads from `pathname`: the same page when it
+ * exists in `target`, else that language's front page.
+ */
+export const languageHref = (pathname: string, target: Locale, translated: boolean): string =>
+  translated || target === localeOf(pathname)
+    ? localizePath(pathname, target)
+    : siteNameHrefs[target];

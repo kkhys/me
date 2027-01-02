@@ -8,11 +8,13 @@ import SkipLink from "@kkhys/ui/skip-link.astro";
 import BaseSEO from "#/components/seo/base-seo.astro";
 import SiteFooter from "#/components/ui/site-footer.astro";
 import SiteNav from "#/components/ui/site-nav.astro";
+import SitePreferences from "#/components/ui/site-preferences.astro";
 import { defaultLocale, localeOf, locales, localizePath, t } from "#/config/i18n";
 import { siteConfig } from "#/config/site";
 import SearchButton from "#/features/search/components/search-button.astro";
 import SearchDialog from "#/features/search/components/search-dialog.astro";
 import { IMAGE_HOST, imagesOnR2 } from "#/lib/image-host";
+import { colorSchemeBootScript } from "#/utils/color-scheme";
 
 interface Props {
   class?: string;
@@ -43,6 +45,7 @@ const preconnectImageHost = imagesOnR2(process.env);
 <html lang={locale}>
   <head>
     <HeadMeta />
+    <script is:inline set:html={colorSchemeBootScript} />
     <link
       rel="alternate"
       type="application/rss+xml"
@@ -84,6 +87,7 @@ const preconnectImageHost = imagesOnR2(process.env);
   <body>
     <SkipLink label={t(locale).skipLink} />
     <SiteNav />
+    <SitePreferences translated={translated} />
     <SearchButton label={searchLabel} />
     <main id="main">
       <div class:list={["content", className]}>

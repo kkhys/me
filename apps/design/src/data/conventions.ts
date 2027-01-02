@@ -125,7 +125,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         values: ["animation: spin 1s linear infinite"],
         evidence: [at("packages/ui/src/spinner.astro", 35)],
         deviation:
-          "me のトップページは、動き続けるタイルを持つ。地図の現在地の印と天気の絵、写真が入れ替わる Photos、流れ続ける Notes、Playlist の level meter。どれも prefers-reduced-motion では止まる(apps/me/src/features/home/components/bento-map.astro:104)。",
+          "me のトップページは、動き続けるタイルを持つ。地図の現在地の印と天気の絵、写真が入れ替わる Photos、流れ続ける Notes、Playlist の level meter。どれも prefers-reduced-motion では止まる(apps/me/src/features/home/components/bento-map.astro:114)。",
       },
       {
         rule: "スクロール駆動アニメーションは端フェードのマスクにだけ使う",
@@ -305,7 +305,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         detail: "42rem をフルに使う。",
         values: ["padding-inline: 1rem", "@media (width >= 640px) { padding-inline: 0 }"],
         evidence: [
-          at("apps/me/src/layouts/base-layout.astro", 126),
+          at("apps/me/src/layouts/base-layout.astro", 130),
           at("apps/me/src/components/ui/site-footer.astro", 56),
           at("apps/trends/src/components/digest-view.astro", 108),
         ],
@@ -314,7 +314,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         rule: "ブレークポイントは 640 / 768 / 1280px の 3 段。range syntax で書く",
         values: ["(width >= 640px)", "(width >= 768px)", "(width >= 1280px)"],
         evidence: [
-          at("apps/me/src/layouts/base-layout.astro", 132),
+          at("apps/me/src/layouts/base-layout.astro", 136),
           at("apps/me/src/pages/art/index.astro", 191),
         ],
       },
@@ -388,7 +388,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         rule: "JS 無効時は noscript でブラーを解く。全レイアウトが BlurLoadNoscript を置く",
         evidence: [
           at("packages/ui/src/blur-load-noscript.astro", 8),
-          at("apps/me/src/layouts/base-layout.astro", 75),
+          at("apps/me/src/layouts/base-layout.astro", 78),
         ],
       },
       {
@@ -661,7 +661,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
           "ダーク環境での白フラッシュ防止。同じコメントが 4 アプリにある。lang は文書の言語に合わせる(lgtm は en)。",
         values: ['<meta name="color-scheme" content="light dark">'],
         evidence: [
-          at("apps/me/src/layouts/base-layout.astro", 45),
+          at("apps/me/src/layouts/base-layout.astro", 47),
           at("apps/lgtm/src/layouts/layout.astro", 27),
           at("apps/trends/src/layouts/base-layout.astro", 25),
         ],
@@ -675,7 +675,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
           "manifest.webmanifest",
         ],
         evidence: [
-          at("apps/me/src/layouts/base-layout.astro", 45),
+          at("apps/me/src/layouts/base-layout.astro", 47),
           at("apps/trends/src/layouts/base-layout.astro", 25),
         ],
       },
@@ -712,7 +712,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
           "計測対象はナビ、検索、記事内の導線、外部リンク。検索語のような自由入力は送らない。",
         values: ["data-umami-event", "data-umami-event-*"],
         evidence: [
-          at("apps/me/src/layouts/base-layout.astro", 68),
+          at("apps/me/src/layouts/base-layout.astro", 71),
           at("apps/me/src/components/ui/site-nav.astro", 24),
         ],
       },
@@ -734,7 +734,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         values: ["oklch(var(--uchu-yang-raw) / 10%)"],
         evidence: [
           at("packages/styles/tokens.css", 46),
-          at("apps/me/src/styles/global.css", 41),
+          at("apps/me/src/styles/global.css", 57),
           at("apps/me/src/styles/prose.css", 235),
         ],
       },
@@ -750,15 +750,29 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         evidence: [at("packages/ui/src/link-card.astro", 231)],
       },
       {
+        rule: "配色は OS に従うのが既定。読み手が選べるアプリは、選択を localStorage に置き、:root の color-scheme を固定する",
+        detail:
+          "色はすべて light-dark() のトークンなので、切替は color-scheme の 1 行で済む。保存した選択は <head> の inline script が最初の描画より前に当てる。",
+        values: ["color-scheme: light dark", "color-scheme: dark", "localStorage"],
+        evidence: [
+          at("apps/design/src/styles/global.css", 21),
+          at("apps/design/src/components/theme-init.astro", 14),
+          at("apps/me/src/styles/global.css", 23),
+          at("apps/me/src/utils/color-scheme.ts", 18),
+        ],
+        deviation:
+          "me は :root の属性ではなく color-scheme の meta に選択を書き、CSS は :has() で meta に従う(apps/me/src/styles/global.css:23)。meta は、stylesheet が届く前の canvas の色と、ブラウザが描く UI の配色も決める。配色ごとに別の画像は 2 枚とも描いて .scheme-light / .scheme-dark で片方だけ見せる(apps/me/src/styles/global.css:226)。<source media> は OS の設定しか見ないため。切り替えは root の view transition で、押した segment から円で開く(apps/me/src/components/ui/site-preferences.astro:353)。lgtm と trends は切替を持たない。",
+      },
+      {
         rule: "box-shadow は原則 --shadow-sm だけ。多層の落ち影はモーダルと、me のガラスの部品に限る",
         values: ["0 14px 28px -6px", "0 2px 4px -1px", "--shadow-glass"],
         evidence: [
           at("packages/styles/tokens.css", 39),
           at("packages/search/src/dialog.astro", 96),
-          at("apps/me/src/styles/global.css", 54),
+          at("apps/me/src/styles/global.css", 73),
         ],
         deviation:
-          "me は、content の上に浮く部品を .glass にしている(apps/me/src/styles/global.css:210)。画像の上の label、gallery の件数と送りボタン、拡大表示の操作、popover、固定の検索ボタンとメニューボタン、目次の panel がそれで、hairline と --shadow-sm の代わりに縁の光(--c-glass-rim)と 2 層の影(--shadow-glass)を持ち、後ろを backdrop-filter でぼかす。検索ダイアログは @kkhys/search の custom property から同じ地を受け取り、影は自分のものを保つ(apps/me/src/styles/global.css:231)。SVG filter を backdrop に描ける Chromium では、縁で背景を屈折させる(apps/me/src/utils/liquid-glass.ts:197)。タイルや本文のような content はガラスにせず、ガラスの上にガラスも重ねない。画像の上の label は、後ろになる画像の明るさを build 時に測り、label だけ color-scheme を切り替える(apps/me/src/features/home/utils/tone.ts:86)。prefers-reduced-transparency では 92% の面に、prefers-contrast: more では不透明の面と枠に戻す(apps/me/src/styles/global.css:252)。",
+          "me は、content の上に浮く部品を .glass にしている(apps/me/src/styles/global.css:251)。画像の上の label、gallery の件数と送りボタン、拡大表示の操作、popover、固定の検索ボタンとメニューボタン、目次の panel がそれで、hairline と --shadow-sm の代わりに縁の光(--c-glass-rim)と 2 層の影(--shadow-glass)を持ち、後ろを backdrop-filter でぼかす。検索ダイアログは @kkhys/search の custom property から同じ地を受け取り、影は自分のものを保つ(apps/me/src/styles/global.css:272)。SVG filter を backdrop に描ける Chromium では、縁で背景を屈折させる(apps/me/src/utils/liquid-glass.ts:197)。タイルや本文のような content はガラスにせず、ガラスの上にガラスも重ねない。画像の上の label は、後ろになる画像の明るさを build 時に測り、label だけ color-scheme を切り替える(apps/me/src/features/home/utils/tone.ts:86)。prefers-reduced-transparency では 92% の面に、prefers-contrast: more では不透明の面と枠に戻す(apps/me/src/styles/global.css:293)。",
       },
     ],
   },
@@ -780,7 +794,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
         evidence: [
           at("apps/trends/src/styles/global.css", 17),
           at("apps/lgtm/src/styles/global.css", 14),
-          at("apps/me/src/styles/global.css", 16),
+          at("apps/me/src/styles/global.css", 27),
         ],
       },
       {

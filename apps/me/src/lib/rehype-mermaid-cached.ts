@@ -11,6 +11,9 @@ const CACHE_DIR = join(import.meta.dirname, "..", "..", ".cache", "mermaid");
 
 const HASH_LENGTH = 16;
 
+/** The element a diagram is emitted as; the post's MDX components give it its frame. */
+export const MERMAID_BLOCK_TAG = "mermaid-block";
+
 export const getMermaidHash = (source: string): string =>
   createHash("sha256").update(source).digest("hex").slice(0, HASH_LENGTH);
 
@@ -22,6 +25,21 @@ const extractDimensions = (svg: string): { width: string; height: string } | und
   }
   return { width, height };
 };
+
+// One image per scheme, each shown in its scheme alone (`.scheme-*`,
+// global.css): a <source media> would go by the system and miss the reader's
+// own choice of scheme.
+const image = (scheme: "light" | "dark", svg: string): Element => ({
+  type: "element",
+  tagName: "img",
+  properties: {
+    className: [`scheme-${scheme}`],
+    alt: "",
+    src: svgToMiniDataURI(svg),
+    ...extractDimensions(svg),
+  },
+  children: [],
+});
 
 const readCachedSvgs = (hash: string): { lightSvg: string; darkSvg: string } => {
   try {
@@ -69,47 +87,11 @@ export const rehypeMermaidCached =
 
       const { lightSvg, darkSvg } = readCachedSvgs(getMermaidHash(trimmedSource));
 
-      const lightDims = extractDimensions(lightSvg);
-      const darkDims = extractDimensions(darkSvg);
-
-      const lightDataUri = svgToMiniDataURI(lightSvg);
-      const darkSrcset = svgToMiniDataURI.toSrcset(darkSvg);
-
-      const sourceEl: Element = {
+      parent.children[index] = {
         type: "element",
-        tagName: "source",
-        properties: {
-          media: "(prefers-color-scheme: dark)",
-          srcSet: darkSrcset,
-          ...(darkDims && {
-            width: darkDims.width,
-            height: darkDims.height,
-          }),
-        },
-        children: [],
-      };
-
-      const imgEl: Element = {
-        type: "element",
-        tagName: "img",
-        properties: {
-          alt: "",
-          src: lightDataUri,
-          ...(lightDims && {
-            width: lightDims.width,
-            height: lightDims.height,
-          }),
-        },
-        children: [],
-      };
-
-      const pictureEl: Element = {
-        type: "element",
-        tagName: "picture",
+        tagName: MERMAID_BLOCK_TAG,
         properties: {},
-        children: [sourceEl, imgEl],
+        children: [image("light", lightSvg), image("dark", darkSvg)],
       };
-
-      parent.children[index] = pictureEl;
     });
   };
