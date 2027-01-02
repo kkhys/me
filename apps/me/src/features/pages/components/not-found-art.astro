@@ -1,3 +1,7 @@
+---
+import { localeOf, t } from "#/config/i18n";
+---
+
 <div class="nf-art" data-nf-art>
   <p class="nf-art__fallback" aria-hidden="true">
     404
@@ -6,7 +10,7 @@
     class="nf-art__canvas"
     data-nf-canvas
     role="img"
-    aria-label="ゆるやかに流れる線の模様。ポインタを避けて割れ、クリックで波紋が広がる"
+    aria-label={t(localeOf(Astro.url.pathname)).notFoundArt}
   ></canvas>
 </div>
 

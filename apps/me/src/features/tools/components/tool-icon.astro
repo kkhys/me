@@ -1,0 +1,85 @@
+---
+import type { ImageMetadata } from "astro";
+import type { SvgComponent } from "astro/types";
+import AvifPicture from "@kkhys/ui/avif-picture.astro";
+import { byFileName, pickIcon } from "#/features/tools/utils/icon";
+
+interface Props {
+  tool: { name: string; icon?: string | undefined; category: string };
+  /** The side of the icon's box in rem. A parent whose box changes with the viewport sets `--icon` over it. */
+  size: number;
+}
+
+const { tool, size } = Astro.props;
+
+const apps = byFileName(
+  import.meta.glob<{ default: ImageMetadata }>("../icons/app/*.png", { eager: true }),
+);
+const marks = byFileName(
+  import.meta.glob<{ default: SvgComponent }>("../icons/brand/*.svg", { eager: true }),
+);
+const glyphs = byFileName(
+  import.meta.glob<{ default: SvgComponent }>("../icons/category/*.svg", { eager: true }),
+);
+
+const icon = pickIcon(
+  tool,
+  new Map<string, ImageMetadata | SvgComponent>([...apps, ...marks]),
+  glyphs,
+);
+const Svg = typeof icon === "function" ? icon : undefined;
+const image = typeof icon === "function" ? undefined : icon;
+const kind = tool.icon === undefined ? "glyph" : "mark";
+
+const px = size * 16;
+---
+
+<span class="tool-icon" style={`--tool-icon: ${size}rem`}>
+  {image ? (
+    <AvifPicture
+      src={image}
+      alt=""
+      width={px * 3}
+      widths={[px, px * 2, px * 3]}
+      sizes={`${size}rem`}
+      loading="lazy"
+      decoding="async"
+    />
+  ) : (
+    Svg && <Svg class={`tool-${kind}`} aria-hidden="true" />
+  )}
+</span>
+
+<style>
+  .tool-icon {
+    --box: var(--icon, var(--tool-icon));
+
+    display: grid;
+    place-items: center;
+    width: var(--box);
+    height: var(--box);
+  }
+
+  .tool-icon :global(img) {
+    width: 100%;
+    height: 100%;
+  }
+
+  /* A mark or glyph sits on a plate the size of the body of a macOS icon,
+     which fills about 80% of its canvas, so it lines up with the app icons. */
+  .tool-mark,
+  .tool-glyph {
+    box-sizing: border-box;
+    width: calc(var(--box) * 0.8);
+    height: calc(var(--box) * 0.8);
+    padding: calc(var(--box) * 0.19);
+    background: var(--c-surface);
+    border: 1px solid var(--c-border);
+    border-radius: calc(var(--box) * 0.18);
+  }
+
+  .tool-glyph {
+    padding: calc(var(--box) * 0.24);
+    color: var(--c-sub);
+  }
+</style>
