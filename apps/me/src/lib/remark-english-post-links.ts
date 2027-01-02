@@ -4,14 +4,28 @@ import { readContentPostSources } from "../features/blog/utils/read-post-sources
 import { type PostSource, reportTranslations } from "../features/blog/utils/translation-source";
 import { isEnglishFile } from "./rehype-english-footnotes";
 
-const ENGLISH_POST_PATH = /^\/en\/blog\/posts\/([a-z0-9]+)\/?$/u;
+const POST_PATH = /^\/(en\/)?blog\/posts\/([a-z0-9]+)\/?$/u;
+
+/** What an address names, when it is a post of this site: the post, the language of the page, the fragment. */
+export const postAddress = (
+  url: string,
+  site: string,
+): { slug: string; english: boolean; fragment: string } | undefined => {
+  if (!URL.canParse(url, site)) return undefined;
+
+  const { origin, pathname, hash } = new URL(url, site);
+  const [, english, slug] = POST_PATH.exec(pathname) ?? [];
+
+  return origin === new URL(site).origin && slug !== undefined
+    ? { slug, english: english !== undefined, fragment: hash.slice(1) }
+    : undefined;
+};
 
 /** The slug an address names, when it is the English page of a post of this site. */
 export const englishPostSlug = (url: string, site: string): string | undefined => {
-  if (!URL.canParse(url, site)) return undefined;
+  const address = postAddress(url, site);
 
-  const { origin, pathname } = new URL(url, site);
-  return origin === new URL(site).origin ? ENGLISH_POST_PATH.exec(pathname)?.[1] : undefined;
+  return address?.english === true ? address.slug : undefined;
 };
 
 /** Slugs of the posts that have an English page in a build: published, with a translation. */

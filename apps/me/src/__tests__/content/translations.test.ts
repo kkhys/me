@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { readPostSources } from "#/features/blog/utils/read-post-sources";
 import { reportTranslations } from "#/features/blog/utils/translation-source";
+import { reportTranslationBodies } from "#/features/blog/utils/translation-structure";
 
 const root = join(import.meta.dirname, "..", "..", "..");
 const fixtures = join(root, "src", "__fixtures__", "content", "blog");
@@ -21,9 +22,18 @@ const translationsToFix = (blogDirectory: string): string[] =>
     },
   );
 
+const parseEveryPost = 30_000;
+
+const bodiesToFix = (blogDirectory: string): string[] =>
+  reportTranslationBodies(readPostSources(blogDirectory), "https://kkhys.me");
+
 describe("translations of the fixture posts", () => {
   it("are valid and of the posts as they are now", () => {
     expect(translationsToFix(fixtures)).toEqual([]);
+  });
+
+  it("keep the shape of their posts and link to headings that exist", () => {
+    expect(bodiesToFix(fixtures)).toEqual([]);
   });
 });
 
@@ -31,4 +41,12 @@ describe.skipIf(!existsSync(submodule))("translations of the me-content posts", 
   it("are valid and of the posts as they are now", () => {
     expect(translationsToFix(submodule)).toEqual([]);
   });
+
+  it(
+    "keep the shape of their posts and link to headings that exist",
+    { timeout: parseEveryPost },
+    () => {
+      expect(bodiesToFix(submodule)).toEqual([]);
+    },
+  );
 });
