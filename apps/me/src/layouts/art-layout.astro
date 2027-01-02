@@ -13,7 +13,7 @@ interface Props {
 const { title, description, image } = Astro.props;
 ---
 
-<BaseLayout>
+<BaseLayout translated>
   <Fragment slot="head">
     {/* Cross-document view transition opt-in, on the gallery pages only. Must
         be inline: Chromium checks it before the external stylesheet applies on
