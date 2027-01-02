@@ -104,7 +104,7 @@ exports[`cited source lines > still say what they said when they were cited 1`] 
   ],
   "apps/me/src/components/ui/site-nav.astro": [
     ".site-nav-link:hover {",
-    "<div id="site-menu" popover class="site-menu">",
+    "<div id="site-menu" popover class="site-menu glass glass--panel">",
     "<nav class="site-nav" aria-label={labels.siteNav}>",
     "<svg",
     "anchor-name: --menu-button;",
@@ -161,7 +161,7 @@ exports[`cited source lines > still say what they said when they were cited 1`] 
   "apps/me/src/features/blog/components/ui/pagination.astro": [
     ".pager-arrow--disabled {",
     ".pager-arrow:focus-visible,",
-    "<div id={menuId} popover class="page-menu">",
+    "<div id={menuId} popover class="page-menu glass">",
     "<span class="page-menu-item page-menu-item--current" aria-current="page">",
     "anchor-name: --pager;",
     "font-family: var(--font-mono);",
@@ -181,9 +181,8 @@ exports[`cited source lines > still say what they said when they were cited 1`] 
     ".toc-rail--active {",
     ".toc:focus-within .toc-panel {",
     ".toc:focus-within .toc-panel {",
-    "<div class="toc-panel scroller-thin">",
+    "<div class="toc-panel scroller-thin glass">",
     "<nav class="toc" aria-label={t(localeOf(Astro.url.pathname)).toc}>",
-    "box-shadow:",
     "overscroll-behavior: contain;",
   ],
   "apps/me/src/features/home/components/bento-icon.astro": [
@@ -198,6 +197,9 @@ exports[`cited source lines > still say what they said when they were cited 1`] 
   ],
   "apps/me/src/features/home/components/bento-tools.astro": [
     ":global(.tile:hover) .fan {",
+  ],
+  "apps/me/src/features/home/utils/tone.ts": [
+    "export const labelTone = (",
   ],
   "apps/me/src/features/notes/components/avatar.astro": [
     ".avatar {",
@@ -319,7 +321,11 @@ exports[`cited source lines > still say what they said when they were cited 1`] 
   "apps/me/src/styles/global.css": [
     "--c-codeblock-border: light-dark(",
     "--c-prose-text: light-dark(var(--uchu-yin-8), var(--uchu-gray-2));",
+    "--shadow-glass:",
+    ".glass {",
+    ".glass--panel {",
     "@layer reset, tokens, base, layout, components, utilities;",
+    "@media (prefers-reduced-transparency: reduce) {",
   ],
   "apps/me/src/styles/prose.css": [
     "&:visited {",
@@ -336,6 +342,9 @@ exports[`cited source lines > still say what they said when they were cited 1`] 
   "apps/me/src/utils/image-alt.ts": [
     "export const figureAlt = (alt: string, caption: string | null | undefined): string =>",
     "export const figureAlt = (alt: string, caption: string | null | undefined): string =>",
+  ],
+  "apps/me/src/utils/liquid-glass.ts": [
+    "export const initLiquidGlass = (): void => {",
   ],
   "apps/trends/src/components/date-nav.astro": [
     "<nav class:list={["date-nav", position]} aria-label={label}>",
@@ -424,8 +433,8 @@ exports[`cited source lines > still say what they said when they were cited 1`] 
     "/* Both the entry (@starting-style) and the exit (:not([open])) states are",
     "0 14px 28px -6px oklch(var(--uchu-yin-raw) / 20%),",
     "<button type="button" class="search-more" hidden>",
-    "<dialog id={id} class="search-dialog" closedby="any" aria-label={label}>",
-    "<dialog id={id} class="search-dialog" closedby="any" aria-label={label}>",
+    "<dialog id={id} class:list={["search-dialog", className]} closedby="any" aria-label={label}>",
+    "<dialog id={id} class:list={["search-dialog", className]} closedby="any" aria-label={label}>",
     "<p class="search-status" role="status"></p>",
     "<p class="search-status" role="status"></p>",
     "<search class="search">",

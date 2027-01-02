@@ -5,6 +5,7 @@ import BentoLabel from "#/features/home/components/bento-label.astro";
 import BentoTile from "#/features/home/components/bento-tile.astro";
 import { IMAGE_TILES } from "#/features/home/config/tile";
 import { coverSources } from "#/features/home/utils/image";
+import { labelTone } from "#/features/home/utils/tone";
 
 interface Props {
   href: string;
@@ -15,16 +16,26 @@ interface Props {
 }
 
 const { href, slides, label, track } = Astro.props;
+const box = IMAGE_TILES["2x2"];
+
+const tones = await Promise.all(slides.map(({ src }) => labelTone(src, box)));
 ---
 
 <BentoTile size="2x2" href={href} track={track}>
   <span class="slides">
+    {/* Each slide carries its own label, turned to its own picture, so the
+        label cross-fades with it: an animated color-scheme does not
+        re-resolve light-dark(). */}
     {slides.map(({ src, alt }, i) => (
       <span class="slide" style={`--i: ${i}`}>
-        <BlurImage src={src} alt={alt} {...coverSources(src, IMAGE_TILES["2x2"])} aspectRatio="1" />
+        <BlurImage src={src} alt={alt} {...coverSources(src, box)} aspectRatio="1" />
+        {label && (
+          <BentoLabel tone={tones[i]} aria-hidden={i > 0 ? "true" : undefined}>
+            {label}
+          </BentoLabel>
+        )}
       </span>
     ))}
-    {label && <BentoLabel>{label}</BentoLabel>}
   </span>
 </BentoTile>
 

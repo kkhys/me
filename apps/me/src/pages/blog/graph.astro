@@ -86,7 +86,7 @@ const description = "これまでに書いた記事と、記事どうしのつ�
     frame.attachShadow({ mode: "open" }).append(svg);
 
     const card = document.createElement("a");
-    card.className = "rings-page-card";
+    card.className = "rings-page-card glass glass--panel";
     const title = document.createElement("span");
     const date = document.createElement("time");
     title.className = "rings-page-card-title";
@@ -214,10 +214,7 @@ const description = "これまでに書いた記事と、記事どうしのつ�
     inline-size: max-content;
     max-inline-size: min(18rem, 70%);
     padding: var(--space-3) var(--space-4);
-    border: 1px solid var(--c-border);
     border-radius: var(--radius-lg);
-    background-color: var(--c-bg);
-    box-shadow: var(--shadow-sm);
     font-size: var(--fs-sm);
     line-height: var(--lh-sm);
     color: var(--c-prose-text);
