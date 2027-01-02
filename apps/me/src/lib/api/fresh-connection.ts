@@ -7,7 +7,7 @@ import { text } from "node:stream/consumers";
  * connections: asking again through it reaches the same server and gets the
  * same answer. Each call here is a new draw.
  */
-export const getOnNewConnection = (
+export const getOnNewConnection = async (
   url: string,
   timeoutMs: number,
 ): Promise<{ status: number; body: string }> =>

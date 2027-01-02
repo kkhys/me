@@ -144,12 +144,12 @@ const resolved = new Map<string, Promise<Metadata | undefined>>();
  * changes. `undefined` — an unknown or draft slug, or a build that must stay
  * off the network — leaves the card to the scraper.
  */
-export const getOwnPostMetadata = (
+export const getOwnPostMetadata = async (
   id: string,
   locale: Locale = defaultLocale,
 ): Promise<Metadata | undefined> => {
   if (!isNetworkEnabled) {
-    return Promise.resolve(undefined);
+    return undefined;
   }
 
   const key = `${locale}:${id}`;
@@ -161,7 +161,9 @@ export const getOwnPostMetadata = (
   return metadata;
 };
 
-export const getOwnPostCardMetadata = (
+export const getOwnPostCardMetadata = async (
   body: string | undefined,
 ): Promise<(Metadata | undefined)[]> =>
-  Promise.all(getCardPosts(body ?? "").map(({ id, locale }) => getOwnPostMetadata(id, locale)));
+  Promise.all(
+    getCardPosts(body ?? "").map(async ({ id, locale }) => getOwnPostMetadata(id, locale)),
+  );

@@ -7,4 +7,4 @@ import { countFiles, verifyPagefindIndex as verifyIndex } from "@kkhys/search/ve
 export const isDigestPage = (name: string): boolean => /^\d{4}-\d{2}-\d{2}\.html$/u.test(name);
 
 export const verifyPagefindIndex = (): AstroIntegration =>
-  verifyIndex({ noun: "digest pages", countPages: (dir) => countFiles(dir, isDigestPage) });
+  verifyIndex({ noun: "digest pages", countPages: async (dir) => countFiles(dir, isDigestPage) });

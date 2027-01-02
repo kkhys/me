@@ -6,4 +6,4 @@ import { isDocPage } from "../utils/pagefind-index";
    so the index must cover exactly the root `.html` files; more means the
    previews leaked in. */
 export const verifyPagefindIndex = (): AstroIntegration =>
-  verifyIndex({ noun: "doc pages", countPages: (dir) => countFiles(dir, isDocPage) });
+  verifyIndex({ noun: "doc pages", countPages: async (dir) => countFiles(dir, isDocPage) });

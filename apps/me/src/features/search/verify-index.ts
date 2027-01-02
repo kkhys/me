@@ -9,7 +9,7 @@ const isPostPage = (name: string): boolean => name.endsWith(".html");
    those; more means the attribute vanished and Pagefind fell back to indexing
    every document. */
 export const countIndexablePages = async (dir: URL): Promise<number> => {
-  const countPostPages = (path: string): Promise<number> =>
+  const countPostPages = async (path: string): Promise<number> =>
     countFiles(new URL(path, dir), isPostPage);
   const englishPosts = "./en/blog/posts/";
   const counts = await Promise.all([

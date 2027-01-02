@@ -44,7 +44,10 @@ export const getFirstGrapheme = (value: string): string => {
 
 const cache = createCache<string | undefined>();
 
-export const loadEmoji = (type: keyof typeof apis, code: string): Promise<string | undefined> => {
+export const loadEmoji = async (
+  type: keyof typeof apis,
+  code: string,
+): Promise<string | undefined> => {
   const key = `${type}:${code}`;
 
   return cache(key, async () => {

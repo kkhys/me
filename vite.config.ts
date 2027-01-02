@@ -171,10 +171,9 @@ export default defineConfig({
       // would need an entry in its `allow` list
       "typescript/prefer-readonly-parameter-types": "off",
 
-      // Not enforced yet: `async` changes when a function throws and which
-      // promise it returns, and the memoised loaders must return the promise
-      // they cache
-      "typescript/promise-function-async": "off",
+      // `typescript/require-await` makes the same check with types, and lets a
+      // function pass that returns a promise without awaiting it
+      "eslint/require-await": "off",
     },
     ignorePatterns: [
       "**/*-content/**",
@@ -234,6 +233,7 @@ export default defineConfig({
           "eslint/no-script-url": "off",
           "eslint/max-lines-per-function": "off",
           "eslint/no-magic-numbers": "off",
+          "typescript/promise-function-async": "off",
         },
       },
       {
@@ -387,6 +387,19 @@ export default defineConfig({
           "apps/me/src/pages/index.astro",
         ],
         rules: { "import/max-dependencies": "off" },
+      },
+      {
+        // Each hands every caller the promise it caches. An `async` wrapper
+        // would return a new one per call
+        files: [
+          "apps/me/src/features/notes/utils/user.ts",
+          "apps/me/src/lib/api/cache.ts",
+          "apps/trends/src/features/ask/client.ts",
+          "apps/trends/src/features/ask/retrieval.ts",
+          "packages/search/src/loader.ts",
+          "packages/ui/src/blur-placeholder.ts",
+        ],
+        rules: { "typescript/promise-function-async": "off" },
       },
       {
         // Playwright specs, which Vitest never collects

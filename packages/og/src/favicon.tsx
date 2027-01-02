@@ -48,20 +48,21 @@ const createIconElement = (gradient: string, options?: IconStyleOptions): JSX.El
   );
 };
 
-const generateSvg = (element: ReactElement, options: SatoriOptions): Promise<string> =>
+const generateSvg = async (element: ReactElement, options: SatoriOptions): Promise<string> =>
   satori(element, {
     width: options.width,
     height: options.height,
     fonts: [],
   });
 
-const convertSvgToPng = (svg: string): Promise<Buffer> => sharp(Buffer.from(svg)).png().toBuffer();
+const convertSvgToPng = async (svg: string): Promise<Buffer> =>
+  sharp(Buffer.from(svg)).png().toBuffer();
 
 /**
  * Renders a circular gradient icon via satori as an SVG string. The `gradient`
  * is any CSS background value (e.g. linear/radial-gradient).
  */
-const generateIconSvg = (
+const generateIconSvg = async (
   gradient: string,
   satoriOptions: SatoriOptions,
   iconStyleOptions?: IconStyleOptions,
@@ -84,11 +85,11 @@ const generateIconPng = async (
  * result as dev-only endpoints.
  */
 export const createFaviconGenerators = (gradient: string): FaviconGenerators => ({
-  IconSvg: () => generateIconSvg(gradient, { width: 500, height: 500 }),
-  Icon192Png: () => generateIconPng(gradient, { width: 192, height: 192 }),
-  Icon512Png: () => generateIconPng(gradient, { width: 512, height: 512 }),
-  IconMaskPng: () =>
+  IconSvg: async () => generateIconSvg(gradient, { width: 500, height: 500 }),
+  Icon192Png: async () => generateIconPng(gradient, { width: 192, height: 192 }),
+  Icon512Png: async () => generateIconPng(gradient, { width: 512, height: 512 }),
+  IconMaskPng: async () =>
     generateIconPng(gradient, { width: 512, height: 512 }, { width: 409, height: 409 }),
-  AppleTouchIconPng: () =>
+  AppleTouchIconPng: async () =>
     generateIconPng(gradient, { width: 180, height: 180 }, { width: 140, height: 140 }),
 });

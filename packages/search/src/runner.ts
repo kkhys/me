@@ -107,7 +107,7 @@ const loadBatch = async (
   size: number,
 ): Promise<Batch> => {
   const settled = await Promise.allSettled(
-    results.slice(from, from + size).map((result) => result.data()),
+    results.slice(from, from + size).map(async (result) => result.data()),
   );
   return {
     fragments: settled.flatMap((entry) => (entry.status === "fulfilled" ? [entry.value] : [])),

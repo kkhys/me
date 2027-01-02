@@ -26,10 +26,10 @@ export const getStaticPaths = (async ({ routePattern }) => {
 
 type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 
-export const GET = createOgResponse<Props>(({ props }) => {
+export const GET = createOgResponse<Props>(async ({ props }) => {
   const { title } = props;
   if (!title) {
-    return Promise.resolve(new Response("Not found", { status: 404 }));
+    return new Response("Not found", { status: 404 });
   }
   return opengraphImage({ title });
 });

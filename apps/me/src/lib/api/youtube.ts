@@ -135,5 +135,5 @@ const fetchLatestVideo = async (channelId: string): Promise<Video | undefined> =
 const cache = createCache<Video | undefined>();
 
 /** The channel's newest video, or undefined when the feed names none, or cannot be read and the one kept names none. */
-export const getLatestVideo = (channelId: string): Promise<Video | undefined> =>
-  cache(channelId, () => fetchLatestVideo(channelId));
+export const getLatestVideo = async (channelId: string): Promise<Video | undefined> =>
+  cache(channelId, async () => fetchLatestVideo(channelId));
