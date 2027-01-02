@@ -34,7 +34,7 @@ interface Options {
 // leads to a 404, and as a card it is drawn as "Not Found". The links are read
 // off the tree the page is rendered from, so what counts as a link here is
 // what the reader can follow.
-const remarkEnglishPostLinks =
+export const remarkEnglishPostLinks =
   ({ site, translatedSlugs = () => translatedSlugsOf(readContentPostSources()) }: Options) =>
   (tree: Root, file: { path?: string | undefined }) => {
     if (!isEnglishFile(file.path)) {
@@ -63,5 +63,3 @@ const remarkEnglishPostLinks =
       );
     }
   };
-
-export default remarkEnglishPostLinks;

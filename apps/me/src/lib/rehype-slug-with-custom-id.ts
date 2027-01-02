@@ -2,7 +2,7 @@ import type { Root } from "hast";
 import { visit } from "unist-util-visit";
 import { generateBech32m } from "../utils/hash";
 
-const rehypeSlugWithCustomId = () => (tree: Root) => {
+export const rehypeSlugWithCustomId = () => (tree: Root) => {
   visit(tree, "element", (node) => {
     if (node.tagName && /^h[1-6]$/u.test(node.tagName)) {
       const originalText = node.children
@@ -16,5 +16,3 @@ const rehypeSlugWithCustomId = () => (tree: Root) => {
     }
   });
 };
-
-export default rehypeSlugWithCustomId;

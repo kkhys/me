@@ -22,8 +22,8 @@ import {
   readLinkMetadata,
   writeLinkMetadata,
 } from "../src/features/notes/lib/link-metadata-cache";
-import remarkEscapeSyntax from "../src/features/notes/lib/remark-escape-syntax";
-import remarkExtractLink from "../src/features/notes/lib/remark-extract-link";
+import { remarkEscapeSyntax } from "../src/features/notes/lib/remark-escape-syntax";
+import { remarkExtractLink } from "../src/features/notes/lib/remark-extract-link";
 
 const NOTE_DIR = fileURLToPath(new URL("../notes-content/notes", import.meta.url));
 

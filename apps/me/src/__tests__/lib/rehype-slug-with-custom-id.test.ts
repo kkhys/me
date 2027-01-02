@@ -1,6 +1,6 @@
 import type { Element, Root } from "hast";
 import { assert, describe, expect, it } from "vite-plus/test";
-import rehypeSlugWithCustomId from "#/lib/rehype-slug-with-custom-id";
+import { rehypeSlugWithCustomId } from "#/lib/rehype-slug-with-custom-id";
 import { generateBech32m } from "#/utils/hash";
 
 const makeHeading = (level: number, text: string): Element => ({

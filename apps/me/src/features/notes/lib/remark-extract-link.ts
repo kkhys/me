@@ -9,7 +9,7 @@ interface VFile {
   };
 }
 
-const remarkExtractLink = () => (tree: Root, file: VFile) => {
+export const remarkExtractLink = () => (tree: Root, file: VFile) => {
   let firstExternalLink: string | null = null;
 
   visit(tree, "link", (node) => {
@@ -29,5 +29,3 @@ const remarkExtractLink = () => (tree: Root, file: VFile) => {
 
   file.data.astro.frontmatter.firstExternalLink = firstExternalLink;
 };
-
-export default remarkExtractLink;

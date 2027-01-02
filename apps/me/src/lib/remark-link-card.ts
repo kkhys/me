@@ -4,7 +4,7 @@ import type { Root } from "mdast";
 import { SKIP, visit } from "unist-util-visit";
 import { isBareExternalLink } from "./mdast-util-node-is";
 
-const remarkLinkCard = () => (tree: Root) => {
+export const remarkLinkCard = () => (tree: Root) => {
   visit(tree, "paragraph", (node, index, parent) => {
     if (
       !parent ||
@@ -27,5 +27,3 @@ const remarkLinkCard = () => (tree: Root) => {
     return [SKIP, index];
   });
 };
-
-export default remarkLinkCard;

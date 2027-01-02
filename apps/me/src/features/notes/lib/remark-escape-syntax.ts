@@ -35,7 +35,7 @@ import type { Plugin, Processor } from "unified";
  * // Output: \# Heading
  * ```
  */
-const remarkEscapeSyntax: Plugin<[], Root> = function remarkEscapeSyntax(this: Processor) {
+export const remarkEscapeSyntax: Plugin<[], Root> = function remarkEscapeSyntax(this: Processor) {
   // remark() registers remark-parse before user plugins, so the parser
   // function is always set by the time this plugin runs (unified 11 has no
   // Parser classes anymore).
@@ -85,5 +85,3 @@ const remarkEscapeSyntax: Plugin<[], Root> = function remarkEscapeSyntax(this: P
     return originalParse.call(this, text, file);
   };
 };
-
-export default remarkEscapeSyntax;

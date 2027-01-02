@@ -33,7 +33,7 @@ export const truncateLinkText = (url: string) => {
   }
 };
 
-const remarkTruncateLinkText = () => (tree: Root) => {
+export const remarkTruncateLinkText = () => (tree: Root) => {
   visit(tree, "link", (node) => {
     if (!/^https?:\/\//iu.test(node.url)) {
       return;
@@ -49,5 +49,3 @@ const remarkTruncateLinkText = () => (tree: Root) => {
     }
   });
 };
-
-export default remarkTruncateLinkText;

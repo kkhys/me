@@ -1,6 +1,7 @@
 import { remark } from "remark";
 import { describe, expect, it } from "vite-plus/test";
-import remarkTruncateLinkText, {
+import {
+  remarkTruncateLinkText,
   truncateLinkText,
 } from "#/features/notes/lib/remark-truncate-link-text";
 

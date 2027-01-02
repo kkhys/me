@@ -1,7 +1,8 @@
 import type { Root, RootContent } from "mdast";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
-import remarkEnglishPostLinks, {
+import {
   englishPostSlug,
+  remarkEnglishPostLinks,
   translatedSlugsOf,
 } from "#/lib/remark-english-post-links";
 

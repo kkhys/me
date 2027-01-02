@@ -6,7 +6,7 @@ import { isFootnoteDefinition, isFootnoteReference } from "./mdast-util-node-is"
 const isTextOrInlineCode = (node: Node): node is Text | InlineCode =>
   node.type === "text" || node.type === "inlineCode";
 
-const remarkFootnoteTitle = () => (tree: Root) => {
+export const remarkFootnoteTitle = () => (tree: Root) => {
   const footnotes = {} as Record<string, string>;
 
   visit(tree, isFootnoteDefinition, (n) => {
@@ -29,5 +29,3 @@ const remarkFootnoteTitle = () => (tree: Root) => {
     };
   });
 };
-
-export default remarkFootnoteTitle;

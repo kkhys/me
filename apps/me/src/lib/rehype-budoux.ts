@@ -11,7 +11,7 @@ const isElement = (node: Element | ElementContent): node is Element => node.type
 const isTargetNode = (node: Element | ElementContent, targetTagNames: string[]): node is Element =>
   isElement(node) ? targetTagNames.includes(node.tagName) : false;
 
-const rehypeBudoux =
+export const rehypeBudoux =
   ({
     targetTagNames = defaultTargetTagNames,
   }: {
@@ -31,5 +31,3 @@ const rehypeBudoux =
       return SKIP;
     });
   };
-
-export default rehypeBudoux;

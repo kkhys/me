@@ -18,7 +18,7 @@ export const PRIORITY_TEXT_LIMIT = 400;
  * would be downloaded by every reader, including those who never scroll to it.
  * An image that already sets `loading` is left alone.
  */
-const rehypePriorityImage = () => (tree: Root) => {
+export const rehypePriorityImage = () => (tree: Root) => {
   let textLength = 0;
   visit(tree, (node) => {
     if (node.type === "text") {
@@ -35,5 +35,3 @@ const rehypePriorityImage = () => (tree: Root) => {
     return EXIT;
   });
 };
-
-export default rehypePriorityImage;

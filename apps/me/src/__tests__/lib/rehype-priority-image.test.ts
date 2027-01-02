@@ -1,6 +1,6 @@
 import type { Element, ElementContent, Root } from "hast";
 import { describe, expect, it } from "vite-plus/test";
-import rehypePriorityImage, { PRIORITY_TEXT_LIMIT } from "#/lib/rehype-priority-image";
+import { PRIORITY_TEXT_LIMIT, rehypePriorityImage } from "#/lib/rehype-priority-image";
 
 const image = (properties: Element["properties"] = {}): Element => ({
   type: "element",

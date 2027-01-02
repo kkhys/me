@@ -9,7 +9,7 @@ export const isEnglishFile = (path: string | undefined): boolean =>
 
 // remark-rehype takes one back-link label for every file it converts, so an
 // English file gets its own afterwards.
-const rehypeEnglishFootnotes = () => (tree: Root, file: { path?: string | undefined }) => {
+export const rehypeEnglishFootnotes = () => (tree: Root, file: { path?: string | undefined }) => {
   if (!isEnglishFile(file.path)) {
     return;
   }
@@ -20,5 +20,3 @@ const rehypeEnglishFootnotes = () => (tree: Root, file: { path?: string | undefi
     }
   });
 };
-
-export default rehypeEnglishFootnotes;

@@ -1,6 +1,6 @@
 import type { Image, Paragraph, Root } from "mdast";
 import { assert, describe, expect, it } from "vite-plus/test";
-import remarkUnwrapImages from "#/lib/remark-unwrap-images";
+import { remarkUnwrapImages } from "#/lib/remark-unwrap-images";
 
 const makeImage = (url: string, alt = ""): Image => ({
   type: "image",

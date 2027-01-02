@@ -1,7 +1,7 @@
 import { fromHtml } from "hast-util-from-html";
 import { toHtml } from "hast-util-to-html";
 import { describe, expect, it } from "vite-plus/test";
-import rehypeEnglishFootnotes, { isEnglishFile } from "#/lib/rehype-english-footnotes";
+import { isEnglishFile, rehypeEnglishFootnotes } from "#/lib/rehype-english-footnotes";
 
 const backref = '<a href="#fnref-1" data-footnote-backref aria-label="戻る">↩</a>';
 

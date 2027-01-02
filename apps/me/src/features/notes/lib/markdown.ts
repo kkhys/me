@@ -1,9 +1,9 @@
 import { unified } from "@astrojs/markdown-remark";
 import type { Element } from "hast";
 import rehypeExternalLinks from "rehype-external-links";
-import remarkEscapeSyntax from "./remark-escape-syntax";
-import remarkExtractLink from "./remark-extract-link";
-import remarkTruncateLinkText from "./remark-truncate-link-text";
+import { remarkEscapeSyntax } from "./remark-escape-syntax";
+import { remarkExtractLink } from "./remark-extract-link";
+import { remarkTruncateLinkText } from "./remark-truncate-link-text";
 import { isOwnSiteUrl } from "#/features/notes/utils/routes";
 
 /**

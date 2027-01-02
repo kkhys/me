@@ -15,7 +15,7 @@ const processAlertParagraph = (item: Paragraph, text: string): PhrasingContent[]
   return item.children.slice(1).filter((child, idx) => !(idx === 0 && child.type === "break"));
 };
 
-const remarkBlockQuoteAlert = () => (tree: Root) => {
+export const remarkBlockQuoteAlert = () => (tree: Root) => {
   visit(tree, "blockquote", (node) => {
     let alertType = "";
     let processed = false;
@@ -52,5 +52,3 @@ const remarkBlockQuoteAlert = () => (tree: Root) => {
     }
   });
 };
-
-export default remarkBlockQuoteAlert;

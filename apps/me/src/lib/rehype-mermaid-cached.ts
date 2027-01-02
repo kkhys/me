@@ -24,7 +24,7 @@ const extractDimensions = (svg: string): { width: string; height: string } | und
   };
 };
 
-const rehypeMermaidCached = () => (tree: Root) => {
+export const rehypeMermaidCached = () => (tree: Root) => {
   visit(tree, "element", (node: Element, index, parent) => {
     if (node.tagName !== "pre" || index === undefined || !parent || !("children" in parent)) {
       return;
@@ -113,5 +113,3 @@ const rehypeMermaidCached = () => (tree: Root) => {
     parent.children[index] = pictureEl;
   });
 };
-
-export default rehypeMermaidCached;

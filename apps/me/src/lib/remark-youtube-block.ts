@@ -64,7 +64,7 @@ const extractYoutubeId = (url: string): string | null => {
  * <youtube-block videoId="kpz_U8wHpa8" />
  * ```
  */
-const remarkYoutubeBlock = () => (tree: Root) => {
+export const remarkYoutubeBlock = () => (tree: Root) => {
   visit(tree, "paragraph", (node, index, parent) => {
     if (!parent || typeof index !== "number" || node.children.length !== 1) {
       return;
@@ -97,5 +97,3 @@ const remarkYoutubeBlock = () => (tree: Root) => {
     };
   });
 };
-
-export default remarkYoutubeBlock;

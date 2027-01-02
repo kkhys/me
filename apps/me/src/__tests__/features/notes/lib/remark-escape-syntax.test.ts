@@ -1,6 +1,6 @@
 import { remark } from "remark";
 import { describe, expect, it } from "vite-plus/test";
-import remarkEscapeSyntax from "#/features/notes/lib/remark-escape-syntax";
+import { remarkEscapeSyntax } from "#/features/notes/lib/remark-escape-syntax";
 
 const processMarkdown = async (markdown: string) => {
   const result = await remark().use(remarkEscapeSyntax).process(markdown);
