@@ -1,7 +1,9 @@
-import { type ExcerptPart, parseExcerpt } from "./excerpt";
+import { parseExcerpt } from "./excerpt";
+import type { ExcerptPart } from "./excerpt";
 import { cycleIndex, isToggleShortcut } from "./keyboard";
 import { loadPagefind } from "./loader";
-import { createSearchRunner, type SearchRunnerConfig, type SearchStage } from "./runner";
+import { createSearchRunner } from "./runner";
+import type { SearchRunnerConfig, SearchStage } from "./runner";
 import type { PagefindSearchFragment, PagefindSearchOptions } from "./types";
 
 export const requireElement = <T extends Element>(
@@ -23,7 +25,9 @@ export const isHTMLElement = (element: Element): element is HTMLElement =>
 export const renderExcerptParts = (element: HTMLElement, parts: readonly ExcerptPart[]) => {
   element.replaceChildren(
     ...parts.map(({ text, marked }) => {
-      if (!marked) return document.createTextNode(text);
+      if (!marked) {
+        return document.createTextNode(text);
+      }
       const mark = document.createElement("mark");
       mark.textContent = text;
       return mark;
@@ -108,7 +112,9 @@ export const setupSearchDialog = (
     "IntersectionObserver" in window
       ? new IntersectionObserver(
           (entries) => {
-            if (entries.some((entry) => entry.isIntersecting)) more.click();
+            if (entries.some((entry) => entry.isIntersecting)) {
+              more.click();
+            }
           },
           { root: scroller, rootMargin: "0px 0px 100px 0px" },
         )
@@ -151,7 +157,9 @@ export const setupSearchDialog = (
         // still in view after a page (a short batch, a tall scroller)
         // keeps loading until it leaves the view or the hits run out.
         observer?.unobserve(more);
-        if (hasMore) observer?.observe(more);
+        if (hasMore) {
+          observer?.observe(more);
+        }
       },
       onError: (stage: SearchStage, error) => {
         console.error(`Search failed at stage "${stage}"`, { query: input.value, error });
@@ -178,7 +186,9 @@ export const setupSearchDialog = (
     const search = lastSearch;
     searchToFollow = search;
     await search;
-    if (searchToFollow !== search) return;
+    if (searchToFollow !== search) {
+      return;
+    }
     list.querySelector<HTMLAnchorElement>(".search-result")?.click();
   };
 
@@ -196,7 +206,9 @@ export const setupSearchDialog = (
   };
 
   const openDialog = () => {
-    if (dialog.open) return;
+    if (dialog.open) {
+      return;
+    }
     dialog.showModal();
     onOpened();
   };
@@ -204,7 +216,9 @@ export const setupSearchDialog = (
   // Search committed text only: while an IME composes, every keystroke
   // fires `input` with provisional kana and would churn the list.
   input.addEventListener("input", () => {
-    if (!composing) runSearch();
+    if (!composing) {
+      runSearch();
+    }
   });
   input.addEventListener("compositionstart", () => {
     composing = true;
@@ -219,7 +233,9 @@ export const setupSearchDialog = (
     event.preventDefault();
     // Some engines let the Enter that commits an IME candidate submit the
     // form; that Enter must not follow the first result.
-    if (composing) return;
+    if (composing) {
+      return;
+    }
     void followFirstResult();
   });
 
@@ -234,7 +250,9 @@ export const setupSearchDialog = (
   dialog.addEventListener("keydown", (event) => {
     // While an IME is composing, Escape and the arrow keys drive candidate
     // selection and must reach neither the dialog nor the result list.
-    if (event.isComposing) return;
+    if (event.isComposing) {
+      return;
+    }
     if (event.key === "Escape") {
       // Chrome consumes the first Escape in a non-empty `type="search"` input
       // to clear it, so close explicitly instead of relying on cancel.
@@ -244,7 +262,9 @@ export const setupSearchDialog = (
       dialog.close();
       return;
     }
-    if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+    if (event.key !== "ArrowDown" && event.key !== "ArrowUp") {
+      return;
+    }
     const items = focusableItems();
     const index = cycleIndex(
       items.findIndex((item) => item === document.activeElement),
@@ -252,7 +272,9 @@ export const setupSearchDialog = (
       items.length,
     );
     const next = index === undefined ? undefined : items[index];
-    if (!next) return;
+    if (!next) {
+      return;
+    }
     event.preventDefault();
     next.focus();
   });
@@ -262,7 +284,9 @@ export const setupSearchDialog = (
   // `onOpened` itself for engines that do not fire toggle on dialogs yet.
   // Running it twice only re-selects the input.
   dialog.addEventListener("toggle", (event) => {
-    if (event instanceof ToggleEvent && event.newState === "open") onOpened();
+    if (event instanceof ToggleEvent && event.newState === "open") {
+      onOpened();
+    }
   });
 
   for (const trigger of triggers) {
@@ -273,7 +297,9 @@ export const setupSearchDialog = (
   // switchable off or remappable (WCAG 2.1.4), and a static site with no
   // settings has nowhere to offer that.
   document.addEventListener("keydown", (event) => {
-    if (!isToggleShortcut(event)) return;
+    if (!isToggleShortcut(event)) {
+      return;
+    }
     event.preventDefault();
     if (dialog.open) {
       dialog.close();
@@ -288,8 +314,11 @@ export const setupSearchDialog = (
   if (!("commandForElement" in HTMLButtonElement.prototype)) {
     for (const trigger of triggers) {
       trigger.addEventListener("click", () => {
-        if (trigger.getAttribute("command") === "close") dialog.close();
-        else openDialog();
+        if (trigger.getAttribute("command") === "close") {
+          dialog.close();
+        } else {
+          openDialog();
+        }
       });
     }
   }
@@ -299,7 +328,9 @@ export const setupSearchDialog = (
   // dialog itself came from the backdrop.
   if (!("closedBy" in HTMLDialogElement.prototype)) {
     dialog.addEventListener("click", (event) => {
-      if (event.target === dialog) dialog.close();
+      if (event.target === dialog) {
+        dialog.close();
+      }
     });
   }
 
@@ -307,7 +338,9 @@ export const setupSearchDialog = (
   // changes, so nothing unloads the dialog and it would stay over the
   // section. A modified click goes to another tab and leaves this one alone.
   list.addEventListener("click", (event) => {
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+      return;
+    }
     const row =
       event.target instanceof Element
         ? event.target.closest<HTMLAnchorElement>("a.search-result")
@@ -328,7 +361,9 @@ export const mountSearchDialog = (
   options: SearchDialogOptions,
 ): SearchDialogApi | undefined => {
   const dialog = document.querySelector(`#${dialogId}`);
-  if (dialog instanceof HTMLDialogElement) return setupSearchDialog(dialog, options);
+  if (dialog instanceof HTMLDialogElement) {
+    return setupSearchDialog(dialog, options);
+  }
   console.error(`search-dialog: no <dialog id="${dialogId}"> in the document`);
   return undefined;
 };

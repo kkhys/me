@@ -1,9 +1,9 @@
 import type { Locale } from "#/config/i18n";
 
-export type NavItem = {
+export interface NavItem {
   label: string;
   href: string;
-};
+}
 
 // No "Home" item: the site name pinned to the top-left (breadcrumb) is the
 // home link, so listing it here would duplicate that role.

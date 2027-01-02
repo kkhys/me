@@ -1,12 +1,7 @@
 import type { BlogPosting, Person, WebSite, WithContext } from "schema-dts";
 
-import {
-  defaultLocale,
-  languageTags,
-  type Locale,
-  localizePath,
-  taxonomyName,
-} from "#/config/i18n";
+import { defaultLocale, languageTags, localizePath, taxonomyName } from "#/config/i18n";
+import type { Locale } from "#/config/i18n";
 import { me, siteConfig } from "#/config/site";
 import { BASE_URL } from "#/utils/base-url";
 import { getCategoryByTitle } from "#/features/blog/config/category";

@@ -26,7 +26,7 @@ afterEach(() => {
 const writeNoteFixture = (dirName: string, content: string, images: string[] = []): void => {
   const dir = join(baseDir, dirName);
   mkdirSync(dir, { recursive: true });
-  writeFileSync(join(dir, "index.md"), content, "utf-8");
+  writeFileSync(join(dir, "index.md"), content, "utf8");
   for (const image of images) {
     writeFileSync(join(dir, image), Buffer.from([0xff]));
   }
@@ -42,7 +42,7 @@ describe("createNote", () => {
     expect(note.dirName).toBe("20260704_123456");
     expect(note.id).toMatch(/^[0-9a-hjkmnp-tv-z]{26}$/u);
 
-    const content = readFileSync(join(baseDir, "20260704_123456", "index.md"), "utf-8");
+    const content = readFileSync(join(baseDir, "20260704_123456", "index.md"), "utf8");
     expect(content).toBe(
       `---\nid: ${note.id}\ncreatedAt: 2026-07-04 12:34:56\n---\n\nHello, world.\n`,
     );
@@ -59,7 +59,7 @@ describe("createNote", () => {
       hideLinkCard: true,
     });
 
-    const content = readFileSync(join(baseDir, note.dirName, "index.md"), "utf-8");
+    const content = readFileSync(join(baseDir, note.dirName, "index.md"), "utf8");
     expect(content).toBe(
       `---\nid: ${note.id}\ncreatedAt: 2026-07-04 12:00:00\ntag: boxing\ncomment: ${parent}\nisDraft: true\nhideLinkCard: true\n---\n\nReply body\n`,
     );
@@ -79,7 +79,7 @@ describe("createNote", () => {
     const files = readdirSync(join(baseDir, note.dirName)).toSorted();
     expect(files).toEqual(["01.jpg", "02.png", "index.md"]);
 
-    const content = readFileSync(join(baseDir, note.dirName, "index.md"), "utf-8");
+    const content = readFileSync(join(baseDir, note.dirName, "index.md"), "utf8");
     expect(content).toBe(
       `---\nid: ${note.id}\ncreatedAt: 2026-07-04 12:00:00\nimages:\n  - file: 01.jpg\n    alt: "干し芋の袋"\n  - file: 02.png\n    alt: "値段: \\"1,200円\\" # 税込"\n---\n\nWith images\n`,
     );
@@ -96,7 +96,7 @@ describe("createNote", () => {
     });
 
     expect(note.images).toEqual(["01.jpg", "02.jpg"]);
-    expect(readFileSync(join(baseDir, note.dirName, "index.md"), "utf-8")).toBe(
+    expect(readFileSync(join(baseDir, note.dirName, "index.md"), "utf8")).toBe(
       `---\nid: ${note.id}\ncreatedAt: 2026-07-04 12:00:00\nimages:\n  - file: 01.jpg\n    alt: "ok"\n---\n\nx\n`,
     );
   });
@@ -109,7 +109,7 @@ describe("createNote", () => {
     });
 
     expect(note.images).toEqual(["01.jpg"]);
-    expect(readFileSync(join(baseDir, note.dirName, "index.md"), "utf-8")).toBe(
+    expect(readFileSync(join(baseDir, note.dirName, "index.md"), "utf8")).toBe(
       `---\nid: ${note.id}\ncreatedAt: 2026-07-04 12:00:00\n---\n\nx\n`,
     );
   });

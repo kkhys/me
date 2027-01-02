@@ -58,12 +58,15 @@ export const createFaviconRoutes = (
  * the route context (props from getStaticPaths) and may return a Response of
  * its own, e.g. a 404 for an entry without a title.
  */
-export const createOgResponse = <Props extends Record<string, unknown> = Record<string, unknown>>(
-  generator: (context: APIContext<Props>) => Promise<ArrayBuffer | Buffer | Response>,
-): APIRoute<Props> => {
-  return async (context) => {
+export const createOgResponse =
+  <Props extends Record<string, unknown> = Record<string, unknown>>(
+    generator: (context: APIContext<Props>) => Promise<ArrayBuffer | Buffer | Response>,
+  ): APIRoute<Props> =>
+  async (context) => {
     const image = await generator(context);
-    if (image instanceof Response) return image;
+    if (image instanceof Response) {
+      return image;
+    }
     return new Response(new Uint8Array(image), {
       headers: {
         "Content-Type": "image/png",
@@ -71,4 +74,3 @@ export const createOgResponse = <Props extends Record<string, unknown> = Record<
       },
     });
   };
-};

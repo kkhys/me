@@ -1,3 +1,4 @@
+import type fetchMetadata from "fetch-site-metadata";
 import type { Metadata } from "fetch-site-metadata";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/test";
 import {
@@ -6,15 +7,14 @@ import {
   mockMetadata,
   mockMetadataMinimal,
 } from "#/__fixtures__/notes/metadata";
+import type { readLinkMetadata as readCachedMetadata } from "#/features/notes/lib/link-metadata-cache";
 
 vi.mock("fetch-site-metadata", () => ({
-  default: vi.fn<typeof import("fetch-site-metadata").default>(),
+  default: vi.fn<typeof fetchMetadata>(),
 }));
 
 vi.mock("#/features/notes/lib/link-metadata-cache", () => ({
-  readLinkMetadata: vi.fn<
-    typeof import("#/features/notes/lib/link-metadata-cache").readLinkMetadata
-  >(() => ({})),
+  readLinkMetadata: vi.fn<typeof readCachedMetadata>(() => ({})),
 }));
 
 const PNG_BYTES = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);

@@ -21,7 +21,8 @@ import TagCloud from "#/features/blog/components/ui/tag-cloud.astro";
 import Toc from "#/features/blog/components/ui/toc.astro";
 import { getCategoryByTitle } from "#/features/blog/config/category";
 import { tags as allTags } from "#/features/blog/config/tag";
-import { type ListEntry, toListEntries } from "#/features/blog/utils/entry";
+import { toListEntries } from "#/features/blog/utils/entry";
+import type { ListEntry } from "#/features/blog/utils/entry";
 import { getRelatedPosts } from "#/features/blog/utils/related";
 import {
   buildBodyMeta,

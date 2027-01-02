@@ -9,7 +9,7 @@ export default defineConfig({
     coverage: {
       include: ["src/**/*.ts"],
       thresholds: {
-        lines: 91.56,
+        lines: 90.9,
         functions: 90.14,
         branches: 89.13,
         statements: 90.59,

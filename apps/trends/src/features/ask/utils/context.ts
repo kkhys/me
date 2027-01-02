@@ -1,5 +1,6 @@
 import type { AskDay, AskDigest, AskItem, AskReference } from "#/features/ask/types";
-import { type DatedHighlight, formatHighlight } from "#/features/ask/utils/days";
+import { formatHighlight } from "#/features/ask/utils/days";
+import type { DatedHighlight } from "#/features/ask/utils/days";
 import { jaDate } from "#/features/ask/utils/scope";
 import { formatRunDate } from "#/utils/runs";
 
@@ -79,7 +80,9 @@ export const packBlocks = (blocks: readonly Block[], budgetTokens: number): Pack
   for (const { block, index } of byPriority) {
     const leanest = block.variants.length - 1;
     const tokens = cost(block, leanest);
-    if (used + tokens > budgetTokens) continue;
+    if (used + tokens > budgetTokens) {
+      continue;
+    }
     tiers.set(index, leanest);
     used += tokens;
   }
@@ -88,9 +91,13 @@ export const packBlocks = (blocks: readonly Block[], budgetTokens: number): Pack
     upgraded = false;
     for (const { block, index } of byPriority) {
       const tier = tiers.get(index);
-      if (tier === undefined || tier === 0) continue;
+      if (tier === undefined || tier === 0) {
+        continue;
+      }
       const delta = cost(block, tier - 1) - cost(block, tier);
-      if (used + delta > budgetTokens) continue;
+      if (used + delta > budgetTokens) {
+        continue;
+      }
       tiers.set(index, tier - 1);
       used += delta;
       upgraded = true;

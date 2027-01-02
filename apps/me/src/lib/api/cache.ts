@@ -7,7 +7,9 @@ export const createCache = <T>() => {
   const store = new Map<string, Promise<T>>();
   return (key: string, fetcher: () => Promise<T>): Promise<T> => {
     const cached = store.get(key);
-    if (cached) return cached;
+    if (cached) {
+      return cached;
+    }
     const promise = fetcher();
     store.set(key, promise);
     return promise;
@@ -19,7 +21,9 @@ export const createResolvedCache = <T>() => {
   const store = new Map<string, T>();
   return async (key: string, fetcher: () => Promise<T>): Promise<T> => {
     const cached = store.get(key);
-    if (cached !== undefined && Boolean(cached)) return cached;
+    if (cached !== undefined && Boolean(cached)) {
+      return cached;
+    }
     const value = await fetcher();
     store.set(key, value);
     return value;

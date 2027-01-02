@@ -84,13 +84,17 @@ const mount = (total = 3) => {
     `<html><body><div class="scroller">${feed(1, total, [1, 2, 3])}${rootMarkup}</div></body></html>`,
   );
   const root = document.querySelector<HTMLElement>(".infinite-scroll-root");
-  if (!root) throw new Error("fixture has no root");
+  if (!root) {
+    throw new Error("fixture has no root");
+  }
   return { document, root };
 };
 
 const lastObserver = () => {
   const observer = FakeIntersectionObserver.instances.at(-1);
-  if (!observer) throw new Error("no observer was created");
+  if (!observer) {
+    throw new Error("no observer was created");
+  }
   return observer;
 };
 
@@ -99,19 +103,25 @@ const ids = (document: Document) =>
 
 const scrollerOf = (document: Document) => {
   const element = document.querySelector<HTMLElement>(".scroller");
-  if (!element) throw new Error("fixture has no scroller");
+  if (!element) {
+    throw new Error("fixture has no scroller");
+  }
   return element;
 };
 
 const triggerOf = (document: Document) => {
   const element = document.querySelector("#scroll-trigger");
-  if (!element) throw new Error("fixture has no trigger");
+  if (!element) {
+    throw new Error("fixture has no trigger");
+  }
   return element;
 };
 
 const indicator = (document: Document) => {
   const element = document.querySelector<HTMLElement>("#loading-indicator");
-  if (!element) throw new Error("fixture has no indicator");
+  if (!element) {
+    throw new Error("fixture has no indicator");
+  }
   return element;
 };
 

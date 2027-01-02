@@ -15,7 +15,9 @@ export interface FilterableNote {
  */
 export const filterNotes = <T extends FilterableNote>(notes: T[], query: string): T[] => {
   const terms = query.trim().toLowerCase().split(/\s+/u).filter(Boolean);
-  if (terms.length === 0) return notes;
+  if (terms.length === 0) {
+    return notes;
+  }
 
   return notes.filter((note) => {
     const haystack = `${note.body}\n${note.tag ?? ""}\n${note.createdAt}`.toLowerCase();

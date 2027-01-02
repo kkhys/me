@@ -1,9 +1,10 @@
+import type { getCollection } from "astro:content";
 import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 import { mockNotes } from "#/__fixtures__/notes/note-collection";
 import type { NoteWithComments } from "#/features/notes/utils/note";
 
 vi.mock("astro:content", () => ({
-  getCollection: vi.fn<typeof import("astro:content").getCollection>(),
+  getCollection: vi.fn<typeof getCollection>(),
 }));
 
 const setNotePinned = (notes: typeof mockNotes, targetId: string) =>

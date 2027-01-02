@@ -8,10 +8,12 @@
 
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { $, type BunRequest } from "bun";
+import { $ } from "bun";
+import type { BunRequest } from "bun";
 import homepage from "./index.html";
 import { jsonField } from "./note-format";
-import { createNote, listNotes, type NoteImageInput, NoteValidationError } from "./note-store";
+import { createNote, listNotes, NoteValidationError } from "./note-store";
+import type { NoteImageInput } from "./note-store";
 import { isAllowedRequest } from "./request-guard";
 
 const REPO_ROOT = fileURLToPath(new URL("../../..", import.meta.url));
@@ -64,7 +66,9 @@ const refreshLinkMetadata = async (): Promise<string | undefined> => {
 // publish.
 const deployBlocker = async (): Promise<string | undefined> => {
   const branch = (await $`git -C ${REPO_ROOT} branch --show-current`.text()).trim();
-  if (branch !== "main") return `the repository is on ${branch || "a detached HEAD"}, not main`;
+  if (branch !== "main") {
+    return `the repository is on ${branch || "a detached HEAD"}, not main`;
+  }
   const changes = await $`git -C ${REPO_ROOT} status --porcelain --ignore-submodules=all`.text();
   return changes.trim() ? "the repository has uncommitted changes" : undefined;
 };
@@ -73,7 +77,9 @@ const deployBlocker = async (): Promise<string | undefined> => {
 const failureReason = (error: unknown): string => {
   if (error instanceof $.ShellError) {
     const stderr = error.stderr.toString().trim();
-    if (stderr) return stderr.slice(-500);
+    if (stderr) {
+      return stderr.slice(-500);
+    }
   }
   return error instanceof Error ? error.message : String(error);
 };
@@ -119,7 +125,9 @@ const server = Bun.serve({
           const images: NoteImageInput[] = [];
           for (const [index, file] of files.entries()) {
             const ext = IMAGE_EXT_BY_MIME[file.type];
-            if (!ext) return errorResponse(`Unsupported image type: ${file.type || "unknown"}`);
+            if (!ext) {
+              return errorResponse(`Unsupported image type: ${file.type || "unknown"}`);
+            }
             images.push({
               data: new Uint8Array(await file.arrayBuffer()),
               ext,

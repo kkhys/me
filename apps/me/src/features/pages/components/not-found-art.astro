@@ -27,10 +27,10 @@
     FRAGMENT_SHADER_SOURCE,
     packRipples,
     pruneRipples,
-    type Ripple,
     RIPPLE_SLOTS,
     VERTEX_SHADER_SOURCE,
   } from "#/features/pages/lib/not-found-art";
+  import type { Ripple } from "#/features/pages/lib/not-found-art";
 
   /** Time (in seconds) baked into the single frame drawn for reduced motion. */
   const STATIC_TIME = 100;
@@ -48,7 +48,9 @@
     source: string,
   ): WebGLShader | null => {
     const shader = gl.createShader(type);
-    if (!shader) return null;
+    if (!shader) {
+      return null;
+    }
     gl.shaderSource(shader, source);
     gl.compileShader(shader);
     if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
@@ -61,9 +63,13 @@
   const createProgram = (gl: WebGLRenderingContext): WebGLProgram | null => {
     const vertex = createShader(gl, gl.VERTEX_SHADER, VERTEX_SHADER_SOURCE);
     const fragment = createShader(gl, gl.FRAGMENT_SHADER, FRAGMENT_SHADER_SOURCE);
-    if (!vertex || !fragment) return null;
+    if (!vertex || !fragment) {
+      return null;
+    }
     const program = gl.createProgram();
-    if (!program) return null;
+    if (!program) {
+      return null;
+    }
     gl.attachShader(program, vertex);
     gl.attachShader(program, fragment);
     gl.linkProgram(program);
@@ -91,11 +97,15 @@
     canvas.width = 1;
     canvas.height = 1;
     const ctx = canvas.getContext("2d");
-    if (!ctx) return fallback;
+    if (!ctx) {
+      return fallback;
+    }
     ctx.fillStyle = resolved;
     ctx.fillRect(0, 0, 1, 1);
     const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data;
-    if (r === undefined || g === undefined || b === undefined) return fallback;
+    if (r === undefined || g === undefined || b === undefined) {
+      return fallback;
+    }
     return [r / 255, g / 255, b / 255];
   };
 
@@ -109,7 +119,9 @@
     source.width = 512;
     source.height = 288;
     const ctx = source.getContext("2d");
-    if (!ctx) return null;
+    if (!ctx) {
+      return null;
+    }
     ctx.fillStyle = "#000";
     ctx.fillRect(0, 0, source.width, source.height);
     ctx.fillStyle = "#fff";
@@ -132,7 +144,9 @@
     }
 
     const texture = gl.createTexture();
-    if (!texture) return null;
+    if (!texture) {
+      return null;
+    }
     gl.bindTexture(gl.TEXTURE_2D, texture);
     // The canvas is not power-of-two sized, so clamp + linear, no mipmaps.
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, 1);
@@ -150,12 +164,18 @@
       alpha: true,
       premultipliedAlpha: false,
     });
-    if (!gl) return false;
+    if (!gl) {
+      return false;
+    }
     // Enables fwidth() so line density can be measured for moire suppression.
     gl.getExtension("OES_standard_derivatives");
     const program = createProgram(gl);
-    if (!program) return false;
-    if (!createGlyphTexture(gl)) return false;
+    if (!program) {
+      return false;
+    }
+    if (!createGlyphTexture(gl)) {
+      return false;
+    }
 
     gl.useProgram(program);
     gl.enable(gl.BLEND);
@@ -218,11 +238,15 @@
         canvas.clientHeight,
         window.devicePixelRatio,
       );
-      if (canvas.width === size.width && canvas.height === size.height) return;
+      if (canvas.width === size.width && canvas.height === size.height) {
+        return;
+      }
       canvas.width = size.width;
       canvas.height = size.height;
       gl.viewport(0, 0, size.width, size.height);
-      if (reducedMotion.matches) draw(STATIC_TIME);
+      if (reducedMotion.matches) {
+        draw(STATIC_TIME);
+      }
     };
 
     const loop = (now: number) => {
@@ -242,7 +266,9 @@
     };
 
     const start = () => {
-      if (frame || reducedMotion.matches) return;
+      if (frame || reducedMotion.matches) {
+        return;
+      }
       frame = requestAnimationFrame(loop);
     };
 
@@ -267,13 +293,17 @@
       const world = toWorld(event);
       Object.assign(target, world);
       pointerStrengthTarget = 1;
-      if (reducedMotion.matches) return;
+      if (reducedMotion.matches) {
+        return;
+      }
       const moved = Math.hypot(world.x - lastWake.x, world.y - lastWake.y);
       if (Number.isNaN(moved)) {
         Object.assign(lastWake, world);
         return;
       }
-      if (moved < WAKE_SPACING) return;
+      if (moved < WAKE_SPACING) {
+        return;
+      }
       Object.assign(lastWake, world);
       ripples = addRipple(ripples, {
         x: world.x,
@@ -294,7 +324,9 @@
       pressed = false;
       pointerStrengthTarget = 1;
       // Ripples are transient, so without animation there is nothing to show.
-      if (reducedMotion.matches) return;
+      if (reducedMotion.matches) {
+        return;
+      }
       const world = toWorld(event);
       ripples = addRipple(ripples, {
         x: world.x,
@@ -329,7 +361,9 @@
 
     darkScheme.addEventListener("change", () => {
       applyThemeColors();
-      if (reducedMotion.matches) draw(STATIC_TIME);
+      if (reducedMotion.matches) {
+        draw(STATIC_TIME);
+      }
     });
 
     applyThemeColors();

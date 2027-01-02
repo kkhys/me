@@ -48,7 +48,9 @@ export const release = async ({
   const version = resolveReleaseVersion(baseVersion, existingTags);
 
   console.log(`[RELEASE] Creating tag: ${version}`);
-  if (dryRun) console.log("[DRY-RUN] Mode is ON");
+  if (dryRun) {
+    console.log("[DRY-RUN] Mode is ON");
+  }
 
   const currentBranch = (await $`git rev-parse --abbrev-ref HEAD`.text()).trim();
 
@@ -82,7 +84,9 @@ export const release = async ({
       const releases: unknown = await response.json();
       const latest: unknown = Array.isArray(releases) ? releases[0] : undefined;
       const tag = readString(latest, "tag_name");
-      if (tag !== undefined && tag !== "") return tag;
+      if (tag !== undefined && tag !== "") {
+        return tag;
+      }
     } else {
       console.error("[ERROR] Failed to fetch releases from GitHub.");
       const errorData: unknown = await response.json();

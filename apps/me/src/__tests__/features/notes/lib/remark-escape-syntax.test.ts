@@ -278,7 +278,7 @@ Line 3`;
       const result = await processMarkdown(input);
 
       expect(result).not.toContain("<blockquote>");
-      expect(result).toContain("\\>");
+      expect(result).toContain(String.raw`\>`);
       expect(result).toContain("This is a quote");
     });
 
@@ -287,7 +287,7 @@ Line 3`;
       const result = await processMarkdown(input);
 
       expect(result).not.toContain("<hr>");
-      expect(result).toContain("\\-");
+      expect(result).toContain(String.raw`\-`);
     });
   });
 

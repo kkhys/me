@@ -13,7 +13,7 @@ interface Props extends HTMLAttributes<"a"> {
 
 const { href, ...rest } = Astro.props;
 const isLinkCard = Object.hasOwn(rest, "data-link-card");
-const isNoteLink = isLinkCard && !!extractNoteId(href);
+const isNoteLink = isLinkCard && Boolean(extractNoteId(href));
 const { opensInNewTab } = t(localeOf(Astro.url.pathname));
 ---
 

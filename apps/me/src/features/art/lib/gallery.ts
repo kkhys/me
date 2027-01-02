@@ -4,8 +4,10 @@ import { getCollection } from "astro:content";
 // art-content or the fixture image tree, so only one of them is bundled.
 import { fashionModules, workModules } from "#art-images";
 import { sortByOrder } from "#/features/art/utils/caption";
-import { buildFashionSeries, type FashionSeries } from "#/features/art/utils/fashion";
-import { buildWorks, type Work } from "#/features/art/utils/works";
+import { buildFashionSeries } from "#/features/art/utils/fashion";
+import type { FashionSeries } from "#/features/art/utils/fashion";
+import { buildWorks } from "#/features/art/utils/works";
+import type { Work } from "#/features/art/utils/works";
 
 export const loadWorks = async (): Promise<Work<ImageMetadata>[]> =>
   buildWorks(sortByOrder((await getCollection("artWorks")).map(({ data }) => data)), workModules);

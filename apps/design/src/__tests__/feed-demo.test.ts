@@ -31,6 +31,8 @@ describe("feedDemoPage", () => {
   });
 
   it("gives every item a line of text", () => {
-    for (const item of FEED_DEMO_ITEMS) expect(item.text).not.toBe("");
+    for (const item of FEED_DEMO_ITEMS) {
+      expect(item.text).not.toBe("");
+    }
   });
 });

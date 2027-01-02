@@ -1,5 +1,6 @@
 ---
-import { type DemoKind, previewPath } from "#/utils/demos";
+import { previewPath } from "#/utils/demos";
+import type { DemoKind } from "#/utils/demos";
 
 /* Live demo surface: the component sits centered on a quiet canvas the
    reader can actually operate, with optional controls pinned top-right.
@@ -52,10 +53,14 @@ const { fill = false, size = "md", preview, class: className } = Astro.props;
       const stage = toggle.closest<HTMLElement>("[data-stage]");
       const phone = stage?.querySelector<HTMLElement>(".stage-phone");
       const frame = phone?.querySelector<HTMLIFrameElement>("iframe");
-      if (!stage || !phone || !frame) return;
+      if (!stage || !phone || !frame) {
+        return;
+      }
       const mobile = toggle.getAttribute("aria-pressed") !== "true";
       const src = frame.dataset["src"];
-      if (mobile && src !== undefined && frame.getAttribute("src") === null) frame.src = src;
+      if (mobile && src !== undefined && frame.getAttribute("src") === null) {
+        frame.src = src;
+      }
       toggle.setAttribute("aria-pressed", String(mobile));
       stage.classList.toggle("stage--mobile", mobile);
       phone.hidden = !mobile;

@@ -54,7 +54,9 @@ const response = (results: PagefindSearchResult[]): PagefindIndexesSearchResults
 const respondWith = (urlByQuery: Record<string, Promise<string>>) => {
   const debouncedSearch = async (query: string) => {
     const url = await urlByQuery[query];
-    if (url === undefined) throw new Error(`no response set for "${query}"`);
+    if (url === undefined) {
+      throw new Error(`no response set for "${query}"`);
+    }
     return response([{ id: url, score: 1, words: [], data: () => Promise.resolve(fragment(url)) }]);
   };
   vi.mocked(loadPagefind).mockResolvedValue({
@@ -103,7 +105,7 @@ const setup = () => {
 
 const flush = () =>
   new Promise((resolve) => {
-    setTimeout(resolve);
+    setTimeout(resolve, 0);
   });
 
 const clickOn = (list: FakeElement, url: string, modifiers: { metaKey?: boolean } = {}) => {

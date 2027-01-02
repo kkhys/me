@@ -81,7 +81,9 @@ async function fetchFeedXml(
   }
 
   const headers: Record<string, string> = {};
-  if (cached?.etag !== undefined && cached.etag !== "") headers["If-None-Match"] = cached.etag;
+  if (cached?.etag !== undefined && cached.etag !== "") {
+    headers["If-None-Match"] = cached.etag;
+  }
   if (cached?.lastModified !== undefined && cached.lastModified !== "") {
     headers["If-Modified-Since"] = cached.lastModified;
   }
@@ -218,7 +220,9 @@ async function loadRssFeed(
 
   try {
     const xml = await fetchFeedXml(feedUrl, idPrefix, logger);
-    if (xml === undefined) return;
+    if (xml === undefined) {
+      return;
+    }
 
     const items = parseRssItems(xml);
 
@@ -253,7 +257,9 @@ export function noteLoader(): Loader {
       await globLoader.load(withNoteMarkdown(context));
 
       // Skip RSS fetch in fixture mode
-      if (useFixtures) return;
+      if (useFixtures) {
+        return;
+      }
 
       const { logger } = context;
       // A bot entry is a title and a URL: no images to resolve, no code to
@@ -268,7 +274,7 @@ export function noteLoader(): Loader {
       // Load OSS project entries
       try {
         const ossProjects = ossProjectsSchema.parse(
-          JSON.parse(readFileSync(OSS_PROJECTS_PATH, "utf-8")),
+          JSON.parse(readFileSync(OSS_PROJECTS_PATH, "utf8")),
         );
 
         await upsertBotEntries(context, renderer, {

@@ -7,6 +7,8 @@ export const isToggleShortcut = (event: ShortcutKeyEvent): boolean =>
 
 /** Next index when stepping through `length` items with wrap-around; `undefined` when nothing is focused. */
 export const cycleIndex = (current: number, offset: 1 | -1, length: number): number | undefined => {
-  if (current < 0 || length <= 0) return undefined;
+  if (current < 0 || length <= 0) {
+    return undefined;
+  }
   return (current + offset + length) % length;
 };

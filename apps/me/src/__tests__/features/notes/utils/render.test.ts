@@ -4,7 +4,7 @@ import { mockNotes } from "#/__fixtures__/notes/note-collection";
 import { renderNote } from "#/features/notes/utils/render";
 
 vi.mock("astro:content", () => ({
-  render: vi.fn<typeof import("astro:content").render>(),
+  render: vi.fn<typeof render>(),
 }));
 
 type Rendered = Awaited<ReturnType<typeof render>>;

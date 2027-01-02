@@ -33,8 +33,12 @@ const makeMermaidTree = (source: string): Root => ({
 
 vi.mock("node:fs", () => ({
   readFileSync: vi.fn<(filePath: string) => string>((filePath: string) => {
-    if (filePath.endsWith("-light.svg")) return lightSvg;
-    if (filePath.endsWith("-dark.svg")) return darkSvg;
+    if (filePath.endsWith("-light.svg")) {
+      return lightSvg;
+    }
+    if (filePath.endsWith("-dark.svg")) {
+      return darkSvg;
+    }
     throw new Error(`File not found: ${filePath}`);
   }),
 }));
@@ -137,10 +141,11 @@ describe("rehypeMermaidCached", () => {
   it("handles SVGs without width/height attributes", async () => {
     const { readFileSync } = await import("node:fs");
     const mockedReadFileSync = vi.mocked(readFileSync);
-    mockedReadFileSync.mockImplementation(() => {
-      // Return SVG without width/height
-      return '<svg xmlns="http://www.w3.org/2000/svg"><rect/></svg>';
-    });
+    mockedReadFileSync.mockImplementation(
+      () =>
+        // Return SVG without width/height
+        '<svg xmlns="http://www.w3.org/2000/svg"><rect/></svg>',
+    );
 
     vi.resetModules();
     const rehypeMermaidCached = (await import("#/lib/rehype-mermaid-cached")).default;

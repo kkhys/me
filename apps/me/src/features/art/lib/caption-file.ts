@@ -22,7 +22,9 @@ export const parseCaptionYaml = (text: string): Record<string, unknown>[] => {
     const { slug } = item;
     if (typeof slug === "string") {
       // The file loader would warn and keep the last one, silently dropping a work.
-      if (seen.has(slug)) throw new TypeError(`Duplicate slug "${slug}".`);
+      if (seen.has(slug)) {
+        throw new TypeError(`Duplicate slug "${slug}".`);
+      }
       seen.add(slug);
     }
     return Object.assign(item, { order });

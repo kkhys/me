@@ -13,7 +13,7 @@ const sources = {
 
 // Either spelling: an attribute on the element, or a key of a spread object.
 const attribute = (name: string, value: string) =>
-  new RegExp(`${name}(?:=|": )${value.replaceAll(/[.*+?^${}()|[\]\\]/gu, "\\$&")}`, "u");
+  new RegExp(`${name}(?:=|": )${value.replaceAll(/[.*+?^${}()|[\]\\]/gu, String.raw`\$&`)}`, "u");
 
 describe("content-link event", () => {
   it.each([

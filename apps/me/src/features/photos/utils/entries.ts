@@ -24,7 +24,9 @@ export const buildEntries = <TImage>(
   Object.entries(modules)
     .map(([path, mod]) => {
       const match = ENTRY_PATH_PATTERN.exec(path);
-      if (match?.[1] === undefined || match[2] === undefined) return null;
+      if (match?.[1] === undefined || match[2] === undefined) {
+        return null;
+      }
       return { src: mod.default, date: match[1], fileNumber: match[2] };
     })
     .filter((entry) => entry !== null)

@@ -1,4 +1,5 @@
-import { type CollectionEntry, render } from "astro:content";
+import { render } from "astro:content";
+import type { CollectionEntry } from "astro:content";
 
 /**
  * Renders a note and hands back the first external link its body carries, the

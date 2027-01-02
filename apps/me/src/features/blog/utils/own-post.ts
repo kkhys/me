@@ -1,6 +1,7 @@
 import type { CollectionEntry } from "astro:content";
 import type { Metadata } from "@kkhys/ui/link-metadata";
-import { defaultLocale, type Locale, localeOf, localizePath } from "#/config/i18n";
+import { defaultLocale, localeOf, localizePath } from "#/config/i18n";
+import type { Locale } from "#/config/i18n";
 import { resolveDescription, resolveTitle } from "#/config/site";
 import { getPublicBlogEntries } from "#/features/blog/utils/entry";
 import { getTranslatedPosts, withEnglishTitle } from "#/features/blog/utils/translation";
@@ -11,15 +12,22 @@ import { extractDescription } from "#/utils/extract-description";
 const POST_PATH_PREFIX = "/blog/posts/";
 const POST_ID = /^[a-z0-9]+$/u;
 
-type OwnPost = { id: string; locale: Locale };
+interface OwnPost {
+  id: string;
+  locale: Locale;
+}
 
 /** The post a URL points at, and in which language, when it is one of this site's posts. */
 export const getOwnPost = (url: string): OwnPost | undefined => {
-  if (!url.startsWith(`${BASE_URL}/`)) return undefined;
+  if (!url.startsWith(`${BASE_URL}/`)) {
+    return undefined;
+  }
 
   const pathname = url.slice(BASE_URL.length);
   const path = localizePath(pathname, defaultLocale);
-  if (!path.startsWith(POST_PATH_PREFIX)) return undefined;
+  if (!path.startsWith(POST_PATH_PREFIX)) {
+    return undefined;
+  }
 
   const id = path.slice(POST_PATH_PREFIX.length).replace(/\/$/u, "");
   return POST_ID.test(id) ? { id, locale: localeOf(pathname) } : undefined;
@@ -97,7 +105,9 @@ const resolveOwnPostMetadata = async (
   locale: Locale,
 ): Promise<Metadata | undefined> => {
   const entry = await findEntry(id, locale);
-  if (!entry) return undefined;
+  if (!entry) {
+    return undefined;
+  }
 
   // The og:image still comes from the deployed site, because Astro's image
   // pipeline fetches it at build time. A post published in this very build has
@@ -131,7 +141,9 @@ export const getOwnPostMetadata = (
   id: string,
   locale: Locale = defaultLocale,
 ): Promise<Metadata | undefined> => {
-  if (!isNetworkEnabled) return Promise.resolve(undefined);
+  if (!isNetworkEnabled) {
+    return Promise.resolve(undefined);
+  }
 
   const key = `${locale}:${id}`;
   let metadata = resolved.get(key);

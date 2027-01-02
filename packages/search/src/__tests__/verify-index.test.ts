@@ -53,7 +53,7 @@ const isHtml = (name: string) => name.endsWith(".html");
 const runHook = async (dir: URL) => {
   const hook = verifyPagefindIndex({
     noun: "post pages",
-    countPages: (out) => countFiles(new URL("./posts/", out), isHtml),
+    countPages: (out) => countFiles(new URL("posts/", out), isHtml),
   }).hooks["astro:build:done"];
   const logger = { info: vi.fn<(message: string) => void>() };
   await hook({ dir, logger });
@@ -84,7 +84,7 @@ describe("verifyPagefindIndex", () => {
 
   it("counts only the files the predicate accepts", async () => {
     const dir = await buildDir({ posts: 3 });
-    expect(await countFiles(new URL("./posts/", dir), isHtml)).toBe(3);
+    expect(await countFiles(new URL("posts/", dir), isHtml)).toBe(3);
   });
 
   it("reads the entry file and confirms the page count", async () => {

@@ -18,7 +18,9 @@ const toCodePoint = (unicodeSurrogates: string) => {
   const codePoints: string[] = [];
   for (const char of unicodeSurrogates) {
     const code = char.codePointAt(0);
-    if (code !== undefined) codePoints.push(code.toString(16));
+    if (code !== undefined) {
+      codePoints.push(code.toString(16));
+    }
   }
   return codePoints.join("-");
 };
@@ -50,7 +52,9 @@ export const loadEmoji = (type: keyof typeof apis, code: string) => {
     const r = await fetch(url);
     // A set may not provide every emoji (e.g. fluent omits country flags).
     // Return undefined so callers can fall back to another set.
-    if (!r.ok) return undefined;
+    if (!r.ok) {
+      return undefined;
+    }
     return r.text();
   });
 };

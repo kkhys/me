@@ -1,9 +1,10 @@
+import type fetchSiteMetadata from "fetch-site-metadata";
 import type { Metadata } from "fetch-site-metadata";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { createMetadataFetcher } from "../link-metadata";
 
 vi.mock("fetch-site-metadata", () => ({
-  default: vi.fn<typeof import("fetch-site-metadata").default>(),
+  default: vi.fn<typeof fetchSiteMetadata>(),
 }));
 
 const fetched = async () => (await import("fetch-site-metadata")).default;
@@ -87,8 +88,12 @@ const stubYoutube = ({
     if (url.startsWith("https://www.youtube.com/oembed")) {
       return Promise.resolve(new Response(JSON.stringify(payload), { status }));
     }
-    if (url === MAXRES_THUMBNAIL) return thumbnail(maxres);
-    if (url === HQ_THUMBNAIL) return thumbnail(hq);
+    if (url === MAXRES_THUMBNAIL) {
+      return thumbnail(maxres);
+    }
+    if (url === HQ_THUMBNAIL) {
+      return thumbnail(hq);
+    }
     // Anything else is the scraper reading the page to check its status.
     return Promise.resolve(new Response(documentWith(""), { headers: PAGE_HEADERS }));
   });
@@ -98,7 +103,9 @@ const stubYoutube = ({
 
 const firstRequestUrl = (spy: ReturnType<typeof stubYoutube>): URL => {
   const input = spy.mock.calls[0]?.[0];
-  if (input === undefined) throw new Error("fetch was not called");
+  if (input === undefined) {
+    throw new Error("fetch was not called");
+  }
   return new URL(urlOf(input));
 };
 

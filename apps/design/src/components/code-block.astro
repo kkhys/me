@@ -50,11 +50,15 @@ const { code, lang = "plaintext", title } = Astro.props;
         return;
       }
       button.dataset["copied"] = "";
-      if (status) status.textContent = "コピーしました";
+      if (status) {
+        status.textContent = "コピーしました";
+      }
       clearTimeout(timer);
       timer = setTimeout(() => {
         delete button.dataset["copied"];
-        if (status) status.textContent = "";
+        if (status) {
+          status.textContent = "";
+        }
       }, 1500);
     });
   }

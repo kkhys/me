@@ -3,7 +3,10 @@ import { loadFashionSeries, loadWorks } from "#/features/art/lib/gallery";
 
 // The data store returns entries sorted by id; feed them in that order so the
 // test fails if the YAML order stops being restored.
-type Entry = { id: string; data: { slug: string; title: string; year: number; order: number } };
+interface Entry {
+  id: string;
+  data: { slug: string; title: string; year: number; order: number };
+}
 
 vi.mock("astro:content", () => ({
   getCollection: vi.fn<(collection: "artWorks" | "artFashion") => Promise<Entry[]>>((collection) =>

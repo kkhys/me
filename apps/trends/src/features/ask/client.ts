@@ -11,10 +11,9 @@ import {
   buildQuestionMessage,
   buildSystemPrompt,
   estimateTokens,
-  type PackedBlocks,
   packBlocks,
-  type PromptDates,
 } from "#/features/ask/utils/context";
+import type { PackedBlocks, PromptDates } from "#/features/ask/utils/context";
 
 export interface AskClientOptions {
   languageModel: LanguageModelStatic;
@@ -31,14 +30,14 @@ export interface AskQuestion {
 
 export interface AskClient {
   /** Creates the base session, downloading the model first when needed. */
-  prepare(): Promise<void>;
+  prepare: () => Promise<void>;
   /** Streams the answer through `onChunk`; resolves with what the model was given. */
-  ask(
+  ask: (
     input: AskQuestion,
     onChunk: (chunk: string) => void,
     signal?: AbortSignal,
-  ): Promise<AskReference[]>;
-  destroy(): void;
+  ) => Promise<AskReference[]>;
+  destroy: () => void;
 }
 
 /* Free room in the session, under whichever names this build exposes. */
@@ -58,7 +57,9 @@ const pump = async (stream: ReadableStream<string>, onChunk: (chunk: string) => 
   try {
     for (;;) {
       const { done, value } = await reader.read();
-      if (done) return;
+      if (done) {
+        return;
+      }
       onChunk(value);
     }
   } finally {
@@ -97,7 +98,9 @@ export const createAskClient = ({
         monitor(monitor) {
           monitor.addEventListener("downloadprogress", (event) => {
             const loaded: unknown = Reflect.get(event, "loaded");
-            if (typeof loaded === "number") onDownloadProgress?.(loaded);
+            if (typeof loaded === "number") {
+              onDownloadProgress?.(loaded);
+            }
           });
         },
       })
@@ -128,7 +131,9 @@ export const createAskClient = ({
       if (session.measureContextUsage && free !== undefined) {
         while (packed.text !== "") {
           const overage = (await session.measureContextUsage(message())) - (free - reserve);
-          if (overage <= 0) break;
+          if (overage <= 0) {
+            break;
+          }
           packed = packBlocks(material.blocks, estimateTokens(packed.text) - overage);
         }
       }
@@ -138,7 +143,9 @@ export const createAskClient = ({
           await pump(session.promptStreaming(message(), { signal }), onChunk);
           return packed.refs;
         } catch (error) {
-          if (!isQuotaError(error) || packed.text === "") throw error;
+          if (!isQuotaError(error) || packed.text === "") {
+            throw error;
+          }
           // The engine still refused the input: retry with less of it.
           packed = packBlocks(material.blocks, shrink(packed));
         }

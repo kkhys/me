@@ -72,7 +72,9 @@ export const restoreAutospace = (root: Element) => {
     if (before === undefined || after === undefined || !parent || !needsGap(before, after)) {
       continue;
     }
-    if (parent.classList.contains(AUTOSPACE_CLASS)) continue;
+    if (parent.classList.contains(AUTOSPACE_CLASS)) {
+      continue;
+    }
 
     const gap = root.ownerDocument.createElement("span");
     gap.className = AUTOSPACE_CLASS;
@@ -84,7 +86,9 @@ export const restoreAutospace = (root: Element) => {
 
 export const budouxProcess = (html: string) => {
   const translated = getBudouxParser().translateHTMLString(html);
-  if (!MAY_NEED_GAP.test(translated)) return translated;
+  if (!MAY_NEED_GAP.test(translated)) {
+    return translated;
+  }
 
   const { document: fragment } = parseHTML(
     `<!doctype html><html lang="ja"><body>${translated}</body></html>`,

@@ -1,14 +1,17 @@
 import type { Root } from "mdast";
 import { visit } from "unist-util-visit";
 import { readContentPostSources } from "../features/blog/utils/read-post-sources";
-import { type PostSource, reportTranslations } from "../features/blog/utils/translation-source";
+import { reportTranslations } from "../features/blog/utils/translation-source";
+import type { PostSource } from "../features/blog/utils/translation-source";
 import { isEnglishFile } from "./rehype-english-footnotes";
 
 const ENGLISH_POST_PATH = /^\/en\/blog\/posts\/([a-z0-9]+)\/?$/u;
 
 /** The slug an address names, when it is the English page of a post of this site. */
 export const englishPostSlug = (url: string, site: string): string | undefined => {
-  if (!URL.canParse(url, site)) return undefined;
+  if (!URL.canParse(url, site)) {
+    return undefined;
+  }
 
   const { origin, pathname } = new URL(url, site);
   return origin === new URL(site).origin ? ENGLISH_POST_PATH.exec(pathname)?.[1] : undefined;
@@ -34,16 +37,22 @@ interface Options {
 const remarkEnglishPostLinks =
   ({ site, translatedSlugs = () => translatedSlugsOf(readContentPostSources()) }: Options) =>
   (tree: Root, file: { path?: string | undefined }) => {
-    if (!isEnglishFile(file.path)) return;
+    if (!isEnglishFile(file.path)) {
+      return;
+    }
 
     const linked = new Set<string>();
     const collect = ({ url }: { url: string }) => {
       const slug = englishPostSlug(url, site);
-      if (slug !== undefined) linked.add(slug);
+      if (slug !== undefined) {
+        linked.add(slug);
+      }
     };
     visit(tree, "link", collect);
     visit(tree, "definition", collect);
-    if (linked.size === 0) return;
+    if (linked.size === 0) {
+      return;
+    }
 
     const translated = translatedSlugs();
     const broken = [...linked].filter((slug) => !translated.has(slug));

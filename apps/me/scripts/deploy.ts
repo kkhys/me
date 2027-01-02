@@ -50,7 +50,6 @@ import { AwsClient } from "aws4fetch";
 import {
   findImageReferences,
   IMAGE_HOST,
-  type ImageReferences,
   imageHostUrl,
   isRasterAsset,
   missingFromBucket,
@@ -59,6 +58,7 @@ import {
   rasterContentType,
   tallyWarm,
 } from "../src/lib/image-host";
+import type { ImageReferences } from "../src/lib/image-host";
 
 const APP_DIR = fileURLToPath(new URL("..", import.meta.url));
 const DIST = join(APP_DIR, "dist");
@@ -97,7 +97,9 @@ const run = (command: string, args: string[], env: Record<string, string> = {}):
     env: { ...process.env, ...env },
     stdio: "inherit",
   });
-  if (status !== 0) throw new Error(`${command} ${args.join(" ")} exited with ${status}`);
+  if (status !== 0) {
+    throw new Error(`${command} ${args.join(" ")} exited with ${status}`);
+  }
 };
 
 const walk = (directory: string): string[] =>
@@ -111,10 +113,16 @@ const collectImageReferences = (files: string[]): ImageReferences => {
   const host = new Set<string>();
   const local = new Set<string>();
   for (const file of files) {
-    if (!TEXT_FILE.test(file)) continue;
+    if (!TEXT_FILE.test(file)) {
+      continue;
+    }
     const references = findImageReferences(readFileSync(file, "utf8"), ASSETS_DIR);
-    for (const name of references.host) host.add(name);
-    for (const name of references.local) local.add(name);
+    for (const name of references.host) {
+      host.add(name);
+    }
+    for (const name of references.local) {
+      local.add(name);
+    }
   }
   return { host: [...host], local: [...local] };
 };
@@ -146,7 +154,9 @@ const upload = async (names: string[]): Promise<void> => {
   const worker = async (): Promise<void> => {
     while (next < names.length) {
       const name = names[next++];
-      if (name === undefined) return;
+      if (name === undefined) {
+        return;
+      }
       const response = await s3.fetch(`${bucketUrl}/${ASSETS_DIR}/${encodeURIComponent(name)}`, {
         method: "PUT",
         headers: { "content-type": rasterContentType(name), "cache-control": CACHE_CONTROL },
@@ -156,7 +166,9 @@ const upload = async (names: string[]): Promise<void> => {
         throw new Error(`Uploading ${name} failed: ${response.status} ${await response.text()}`);
       }
       done += 1;
-      if (done % 500 === 0) console.log(`[deploy] uploaded ${done} / ${names.length}`);
+      if (done % 500 === 0) {
+        console.log(`[deploy] uploaded ${done} / ${names.length}`);
+      }
     }
   };
   await Promise.all(Array.from({ length: UPLOAD_CONCURRENCY }, worker));
@@ -168,14 +180,18 @@ const upload = async (names: string[]): Promise<void> => {
  * short may not be stored. Nothing here throws, since the deploy is done.
  */
 const warm = async (names: string[]): Promise<void> => {
-  if (names.length === 0) return;
+  if (names.length === 0) {
+    return;
+  }
   console.log(`[deploy] warming ${names.length} image(s) on ${IMAGE_HOST}`);
   const statuses: (string | undefined)[] = [];
   let next = 0;
   const worker = async (): Promise<void> => {
     while (next < names.length) {
       const name = names[next++];
-      if (name === undefined) return;
+      if (name === undefined) {
+        return;
+      }
       try {
         const response = await fetch(imageHostUrl(name, ASSETS_DIR), {
           signal: AbortSignal.timeout(WARM_TIMEOUT_MS),
@@ -208,7 +224,9 @@ const stage = (files: string[], offPages: Set<string>): number => {
   let count = 0;
   for (const file of files) {
     const path = relative(DIST, file);
-    if (dirname(path) === ASSETS_DIR && offPages.has(basename(path))) continue;
+    if (dirname(path) === ASSETS_DIR && offPages.has(basename(path))) {
+      continue;
+    }
     const target = join(STAGING, path);
     mkdirSync(dirname(target), { recursive: true });
     linkSync(file, target);

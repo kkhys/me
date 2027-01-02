@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { type AskRun, buildAskDigest } from "#/features/ask/utils/digest";
+import { buildAskDigest } from "#/features/ask/utils/digest";
+import type { AskRun } from "#/features/ask/utils/digest";
 
 const item = (
   overrides: Partial<AskRun["markets"][number]["services"][number]["items"][number]>,

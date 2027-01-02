@@ -58,7 +58,9 @@ const { prev, next, back } = Astro.props;
     }
     document.querySelector("nav.pager").addEventListener("click", (event) => {
       const link = event.target.closest("a[rel]");
-      if (link) sessionStorage.setItem(KEY, `${link.pathname} ${scrollY}`);
+      if (link) {
+        sessionStorage.setItem(KEY, `${link.pathname} ${scrollY}`);
+      }
     });
   })();
 </script>

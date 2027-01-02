@@ -29,7 +29,9 @@ import { me } from "#/config/site";
         return;
       }
 
-      if (!label || label.textContent === "Copied") return;
+      if (!label || label.textContent === "Copied") {
+        return;
+      }
       const before = label.textContent;
       label.textContent = "Copied";
       setTimeout(() => {

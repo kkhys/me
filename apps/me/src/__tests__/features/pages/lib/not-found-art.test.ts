@@ -8,11 +8,11 @@ import {
   MAX_DPR,
   packRipples,
   pruneRipples,
-  type Ripple,
   RIPPLE_LIFETIME,
   RIPPLE_SLOTS,
   VERTEX_SHADER_SOURCE,
 } from "#/features/pages/lib/not-found-art";
+import type { Ripple } from "#/features/pages/lib/not-found-art";
 
 const ripple = (born: number): Ripple => ({ x: 0.5, y: 0.5, born, strength: 1 });
 

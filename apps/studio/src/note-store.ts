@@ -87,15 +87,21 @@ interface ParsedNoteFile {
 
 const parseNoteFile = (content: string): ParsedNoteFile | undefined => {
   const [, head, body] = /^---\n([\s\S]*?)\n---\n?([\s\S]*)$/u.exec(content) ?? [];
-  if (head === undefined || body === undefined) return undefined;
+  if (head === undefined || body === undefined) {
+    return undefined;
+  }
 
   const frontmatter = new Map<string, string>();
   for (const line of head.split("\n")) {
     // Only top-level scalars matter here; nested blocks (`images:`) are
     // read by the note app's loader, not by the studio feed.
-    if (line.startsWith(" ") || line.startsWith("-")) continue;
+    if (line.startsWith(" ") || line.startsWith("-")) {
+      continue;
+    }
     const separator = line.indexOf(":");
-    if (separator === -1) continue;
+    if (separator === -1) {
+      continue;
+    }
     frontmatter.set(line.slice(0, separator).trim(), line.slice(separator + 1).trim());
   }
 
@@ -119,11 +125,21 @@ const serializeNoteFile = (
   body: string,
 ): string => {
   const lines = [`id: ${frontmatter.id}`, `createdAt: ${frontmatter.createdAt}`];
-  if (frontmatter.tag !== undefined) lines.push(`tag: ${frontmatter.tag}`);
-  if (frontmatter.comment !== undefined) lines.push(`comment: ${frontmatter.comment}`);
-  if (frontmatter.quote !== undefined) lines.push(`quote: ${frontmatter.quote}`);
-  if (frontmatter.isDraft === true) lines.push("isDraft: true");
-  if (frontmatter.hideLinkCard === true) lines.push("hideLinkCard: true");
+  if (frontmatter.tag !== undefined) {
+    lines.push(`tag: ${frontmatter.tag}`);
+  }
+  if (frontmatter.comment !== undefined) {
+    lines.push(`comment: ${frontmatter.comment}`);
+  }
+  if (frontmatter.quote !== undefined) {
+    lines.push(`quote: ${frontmatter.quote}`);
+  }
+  if (frontmatter.isDraft === true) {
+    lines.push("isDraft: true");
+  }
+  if (frontmatter.hideLinkCard === true) {
+    lines.push("hideLinkCard: true");
+  }
   if (frontmatter.images.length > 0) {
     lines.push("images:");
     for (const image of frontmatter.images) {
@@ -201,7 +217,7 @@ export const createNote = (baseDir: string, input: CreateNoteInput): NoteSummary
       },
       body,
     ),
-    "utf-8",
+    "utf8",
   );
 
   files.forEach(({ image, name }) => {
@@ -223,17 +239,23 @@ export const createNote = (baseDir: string, input: CreateNoteInput): NoteSummary
 
 /** List all notes under baseDir, newest first. */
 export const listNotes = (baseDir: string): NoteSummary[] => {
-  if (!existsSync(baseDir)) return [];
+  if (!existsSync(baseDir)) {
+    return [];
+  }
 
   const notes: NoteSummary[] = [];
 
   for (const entry of readdirSync(baseDir, { withFileTypes: true })) {
-    if (!entry.isDirectory()) continue;
+    if (!entry.isDirectory()) {
+      continue;
+    }
 
     const indexPath = join(baseDir, entry.name, "index.md");
-    if (!existsSync(indexPath)) continue;
+    if (!existsSync(indexPath)) {
+      continue;
+    }
 
-    const parsed = parseNoteFile(readFileSync(indexPath, "utf-8"));
+    const parsed = parseNoteFile(readFileSync(indexPath, "utf8"));
     const id = parsed?.frontmatter.get("id");
     const createdAt = parsed?.frontmatter.get("createdAt");
     if (!parsed || id === undefined || id === "" || createdAt === undefined || createdAt === "") {

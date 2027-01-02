@@ -60,10 +60,11 @@ describe("trackOutboundLinks", () => {
     vi.stubGlobal("window", { umami: { track } });
     vi.stubGlobal("document", {
       addEventListener: (type: string, listener: (event: { target: unknown }) => void) => {
-        if (type === "click")
+        if (type === "click") {
           click = (target) => {
             listener({ target });
           };
+        }
       },
     });
     trackOutboundLinks();

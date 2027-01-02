@@ -50,7 +50,9 @@ export const formatCategoryTable = (
   const counts = categoryCounts(current);
   const before = previous === undefined ? undefined : categoryCounts(previous);
   const lines = rankCategories(counts, limit).map(([category, count]) => {
-    if (before === undefined) return `${category}: ${count} 件`;
+    if (before === undefined) {
+      return `${category}: ${count} 件`;
+    }
     const was = before.get(category) ?? 0;
     return `${category}: ${count} 件（前の期間 ${was} 件、${signed(count - was)}）`;
   });

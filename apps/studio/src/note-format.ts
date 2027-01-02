@@ -20,7 +20,9 @@ export interface NoteSummary {
 }
 
 export const jsonField = (data: unknown, key: string): unknown => {
-  if (typeof data !== "object" || data === null) return undefined;
+  if (typeof data !== "object" || data === null) {
+    return undefined;
+  }
   const record: Partial<Record<string, unknown>> = data;
   return record[key];
 };
@@ -29,7 +31,9 @@ const isOptionalString = (value: unknown): boolean =>
   value === undefined || typeof value === "string";
 
 export const isNoteSummary = (value: unknown): value is NoteSummary => {
-  if (typeof value !== "object" || value === null) return false;
+  if (typeof value !== "object" || value === null) {
+    return false;
+  }
   const note: Partial<Record<keyof NoteSummary, unknown>> = value;
   return (
     typeof note.dirName === "string" &&
@@ -52,7 +56,9 @@ export const countNoteChars = (body: string): number => mdastToString(processor.
 
 /** Normalize a datetime-local input value to `YYYY-MM-DD HH:mm:ss`. */
 export const toCreatedAt = (value: string): string | undefined => {
-  if (value === "") return undefined;
+  if (value === "") {
+    return undefined;
+  }
   const normalized = value.replace("T", " ");
   return normalized.length === 16 ? `${normalized}:00` : normalized;
 };

@@ -15,7 +15,9 @@ const imageMap = new Map<string, ImageMetadata>(
   Object.entries(imageModules)
     .map(([path, module]) => {
       const match = /\/notes\/(.+)$/u.exec(path);
-      if (!match) return null;
+      if (!match) {
+        return null;
+      }
       const key = match[1];
       return [key, module.default] as const;
     })

@@ -16,16 +16,20 @@ const decodeEntities = (text: string): string =>
       decimal: string | undefined,
       hex: string,
     ) => {
-      if (name) return XML_ENTITIES[name];
+      if (name) {
+        return XML_ENTITIES[name];
+      }
       const code = decimal === undefined ? Number.parseInt(hex, 16) : Number(decimal);
       // A number that is no character stays as it was written.
-      return code <= 0x10ffff ? String.fromCodePoint(code) : reference;
+      return code <= 0x10_ff_ff ? String.fromCodePoint(code) : reference;
     },
   );
 
 export const extractTag = (xml: string, tag: string): string | undefined => {
   const match = new RegExp(`<${tag}[^>]*>([\\s\\S]*?)<\\/${tag}>`, "u").exec(xml);
-  if (match?.[1] === undefined) return undefined;
+  if (match?.[1] === undefined) {
+    return undefined;
+  }
   const text = decodeEntities(stripCdata(match[1].trim()));
   return text === "" ? undefined : text;
 };

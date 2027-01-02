@@ -1,8 +1,8 @@
-import type { CollectionEntry } from "astro:content";
+import type { CollectionEntry, getCollection } from "astro:content";
 import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
 vi.mock("astro:content", () => ({
-  getCollection: vi.fn<typeof import("astro:content").getCollection>(),
+  getCollection: vi.fn<typeof getCollection>(),
 }));
 
 const mockUsers: CollectionEntry<"noteUsers">[] = [

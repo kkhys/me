@@ -1,11 +1,12 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
-import { type FeedCache, readFeedCache, writeFeedCache } from "#/lib/api/feed-cache";
+import { readFeedCache, writeFeedCache } from "#/lib/api/feed-cache";
+import type { FeedCache } from "#/lib/api/feed-cache";
 
 vi.mock("node:fs", () => ({
-  readFileSync: vi.fn<typeof import("node:fs").readFileSync>(),
-  writeFileSync: vi.fn<typeof import("node:fs").writeFileSync>(),
-  mkdirSync: vi.fn<typeof import("node:fs").mkdirSync>(),
+  readFileSync: vi.fn<typeof readFileSync>(),
+  writeFileSync: vi.fn<typeof writeFileSync>(),
+  mkdirSync: vi.fn<typeof mkdirSync>(),
 }));
 
 const mockReadFileSync = vi.mocked(readFileSync);
@@ -61,7 +62,7 @@ describe("writeFeedCache", () => {
     expect(mockWriteFileSync).toHaveBeenCalledWith(
       expect.stringContaining("zenn.json"),
       JSON.stringify(validCache),
-      "utf-8",
+      "utf8",
     );
   });
 });

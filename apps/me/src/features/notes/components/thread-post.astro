@@ -9,12 +9,8 @@ import QuoteEmbed from "#/features/notes/components/quote-embed.astro";
 import TagLink from "#/features/notes/components/tag-link.astro";
 import { buildAvatarMeta, buildKindFilter } from "#/features/notes/utils/search-meta";
 import { getImagesForNote } from "#/features/notes/utils/image";
-import {
-  countTotalComments,
-  getQuotedNote,
-  isFollowedInThread,
-  type NoteWithComments,
-} from "#/features/notes/utils/note";
+import { countTotalComments, getQuotedNote, isFollowedInThread } from "#/features/notes/utils/note";
+import type { NoteWithComments } from "#/features/notes/utils/note";
 import { renderNote } from "#/features/notes/utils/render";
 import { postPath } from "#/features/notes/utils/routes";
 import { getAuthorInfo } from "#/features/notes/utils/user";
@@ -59,7 +55,7 @@ const {
   priority = false,
 } = Astro.props;
 
-const isComment = !!note.data.comment;
+const isComment = Boolean(note.data.comment);
 const hideCommentsInFeed = note.data.hideComments && asLink;
 const displayComments = hideCommentsInFeed ? [] : comments;
 const commentCount = hideCommentsInFeed ? countTotalComments(comments) : 0;

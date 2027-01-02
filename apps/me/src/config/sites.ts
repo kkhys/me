@@ -1,11 +1,11 @@
 import { me } from "#/config/site";
 
-export type SatelliteSite = {
+export interface SatelliteSite {
   label: string;
   href: string;
   description: string;
   descriptionEn: string;
-};
+}
 
 // Display order for /about and llms.txt: personal/creative sites first,
 // tooling last.

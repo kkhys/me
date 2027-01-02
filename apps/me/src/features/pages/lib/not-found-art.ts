@@ -67,7 +67,9 @@ export const packRipples = (ripples: readonly Ripple[], out: Float32Array): Floa
   out.fill(0);
   for (let i = 0; i < Math.min(ripples.length, RIPPLE_SLOTS); i++) {
     const ripple = ripples[i];
-    if (!ripple) continue;
+    if (!ripple) {
+      continue;
+    }
     out[i * FLOATS_PER_RIPPLE] = ripple.x;
     out[i * FLOATS_PER_RIPPLE + 1] = ripple.y;
     out[i * FLOATS_PER_RIPPLE + 2] = ripple.born;

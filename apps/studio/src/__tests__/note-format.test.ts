@@ -1,11 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
-import {
-  countNoteChars,
-  isNoteSummary,
-  jsonField,
-  type NoteSummary,
-  toCreatedAt,
-} from "../note-format";
+import { countNoteChars, isNoteSummary, jsonField, toCreatedAt } from "../note-format";
+import type { NoteSummary } from "../note-format";
 
 describe("countNoteChars", () => {
   it("counts plain text length", () => {

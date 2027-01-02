@@ -88,12 +88,16 @@ export const downloadImage = async (url: string): Promise<Uint8Array | undefined
       signal: AbortSignal.timeout(DOWNLOAD_TIMEOUT_MS),
     });
     // A definite answer from the host (404, 403) replaces whatever was stored.
-    if (!response.ok) return undefined;
+    if (!response.ok) {
+      return undefined;
+    }
     return new Uint8Array(await response.arrayBuffer());
   } catch (error) {
     // Unreachable or too slow: an earlier build's copy is better than none.
     const stored = readStoredImage(url);
-    if (!stored) console.warn(`[remote-image] skipped ${url}: ${String(error)}`);
+    if (!stored) {
+      console.warn(`[remote-image] skipped ${url}: ${String(error)}`);
+    }
     return stored;
   }
 };
@@ -123,12 +127,16 @@ const requestOf = (
 export const installRemoteImageFetch = (): void => {
   const original = globalThis.fetch;
   const current: ShimmedFetch = original;
-  if (current[SHIM]) return;
+  if (current[SHIM]) {
+    return;
+  }
 
   const shim: Fetch = (input, init) => {
     const { url, method, ifNoneMatch } = requestOf(input, init);
     const bytes = method.toUpperCase() === "GET" ? readStoredImage(url) : undefined;
-    if (!bytes) return current(input, init);
+    if (!bytes) {
+      return current(input, init);
+    }
 
     // No freshness lifetime: Astro revalidates on every build, and the ETag
     // lets it keep the files it already generated while the bytes are the same.

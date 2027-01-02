@@ -34,7 +34,9 @@ const description = "描いた絵とファッションデザインの作品集�
       restores). Inline, to be registered before the first frame. */}
   <script is:inline>
     addEventListener("pagereveal", (event) => {
-      if (!event.viewTransition) return;
+      if (!event.viewTransition) {
+        return;
+      }
       const activation = globalThis.navigation?.activation;
       if (location.hash && activation?.navigationType === "push") {
         document
@@ -49,12 +51,16 @@ const description = "描いた絵とファッションデザインの作品集�
         const image = thumb.querySelector(".blur-image");
         const { top, bottom } = image.getBoundingClientRect();
         const inView = bottom > 0 && top < innerHeight;
-        if (inView && (from === undefined || thumb.pathname === from)) continue;
+        if (inView && (from === undefined || thumb.pathname === from)) {
+          continue;
+        }
         skipped.push([image, image.style.viewTransitionName]);
         image.style.viewTransitionName = "none";
       }
       event.viewTransition.finished.finally(() => {
-        for (const [image, name] of skipped) image.style.viewTransitionName = name;
+        for (const [image, name] of skipped) {
+          image.style.viewTransitionName = name;
+        }
       });
     });
   </script>

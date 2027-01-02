@@ -19,7 +19,9 @@ const decodeText = (text: string): string => text.replaceAll("&lt;", "<").replac
 export const parseExcerpt = (excerpt: string): ExcerptPart[] => {
   const parts: ExcerptPart[] = [];
   const push = (text: string, marked: boolean) => {
-    if (text !== "") parts.push({ text: decodeText(text), marked });
+    if (text !== "") {
+      parts.push({ text: decodeText(text), marked });
+    }
   };
   // indexOf rather than a lazy `<mark>([\s\S]*?)</mark>` regex: that rescans
   // to the end of the string for every unclosed `<mark>`, which is quadratic
@@ -28,7 +30,9 @@ export const parseExcerpt = (excerpt: string): ExcerptPart[] => {
   let open = excerpt.indexOf(MARK_OPEN);
   while (open !== -1) {
     const close = excerpt.indexOf(MARK_CLOSE, open + MARK_OPEN.length);
-    if (close === -1) break;
+    if (close === -1) {
+      break;
+    }
     push(excerpt.slice(cursor, open), false);
     push(excerpt.slice(open + MARK_OPEN.length, close), true);
     cursor = close + MARK_CLOSE.length;
@@ -50,24 +54,34 @@ const SEPARATOR_PATTERN = /^\.?\s*/u;
  * start with `prefix`; `<mark>` boundaries inside the prefix are preserved.
  */
 export const stripLeadingText = (parts: readonly ExcerptPart[], prefix: string): ExcerptPart[] => {
-  if (prefix === "") return [...parts];
+  if (prefix === "") {
+    return [...parts];
+  }
   let remaining = prefix;
   let index = 0;
   let carry: ExcerptPart | undefined;
   while (remaining !== "" && index < parts.length) {
     const part = parts[index];
-    if (part === undefined) break;
+    if (part === undefined) {
+      break;
+    }
     if (part.text.length <= remaining.length) {
-      if (!remaining.startsWith(part.text)) return [...parts];
+      if (!remaining.startsWith(part.text)) {
+        return [...parts];
+      }
       remaining = remaining.slice(part.text.length);
     } else {
-      if (!part.text.startsWith(remaining)) return [...parts];
+      if (!part.text.startsWith(remaining)) {
+        return [...parts];
+      }
       carry = { text: part.text.slice(remaining.length), marked: part.marked };
       remaining = "";
     }
     index += 1;
   }
-  if (remaining !== "") return [...parts];
+  if (remaining !== "") {
+    return [...parts];
+  }
   const rest = carry === undefined ? parts.slice(index) : [carry, ...parts.slice(index)];
   const first = rest[0];
   if (first !== undefined && !first.marked) {

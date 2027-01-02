@@ -54,7 +54,7 @@ describe("readCaptionFile", () => {
   });
 
   it("names the file when its contents are invalid", () => {
-    const path = fileURLToPath(new URL("./caption-file.test.ts", import.meta.url));
+    const path = fileURLToPath(new URL("caption-file.test.ts", import.meta.url));
 
     expect(() => readCaptionFile(path)).toThrow(/Invalid caption file .*caption-file\.test\.ts/u);
   });

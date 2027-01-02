@@ -8,7 +8,9 @@ const MEDIA_EXTENSIONS = new Set([".jpg", ".jpeg", ".png", ".webp", ".gif", ".av
 
 const isMediaFile = (name: string) => {
   const dot = name.lastIndexOf(".");
-  if (dot < 0) return false;
+  if (dot === -1) {
+    return false;
+  }
   return MEDIA_EXTENSIONS.has(name.slice(dot).toLowerCase());
 };
 
@@ -33,7 +35,7 @@ export const readDescription = async (entryDir: string): Promise<string> => {
   const path = join(entryDir, DESCRIPTION_FILE);
   let raw: string;
   try {
-    raw = await readFile(path, "utf-8");
+    raw = await readFile(path, "utf8");
   } catch {
     throw new Error(`Missing ${DESCRIPTION_FILE} in ${entryDir}`);
   }
@@ -63,7 +65,9 @@ const loadEntries = async (baseDir: string, context: LoaderContext) => {
   for (const id of dirents) {
     const entryDir = join(baseDir, id);
     const entryStat = await stat(entryDir);
-    if (!entryStat.isDirectory()) continue;
+    if (!entryStat.isDirectory()) {
+      continue;
+    }
 
     const image = await pickImage(entryDir);
     if (image === null) {

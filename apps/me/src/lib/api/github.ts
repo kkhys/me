@@ -2,9 +2,9 @@ import { GITHUB_ACCESS_TOKEN } from "astro:env/server";
 import { z } from "astro/zod";
 import { createCache } from "#/lib/api/cache";
 
-type LastUpdatedTimeData = {
+interface LastUpdatedTimeData {
   lastUpdatedTime: string | undefined;
-};
+}
 
 const commitsSchema = z.array(
   z.object({

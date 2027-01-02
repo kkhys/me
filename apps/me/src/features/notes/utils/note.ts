@@ -4,18 +4,17 @@ import { NODE_ENV } from "astro:env/client";
 
 type Note = CollectionEntry<"notes">;
 
-export type NoteWithComments = {
+export interface NoteWithComments {
   note: Note;
   comments: NoteWithComments[];
-};
+}
 
-const sortByDate = (notes: Note[], order: "desc" | "asc" = "desc"): Note[] => {
-  return [...notes].toSorted((a, b) => {
+const sortByDate = (notes: Note[], order: "desc" | "asc" = "desc"): Note[] =>
+  [...notes].toSorted((a, b) => {
     const dateA = new Date(a.data.createdAt).getTime();
     const dateB = new Date(b.data.createdAt).getTime();
     return order === "desc" ? dateB - dateA : dateA - dateB;
   });
-};
 
 export const getPublishedNotes = async () => {
   const notes = await getCollection("notes");
@@ -62,12 +61,11 @@ const buildNestedComments = (
   }));
 };
 
-const attachComments = (mainNotes: Note[], commentMap: Map<string, Note[]>) => {
-  return mainNotes.map((mainNote) => ({
+const attachComments = (mainNotes: Note[], commentMap: Map<string, Note[]>) =>
+  mainNotes.map((mainNote) => ({
     main: mainNote,
     comments: buildNestedComments(mainNote.data.id, commentMap),
   }));
-};
 
 export const getCommentsByNoteId = async (noteId: string) => {
   const allNotes = await getPublishedNotes();
@@ -118,9 +116,5 @@ export const isFollowedInThread = (
   parentIsFollowed: boolean,
 ): boolean => parentIsFollowed || index < siblingCount - 1;
 
-export const countTotalComments = (comments: NoteWithComments[]): number => {
-  return comments.reduce(
-    (total, { comments: children }) => total + 1 + countTotalComments(children),
-    0,
-  );
-};
+export const countTotalComments = (comments: NoteWithComments[]): number =>
+  comments.reduce((total, { comments: children }) => total + 1 + countTotalComments(children), 0);

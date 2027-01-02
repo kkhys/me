@@ -164,8 +164,11 @@ import { searchConfig } from "#/features/notes/config/search";
       ".search-result-avatar",
       (element): element is HTMLImageElement => element instanceof HTMLImageElement,
     );
-    if (avatar) image.src = avatar;
-    else image.remove();
+    if (avatar) {
+      image.src = avatar;
+    } else {
+      image.remove();
+    }
     requireElement(node, ".search-result-author", isHTMLElement).textContent = authorName ?? "";
     renderExcerpt(requireElement(node, ".search-result-excerpt", isHTMLElement), fragment.excerpt);
     const time = requireElement(

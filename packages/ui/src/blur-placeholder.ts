@@ -26,7 +26,9 @@ const render = async (source: string | Uint8Array): Promise<string> => {
  * @throws when sharp cannot read or decode the source.
  */
 export const blurDataUri = (source: string | Uint8Array): Promise<string> => {
-  if (typeof source !== "string") return render(source);
+  if (typeof source !== "string") {
+    return render(source);
+  }
 
   let placeholder = cache.get(source);
   if (!placeholder) {

@@ -8,7 +8,9 @@ export const parseCustomProperties = (css: string): TokenDeclaration[] => {
   const declarations: TokenDeclaration[] = [];
   for (const match of css.matchAll(/(--[\w-]+):\s*([^;]+);/gu)) {
     const [, name, value] = match;
-    if (name === undefined || value === undefined) continue;
+    if (name === undefined || value === undefined) {
+      continue;
+    }
     declarations.push({ name, value: value.replaceAll(/\s+/gu, " ").trim() });
   }
   return declarations;
@@ -21,13 +23,17 @@ export const parseCustomProperties = (css: string): TokenDeclaration[] => {
 export const splitLightDark = (value: string): { light: string; dark: string } | null => {
   const match = /^light-dark\((?<inner>.*)\)$/u.exec(value);
   const inner = match?.groups?.inner;
-  if (inner === undefined) return null;
+  if (inner === undefined) {
+    return null;
+  }
   let depth = 0;
   for (let i = 0; i < inner.length; i++) {
     const character = inner[i];
-    if (character === "(") depth++;
-    else if (character === ")") depth--;
-    else if (character === "," && depth === 0) {
+    if (character === "(") {
+      depth++;
+    } else if (character === ")") {
+      depth--;
+    } else if (character === "," && depth === 0) {
       return { light: inner.slice(0, i).trim(), dark: inner.slice(i + 1).trim() };
     }
   }

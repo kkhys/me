@@ -2,11 +2,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 const SITE = "https://example.com";
 
-type MockEntry = {
+interface MockEntry {
   id: string;
   body: string;
   data: { title: string; status: "published" | "draft"; publishedAt: Date };
-};
+}
 
 const entries: MockEntry[] = [
   {

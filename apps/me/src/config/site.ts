@@ -1,4 +1,5 @@
-import { defaultLocale, type Locale, t } from "#/config/i18n";
+import { defaultLocale, t } from "#/config/i18n";
+import type { Locale } from "#/config/i18n";
 
 export const siteConfig = {
   title: "Keisuke Hayashi",

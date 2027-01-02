@@ -1,7 +1,7 @@
 import type { FootnoteDefinition, FootnoteReference, Link, Text } from "mdast";
 import type { Literal, Node, Parent } from "unist";
 
-const isObject = (target: unknown): target is { [key: string]: unknown } =>
+const isObject = (target: unknown): target is Record<string, unknown> =>
   typeof target === "object" && target !== null;
 
 export const isNode = (node: unknown): node is Node => isObject(node) && "type" in node;

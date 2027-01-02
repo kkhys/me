@@ -4,21 +4,20 @@
  */
 
 import { filterNotes } from "./note-filter";
-import {
-  countNoteChars,
-  isNoteSummary,
-  jsonField,
-  type NoteSummary,
-  toCreatedAt,
-} from "./note-format";
+import { countNoteChars, isNoteSummary, jsonField, toCreatedAt } from "./note-format";
+import type { NoteSummary } from "./note-format";
 
 const FEED_PAGE_SIZE = 20;
 const SITE_URL = "https://kkhys.me/notes";
 
 const $ = <T extends HTMLElement>(id: string, type: new () => T): T => {
   const element = document.querySelector(`#${id}`);
-  if (!element) throw new Error(`Missing element: #${id}`);
-  if (!(element instanceof type)) throw new TypeError(`#${id} is not a ${type.name}`);
+  if (!element) {
+    throw new Error(`Missing element: #${id}`);
+  }
+  if (!(element instanceof type)) {
+    throw new TypeError(`#${id} is not a ${type.name}`);
+  }
   return element;
 };
 
@@ -105,7 +104,9 @@ const renderPreviews = (): void => {
 
 const addImages = (files: Iterable<File>): void => {
   for (const file of files) {
-    if (file.type !== "image/jpeg" && file.type !== "image/png") continue;
+    if (file.type !== "image/jpeg" && file.type !== "image/png") {
+      continue;
+    }
     attachedImages.push({ file, alt: "" });
   }
   renderPreviews();
@@ -258,11 +259,21 @@ const postNote = async (): Promise<void> => {
     formData.set("body", bodyInput.value);
 
     const createdAt = toCreatedAt(createdAtInput.value);
-    if (createdAt !== undefined) formData.set("createdAt", createdAt);
-    if (tagInput.value.trim()) formData.set("tag", tagInput.value.trim());
-    if (replyTarget) formData.set(replyTarget.type, replyTarget.note.id);
-    if (isDraftInput.checked) formData.set("isDraft", "true");
-    if (hideLinkCardInput.checked) formData.set("hideLinkCard", "true");
+    if (createdAt !== undefined) {
+      formData.set("createdAt", createdAt);
+    }
+    if (tagInput.value.trim()) {
+      formData.set("tag", tagInput.value.trim());
+    }
+    if (replyTarget) {
+      formData.set(replyTarget.type, replyTarget.note.id);
+    }
+    if (isDraftInput.checked) {
+      formData.set("isDraft", "true");
+    }
+    if (hideLinkCardInput.checked) {
+      formData.set("hideLinkCard", "true");
+    }
     for (const { file, alt } of attachedImages) {
       formData.append("images", file);
       formData.append("imageAlts", alt.trim());
@@ -295,7 +306,9 @@ const syncNotes = async (): Promise<void> => {
   message.hidden = true;
   syncButton.disabled = true;
   // A deploy builds the whole site before it answers.
-  if (deployInput.checked) showMessage("Syncing and deploying…", false);
+  if (deployInput.checked) {
+    showMessage("Syncing and deploying…", false);
+  }
 
   try {
     const response = await fetch("/api/sync", {
@@ -340,11 +353,15 @@ form.addEventListener("dragover", (event) => {
 });
 form.addEventListener("drop", (event) => {
   event.preventDefault();
-  if (event.dataTransfer?.files) addImages(event.dataTransfer.files);
+  if (event.dataTransfer?.files) {
+    addImages(event.dataTransfer.files);
+  }
 });
 
 imagesInput.addEventListener("change", () => {
-  if (imagesInput.files) addImages(imagesInput.files);
+  if (imagesInput.files) {
+    addImages(imagesInput.files);
+  }
   imagesInput.value = "";
 });
 

@@ -57,13 +57,19 @@ const KINDS = [
 /** The weather in a forecast response, or undefined when it is not one. */
 export const readWeather = (response: unknown): Weather | undefined => {
   const current = isRecord(response) ? response.current : undefined;
-  if (!isRecord(current)) return undefined;
+  if (!isRecord(current)) {
+    return undefined;
+  }
 
   const { temperature_2m: temperature, weather_code: code, is_day: isDay } = current;
-  if (typeof temperature !== "number" || typeof code !== "number") return undefined;
+  if (typeof temperature !== "number" || typeof code !== "number") {
+    return undefined;
+  }
 
   const kind = KINDS.find(([highest]) => code <= highest)?.[1];
-  if (!kind) return undefined;
+  if (!kind) {
+    return undefined;
+  }
 
   return {
     kind: kind === "clear" ? (isDay === 0 ? "moon" : "sun") : kind,

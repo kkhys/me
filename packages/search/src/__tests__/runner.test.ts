@@ -1,11 +1,6 @@
 import { describe, expect, it, vi } from "vite-plus/test";
-import {
-  createSearchRunner,
-  formatErrorStatus,
-  formatResultStatus,
-  type SearchRunnerConfig,
-  type SearchStage,
-} from "../runner";
+import { createSearchRunner, formatErrorStatus, formatResultStatus } from "../runner";
+import type { SearchRunnerConfig, SearchStage } from "../runner";
 import type {
   PagefindIndexesSearchResults,
   PagefindModule,

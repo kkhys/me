@@ -1,3 +1,4 @@
+import type fetchSiteMetadata from "fetch-site-metadata";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
 interface SiteMetadata {
@@ -68,7 +69,7 @@ describe("getMetadata", () => {
         NODE_ENV: "development",
       }));
       vi.doMock("fetch-site-metadata", () => ({
-        default: vi.fn<typeof import("fetch-site-metadata").default>(),
+        default: vi.fn<typeof fetchSiteMetadata>(),
       }));
       const mod = await import("#/lib/api/metadata");
       getMetadata = mod.getMetadata;
@@ -99,7 +100,7 @@ describe("getMetadata", () => {
         NODE_ENV: "production",
       }));
       vi.doMock("fetch-site-metadata", () => ({
-        default: vi.fn<typeof import("fetch-site-metadata").default>(),
+        default: vi.fn<typeof fetchSiteMetadata>(),
       }));
       const mod = await import("#/lib/api/metadata");
       getMetadata = mod.getMetadata;

@@ -15,9 +15,13 @@ export const isRasterImage = (bytes: Uint8Array): boolean => {
     return true;
   }
   // JPEG
-  if (matchesAt(bytes, 0, [0xff, 0xd8, 0xff])) return true;
+  if (matchesAt(bytes, 0, [0xff, 0xd8, 0xff])) {
+    return true;
+  }
   // GIF ("GIF8")
-  if (matchesAt(bytes, 0, [0x47, 0x49, 0x46, 0x38])) return true;
+  if (matchesAt(bytes, 0, [0x47, 0x49, 0x46, 0x38])) {
+    return true;
+  }
   // WebP ("RIFF"...."WEBP")
   if (
     matchesAt(bytes, 0, [0x52, 0x49, 0x46, 0x46]) &&
@@ -26,7 +30,9 @@ export const isRasterImage = (bytes: Uint8Array): boolean => {
     return true;
   }
   // AVIF / HEIF (ISOBMFF "ftyp" box)
-  if (matchesAt(bytes, 4, [0x66, 0x74, 0x79, 0x70])) return true;
+  if (matchesAt(bytes, 4, [0x66, 0x74, 0x79, 0x70])) {
+    return true;
+  }
   return false;
 };
 

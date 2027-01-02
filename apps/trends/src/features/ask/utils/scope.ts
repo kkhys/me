@@ -35,7 +35,9 @@ export const monthOf = (date: string): string => date.slice(0, 7);
  * `firstDate`, so an early page gets a shorter range rather than missing days.
  */
 export const scopeRange = (scope: AskScope, date: string, firstDate: string): DateRange => {
-  if (scope === "all") return { start: firstDate, end: date };
+  if (scope === "all") {
+    return { start: firstDate, end: date };
+  }
   const start = shiftDate(date, 1 - SCOPE_DAYS[scope]);
   return { start: start < firstDate ? firstDate : start, end: date };
 };
@@ -43,7 +45,9 @@ export const scopeRange = (scope: AskScope, date: string, firstDate: string): Da
 /** The range of the same length just before `range`; `undefined` before the first run. */
 export const previousRange = (range: DateRange, firstDate: string): DateRange | undefined => {
   const end = shiftDate(range.start, -1);
-  if (end < firstDate) return undefined;
+  if (end < firstDate) {
+    return undefined;
+  }
   const start = shiftDate(range.start, -daysBetween(range.start, range.end));
   return { start: start < firstDate ? firstDate : start, end };
 };
@@ -60,7 +64,9 @@ export const monthsOf = (range: DateRange): string[] => {
   for (;;) {
     const id = `${year}-${String(month).padStart(2, "0")}`;
     months.push(id);
-    if (id >= last) return months;
+    if (id >= last) {
+      return months;
+    }
     month += 1;
     if (month > 12) {
       month = 1;

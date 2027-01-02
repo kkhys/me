@@ -24,11 +24,16 @@ const families: { family: string; steps: PaletteStep[] }[] = [];
 for (const { name, value } of palette) {
   const match = name.match(/^--uchu-(?<family>[a-z]+)(?:-(?<step>\d))?$/u);
   const family = match?.groups?.["family"];
-  if (family === undefined) continue;
+  if (family === undefined) {
+    continue;
+  }
   const step: PaletteStep = { name, value, label: match?.groups?.["step"] ?? "•" };
   const group = families.find((entry) => entry.family === family);
-  if (group) group.steps.push(step);
-  else families.push({ family, steps: [step] });
+  if (group) {
+    group.steps.push(step);
+  } else {
+    families.push({ family, steps: [step] });
+  }
 }
 ---
 

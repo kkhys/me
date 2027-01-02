@@ -42,7 +42,9 @@ export const nearestOffset = (starts: readonly number[], position: number, max: 
  * stays on the first.
  */
 export const currentIndex = (starts: readonly number[], position: number, max: number): number => {
-  if (max <= TOLERANCE) return 0;
+  if (max <= TOLERANCE) {
+    return 0;
+  }
   const rest = nearestOffset(starts, position, max);
   return Math.max(
     0,

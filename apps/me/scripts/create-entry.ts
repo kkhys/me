@@ -1,6 +1,7 @@
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { type CategoryTitle, categories } from "#/features/blog/config/category";
+import { categories } from "#/features/blog/config/category";
+import type { CategoryTitle } from "#/features/blog/config/category";
 import { generateBech32m } from "#/utils/hash";
 
 interface Frontmatter {

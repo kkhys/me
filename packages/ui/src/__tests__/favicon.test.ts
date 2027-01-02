@@ -1,5 +1,6 @@
 import { Buffer } from "node:buffer";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import type { getFavicon as loadedGetFavicon } from "../favicon";
 
 // PNG magic number, padded so signature checks read past the header.
 const PNG_BYTES = new Uint8Array([
@@ -22,7 +23,7 @@ const mockFetch = (body: ResponseBody, init?: ResponseInit) => {
 };
 
 describe("getFavicon", () => {
-  let getFavicon: typeof import("../favicon").getFavicon;
+  let getFavicon: typeof loadedGetFavicon;
 
   beforeEach(async () => {
     // Fresh module per test so the module-level cache doesn't leak between tests.

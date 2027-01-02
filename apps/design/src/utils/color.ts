@@ -1,4 +1,5 @@
-import { splitLightDark, type TokenDeclaration } from "#/utils/tokens";
+import { splitLightDark } from "#/utils/tokens";
+import type { TokenDeclaration } from "#/utils/tokens";
 
 /* Just enough color math to grade the palette against WCAG 2.x: uchu is
    authored in OKLCH, so every token is converted OKLCH → OKLab → linear
@@ -120,11 +121,21 @@ export type ContrastGrade = "AAA" | "AA" | "AA-large" | "fail" | "exempt";
  * but never graded.
  */
 export const gradeContrast = (ratio: number, use: ContrastUse): ContrastGrade => {
-  if (use === "decorative") return "exempt";
-  if (use === "ui") return ratio >= 3 ? "AA" : "fail";
-  if (ratio >= 7) return "AAA";
-  if (ratio >= 4.5) return "AA";
-  if (ratio >= 3) return "AA-large";
+  if (use === "decorative") {
+    return "exempt";
+  }
+  if (use === "ui") {
+    return ratio >= 3 ? "AA" : "fail";
+  }
+  if (ratio >= 7) {
+    return "AAA";
+  }
+  if (ratio >= 4.5) {
+    return "AA";
+  }
+  if (ratio >= 3) {
+    return "AA-large";
+  }
   return "fail";
 };
 
@@ -144,13 +155,17 @@ const RELATIVE_OKLCH = new RegExp(
    extent, so walk the parens first. */
 const relativeOrigin = (value: string): { origin: string; rest: string } | null => {
   const prefix = /^oklch\(\s*from\s+/iu.exec(value);
-  if (!prefix) return null;
+  if (!prefix) {
+    return null;
+  }
   let depth = 0;
   for (let i = prefix[0].length; i < value.length; i++) {
     const character = value[i];
-    if (character === "(") depth++;
-    else if (character === ")") depth--;
-    else if (/\s/u.test(character ?? "") && depth === 0) {
+    if (character === "(") {
+      depth++;
+    } else if (character === ")") {
+      depth--;
+    } else if (/\s/u.test(character ?? "") && depth === 0) {
       return { origin: value.slice(prefix[0].length, i), rest: value.slice(i) };
     }
   }
@@ -172,11 +187,15 @@ export const resolveColor = (
   scheme: Scheme,
   depth = 0,
 ): Oklch | null => {
-  if (depth > 16) return null;
+  if (depth > 16) {
+    return null;
+  }
   const trimmed = value.trim();
 
   const pair = splitLightDark(trimmed);
-  if (pair) return resolveColor(pair[scheme], vars, scheme, depth + 1);
+  if (pair) {
+    return resolveColor(pair[scheme], vars, scheme, depth + 1);
+  }
 
   const single = /^var\((?<name>--[\w-]+)\)$/u.exec(trimmed)?.groups?.name;
   if (single !== undefined) {
@@ -188,7 +207,9 @@ export const resolveColor = (
   if (relative) {
     const origin = resolveColor(relative.origin, vars, scheme, depth + 1);
     const tail = `oklch(from x${relative.rest}`.match(RELATIVE_OKLCH)?.groups;
-    if (!origin || !tail) return null;
+    if (!origin || !tail) {
+      return null;
+    }
     const alpha = tail.a === undefined ? origin.alpha : fraction(tail.a, tail.aUnit === "%");
     return { ...origin, alpha: clamp01(alpha) };
   }

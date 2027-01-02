@@ -29,7 +29,9 @@ export const enhanceProse = (html: string): EnhancedProse => {
   const parser = getBudouxParser();
 
   for (const element of document.querySelectorAll<HTMLElement>(PROSE_SELECTOR)) {
-    if (element.closest(OPT_OUT_SELECTOR)) continue;
+    if (element.closest(OPT_OUT_SELECTOR)) {
+      continue;
+    }
     parser.applyToElement(element);
     restoreAutospace(element);
   }
@@ -46,7 +48,9 @@ export const enhanceProse = (html: string): EnhancedProse => {
       .map((node) => node.textContent ?? "")
       .join("")
       .trim();
-    if (label === "") continue;
+    if (label === "") {
+      continue;
+    }
     sections.push({ id: heading.id, label });
   }
 

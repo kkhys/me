@@ -10,7 +10,9 @@ interface Props {
 
 const { page } = Astro.props;
 const feed = feedDemoPage(page);
-if (!feed) throw new Error(`InfiniteScroll demo: page ${page} is out of range`);
+if (!feed) {
+  throw new Error(`InfiniteScroll demo: page ${page} is out of range`);
+}
 ---
 
 {/* data-budoux="off": later pages arrive un-processed, so page 1 must not

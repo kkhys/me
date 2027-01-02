@@ -2,7 +2,6 @@ import { describe, expect, it } from "vite-plus/test";
 
 import type { AskDay, AskDigest, AskItem } from "#/features/ask/types";
 import {
-  type Block,
   buildQuestionMessage,
   buildSystemPrompt,
   dayBlock,
@@ -13,6 +12,7 @@ import {
   rowBlock,
   tableBlock,
 } from "#/features/ask/utils/context";
+import type { Block } from "#/features/ask/utils/context";
 
 const item = (overrides: Partial<AskItem>): AskItem => ({
   anchor: "global-hackernews-1",

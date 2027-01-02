@@ -13,7 +13,9 @@ const remarkExtractLink = () => (tree: Root, file: VFile) => {
   let firstExternalLink: string | null = null;
 
   visit(tree, "link", (node) => {
-    if (firstExternalLink !== null) return;
+    if (firstExternalLink !== null) {
+      return;
+    }
 
     const url = node.url;
 

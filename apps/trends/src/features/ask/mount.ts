@@ -1,8 +1,10 @@
 import { loadPagefind } from "@kkhys/search/loader";
-import { type AskClient, createAskClient } from "#/features/ask/client";
+import { createAskClient } from "#/features/ask/client";
+import type { AskClient } from "#/features/ask/client";
 import { askConfig } from "#/features/ask/config";
 import { LANGUAGE_MODEL_EXPECTATIONS } from "#/features/ask/language-model";
-import { createRetriever, type Retriever } from "#/features/ask/retrieval";
+import { createRetriever } from "#/features/ask/retrieval";
+import type { Retriever } from "#/features/ask/retrieval";
 import type {
   AskReference,
   AskScope,
@@ -34,7 +36,9 @@ const requireElement = <T extends Element>(
 
 const fetchJson = async (url: string): Promise<unknown> => {
   const response = await fetch(url);
-  if (!response.ok) throw new Error(`ask-dialog: ${url} answered ${response.status}`);
+  if (!response.ok) {
+    throw new Error(`ask-dialog: ${url} answered ${response.status}`);
+  }
   const body: unknown = await response.json();
   return body;
 };
@@ -110,11 +114,15 @@ export const mountAskDialog = (
   const showSetup = (visible: boolean) => {
     setup.hidden = !visible;
     form.hidden = visible;
-    for (const group of suggestionGroups) group.hidden = visible;
+    for (const group of suggestionGroups) {
+      group.hidden = visible;
+    }
   };
 
   const prepare = async () => {
-    if (ready) return;
+    if (ready) {
+      return;
+    }
     setStatus(needsDownload ? "モデルをダウンロード中…" : "モデルを準備中…");
     await getClient().prepare();
     ready = true;
@@ -122,7 +130,9 @@ export const mountAskDialog = (
     showSetup(false);
     setStatus("");
     // The download button that had focus is gone with the setup panel.
-    if (dialog.open) input.focus();
+    if (dialog.open) {
+      input.focus();
+    }
   };
 
   const setBusy = (controller: AbortController | undefined) => {
@@ -140,7 +150,9 @@ export const mountAskDialog = (
       button.setAttribute("aria-pressed", String(button.dataset.scope === next));
     }
     const config = askConfig.scopes.find((entry) => entry.id === next);
-    if (config) input.placeholder = config.placeholder;
+    if (config) {
+      input.placeholder = config.placeholder;
+    }
   };
 
   const renderTurn = (question: string) => {
@@ -180,9 +192,13 @@ export const mountAskDialog = (
   };
 
   const renderRefs = (element: HTMLElement, refs: readonly AskReference[]) => {
-    if (refs.length === 0) return;
+    if (refs.length === 0) {
+      return;
+    }
     refs.forEach((ref, i) => {
-      if (i > 0) element.append("、");
+      if (i > 0) {
+        element.append("、");
+      }
       const link = document.createElement("a");
       link.href = ref.href;
       const label =
@@ -192,10 +208,11 @@ export const mountAskDialog = (
       link.textContent = `[${i + 1}] ${dated ? `${formatRunDate(ref.date)} ` : ""}${label}`;
       // A row on this page sits behind the modal; close it and let the hash
       // jump run. Other pages navigate away, which closes it anyway.
-      if (ref.href.startsWith("#"))
+      if (ref.href.startsWith("#")) {
         link.addEventListener("click", () => {
           dialog.close();
         });
+      }
       element.append(link);
     });
     element.hidden = false;
@@ -228,11 +245,16 @@ export const mountAskDialog = (
       setStatus("");
     } catch (error) {
       stream.end();
-      if (controller.signal.aborted) setStatus("停止しました");
-      else fail(error, "回答できませんでした。もう一度試してください。");
+      if (controller.signal.aborted) {
+        setStatus("停止しました");
+      } else {
+        fail(error, "回答できませんでした。もう一度試してください。");
+      }
     } finally {
       setBusy(undefined);
-      if (dialog.open) input.focus();
+      if (dialog.open) {
+        input.focus();
+      }
     }
   };
 
@@ -272,7 +294,9 @@ export const mountAskDialog = (
         ? event.target.closest<HTMLButtonElement>("button[data-scope]")
         : null;
     const next = button?.dataset.scope;
-    if (!isAskScope(next) || next === scope) return;
+    if (!isAskScope(next) || next === scope) {
+      return;
+    }
     applyScope(next);
     retriever.warm(next);
     input.focus();
@@ -288,9 +312,13 @@ export const mountAskDialog = (
 
   form.addEventListener("submit", (event) => {
     event.preventDefault();
-    if (composing || inFlight) return;
+    if (composing || inFlight) {
+      return;
+    }
     const question = input.value.trim();
-    if (question) void submit(question);
+    if (question) {
+      void submit(question);
+    }
   });
 
   stop.addEventListener("click", () => inFlight?.abort());
@@ -298,7 +326,9 @@ export const mountAskDialog = (
   // One listener for every scope's examples.
   dialog.addEventListener("click", (event) => {
     const button = event.target instanceof Element ? event.target.closest(".ask-suggestion") : null;
-    if (!button || inFlight) return;
+    if (!button || inFlight) {
+      return;
+    }
     input.value = button.textContent.trim();
     form.requestSubmit();
   });
@@ -316,9 +346,14 @@ export const mountAskDialog = (
   // Invoker-driven opens (`commandfor`) bypass any open function here, so
   // the toggle event is the one path that sees every open and close.
   dialog.addEventListener("toggle", (event) => {
-    if (!(event instanceof ToggleEvent)) return;
-    if (event.newState === "open") void onOpened();
-    else inFlight?.abort();
+    if (!(event instanceof ToggleEvent)) {
+      return;
+    }
+    if (event.newState === "open") {
+      void onOpened();
+    } else {
+      inFlight?.abort();
+    }
   });
 
   window.addEventListener("pagehide", () => client?.destroy());

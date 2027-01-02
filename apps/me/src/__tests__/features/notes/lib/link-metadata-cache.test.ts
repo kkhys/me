@@ -28,12 +28,16 @@ const cacheFile = (contents?: string): string => {
   const dir = mkdtempSync(join(tmpdir(), "link-metadata-"));
   dirs.push(dir);
   const path = join(dir, "link-metadata.json");
-  if (contents !== undefined) writeFileSync(path, contents, "utf8");
+  if (contents !== undefined) {
+    writeFileSync(path, contents, "utf8");
+  }
   return path;
 };
 
 afterEach(() => {
-  for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
+  for (const dir of dirs.splice(0)) {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 const IMAGE = "https://example.com/og.png";

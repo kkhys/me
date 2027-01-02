@@ -7,7 +7,12 @@ const WIDTH = 1200;
 const HEIGHT = 630;
 const PADDING = 80;
 
-type Region = { left: number; top: number; width: number; height: number };
+interface Region {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+}
 
 // A region with no text in it is a single flat colour. stats() reads the
 // input image and ignores extract(), so the crop is materialised first.

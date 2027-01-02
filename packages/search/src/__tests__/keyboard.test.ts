@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
-import { cycleIndex, isToggleShortcut, type ShortcutKeyEvent } from "../keyboard";
+import { cycleIndex, isToggleShortcut } from "../keyboard";
+import type { ShortcutKeyEvent } from "../keyboard";
 
 const key = (overrides: Partial<ShortcutKeyEvent>): ShortcutKeyEvent => ({
   key: "k",

@@ -9,6 +9,8 @@ export const toResultHref = (url: string): string => normalizePathname(url);
 /** `toResultHref` for a sub-result URL, which may carry a `#heading` fragment. */
 export const toSectionHref = (url: string): string => {
   const hashIndex = url.indexOf("#");
-  if (hashIndex === -1) return toResultHref(url);
+  if (hashIndex === -1) {
+    return toResultHref(url);
+  }
   return `${toResultHref(url.slice(0, hashIndex))}${url.slice(hashIndex)}`;
 };

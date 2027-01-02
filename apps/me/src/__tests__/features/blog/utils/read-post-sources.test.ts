@@ -18,8 +18,9 @@ const blog = (files: Record<string, string>): string => {
 
 afterEach(() => {
   vi.unstubAllEnvs();
-  for (const directoryName of directories.splice(0))
+  for (const directoryName of directories.splice(0)) {
     rmSync(directoryName, { recursive: true, force: true });
+  }
 });
 
 describe("readPostSources", () => {

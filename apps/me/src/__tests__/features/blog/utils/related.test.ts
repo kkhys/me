@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
 const SITE = "https://example.com";
 
-type MockEntry = {
+interface MockEntry {
   id: string;
   body?: string;
   data: {
@@ -12,16 +12,16 @@ type MockEntry = {
     status: "published" | "draft";
     publishedAt: Date;
   };
-};
+}
 
-type EntryInput = {
+interface EntryInput {
   id: string;
   category?: string;
   tags?: string[] | undefined;
   status?: MockEntry["data"]["status"];
   publishedAt?: string;
   body?: string;
-};
+}
 
 const createEntry = ({ id, category, tags, status, publishedAt, body }: EntryInput): MockEntry => ({
   id,

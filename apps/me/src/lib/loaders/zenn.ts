@@ -1,11 +1,11 @@
 import type { Loader, LoaderContext } from "astro/loaders";
 
-export type ZennFeedItem = {
+export interface ZennFeedItem {
   id: string;
   title: string;
   url: string;
   publishedAt: Date;
-};
+}
 
 const stripCdata = (value: string): string => value.replace(/^<!\[CDATA\[([\s\S]*?)\]\]>$/u, "$1");
 
@@ -21,7 +21,9 @@ const decodeEntities = (value: string): string =>
 const getTagText = (block: string, tag: string): string | undefined => {
   const match = new RegExp(`<${tag}(?:\\s[^>]*)?>([\\s\\S]*?)</${tag}>`, "u").exec(block);
   const raw = match?.[1];
-  if (raw === undefined) return undefined;
+  if (raw === undefined) {
+    return undefined;
+  }
   const text = decodeEntities(stripCdata(raw.trim()).trim());
   return text === "" ? undefined : text;
 };
@@ -41,13 +43,19 @@ export const parseZennFeed = (xml: string): ZennFeedItem[] => {
     const url = getTagText(block, "link");
     const pubDate = getTagText(block, "pubDate");
 
-    if (title === undefined || url === undefined || pubDate === undefined) return [];
+    if (title === undefined || url === undefined || pubDate === undefined) {
+      return [];
+    }
 
     const id = toSlug(url);
-    if (id === undefined) return [];
+    if (id === undefined) {
+      return [];
+    }
 
     const publishedAt = new Date(pubDate);
-    if (Number.isNaN(publishedAt.getTime())) return [];
+    if (Number.isNaN(publishedAt.getTime())) {
+      return [];
+    }
 
     return [{ id, title, url, publishedAt }];
   });

@@ -3,7 +3,8 @@
    and the checklist for a new screen. Rendered by pages/accessibility.astro.
    Line numbers point at main; re-check them when the cited file changes. */
 
-import { at, type ConventionGroup, type Evidence } from "#/data/conventions";
+import { at } from "#/data/conventions";
+import type { ConventionGroup, Evidence } from "#/data/conventions";
 import type { ContrastUse } from "#/utils/color";
 
 export interface ContrastPair {
@@ -84,8 +85,8 @@ export const A11Y_GROUPS: ConventionGroup[] = [
         detail:
           "テーマ切替のラジオ。キーボードと読み上げには本物の input が届き、リングは label:has(:focus-visible) で描く。",
         evidence: [
-          at("apps/design/src/components/theme-toggle.astro", 101),
-          at("apps/design/src/components/theme-toggle.astro", 112),
+          at("apps/design/src/components/theme-toggle.astro", 111),
+          at("apps/design/src/components/theme-toggle.astro", 122),
         ],
       },
       {
@@ -142,7 +143,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
         detail:
           "サイトナビ・フッターナビ・目次・ページャ・日付ナビが 1 ページに同居する。共有コンポーネントはラベルを prop で受ける(SiteFooter の navLabel、SiteHeader の backLabel)。",
         evidence: [
-          at("apps/me/src/components/ui/site-nav.astro", 15),
+          at("apps/me/src/components/ui/site-nav.astro", 16),
           at("apps/me/src/features/blog/components/ui/toc.astro", 16),
           at("apps/trends/src/components/date-nav.astro", 17),
           at("apps/me/src/features/art/components/pager.astro", 16),
@@ -152,7 +153,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
       {
         rule: 'ナビの現在地は aria-current="page"。見た目は --fw-medium + --c-text',
         evidence: [
-          at("apps/me/src/components/ui/site-nav.astro", 22),
+          at("apps/me/src/components/ui/site-nav.astro", 23),
           at("apps/me/src/features/blog/components/ui/pagination.astro", 122),
           at("apps/design/src/components/site-sidebar.astro", 38),
         ],
@@ -162,7 +163,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
         detail:
           "lgtm の一覧・詳細は SiteHeader の heading がその形。lgtm の法務ページはタイトルを h1 として描く。me の /notes はスレッドとタグの戻るボタン横のタイトルを h1 にする。",
         evidence: [
-          at("apps/me/src/layouts/blog-layout.astro", 128),
+          at("apps/me/src/layouts/blog-layout.astro", 129),
           at("apps/me/src/features/notes/components/note-header.astro", 25),
           at("apps/trends/src/components/digest-hero.astro", 17),
           at("packages/ui/src/site-header.astro", 44),
@@ -184,8 +185,8 @@ export const A11Y_GROUPS: ConventionGroup[] = [
         detail:
           'Safari は list-style: none のリストをリストとして読まない。kiso.css は list-style-type: "" で全体を守っているので、明示は me の /art のグリッドと /photos の月別アーカイブだけ。',
         evidence: [
-          at("apps/me/src/pages/art/index.astro", 64),
-          at("apps/me/src/pages/art/index.astro", 92),
+          at("apps/me/src/pages/art/index.astro", 70),
+          at("apps/me/src/pages/art/index.astro", 98),
           at("apps/me/src/features/photos/components/photo-archive.astro", 18),
         ],
       },
@@ -212,14 +213,14 @@ export const A11Y_GROUPS: ConventionGroup[] = [
           "LGTM over <description>",
         ],
         evidence: [
-          at("apps/me/src/pages/art/index.astro", 70),
+          at("apps/me/src/pages/art/index.astro", 76),
           at("apps/me/src/pages/photos/[...month].astro", 62),
-          at("apps/me/src/features/notes/components/thread-post.astro", 107),
+          at("apps/me/src/features/notes/components/thread-post.astro", 103),
           at("apps/me/src/features/art/components/art-figure.astro", 57),
           at("apps/me/src/utils/image-alt.ts", 6),
           at("apps/me/src/content.config.ts", 153),
-          at("apps/me/src/features/notes/components/note-images.astro", 26),
-          at("apps/lgtm/src/loaders/lgtm-dir-loader.ts", 32),
+          at("apps/me/src/features/notes/components/note-images.astro", 27),
+          at("apps/lgtm/src/loaders/lgtm-dir-loader.ts", 34),
           at("apps/lgtm/src/utils/alt.ts", 5),
         ],
       },
@@ -258,9 +259,9 @@ export const A11Y_GROUPS: ConventionGroup[] = [
         detail: "自前で書くのは「開いたら入力欄へ」「Esc で入力を保持したまま閉じる」の 2 点だけ。",
         evidence: [
           at("packages/search/src/dialog.astro", 27),
-          at("packages/search/src/dialog-setup.ts", 193),
-          at("packages/search/src/dialog-setup.ts", 238),
-          at("apps/me/src/components/ui/site-nav.astro", 53),
+          at("packages/search/src/dialog-setup.ts", 203),
+          at("packages/search/src/dialog-setup.ts", 256),
+          at("apps/me/src/components/ui/site-nav.astro", 54),
           at("apps/me/src/features/blog/components/ui/pagination.astro", 114),
         ],
       },
@@ -269,18 +270,18 @@ export const A11Y_GROUPS: ConventionGroup[] = [
         detail:
           "isComposing のあいだは Esc も矢印も候補選択に使われるので、ダイアログは何もしない。",
         evidence: [
-          at("packages/search/src/dialog-setup.ts", 247),
-          at("packages/search/src/dialog-setup.ts", 237),
-          at("packages/search/src/dialog-setup.ts", 188),
+          at("packages/search/src/dialog-setup.ts", 265),
+          at("packages/search/src/dialog-setup.ts", 253),
+          at("packages/search/src/dialog-setup.ts", 198),
         ],
       },
       {
         rule: "トグルは button[aria-pressed]。見た目は属性セレクタで描き、状態を class と二重に持たない",
         evidence: [
           at("apps/trends/src/components/seen-filter.astro", 11),
-          at("apps/trends/src/components/seen-filter.astro", 35),
+          at("apps/trends/src/components/seen-filter.astro", 40),
           at("apps/me/src/features/search/components/search-dialog.astro", 27),
-          at("apps/design/src/components/stage.astro", 32),
+          at("apps/design/src/components/stage.astro", 33),
         ],
       },
       {
@@ -288,13 +289,13 @@ export const A11Y_GROUPS: ConventionGroup[] = [
         detail: "JS なしでは効かないトグルを、効かないまま見せない。",
         evidence: [
           at("apps/trends/src/components/seen-filter.astro", 10),
-          at("apps/trends/src/components/seen-filter.astro", 59),
+          at("apps/trends/src/components/seen-filter.astro", 64),
         ],
       },
       {
         rule: "localStorage は try/catch で包み、読めないときは既定表示に落とす",
         evidence: [
-          at("apps/trends/src/components/seen-filter.astro", 41),
+          at("apps/trends/src/components/seen-filter.astro", 46),
           at("apps/design/src/components/theme-init.astro", 14),
         ],
       },
@@ -323,9 +324,9 @@ export const A11Y_GROUPS: ConventionGroup[] = [
         evidence: [
           at("packages/styles/components.css", 23),
           at("packages/ui/src/site-header.astro", 107),
-          at("apps/trends/src/components/seen-filter.astro", 85),
+          at("apps/trends/src/components/seen-filter.astro", 90),
           at("packages/search/src/dialog.astro", 231),
-          at("apps/design/src/components/theme-toggle.astro", 85),
+          at("apps/design/src/components/theme-toggle.astro", 95),
         ],
       },
       {
@@ -334,7 +335,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
           "WCAG 2.1.4 は単キーのショートカットに無効化か付け替えを求める。設定画面のない静的サイトではどちらも用意できないので、検索を開く / は持たない。Alt を除外するのは AltGr で文字を打つ配列のため。",
         evidence: [
           at("packages/search/src/keyboard.ts", 5),
-          at("packages/search/src/dialog-setup.ts", 275),
+          at("packages/search/src/dialog-setup.ts", 299),
         ],
       },
       {
@@ -374,7 +375,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
         evidence: [
           at("apps/design/src/components/code-block.astro", 27),
           at("apps/lgtm/src/pages/[...page].astro", 74),
-          at("apps/lgtm/src/pages/[id].astro", 84),
+          at("apps/lgtm/src/pages/[id].astro", 85),
         ],
       },
       {
@@ -392,8 +393,8 @@ export const A11Y_GROUPS: ConventionGroup[] = [
           "既定の文言は英語。日本語サイトは endMessage / errorMessage / loadingLabel を渡す。",
         evidence: [
           at("packages/ui/src/infinite-scroll.astro", 31),
-          at("packages/ui/src/infinite-scroll.ts", 66),
-          at("packages/ui/src/infinite-scroll.ts", 75),
+          at("packages/ui/src/infinite-scroll.ts", 70),
+          at("packages/ui/src/infinite-scroll.ts", 79),
           at("apps/me/src/features/notes/components/paginated-feed.astro", 31),
         ],
       },
@@ -454,7 +455,7 @@ export const GAPS: Gap[] = [
     severity: "medium",
     evidence: [
       at("apps/me/src/features/notes/utils/image-alt.ts", 15),
-      at("apps/studio/src/note-store.ts", 199),
+      at("apps/studio/src/note-store.ts", 215),
     ],
   },
   {

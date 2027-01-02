@@ -69,8 +69,8 @@ describe("pairCaptionsWithImages", () => {
     let error: unknown;
     try {
       pairCaptionsWithImages("works", captions, images, pair);
-    } catch (thrown) {
-      error = thrown;
+    } catch (error_) {
+      error = error_;
     }
 
     expect(error).toBeInstanceOf(ContentMismatchError);

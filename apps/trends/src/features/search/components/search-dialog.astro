@@ -189,7 +189,8 @@ import { searchConfig } from "#/features/search/config";
   import { pickSubResult } from "@kkhys/search/sub-result";
   import type { PagefindSearchFragment } from "@kkhys/search/types";
   import { searchConfig } from "#/features/search/config";
-  import { buildSearchOptions, parseSortMode, type SortMode } from "#/features/search/utils/query";
+  import { buildSearchOptions, parseSortMode } from "#/features/search/utils/query";
+  import type { SortMode } from "#/features/search/utils/query";
   import { isItemSection } from "#/features/search/utils/section";
   import { formatRunDate } from "#/utils/runs";
 
@@ -276,9 +277,13 @@ import { searchConfig } from "#/features/search/config";
         event.target instanceof Element
           ? event.target.closest<HTMLButtonElement>("button[data-sort]")
           : null;
-      if (!button) return;
+      if (!button) {
+        return;
+      }
       const mode = parseSortMode(button.dataset["sort"]);
-      if (mode === sortMode) return;
+      if (mode === sortMode) {
+        return;
+      }
       applySortMode(mode);
       try {
         localStorage.setItem(sortStorageKey, mode);

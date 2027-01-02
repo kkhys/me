@@ -1,4 +1,5 @@
-import { defaultLocale, type Locale } from "#/config/i18n";
+import { defaultLocale } from "#/config/i18n";
+import type { Locale } from "#/config/i18n";
 
 // English takes more characters to say as much.
 const maxLengths = { ja: 120, en: 160 } as const satisfies Record<Locale, number>;
@@ -18,7 +19,9 @@ export const extractDescription = (
   locale: Locale = defaultLocale,
   maxLength: number = maxLengths[locale],
 ): string => {
-  if (!body.trim()) return "";
+  if (!body.trim()) {
+    return "";
+  }
 
   let text = body;
 
@@ -76,7 +79,9 @@ export const extractDescription = (
     .replaceAll(/\s+/gu, " ")
     .trim();
 
-  if (text.length <= maxLength) return text;
+  if (text.length <= maxLength) {
+    return text;
+  }
 
   // Truncate at a punctuation boundary within the latter half
   const searchStart = Math.floor(maxLength / 2);

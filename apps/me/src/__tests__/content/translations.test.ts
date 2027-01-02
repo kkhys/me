@@ -11,7 +11,9 @@ const submodule = join(root, "me-content", "blog");
 const translationsToFix = (blogDirectory: string): string[] =>
   reportTranslations(readPostSources(blogDirectory)).flatMap(
     ({ directoryName, status, problem, sourceHash }) => {
-      if (status === "invalid") return [`${directoryName}/${problem}`];
+      if (status === "invalid") {
+        return [`${directoryName}/${problem}`];
+      }
 
       return status === "stale"
         ? [

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { type AskQuestion, createAskClient } from "#/features/ask/client";
+import { createAskClient } from "#/features/ask/client";
+import type { AskQuestion } from "#/features/ask/client";
 import { askConfig } from "#/features/ask/config";
 import type { Retriever } from "#/features/ask/retrieval";
 import type {
@@ -63,7 +64,9 @@ const createFake = (config: FakeConfig = {}) => {
               controller.error(new DOMException("aborted", "AbortError"));
               return;
             }
-            for (const chunk of config.chunks ?? ["答え"]) controller.enqueue(chunk);
+            for (const chunk of config.chunks ?? ["答え"]) {
+              controller.enqueue(chunk);
+            }
             controller.close();
           },
         });

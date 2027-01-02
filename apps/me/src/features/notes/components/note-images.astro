@@ -4,7 +4,8 @@ import BlurImage from "@kkhys/ui/blur-image.astro";
 import ArrowLeftIcon from "@kkhys/ui/icons/arrow-left.svg";
 import ImageZoom from "#/components/ui/image/image-zoom.astro";
 import type { NoteImage } from "#/features/notes/utils/image";
-import { type NoteImageAlt, noteImageAlt } from "#/features/notes/utils/image-alt";
+import { noteImageAlt } from "#/features/notes/utils/image-alt";
+import type { NoteImageAlt } from "#/features/notes/utils/image-alt";
 
 interface Props {
   images: NoteImage[];
@@ -287,7 +288,8 @@ const frames = await Promise.all(
     scrollable,
     stepOffset,
   } from "#/features/notes/utils/gallery";
-  import { type DragSample, glide, releaseVelocity } from "#/utils/glide";
+  import { glide, releaseVelocity } from "#/utils/glide";
+  import type { DragSample } from "#/utils/glide";
 
   const isForward = (step: HTMLElement) => step.dataset.galleryStep === "1";
 
@@ -299,7 +301,9 @@ const frames = await Promise.all(
       const track = this.querySelector<HTMLElement>("[data-gallery-track]");
       const steps = [...this.querySelectorAll<HTMLElement>("[data-gallery-step]")];
       const count = this.querySelector<HTMLElement>("[data-gallery-count]");
-      if (!track || steps.length === 0) return;
+      if (!track || steps.length === 0) {
+        return;
+      }
 
       const teardown = new AbortController();
       this.#teardown = teardown;
@@ -326,7 +330,9 @@ const frames = await Promise.all(
 
       /** Stops a glide where it is; true when there was one. */
       const halt = () => {
-        if (!stopGlide) return false;
+        if (!stopGlide) {
+          return false;
+        }
         stopGlide();
         stopGlide = undefined;
         return true;
@@ -340,19 +346,25 @@ const frames = await Promise.all(
         for (const step of steps) {
           step.setAttribute("aria-disabled", String(!(isForward(step) ? forward : back)));
         }
-        if (!count) return;
+        if (!count) {
+          return;
+        }
         // Images that all fit are counted at a glance.
         count.hidden = !back && !forward;
         const offsets = starts();
         const label = `${currentIndex(offsets, position, end) + 1} / ${offsets.length}`;
         // Only a change, so the status is not announced again for nothing.
-        if (count.textContent !== label) count.textContent = label;
+        if (count.textContent !== label) {
+          count.textContent = label;
+        }
       };
 
       const settle = () => {
         // Every move of a drag is a finished scroll of its own, and so is
         // every frame of the glide after it.
-        if (drag?.moved || stopGlide) return;
+        if (drag?.moved || stopGlide) {
+          return;
+        }
         pending = undefined;
         delete track.dataset.dragging;
         sync();
@@ -361,9 +373,13 @@ const frames = await Promise.all(
       this.addEventListener(
         "click",
         (event) => {
-          if (!(event.target instanceof Element)) return;
+          if (!(event.target instanceof Element)) {
+            return;
+          }
           const step = event.target.closest<HTMLElement>("[data-gallery-step]");
-          if (!step) return;
+          if (!step) {
+            return;
+          }
           halt();
           const target = stepOffset(
             starts(),
@@ -371,7 +387,9 @@ const frames = await Promise.all(
             isForward(step) ? 1 : -1,
             max(),
           );
-          if (target === undefined) return;
+          if (target === undefined) {
+            return;
+          }
           pending = target;
           sync();
           track.scrollTo({ left: target });
@@ -382,28 +400,36 @@ const frames = await Promise.all(
       track.addEventListener(
         "pointerdown",
         (event) => {
-          if (event.pointerType !== "mouse" || event.button !== 0) return;
+          if (event.pointerType !== "mouse" || event.button !== 0) {
+            return;
+          }
           // Only an image can be grabbed, not the gaps or the scrollbar's strip.
           const onImage = event.target instanceof Element && event.target.closest("[data-zoom]");
-          if (!onImage) return;
+          if (!onImage) {
+            return;
+          }
           // A press on a track still gliding catches it: a drag from the
           // start, so that letting go without a move sends it on again.
           const caught = halt();
           drag = { x: event.clientX, left: track.scrollLeft, moved: caught, samples: [] };
-          if (caught) track.setPointerCapture(event.pointerId);
+          if (caught) {
+            track.setPointerCapture(event.pointerId);
+          }
         },
         { signal },
       );
       const release = (event: PointerEvent) => {
         const held = drag;
         drag = undefined;
-        if (!held?.moved) return;
+        if (!held?.moved) {
+          return;
+        }
         // The click that ends a drag must not open the zoom. It comes right
         // after this event if it comes at all, hence the timer.
         suppressClick = true;
         window.setTimeout(() => {
           suppressClick = false;
-        });
+        }, 0);
         const target = dragOffset({
           starts: starts(),
           from: held.left,
@@ -422,7 +448,9 @@ const frames = await Promise.all(
       track.addEventListener(
         "pointermove",
         (event) => {
-          if (!drag) return;
+          if (!drag) {
+            return;
+          }
           // A move without the button is a release whose pointerup never
           // came, or has yet to: the drag ends here either way.
           if ((event.buttons & 1) === 0) {
@@ -431,7 +459,9 @@ const frames = await Promise.all(
           }
           const travel = event.clientX - drag.x;
           if (!drag.moved) {
-            if (Math.abs(travel) < DRAG_SLOP) return;
+            if (Math.abs(travel) < DRAG_SLOP) {
+              return;
+            }
             drag.moved = true;
             pending = undefined;
             // Snapping is off while the attribute is there (see the styles),
@@ -450,7 +480,9 @@ const frames = await Promise.all(
       this.addEventListener(
         "click",
         (event) => {
-          if (!suppressClick) return;
+          if (!suppressClick) {
+            return;
+          }
           suppressClick = false;
           event.stopPropagation();
           event.preventDefault();
@@ -467,7 +499,9 @@ const frames = await Promise.all(
             settleTimer = window.setTimeout(settle, 120);
           }
           // A scripted scroll already shows where it ends.
-          if (pending !== undefined || frame !== 0) return;
+          if (pending !== undefined || frame !== 0) {
+            return;
+          }
           frame = requestAnimationFrame(() => {
             frame = 0;
             sync();
@@ -475,7 +509,9 @@ const frames = await Promise.all(
         },
         { passive: true, signal },
       );
-      if (hasScrollEnd) track.addEventListener("scrollend", settle, { signal });
+      if (hasScrollEnd) {
+        track.addEventListener("scrollend", settle, { signal });
+      }
 
       // Also the first sync: an observer reports once when it starts.
       const observer = new ResizeObserver(sync);

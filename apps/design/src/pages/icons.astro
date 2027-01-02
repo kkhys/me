@@ -28,7 +28,9 @@ const byName = new Map(
 );
 
 for (const name of Object.keys(ICON_NOTES)) {
-  if (!byName.has(name)) throw new Error(`data/icons.ts annotates a missing glyph: ${name}`);
+  if (!byName.has(name)) {
+    throw new Error(`data/icons.ts annotates a missing glyph: ${name}`);
+  }
 }
 
 /* Annotated glyphs first, in data order; anything not yet annotated

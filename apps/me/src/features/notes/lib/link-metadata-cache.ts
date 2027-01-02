@@ -28,18 +28,24 @@ interface StoredEntry {
 }
 
 const text = (value: unknown): string | undefined => {
-  if (typeof value !== "string") return undefined;
+  if (typeof value !== "string") {
+    return undefined;
+  }
   const trimmed = value.trim();
   return trimmed === "" ? undefined : trimmed;
 };
 
 const toMetadata = (entry: unknown): Metadata | undefined => {
-  if (!isRecord(entry)) return undefined;
+  if (!isRecord(entry)) {
+    return undefined;
+  }
 
   const title = text(entry.title);
   // A titleless entry is the blank card this cache exists to prevent; let the
   // build retry over the network instead of pinning the empty result.
-  if (title === undefined) return undefined;
+  if (title === undefined) {
+    return undefined;
+  }
 
   const src = text(entry.image);
   return {
@@ -53,7 +59,9 @@ const toMetadata = (entry: unknown): Metadata | undefined => {
 
 const toStored = (metadata: Metadata): StoredEntry | undefined => {
   const title = text(metadata.title);
-  if (title === undefined) return undefined;
+  if (title === undefined) {
+    return undefined;
+  }
 
   const description = text(metadata.description);
   const icon = text(metadata.icon);
@@ -78,12 +86,16 @@ export const readLinkMetadata = (path: string = LINK_METADATA_PATH): Record<stri
   } catch {
     return {};
   }
-  if (!isRecord(parsed)) return {};
+  if (!isRecord(parsed)) {
+    return {};
+  }
 
   const entries: Record<string, Metadata> = {};
   for (const [url, value] of Object.entries(parsed)) {
     const metadata = toMetadata(value);
-    if (metadata) entries[url] = metadata;
+    if (metadata) {
+      entries[url] = metadata;
+    }
   }
   return entries;
 };
@@ -96,7 +108,9 @@ export const writeLinkMetadata = (
   const stored: Record<string, StoredEntry> = {};
   for (const url of Object.keys(entries).toSorted()) {
     const entry = toStored(entries[url]!);
-    if (entry) stored[url] = entry;
+    if (entry) {
+      stored[url] = entry;
+    }
   }
   writeFileSync(path, `${JSON.stringify(stored, null, 2)}\n`, "utf8");
 };

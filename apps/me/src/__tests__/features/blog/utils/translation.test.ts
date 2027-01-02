@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
-type Post = {
+interface Post {
   id: string;
   filePath?: string;
   body?: string;
@@ -12,9 +12,14 @@ type Post = {
     status: "published" | "draft";
     publishedAt: Date;
   };
-};
+}
 
-type Translation = { id: string; body?: string; filePath?: string; data: { title: string } };
+interface Translation {
+  id: string;
+  body?: string;
+  filePath?: string;
+  data: { title: string };
+}
 
 const post = (id: string, overrides: Partial<Post["data"]> = {}): Post => ({
   id,
@@ -38,7 +43,11 @@ const translation = (id: string, body = ""): Translation => ({
   data: { title: `Post ${id}` },
 });
 
-type Source = { directoryName: string; post: string; translation: string | undefined };
+interface Source {
+  directoryName: string;
+  post: string;
+  translation: string | undefined;
+}
 
 const load = (posts: Post[], translations: Translation[], sources: Source[] = []) => {
   vi.doMock("#/features/blog/utils/read-post-sources", () => ({
