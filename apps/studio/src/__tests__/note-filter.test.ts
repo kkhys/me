@@ -26,7 +26,7 @@ describe("filterNotes", () => {
     expect(filterNotes(notes, "2026-06")).toStrictEqual([notes[0], notes[1]]);
   });
 
-  it("aNDs whitespace-separated terms", () => {
+  it("joins whitespace-separated terms with AND", () => {
     expect(filterNotes(notes, "2026-06 boxing")).toStrictEqual([notes[0]]);
     expect(filterNotes(notes, "astro boxing")).toStrictEqual([]);
   });

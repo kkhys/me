@@ -93,7 +93,7 @@ describe("getMetadata", () => {
     });
   });
 
-  describe("cI environment", () => {
+  describe("environment of CI", () => {
     beforeEach(async () => {
       vi.resetModules();
       vi.stubEnv("CI", "true");

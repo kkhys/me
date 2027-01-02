@@ -266,7 +266,7 @@ describe("rings-map", () => {
     });
   });
 
-  describe("rINGS_TINTS", () => {
+  describe("tints (RINGS_TINTS)", () => {
     it("tints each category with its own colour of the palette", async () => {
       const { RINGS_TINTS } = await loadModule();
       const { categoryTitles } = await import("#/features/blog/config/category");
@@ -292,7 +292,7 @@ describe("rings-map", () => {
     });
   });
 
-  describe("rINGS_COLORS", () => {
+  describe("colors (RINGS_COLORS)", () => {
     it.each(["bg", "text", "sub"] as const)(
       "carries the light and dark values of --c-%s",
       async (name) => {

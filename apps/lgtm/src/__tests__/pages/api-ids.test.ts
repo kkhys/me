@@ -40,7 +40,7 @@ const bodySchema = z.strictObject({
   updatedAt: z.string(),
 });
 
-describe("gET /api/ids.json", () => {
+describe("route GET /api/ids.json", () => {
   it("should return 200 status with correct headers", async () => {
     const response = await GET(apiContext({ props: {} }));
 

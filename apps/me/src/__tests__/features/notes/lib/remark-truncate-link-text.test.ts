@@ -10,7 +10,7 @@ const processContent = async (content: string): Promise<string> => {
 };
 
 describe("remarkTruncateLinkText", () => {
-  describe("uRL truncation patterns", () => {
+  describe("truncation patterns of a URL", () => {
     it("should truncate URL with single path segment", async () => {
       const content =
         "[https://developer.hatenastaff.com/entry/engineer-seminar-35](https://developer.hatenastaff.com/entry/engineer-seminar-35)";

@@ -136,7 +136,7 @@ Second paragraph with [external link](https://example.com).
     });
   });
 
-  describe("vFile data structure", () => {
+  describe("data structure of the VFile", () => {
     it("should create astro.frontmatter structure when it doesn't exist", async () => {
       const processor = remark().use(remarkExtractLink);
       const result = await processor.process("[link](https://example.com)");

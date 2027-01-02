@@ -10,7 +10,7 @@ import {
   writeLinkMetadata,
 } from "#/features/notes/lib/link-metadata-cache";
 
-describe("lINK_METADATA_PATH", () => {
+describe("path of the cache (LINK_METADATA_PATH)", () => {
   // The build bundles the module into dist/, so the path must not hang off its
   // own location; it has to land on the submodule from the app root.
   it("should point at the submodule's cache from the app root", () => {

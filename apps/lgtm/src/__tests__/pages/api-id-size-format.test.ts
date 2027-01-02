@@ -55,7 +55,7 @@ describe("[id]-[size].[format].ts API Route", () => {
     });
   });
 
-  describe("gET handler", () => {
+  describe("handler of GET", () => {
     it("should return avif for still entries", async () => {
       const context = apiContext({
         params: { id: stillEntry.id, size: "400", format: "avif" },
