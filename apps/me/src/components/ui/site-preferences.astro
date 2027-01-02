@@ -101,6 +101,8 @@ const schemes = [
     }
   };
 
+  let latest: ViewTransition | undefined;
+
   const reveal = async (origin: Element, update: () => void): Promise<void> => {
     if (
       !("startViewTransition" in document) ||
@@ -119,10 +121,17 @@ const schemes = [
     root.style.setProperty("--scheme-reveal-radius", `${radius}px`);
     root.dataset.schemeReveal = "";
 
+    const transition = document.startViewTransition(update);
+    latest = transition;
+
     try {
-      await document.startViewTransition(update).finished;
+      await transition.finished;
     } finally {
-      delete root.dataset.schemeReveal;
+      // A choice made meanwhile skipped this transition: the reveal is the
+      // later one's to end.
+      if (latest === transition) {
+        delete root.dataset.schemeReveal;
+      }
     }
   };
 

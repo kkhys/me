@@ -761,7 +761,7 @@ export const CONVENTION_GROUPS: ConventionGroup[] = [
           at("apps/me/src/utils/color-scheme.ts", 18),
         ],
         deviation:
-          "me は :root の属性ではなく color-scheme の meta に選択を書き、CSS は :has() で meta に従う(apps/me/src/styles/global.css:23)。meta は、stylesheet が届く前の canvas の色と、ブラウザが描く UI の配色も決める。配色ごとに別の画像は 2 枚とも描いて .scheme-light / .scheme-dark で片方だけ見せる(apps/me/src/styles/global.css:226)。<source media> は OS の設定しか見ないため。切り替えは root の view transition で、押した segment から円で開く(apps/me/src/components/ui/site-preferences.astro:344)。lgtm と trends は切替を持たない。",
+          "me は :root の属性ではなく color-scheme の meta に選択を書き、CSS は :has() で meta に従う(apps/me/src/styles/global.css:23)。meta は、stylesheet が届く前の canvas の色と、ブラウザが描く UI の配色も決める。配色ごとに別の画像は 2 枚とも描いて .scheme-light / .scheme-dark で片方だけ見せる(apps/me/src/styles/global.css:226)。<source media> は OS の設定しか見ないため。切り替えは root の view transition で、押した segment から円で開く(apps/me/src/components/ui/site-preferences.astro:353)。lgtm と trends は切替を持たない。",
       },
       {
         rule: "box-shadow は原則 --shadow-sm だけ。多層の落ち影はモーダルと、me のガラスの部品に限る",
