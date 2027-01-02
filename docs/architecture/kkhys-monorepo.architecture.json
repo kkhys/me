@@ -8,19 +8,11 @@
   },
   "components": [
     {
-      "id": "studio",
-      "type": "frontend",
-      "label": "studio",
-      "sublabel": "local note composer",
-      "pos": [10, 60],
-      "size": [140, 56]
-    },
-    {
       "id": "notes_content",
       "type": "database",
       "label": "notes-content",
       "sublabel": "git submodule",
-      "pos": [250, 60],
+      "pos": [40, 60],
       "size": [140, 56]
     },
     {
@@ -28,7 +20,7 @@
       "type": "database",
       "label": "me-content",
       "sublabel": "git submodule",
-      "pos": [250, 150],
+      "pos": [40, 150],
       "size": [140, 56]
     },
     {
@@ -36,7 +28,7 @@
       "type": "database",
       "label": "photos-content",
       "sublabel": "git submodule",
-      "pos": [250, 240],
+      "pos": [40, 240],
       "size": [140, 56]
     },
     {
@@ -44,7 +36,7 @@
       "type": "database",
       "label": "art-content",
       "sublabel": "git submodule",
-      "pos": [250, 330],
+      "pos": [40, 330],
       "size": [140, 56]
     },
     {
@@ -52,7 +44,7 @@
       "type": "database",
       "label": "things-content",
       "sublabel": "submodule · dev only",
-      "pos": [250, 420],
+      "pos": [40, 420],
       "size": [140, 56]
     },
     {
@@ -60,7 +52,7 @@
       "type": "database",
       "label": "lgtm-content",
       "sublabel": "git submodule",
-      "pos": [250, 510],
+      "pos": [40, 510],
       "size": [140, 56]
     },
     {
@@ -68,7 +60,7 @@
       "type": "frontend",
       "label": "me",
       "sublabel": "kkhys.me",
-      "pos": [460, 240],
+      "pos": [250, 240],
       "size": [140, 56]
     },
     {
@@ -76,7 +68,7 @@
       "type": "frontend",
       "label": "lgtm",
       "sublabel": "lgtm.kkhys.me",
-      "pos": [460, 510],
+      "pos": [250, 510],
       "size": [140, 56]
     },
     {
@@ -84,7 +76,7 @@
       "type": "frontend",
       "label": "trends",
       "sublabel": "trends.kkhys.me",
-      "pos": [460, 600],
+      "pos": [250, 600],
       "size": [140, 56]
     },
     {
@@ -92,7 +84,7 @@
       "type": "frontend",
       "label": "design",
       "sublabel": "design.kkhys.me",
-      "pos": [460, 690],
+      "pos": [250, 690],
       "size": [140, 56]
     },
     {
@@ -100,7 +92,7 @@
       "type": "backend",
       "label": "Shared packages",
       "sublabel": "7 packages · consumed as source",
-      "pos": [430, 780],
+      "pos": [220, 780],
       "size": [200, 56]
     },
     {
@@ -108,7 +100,7 @@
       "type": "external",
       "label": "Developer machine",
       "sublabel": "pnpm deploy:<app>",
-      "pos": [720, 510],
+      "pos": [510, 510],
       "size": [150, 56]
     },
     {
@@ -116,7 +108,7 @@
       "type": "cloud",
       "label": "Cloudflare Pages",
       "sublabel": "one project per app",
-      "pos": [1000, 510],
+      "pos": [790, 510],
       "size": [150, 56],
       "brand": "cloudflare"
     },
@@ -125,7 +117,7 @@
       "type": "cloud",
       "label": "Cloudflare R2",
       "sublabel": "assets.kkhys.me",
-      "pos": [1000, 600],
+      "pos": [790, 600],
       "size": [150, 56],
       "brand": "cloudflare"
     },
@@ -134,7 +126,7 @@
       "type": "external",
       "label": "Visitors",
       "sublabel": "browser",
-      "pos": [1200, 510],
+      "pos": [990, 510],
       "size": [120, 56]
     }
   ],
@@ -148,13 +140,6 @@
   ],
   "connections": [
     {
-      "id": "studio-writes",
-      "from": "studio",
-      "to": "notes_content",
-      "label": "writes notes",
-      "variant": "dashed"
-    },
-    {
       "id": "content-notes",
       "from": "notes_content",
       "to": "me",
@@ -162,8 +147,8 @@
       "fromSide": "right",
       "toSide": "left",
       "via": [
-        [402, 88],
-        [402, 268]
+        [192, 88],
+        [192, 268]
       ]
     },
     {
@@ -174,8 +159,8 @@
       "fromSide": "right",
       "toSide": "left",
       "via": [
-        [402, 178],
-        [402, 268]
+        [192, 178],
+        [192, 268]
       ]
     },
     {
@@ -192,8 +177,8 @@
       "fromSide": "right",
       "toSide": "left",
       "via": [
-        [402, 358],
-        [402, 268]
+        [192, 358],
+        [192, 268]
       ]
     },
     {
@@ -204,8 +189,8 @@
       "fromSide": "right",
       "toSide": "left",
       "via": [
-        [402, 448],
-        [402, 268]
+        [192, 448],
+        [192, 268]
       ]
     },
     {
@@ -221,8 +206,8 @@
       "fromSide": "right",
       "toSide": "left",
       "via": [
-        [665, 268],
-        [665, 538]
+        [455, 268],
+        [455, 538]
       ]
     },
     {
@@ -238,8 +223,8 @@
       "fromSide": "right",
       "toSide": "left",
       "via": [
-        [665, 628],
-        [665, 538]
+        [455, 628],
+        [455, 538]
       ]
     },
     {
@@ -249,8 +234,8 @@
       "fromSide": "right",
       "toSide": "left",
       "via": [
-        [665, 718],
-        [665, 538]
+        [455, 718],
+        [455, 538]
       ]
     },
     {
@@ -266,7 +251,7 @@
       "label": "me's images",
       "fromSide": "bottom",
       "toSide": "left",
-      "via": [[795, 628]]
+      "via": [[585, 628]]
     },
     {
       "id": "visitors-pages",
@@ -283,7 +268,7 @@
       "variant": "emphasis",
       "fromSide": "bottom",
       "toSide": "right",
-      "via": [[1260, 628]]
+      "via": [[1050, 628]]
     }
   ],
   "cards": [
@@ -293,8 +278,7 @@
       "items": [
         "me reads five content submodules: blog posts (me-content), notes (notes-content), photos (photos-content), artwork (art-content), and things (things-content); lgtm reads lgtm-content",
         "things is behind a flag that is on in the dev server only, so no build has it yet",
-        "trends keeps its digest data inside the repo",
-        "studio writes notes-content locally and is never deployed"
+        "trends keeps its digest data inside the repo"
       ]
     },
     {
