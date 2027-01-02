@@ -53,7 +53,37 @@ const RUNS = 2;
     overflow: hidden;
     /* Off screen, the notes are not rendered and stop drifting. */
     content-visibility: auto;
-    mask-image: linear-gradient(transparent, #000 12%, #000 80%, transparent);
+    position: relative;
+
+    --edge: var(--tile-bg, var(--c-bg));
+  }
+
+  .bubbles::before,
+  .bubbles::after {
+    position: absolute;
+    inset-inline: 0;
+    z-index: 1;
+    backdrop-filter: blur(3px);
+    content: "";
+    pointer-events: none;
+  }
+
+  .bubbles::before {
+    top: 0;
+    height: var(--space-8);
+    background: linear-gradient(var(--edge), transparent);
+    mask-image: linear-gradient(#000 30%, transparent);
+  }
+
+  .bubbles::after {
+    bottom: 0;
+    height: var(--space-12);
+    background: linear-gradient(transparent, var(--edge));
+    mask-image: linear-gradient(transparent, #000 70%);
+  }
+
+  :global(a.tile:hover) .bubbles {
+    --edge: var(--tile-bg-hover, var(--c-bg));
   }
 
   .track {

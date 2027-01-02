@@ -1,33 +1,42 @@
 ---
 import type { HTMLAttributes } from "astro/types";
+import type { Tone } from "#/features/home/config/tile";
 
 interface Props extends HTMLAttributes<"span"> {
   /** On the upper left corner instead of the lower. */
   top?: boolean | undefined;
+  /**
+   * What lies behind the label, when that is a picture and not the page:
+   * the glass and its text turn with it, whatever the colour scheme.
+   */
+  tone?: Tone | undefined;
 }
 
-const { top = false, ...rest } = Astro.props;
+const { top = false, tone, ...rest } = Astro.props;
 ---
 
-<span class:list={["label", top && "label--top"]} {...rest}>
+<span class:list={["label glass", top && "label--top"]} data-tone={tone} {...rest}>
   <slot />
 </span>
 
 <style>
   .label {
+    --inset: var(--space-2);
+
     position: absolute;
-    bottom: var(--space-3);
-    left: var(--space-3);
+    bottom: var(--inset);
+    left: var(--inset);
+    max-width: calc(100% - var(--inset) * 2);
     padding: var(--space-1) var(--space-2);
-    border-radius: var(--radius-md);
-    background-color: oklch(from var(--c-bg) l c h / 90%);
-    box-shadow: 0 0 0 1px var(--c-border);
+    border-radius: calc(var(--tile-radius) - var(--inset));
+    color: var(--c-text);
     font-size: var(--fs-xs);
+    font-weight: var(--fw-semibold);
     line-height: var(--lh-sm);
   }
 
   .label--top {
-    top: var(--space-3);
+    top: var(--inset);
     bottom: auto;
   }
 </style>

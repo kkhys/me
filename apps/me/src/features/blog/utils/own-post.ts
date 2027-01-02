@@ -5,6 +5,7 @@ import { resolveDescription, resolveTitle } from "#/config/site";
 import { getPublicBlogEntries } from "#/features/blog/utils/entry";
 import { getTranslatedPosts, withEnglishTitle } from "#/features/blog/utils/translation";
 import { isNetworkEnabled } from "#/lib/api/metadata";
+import { ogImagePath } from "#/lib/og-gradient";
 import { BASE_URL } from "#/utils/base-url";
 import { extractDescription } from "#/utils/extract-description";
 
@@ -102,7 +103,7 @@ const resolveOwnPostMetadata = async (
   // The og:image still comes from the deployed site, because Astro's image
   // pipeline fetches it at build time. A post published in this very build has
   // none there yet; the card goes without until the next build finds it.
-  const image = `${BASE_URL}${localizePath(`/api/og/${id}.png`, locale)}`;
+  const image = `${BASE_URL}${ogImagePath(`/blog/posts/${id}`)}`;
 
   return {
     title: resolveTitle(entry.data.title, locale),
