@@ -120,8 +120,8 @@ export default defineConfig({
       "eslint/capitalized-comments": "off",
       // Hooks are how the tests reset mocks and modules between cases
       "vitest/no-hooks": "off",
-      // `../` is the way to a module where no alias resolves: in the packages,
-      // in studio, and in the plugins `astro.config.ts` loads
+      // `../` is the way to a module where no alias resolves: in the packages
+      // and in the plugins `astro.config.ts` loads
       "import/no-relative-parent-imports": "off",
       // `continue` is the guard clause of a loop; without it the body nests
       "eslint/no-continue": "off",
@@ -209,8 +209,8 @@ export default defineConfig({
         rules: { "eslint/no-console": "off", "unicorn/no-process-exit": "off" },
       },
       {
-        // The release CLI and the local studio server log to the terminal
-        files: ["packages/release/src/index.ts", "apps/studio/src/server.ts"],
+        // The release CLI logs to the terminal
+        files: ["packages/release/src/index.ts"],
         rules: { "eslint/no-console": "off" },
       },
       {
@@ -279,9 +279,6 @@ export default defineConfig({
           "apps/me/src/pages/_things.astro",
           "apps/me/src/pages/art/index.astro",
           "apps/me/src/pages/blog/graph.astro",
-          "apps/studio/src/client.ts",
-          "apps/studio/src/note-format.ts",
-          "apps/studio/src/note-store.ts",
           "apps/trends/src/features/ask/client.ts",
           "apps/trends/src/features/ask/retrieval.ts",
           "apps/trends/src/features/ask/utils/context.ts",
@@ -308,8 +305,6 @@ export default defineConfig({
           "apps/me/src/lib/rehype-mermaid-cached.ts",
           "apps/me/src/pages/blog/graph.astro",
           "apps/me/src/utils/extract-description.ts",
-          "apps/studio/src/client.ts",
-          "apps/studio/src/server.ts",
           "apps/trends/src/features/ask/client.ts",
           "apps/trends/src/features/ask/mount.ts",
           "apps/trends/src/features/ask/retrieval.ts",
@@ -332,7 +327,6 @@ export default defineConfig({
           "apps/me/src/features/pages/components/not-found-art.astro",
           "apps/me/src/lib/rehype-mermaid-cached.ts",
           "apps/me/src/pages/blog/graph.astro",
-          "apps/studio/src/client.ts",
           "apps/trends/src/features/ask/client.ts",
           "apps/trends/src/features/ask/mount.ts",
           "apps/trends/src/features/ask/retrieval.ts",
