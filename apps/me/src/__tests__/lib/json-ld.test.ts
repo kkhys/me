@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 import { me } from "#/config/site";
 import { getBlogPostingSchema, websiteSchema } from "#/lib/json-ld";
+import { ogImagePath } from "#/lib/og-gradient";
 
 describe("websiteSchema", () => {
   it("has correct @context", () => {
@@ -45,7 +46,7 @@ describe("getBlogPostingSchema", () => {
     });
     expect(schema.image).toStrictEqual({
       "@type": "ImageObject",
-      url: "https://example.com/en/api/og/b19rznx.png",
+      url: `https://example.com${ogImagePath("/blog/posts/b19rznx")}`,
     });
     expect(schema.inLanguage).toBe("en-US");
   });

@@ -66,8 +66,8 @@ export const A11Y_GROUPS: ConventionGroup[] = [
         evidence: [
           at("packages/styles/components.css", 21),
           at("packages/styles/components.css", 42),
-          at("packages/search/src/dialog.astro", 189),
           at("packages/search/src/dialog.astro", 194),
+          at("packages/search/src/dialog.astro", 199),
         ],
       },
       {
@@ -76,7 +76,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
           "目次パネルと見出しのアンカーアイコン。ポインタがない環境でも Tab で同じものが出る。",
         values: [".toc:focus-within .toc-panel", ".heading-link:focus .anchor-wrapper"],
         evidence: [
-          at("apps/me/src/features/blog/components/ui/toc.astro", 127),
+          at("apps/me/src/features/blog/components/ui/toc.astro", 122),
           at("apps/me/src/features/blog/components/ui/blocks/heading.astro", 54),
         ],
       },
@@ -163,7 +163,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
         detail:
           "lgtm の一覧・詳細は SiteHeader の heading がその形。lgtm の法務ページはタイトルを h1 として描く。me の /notes はスレッドとタグの戻るボタン横のタイトルを h1 にする。",
         evidence: [
-          at("apps/me/src/layouts/blog-layout.astro", 129),
+          at("apps/me/src/layouts/blog-layout.astro", 126),
           at("apps/me/src/features/notes/components/note-header.astro", 25),
           at("apps/trends/src/components/digest-hero.astro", 17),
           at("packages/ui/src/site-header.astro", 44),
@@ -177,7 +177,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
           at("apps/me/src/features/blog/components/ui/entry-list.astro", 52),
           at("apps/me/src/features/notes/components/post-header.astro", 52),
           at("apps/trends/src/components/item-row.astro", 53),
-          at("packages/search/src/dialog.astro", 28),
+          at("packages/search/src/dialog.astro", 31),
         ],
       },
       {
@@ -258,7 +258,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
         rule: "モーダルとメニューはネイティブ dialog / popover。フォーカストラップ・Esc・背景クリックはブラウザ任せ",
         detail: "自前で書くのは「開いたら入力欄へ」「Esc で入力を保持したまま閉じる」の 2 点だけ。",
         evidence: [
-          at("packages/search/src/dialog.astro", 27),
+          at("packages/search/src/dialog.astro", 30),
           at("packages/search/src/dialog-setup.ts", 206),
           at("packages/search/src/dialog-setup.ts", 259),
           at("apps/me/src/components/ui/site-nav.astro", 54),
@@ -280,7 +280,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
         evidence: [
           at("apps/trends/src/components/seen-filter.astro", 11),
           at("apps/trends/src/components/seen-filter.astro", 40),
-          at("apps/me/src/features/search/components/search-dialog.astro", 27),
+          at("apps/me/src/features/search/components/search-dialog.astro", 28),
           at("apps/design/src/components/stage.astro", 33),
         ],
       },
@@ -313,7 +313,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
         rule: 'スクロールする領域はキーボードでも届くようにする。tabindex="0" か、中にフォーカスできるもの',
         evidence: [
           at("apps/design/src/components/demo.astro", 206),
-          at("apps/me/src/features/blog/components/ui/toc.astro", 127),
+          at("apps/me/src/features/blog/components/ui/toc.astro", 122),
         ],
       },
       {
@@ -325,7 +325,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
           at("packages/styles/components.css", 23),
           at("packages/ui/src/site-header.astro", 107),
           at("apps/trends/src/components/seen-filter.astro", 90),
-          at("packages/search/src/dialog.astro", 231),
+          at("packages/search/src/dialog.astro", 236),
           at("apps/design/src/components/theme-toggle.astro", 95),
         ],
       },
@@ -344,7 +344,7 @@ export const A11Y_GROUPS: ConventionGroup[] = [
           "iOS がフォーカス時にページをズームするのを防ぐ。拡大を禁止する viewport 設定は持たない。",
         values: ["font-size: max(16px, var(--fs-base))", "width=device-width, initial-scale=1"],
         evidence: [
-          at("packages/search/src/dialog.astro", 180),
+          at("packages/search/src/dialog.astro", 185),
           at("packages/ui/src/head-meta.astro", 19),
         ],
       },
@@ -383,8 +383,8 @@ export const A11Y_GROUPS: ConventionGroup[] = [
         detail:
           "display: none にするとライブリージョンから外れ、最初の告知が落ちる。空のときは sr-only 相当で残す。",
         evidence: [
-          at("packages/search/src/dialog.astro", 55),
-          at("packages/search/src/dialog.astro", 251),
+          at("packages/search/src/dialog.astro", 58),
+          at("packages/search/src/dialog.astro", 256),
         ],
       },
       {
@@ -467,7 +467,7 @@ export const GAPS: Gap[] = [
     severity: "low",
     evidence: [
       at("packages/styles/tokens.css", 6),
-      at("apps/me/src/features/blog/components/ui/pagination.astro", 316),
+      at("apps/me/src/features/blog/components/ui/pagination.astro", 311),
     ],
   },
 ];

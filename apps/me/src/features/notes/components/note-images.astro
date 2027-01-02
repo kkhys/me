@@ -43,7 +43,7 @@ const frames = await Promise.all(
       <Fragment>
         <button
           type="button"
-          class="btn btn--outline btn--size-icon step"
+          class="btn btn--outline btn--size-icon step glass"
           data-gallery-step="-1"
           aria-label="前の画像"
           aria-disabled="true"
@@ -52,14 +52,14 @@ const frames = await Promise.all(
         </button>
         <button
           type="button"
-          class="btn btn--outline btn--size-icon step"
+          class="btn btn--outline btn--size-icon step glass"
           data-gallery-step="1"
           aria-label="次の画像"
         >
           <ArrowLeftIcon class="step-next" />
         </button>
         {/* How many images the track holds, and which one it is on. */}
-        <span class="count" role="status" data-gallery-count>
+        <span class="count glass" role="status" data-gallery-count>
           1 / {frames.length}
         </span>
       </Fragment>
@@ -260,10 +260,8 @@ const frames = await Promise.all(
     top: var(--space-2);
     right: var(--space-2);
     padding: var(--space-1) var(--space-2);
-    border: 1px solid var(--c-border);
     border-radius: var(--radius-full);
-    background: var(--c-bg);
-    color: var(--c-sub);
+    color: var(--c-text);
     font-size: var(--fs-xs);
     font-variant-numeric: tabular-nums;
     line-height: 1;
