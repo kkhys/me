@@ -2,6 +2,7 @@
 import OpenGraph from "@kkhys/seo/open-graph.astro";
 import TwitterCard from "@kkhys/seo/twitter-card.astro";
 import BaseSEO from "#/components/seo/base-seo.astro";
+import { localeOf, ogLocales } from "#/config/i18n";
 import { me, resolveTitle, siteConfig } from "#/config/site";
 import type { OgImage } from "#/lib/photo-og-image";
 
@@ -13,7 +14,8 @@ interface Props {
 
 const { title, description, image } = Astro.props;
 
-const ogTitle = resolveTitle(title);
+const locale = localeOf(Astro.url.pathname);
+const ogTitle = resolveTitle(title, locale);
 const ogImageUrl = image ? new URL(image.src, Astro.site).href : undefined;
 ---
 
@@ -31,6 +33,7 @@ const ogImageUrl = image ? new URL(image.src, Astro.site).href : undefined;
   imageWidth={image?.width}
   imageHeight={image?.height}
   siteName={siteConfig.title}
+  locale={ogLocales[locale]}
 />
 <TwitterCard
   title={ogTitle}
