@@ -11,7 +11,9 @@ const importsOfCss = (text: string): string =>
 
 const config: KnipConfig = {
   // The content submodules keep their own scripts, and the fixture posts are
-  // read by a glob
+  // read by a glob. Where no content is checked out (CI, a fresh worktree)
+  // knip hints that the first pattern matches nothing: keep it, a checkout
+  // with content has 189 files under it
   ignore: ["**/*-content/**", "**/__fixtures__/content/**"],
   // A system program, not a package
   ignoreBinaries: ["ffmpeg"],
