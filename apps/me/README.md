@@ -35,7 +35,7 @@ git submodule update --init apps/me/me-content apps/me/notes-content apps/me/art
 
 The `/art` gallery reads its captions and images from the private `art-content` submodule. Unlike the blog, a build without it (and without `USE_FIXTURE_DATA=true`) fails at content-config load instead of rendering an empty gallery.
 
-The `/notes` pages read notes (`notes/<YYYYMMDD_HHMMSS>/index.md` + numbered images) and their authors from the private `notes-content` submodule, or from `src/__fixtures__/notes/content` with `USE_FIXTURE_DATA=true`. Notes are composed locally with [`@kkhys/studio`](../studio).
+The `/notes` pages read notes (`notes/<YYYYMMDD_HHMMSS>/index.md` + numbered images) and their authors from the private `notes-content` submodule, or from `src/__fixtures__/notes/content` with `USE_FIXTURE_DATA=true`.
 
 The `/photos` photos come from the private `photos-content` submodule (`photos/<YYYY-MM-DD>/<n>.jpg`). It has no fixtures: without the submodule the page builds with no photos.
 
@@ -97,7 +97,7 @@ Blog posts are organized by date (`me-content/blog/YYYY-MM-DD/index.mdx`) and ca
 
 ## Deployment
 
-Built and deployed locally to [Cloudflare Pages](https://pages.cloudflare.com/) via `pnpm deploy`; me is not deployed from CI. Raster images go to an R2 bucket served at assets.kkhys.me (a Pages site holds 20,000 files), which needs `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID` and `R2_SECRET_ACCESS_KEY` in `apps/me/.env`. A note composed in studio goes live with the same deploy, which studio runs when its Deploy checkbox is on.
+Built and deployed locally to [Cloudflare Pages](https://pages.cloudflare.com/) via `pnpm deploy`; me is not deployed from CI. Raster images go to an R2 bucket served at assets.kkhys.me (a Pages site holds 20,000 files), which needs `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID` and `R2_SECRET_ACCESS_KEY` in `apps/me/.env`. A new note goes live with the same deploy.
 
 ## License
 
