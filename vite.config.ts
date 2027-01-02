@@ -91,13 +91,34 @@ export default defineConfig({
       // The names inside the braces. The statements stay as written: sorting
       // them (oxfmt's `sortImports`) reorders the CSS the Astro pages emit
       "eslint/sort-imports": ["error", { ignoreDeclarationSort: true, ignoreCase: true }],
+      // An export is declared where it is defined (`export const`), not
+      // gathered in one statement at the end of the file
+      "import/group-exports": "off",
+      "import/exports-last": "off",
+      // A comment may open with an identifier or a file name, which keeps its
+      // case
+      "eslint/capitalized-comments": "off",
+      // Hooks are how the tests reset mocks and modules between cases
+      "vitest/no-hooks": "off",
+      // A `<script>` of a `.astro` file is a module even without an import
+      "import/unambiguous": "off",
+      // Packages have no path alias: a test reaches its module through `../`
+      "import/no-relative-parent-imports": "off",
+      // `continue` is the guard clause of a loop; without it the body nests
+      "eslint/no-continue": "off",
+      // A timer or an event becomes a promise through `new Promise`
+      "promise/avoid-new": "off",
+      // A memoised promise is built with `.then` so every caller gets the same
+      // one, and a call left to run ends in `.catch`. The callbacks rule also
+      // reports any parameter named `callback`
+      "promise/prefer-await-to-callbacks": "off",
+      "promise/prefer-await-to-then": "off",
       // One declaration per statement: the default joins them into one
       "eslint/one-var": ["error", "never"],
 
       // Not enforced yet: these report on code written before every category
       // was on. Each follow-up PR of this stack fixes a group and deletes its
       // lines, or moves a rule above with the reason it stays off.
-      "eslint/capitalized-comments": "off",
       "eslint/class-methods-use-this": "off",
       "eslint/complexity": "off",
       "eslint/func-style": "off",
@@ -110,7 +131,6 @@ export default defineConfig({
       "eslint/new-cap": "off",
       "eslint/no-bitwise": "off",
       "eslint/no-console": "off",
-      "eslint/no-continue": "off",
       "eslint/no-empty-function": "off",
       "eslint/no-magic-numbers": "off",
       "eslint/no-nested-ternary": "off",
@@ -120,16 +140,9 @@ export default defineConfig({
       "eslint/no-use-before-define": "off",
       "eslint/prefer-named-capture-group": "off",
       "eslint/prefer-object-spread": "off",
-      "import/exports-last": "off",
-      "import/group-exports": "off",
       "import/no-default-export": "off",
-      "import/no-relative-parent-imports": "off",
-      "import/unambiguous": "off",
-      "promise/avoid-new": "off",
       "promise/catch-or-return": "off",
       "promise/param-names": "off",
-      "promise/prefer-await-to-callbacks": "off",
-      "promise/prefer-await-to-then": "off",
       "promise/prefer-catch": "off",
       "typescript/explicit-function-return-type": "off",
       "typescript/explicit-member-accessibility": "off",
@@ -159,7 +172,6 @@ export default defineConfig({
       "unicorn/prefer-module": "off",
       "unicorn/prefer-response-static-json": "off",
       "vitest/max-expects": "off",
-      "vitest/no-hooks": "off",
       "vitest/prefer-called-with": "off",
       "vitest/prefer-expect-assertions": "off",
       "vitest/require-hook": "off",
