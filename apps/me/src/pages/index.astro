@@ -11,7 +11,6 @@ import TrendingUpIcon from "#/components/icons/trending-up.svg";
 import ZennIcon from "#/components/icons/zenn.svg";
 import JsonLd from "#/components/seo/json-ld.astro";
 import SEO from "#/components/seo/seo.astro";
-import { defaultOgImage } from "#/config/constant";
 import { me } from "#/config/site";
 import { sites } from "#/config/sites";
 import { loadFashionSeries, loadWorks } from "#/features/art/lib/gallery";
@@ -127,7 +126,7 @@ const siteTiles = {
 ---
 
 <BaseLayout showFooter={false}>
-  <SEO image={defaultOgImage} slot="seo" />
+  <SEO slot="seo" />
   <JsonLd schema={websiteSchema} slot="head" />
   <div>
     <h1 class="home-title">Keisuke Hayashi</h1>

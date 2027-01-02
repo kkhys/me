@@ -31,7 +31,6 @@ import {
   buildTitleMeta,
 } from "#/features/search/utils/meta";
 import BaseLayout from "#/layouts/base-layout.astro";
-import { BASE_URL } from "#/utils/base-url";
 
 interface Props extends InferEntrySchema<"blog"> {
   id: string;
@@ -87,7 +86,6 @@ const tagCloudItems = allTagCloudItems.filter(({ title: tagTitle }) => tags?.inc
 const relatedEntries = related ?? toListEntries(await getRelatedPosts(id));
 const showTags = hasTaxonomyPages(locale) && tagCloudItems.length > 0;
 
-const seoImage = `${BASE_URL}${localizePath(`/api/og/${id}.png`, locale)}`;
 const otherLanguagePath = localizePath(
   `/blog/posts/${id}`,
   locale === defaultLocale ? "en" : defaultLocale,
@@ -103,7 +101,6 @@ const pagefindCategoryFilter = buildCategoryFilter(category);
   <SEO
     title={title}
     description={description}
-    image={seoImage}
     type="article"
     article={{
       publishedTime: publishedAt.toISOString(),
