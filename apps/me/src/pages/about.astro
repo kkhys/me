@@ -5,14 +5,13 @@ import SEO from "#/components/seo/seo.astro";
 import SiteBrand from "#/components/ui/site-brand.astro";
 import Image from "#/components/ui/image/image.astro";
 import ContentWrapper from "#/features/pages/components/content-wrapper.astro";
-import { defaultLocale, localeOf } from "#/config/i18n";
+import { localeOf, localizedEntryId } from "#/config/i18n";
 import BaseLayout from "#/layouts/base-layout.astro";
 
-const locale = localeOf(Astro.url.pathname);
-const about = await getEntry("pages", locale === defaultLocale ? "about" : `${locale}/about`);
+const about = await getEntry("pages", localizedEntryId("about", localeOf(Astro.url.pathname)));
 
 if (!about) {
-  return Astro.redirect("/404");
+  throw new Error(`The page "${Astro.url.pathname}" has no text in its language.`);
 }
 
 const { Content: AboutContent } = await render(about);

@@ -5,6 +5,7 @@ import {
   languageTags,
   localeOf,
   locales,
+  localizedEntryId,
   localizePath,
   nativeLanguageNames,
   ogLocales,
@@ -85,6 +86,13 @@ describe("localizePath", () => {
   it("leaves a path that only starts with the letters of the prefix", () => {
     expect(localizePath("/entry", "ja")).toBe("/entry");
     expect(localizePath("/entry", "en")).toBe("/en/entry");
+  });
+});
+
+describe("localizedEntryId", () => {
+  it("names a translation by the directory of its language", () => {
+    expect(localizedEntryId("about", "ja")).toBe("about");
+    expect(localizedEntryId("about", "en")).toBe("en/about");
   });
 });
 

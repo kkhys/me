@@ -30,6 +30,10 @@ export const localizePath = (pathname: string, locale: Locale): string => {
   return base === "/" ? "/en" : `/en${base}`;
 };
 
+/** The id of a `pages` entry in `locale`: a translation sits in a directory named after its language. */
+export const localizedEntryId = (id: string, locale: Locale): string =>
+  locale === defaultLocale ? id : `${locale}/${id}`;
+
 export const nativeLanguageNames = {
   ja: "日本語",
   en: "English",

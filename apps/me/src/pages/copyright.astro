@@ -1,22 +1,18 @@
 ---
 import { getEntry, render } from "astro:content";
-import { defaultLocale, localeOf } from "#/config/i18n";
+import { localeOf, localizedEntryId } from "#/config/i18n";
 import ContentWrapper from "#/features/pages/components/content-wrapper.astro";
 import PageLayout from "#/layouts/page-layout.astro";
 
-const locale = localeOf(Astro.url.pathname);
-const page = await getEntry(
-  "pages",
-  locale === defaultLocale ? "copyright" : `${locale}/copyright`,
-);
+const page = await getEntry("pages", localizedEntryId("copyright", localeOf(Astro.url.pathname)));
 
 if (!page) {
-  return Astro.redirect("/404");
+  throw new Error(`The page "${Astro.url.pathname}" has no text in its language.`);
 }
 
 const { Content } = await render(page);
 ---
 
-<PageLayout {...page.data}>
+<PageLayout {...page.data} translated>
   <ContentWrapper content={Content} />
 </PageLayout>

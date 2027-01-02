@@ -4,12 +4,15 @@ import SEO from "#/components/seo/seo.astro";
 import SiteBrand from "#/components/ui/site-brand.astro";
 import BaseLayout from "#/layouts/base-layout.astro";
 
-type Props = InferEntrySchema<"pages">;
+type Props = InferEntrySchema<"pages"> & {
+  /** The page exists in every language, under the same path. */
+  translated?: boolean | undefined;
+};
 
-const { title, description } = Astro.props;
+const { title, description, translated = false } = Astro.props;
 ---
 
-<BaseLayout translated>
+<BaseLayout translated={translated}>
   <SEO title={title} description={description} type="article" slot="seo" />
   <slot name="head" slot="head" />
   <SiteBrand />

@@ -29,10 +29,11 @@ describe("navItemsByLocale", () => {
     expect(navItemsByLocale.ja).toBe(navItems);
   });
 
-  it("lists the same pages in English, in the same order", () => {
+  it("lists the same pages in English, each under /en", () => {
     expect(navItemsByLocale.en.map(({ label }) => label)).toStrictEqual(
       navItems.map(({ label }) => label),
     );
+    expect(navItemsByLocale.en.find(({ label }) => label === "Blog")?.href).toBe("/en/blog");
   });
 
   // A page without an English version is named as Japanese, so the link says
