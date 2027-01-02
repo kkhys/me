@@ -32,6 +32,8 @@ export const parseLatestVideo = (xml: string): Video | undefined => {
   };
 };
 
+const THUMBNAIL_TIMEOUT_MS = 10_000;
+
 /**
  * The 1280x720 thumbnail where YouTube made one, else the small one every
  * video has: cropped to a square, that one is stretched on a dense screen.
@@ -40,7 +42,10 @@ export const parseLatestVideo = (xml: string): Video | undefined => {
 const sharpThumbnail = async ({ id, thumbnail }: Video): Promise<string> => {
   const sharp = `https://i.ytimg.com/vi/${id}/hq720.jpg`;
   try {
-    const { ok } = await fetch(sharp, { method: "HEAD", signal: AbortSignal.timeout(10_000) });
+    const { ok } = await fetch(sharp, {
+      method: "HEAD",
+      signal: AbortSignal.timeout(THUMBNAIL_TIMEOUT_MS),
+    });
     return ok ? sharp : thumbnail;
   } catch {
     return thumbnail;
@@ -49,6 +54,9 @@ const sharpThumbnail = async ({ id, thumbnail }: Video): Promise<string> => {
 
 const FEED_ATTEMPTS = 5;
 const RETRY_DELAY_MS = 1000;
+const FEED_TIMEOUT_MS = 5000;
+const OK = 200;
+const SERVER_ERROR = 500;
 
 /**
  * The channel's feed, or an empty string when it cannot be read. Some of
@@ -61,9 +69,9 @@ const fetchFeed = async (channelId: string): Promise<string> => {
     try {
       const { status, body } = await getOnNewConnection(
         `https://www.youtube.com/feeds/videos.xml?channel_id=${channelId}`,
-        5000,
+        FEED_TIMEOUT_MS,
       );
-      const answered = status === 200;
+      const answered = status === OK;
       if (answered && body.includes("<feed")) {
         return body;
       }
@@ -71,7 +79,7 @@ const fetchFeed = async (channelId: string): Promise<string> => {
       console.warn(
         `Failed to fetch the videos of ${channelId}: ${status}${answered ? ", but no feed" : ""}`,
       );
-      if (!answered && status < 500) {
+      if (!answered && status < SERVER_ERROR) {
         return "";
       }
     } catch (error) {

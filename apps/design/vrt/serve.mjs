@@ -4,8 +4,11 @@ import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { extname, join, normalize } from "node:path";
 
-const PORT = Number(process.argv[2] ?? 4381);
+const DEFAULT_PORT = 4381;
+const PORT = Number(process.argv[2] ?? DEFAULT_PORT);
 const ROOT = new URL("../dist", import.meta.url).pathname;
+const OK = 200;
+const NOT_FOUND = 404;
 
 const TYPES = new Map([
   [".html", "text/html; charset=utf-8"],
@@ -35,10 +38,10 @@ const respond = async (req, res) => {
   }
   try {
     const body = await readFile(join(ROOT, file));
-    res.writeHead(200, { "content-type": TYPES.get(extname(file)) ?? "application/octet-stream" });
+    res.writeHead(OK, { "content-type": TYPES.get(extname(file)) ?? "application/octet-stream" });
     res.end(body);
   } catch {
-    res.writeHead(404, { "content-type": "text/plain" });
+    res.writeHead(NOT_FOUND, { "content-type": "text/plain" });
     res.end("not found");
   }
 };

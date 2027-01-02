@@ -1,4 +1,3 @@
-import { createHash } from "node:crypto";
 import {
   existsSync,
   mkdirSync,
@@ -10,6 +9,7 @@ import {
 import { glob } from "node:fs/promises";
 import { join } from "node:path";
 import { createMermaidRenderer } from "mermaid-isomorphic";
+import { getMermaidHash } from "../src/lib/rehype-mermaid-cached";
 import { rehypeMermaidOptions } from "../src/lib/rehype-mermaid-options";
 
 // Resolve relative to this script so the cache lives under apps/me regardless
@@ -18,9 +18,6 @@ const CACHE_DIR = join(import.meta.dirname, "..", ".cache", "mermaid");
 
 // A translation may relabel a diagram, which makes it another diagram to render.
 const POST_FILES = ["me-content/blog/**/index.mdx", "me-content/blog/**/index.en.mdx"];
-
-const getMermaidHash = (source: string): string =>
-  createHash("sha256").update(source).digest("hex").slice(0, 16);
 
 const extractMermaidBlocks = (content: string): string[] => {
   const blocks: string[] = [];

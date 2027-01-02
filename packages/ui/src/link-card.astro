@@ -56,12 +56,13 @@ const adoptRatio =
 // blur-load effect used by content and note-card images. A remote og:image can
 // be unreachable or undecodable at build time, so degrade to no placeholder
 // rather than failing the build.
+const PLACEHOLDER_WIDTH = 20;
 const blurryImage =
   imageSrc && !hotlinkImage
     ? await getImage({
         src: imageSrc,
-        width: 20,
-        height: Math.round((20 * size.height) / size.width),
+        width: PLACEHOLDER_WIDTH,
+        height: Math.round((PLACEHOLDER_WIDTH * size.height) / size.width),
         format: "avif",
       }).catch(() => undefined)
     : undefined;

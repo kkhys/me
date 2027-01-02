@@ -75,6 +75,7 @@ interface ZennLoader {
 }
 
 const LAST_MODIFIED_META_KEY = "last-modified";
+const NOT_MODIFIED = 304;
 
 /**
  * Content layer loader that fetches a Zenn RSS feed at build time and exposes
@@ -105,7 +106,7 @@ export const zennLoader = ({ feedUrl }: { feedUrl: string }): ZennLoader =>
               : { "If-Modified-Since": lastModified },
         });
 
-        if (response.status === 304) {
+        if (response.status === NOT_MODIFIED) {
           logger.info(`Zenn feed not modified since ${lastModified}; reusing cached entries.`);
           return;
         }

@@ -7,6 +7,7 @@ const LGTM_DIR = "./lgtm-content/lgtm";
 const TARGET_WIDTH = 2400;
 const FPS = 12;
 const DEFAULT_DURATION = 4;
+const BYTES_PER_KB = 1024;
 
 const args = process.argv.slice(2);
 const flagIndex = args.findIndex((a) => a === "-d" || a === "--duration");
@@ -64,7 +65,7 @@ const convertAll = async (): Promise<void> => {
         continue;
       }
 
-      const sizeKB = Bun.file(webpPath).size / 1024;
+      const sizeKB = Bun.file(webpPath).size / BYTES_PER_KB;
       console.log(`           ${sizeKB.toFixed(1)} KB`);
 
       await rm(movPath);

@@ -301,7 +301,7 @@
   import { localeOf, t } from "#/config/i18n";
   import { DRAG_SLOP } from "#/features/notes/utils/gallery";
   import { nearestIndex } from "#/features/things/utils/gallery";
-  import { glide, releaseVelocity } from "#/utils/glide";
+  import { glide, PRIOR_SAMPLES, releaseVelocity, SETTLE_DELAY_MS } from "#/utils/glide";
   import type { DragSample } from "#/utils/glide";
   import {
     dragTarget,
@@ -621,7 +621,7 @@
         "scroll",
         () => {
           globalThis.clearTimeout(settleTimer);
-          settleTimer = globalThis.setTimeout(settle, 120);
+          settleTimer = globalThis.setTimeout(settle, SETTLE_DELAY_MS);
         },
         { passive: true },
       );
@@ -690,7 +690,10 @@
         track.setPointerCapture(event.pointerId);
       }
       // The last few moves are what the release reads its speed from.
-      drag.samples = [...drag.samples.slice(-7), { x: event.clientX, time: event.timeStamp }];
+      drag.samples = [
+        ...drag.samples.slice(-PRIOR_SAMPLES),
+        { x: event.clientX, time: event.timeStamp },
+      ];
       track.scrollTo({ left: drag.left - travel, behavior: "instant" });
     });
     track.addEventListener("pointerup", release);

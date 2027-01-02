@@ -12,6 +12,8 @@ const apis = {
     `https://cdn.jsdelivr.net/gh/shuding/fluentui-emoji-unicode/assets/${code.toLowerCase()}_flat.svg`,
 };
 
+const HEX_RADIX = 16;
+
 // Iterating a string with for...of yields whole code points, so surrogate
 // pairs (e.g. emoji above U+FFFF) stay intact without manual UTF-16 bookkeeping.
 const toCodePoint = (unicodeSurrogates: string): string => {
@@ -19,7 +21,7 @@ const toCodePoint = (unicodeSurrogates: string): string => {
   for (const char of unicodeSurrogates) {
     const code = char.codePointAt(0);
     if (code !== undefined) {
-      codePoints.push(code.toString(16));
+      codePoints.push(code.toString(HEX_RADIX));
     }
   }
   return codePoints.join("-");

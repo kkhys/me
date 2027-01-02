@@ -1,5 +1,6 @@
 import type { AskDay, AskDayHighlight } from "#/features/ask/types";
-import { jaDate, monthOf } from "#/features/ask/utils/scope";
+import { jaDate } from "#/features/ask/utils/scope";
+import { monthOf } from "#/utils/runs";
 
 /* The numbers behind a question over several days. The model cannot count
    across 30 days of rows, so the counting happens here and it gets the

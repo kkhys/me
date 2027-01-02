@@ -70,6 +70,8 @@ const PAGES_FILE_LIMIT = 20_000;
 const UPLOAD_CONCURRENCY = 16;
 const WARM_CONCURRENCY = 16;
 const WARM_TIMEOUT_MS = 30_000;
+const PROGRESS_EVERY = 500;
+const MISSING_SHOWN = 5;
 const CACHE_CONTROL = "public, max-age=31536000, immutable";
 const TEXT_FILE = /\.(?:html|css|js|mjs|json|xml|txt|webmanifest)$/u;
 
@@ -178,7 +180,7 @@ const upload = async (names: string[]): Promise<void> => {
         throw new Error(`Uploading ${name} failed: ${response.status} ${await response.text()}`);
       }
       done += 1;
-      if (done % 500 === 0) {
+      if (done % PROGRESS_EVERY === 0) {
         console.log(`[deploy] uploaded ${done} / ${names.length}`);
       }
     }
@@ -214,7 +216,7 @@ const warm = async (names: string[]): Promise<void> => {
       } catch {
         statuses.push(undefined);
       }
-      if (statuses.length % 500 === 0) {
+      if (statuses.length % PROGRESS_EVERY === 0) {
         console.log(`[deploy] warmed ${statuses.length} / ${names.length}`);
       }
     }
@@ -255,7 +257,7 @@ const images = readdirSync(join(DIST, ASSETS_DIR)).filter((name) => isRasterAsse
 const plan = planImages(images, collectImageReferences(files));
 if (plan.missing.length > 0) {
   throw new Error(
-    `${plan.missing.length} image(s) are referenced on ${IMAGE_HOST} but are not in the build: ${plan.missing.slice(0, 5).join(", ")}`,
+    `${plan.missing.length} image(s) are referenced on ${IMAGE_HOST} but are not in the build: ${plan.missing.slice(0, MISSING_SHOWN).join(", ")}`,
   );
 }
 if (plan.bucket.length === 0 && images.length > 0) {

@@ -63,6 +63,8 @@ export const zoomedSize = ({
   return { width, height: width / ratio };
 };
 
+const PIXEL_SLACK = 0.5;
+
 /**
  * The narrowest candidate that covers `devicePixels`, else the widest one.
  * Chosen here rather than through `srcset`/`sizes` because browsers may pick
@@ -73,7 +75,7 @@ export const pickCandidate = (
   devicePixels: number,
 ): ZoomCandidate | undefined =>
   // Half a pixel of slack absorbs the float error of `natural / dpr * dpr`.
-  candidates.find(({ width }) => width >= devicePixels - 0.5) ?? candidates.at(-1);
+  candidates.find(({ width }) => width >= devicePixels - PIXEL_SLACK) ?? candidates.at(-1);
 
 /**
  * Height kept clear under a grouped image for the bar that steps through the

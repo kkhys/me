@@ -8,10 +8,11 @@ export const generateBech32m = (data: string, prefix: string): string => {
   const hashAlgorithm = "sha512";
   const encoding = "hex";
   const slugLength = 7;
+  const encodedLengthLimit = 1024;
 
   const hashValue = createHash(hashAlgorithm).update(data).digest(encoding);
   const buffer = Buffer.from(hashValue, encoding);
   const words = bech32m.toWords(buffer);
 
-  return bech32m.encode(prefix, words, 1024).slice(0, slugLength);
+  return bech32m.encode(prefix, words, encodedLengthLimit).slice(0, slugLength);
 };

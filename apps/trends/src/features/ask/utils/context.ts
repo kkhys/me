@@ -5,13 +5,14 @@ import { jaDate } from "#/features/ask/utils/scope";
 import { formatRunDate } from "#/utils/runs";
 
 const CJK = /[\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}]/gu;
+const LATIN_CHARS_PER_TOKEN = 4;
 
 /* Rough token count for budgeting: Gemini's tokenizer spends about one
    token per Japanese character and one per four Latin characters. It
    overestimates on purpose, since the budget it serves must hold. */
 export const estimateTokens = (text: string): number => {
   const cjk = text.match(CJK)?.length ?? 0;
-  return cjk + Math.ceil((text.length - cjk) / 4);
+  return cjk + Math.ceil((text.length - cjk) / LATIN_CHARS_PER_TOKEN);
 };
 
 export interface PromptDates {

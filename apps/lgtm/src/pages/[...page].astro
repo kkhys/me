@@ -270,6 +270,7 @@ const ogImageUrl = new URL("/api/og/default.png", Astro.site).href;
 </style>
 
 <script>
+  import { COPIED_FEEDBACK_MS } from "#/config/constants";
   import { buildEmbedCode } from "#/utils/embed";
 
   const initCopyButtons = (): void => {
@@ -307,7 +308,7 @@ const ogImageUrl = new URL("/api/og/default.png", Astro.site).href;
           if (status) {
             status.textContent = "";
           }
-        }, 1000);
+        }, COPIED_FEEDBACK_MS);
       } catch (error) {
         console.error("Failed to copy:", error);
       }

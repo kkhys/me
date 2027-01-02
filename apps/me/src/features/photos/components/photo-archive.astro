@@ -6,9 +6,11 @@ interface Props {
   current: string | undefined;
 }
 
+const YEAR_LENGTH = 4;
+
 const { months, current } = Astro.props;
 
-const years = [...Map.groupBy(months, ({ key }) => key.slice(0, 4))];
+const years = [...Map.groupBy(months, ({ key }) => key.slice(0, YEAR_LENGTH))];
 ---
 
 {/* Only the months that have photos: every link lands on something, which a

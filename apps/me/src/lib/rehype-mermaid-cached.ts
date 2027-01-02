@@ -9,8 +9,10 @@ import { visit } from "unist-util-visit";
 // working directory Astro runs the build from (cache lives at apps/me/.cache).
 const CACHE_DIR = join(import.meta.dirname, "..", "..", ".cache", "mermaid");
 
-const getMermaidHash = (source: string): string =>
-  createHash("sha256").update(source).digest("hex").slice(0, 16);
+const HASH_LENGTH = 16;
+
+export const getMermaidHash = (source: string): string =>
+  createHash("sha256").update(source).digest("hex").slice(0, HASH_LENGTH);
 
 const extractDimensions = (svg: string): { width: string; height: string } | undefined => {
   const width = /width="(?<width>[^"]+)"/u.exec(svg)?.groups?.width;

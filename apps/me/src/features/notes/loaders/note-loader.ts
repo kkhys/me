@@ -11,14 +11,18 @@ import { readFeedCache, writeFeedCache } from "#/lib/api/feed-cache";
 import { generateRssEntryId, parseRssItems } from "./rss-parser";
 
 const RSS_FETCH_TIMEOUT_MS = 10_000;
+const NOT_MODIFIED = 304;
+const MS_PER_SECOND = 1000;
+const MS_PER_MINUTE = 60_000;
+const DEFAULT_FEED_CACHE_TTL_MINUTES = 10;
 
 // Skip the network entirely when a cached feed is younger than this.
 // Beyond the TTL we still revalidate cheaply via conditional requests (304).
 const parseTtlMinutes = (): number => {
   const raw = Number(process.env.FEED_CACHE_TTL_MINUTES);
-  return Number.isFinite(raw) && raw >= 0 ? raw : 10;
+  return Number.isFinite(raw) && raw >= 0 ? raw : DEFAULT_FEED_CACHE_TTL_MINUTES;
 };
-const FEED_CACHE_TTL_MS = parseTtlMinutes() * 60_000;
+const FEED_CACHE_TTL_MS = parseTtlMinutes() * MS_PER_MINUTE;
 
 const BLOG_BOT_AUTHOR = "blog-feed";
 const ZENN_BOT_AUTHOR = "zenn-feed";
@@ -75,7 +79,7 @@ const fetchFeedXml = async (
 
   // Within TTL: serve straight from cache, no network request.
   if (cached && now - cached.fetchedAt < FEED_CACHE_TTL_MS) {
-    const ageSec = Math.round((now - cached.fetchedAt) / 1000);
+    const ageSec = Math.round((now - cached.fetchedAt) / MS_PER_SECOND);
     logger.info(`Using cached feed ${feedUrl} (age ${ageSec}s)`);
     return cached.xml;
   }
@@ -105,7 +109,7 @@ const fetchFeedXml = async (
   }
 
   // Not modified: refresh the TTL window and reuse the cached body.
-  if (response.status === 304 && cached) {
+  if (response.status === NOT_MODIFIED && cached) {
     writeFeedCache(cacheKey, { ...cached, fetchedAt: now });
     logger.info(`Feed not modified ${feedUrl} (304), using cache`);
     return cached.xml;

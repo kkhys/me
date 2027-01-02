@@ -92,6 +92,8 @@ const FIELDS: readonly (readonly [keyof Rankable, number])[] = [
    would spend context on a row the question barely touches. */
 const MIN_SCORE_RATIO = 0.25;
 
+const IDF_SMOOTHING = 0.5;
+
 const termFrequencies = (item: Rankable): Map<string, number> => {
   const frequencies = new Map<string, number>();
   for (const [field, weight] of FIELDS) {
@@ -121,7 +123,10 @@ export const rankItems = <T extends Rankable>(
   const idf = new Map(
     query.map((token) => {
       const matching = documents.filter((document) => document.has(token)).length;
-      return [token, Math.log(1 + (items.length - matching + 0.5) / (matching + 0.5))];
+      return [
+        token,
+        Math.log(1 + (items.length - matching + IDF_SMOOTHING) / (matching + IDF_SMOOTHING)),
+      ];
     }),
   );
 

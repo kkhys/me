@@ -70,10 +70,13 @@ const pump = async (
   }
 };
 
+const SHRINK_RATIO = 0.6;
+
 /* The next budget to try when the engine disagrees with the estimate: a
    share of what was actually packed, not of the budget, so a fallback budget
    far above the content converges in one step instead of many prompts. */
-const shrink = (packed: PackedBlocks): number => Math.floor(estimateTokens(packed.text) * 0.6);
+const shrink = (packed: PackedBlocks): number =>
+  Math.floor(estimateTokens(packed.text) * SHRINK_RATIO);
 
 /**
  * One page's questions to the on-device model. The base session holds only

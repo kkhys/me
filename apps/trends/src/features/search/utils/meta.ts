@@ -1,4 +1,5 @@
 import { searchConfig } from "#/features/search/config";
+import { monthOf } from "#/utils/runs";
 
 // `data-pagefind-meta` / `data-pagefind-sort` attribute values for a digest
 // page. Pagefind parses an inline `key:value` capture up to the end of the
@@ -12,4 +13,4 @@ export const buildDateSort = (date: string): string => `${searchConfig.sortKey}:
 
 /** The run's month (YYYY-MM) as a filter value, so a search can be held to a few months. */
 export const buildMonthFilter = (date: string): string =>
-  `${searchConfig.filterKeys.month}:${date.slice(0, 7)}`;
+  `${searchConfig.filterKeys.month}:${monthOf(date)}`;

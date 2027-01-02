@@ -422,6 +422,8 @@ const scrollbarSnippet = `::-webkit-scrollbar {
 <script>
   import { initInfiniteScroll } from "@kkhys/ui/infinite-scroll";
 
+  const BLUR_REPLAY_DELAY_MS = 700;
+
   /* Stage controls: each control only touches the stage it sits in. */
   for (const input of document.querySelectorAll<HTMLInputElement>("[data-stage-width]")) {
     const stage = input.closest<HTMLElement>("[data-stage]");
@@ -442,7 +444,7 @@ const scrollbarSnippet = `::-webkit-scrollbar {
         for (const frame of frames) {
           frame.classList.add("image-loaded");
         }
-      }, 700);
+      }, BLUR_REPLAY_DELAY_MS);
     });
   }
 

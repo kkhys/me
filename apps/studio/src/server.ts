@@ -20,7 +20,8 @@ const REPO_ROOT = fileURLToPath(new URL("../../..", import.meta.url));
 const ME_DIR_ROOT = fileURLToPath(new URL("../../me", import.meta.url));
 const CONTENT_DIR = fileURLToPath(new URL("../../me/notes-content", import.meta.url));
 const NOTE_DIR = join(CONTENT_DIR, "notes");
-const PORT = Number(process.env.PORT ?? 5757);
+const DEFAULT_PORT = 5757;
+const PORT = Number(process.env.PORT ?? DEFAULT_PORT);
 
 const ALLOWED_HOSTS: ReadonlySet<string> = new Set([`127.0.0.1:${PORT}`, `localhost:${PORT}`]);
 
@@ -39,7 +40,10 @@ const IMAGE_EXT_BY_MIME: Record<string, NoteImageInput["ext"]> = {
   "image/png": "png",
 };
 
-const errorResponse = (error: unknown, status = 400): Response =>
+const BAD_REQUEST = 400;
+const SERVER_ERROR = 500;
+
+const errorResponse = (error: unknown, status = BAD_REQUEST): Response =>
   Response.json({ error: error instanceof Error ? error.message : String(error) }, { status });
 
 const formField = (form: FormData, name: string): string | undefined => {
@@ -74,12 +78,14 @@ const deployBlocker = async (): Promise<string | undefined> => {
   return changes.trim() ? "the repository has uncommitted changes" : undefined;
 };
 
+const FAILURE_REASON_CHARS = 500;
+
 /** The end of a failed command's stderr, where the cause usually is. */
 const failureReason = (error: unknown): string => {
   if (error instanceof $.ShellError) {
     const stderr = error.stderr.toString().trim();
     if (stderr) {
-      return stderr.slice(-500);
+      return stderr.slice(-FAILURE_REASON_CHARS);
     }
   }
   return error instanceof Error ? error.message : String(error);
@@ -151,7 +157,10 @@ const server = Bun.serve({
         } catch (error) {
           // Validation problems are the client's fault; anything else (disk
           // errors, bugs) should surface as a server failure.
-          return errorResponse(error, error instanceof NoteValidationError ? 400 : 500);
+          return errorResponse(
+            error,
+            error instanceof NoteValidationError ? BAD_REQUEST : SERVER_ERROR,
+          );
         }
       }),
     },
@@ -175,7 +184,7 @@ const server = Bun.serve({
         const status = await $`git -C ${CONTENT_DIR} status --porcelain`.text();
         return Response.json({ changes: status.split("\n").filter(Boolean).length });
       } catch (error) {
-        return errorResponse(error, 500);
+        return errorResponse(error, SERVER_ERROR);
       }
     }),
 
@@ -203,7 +212,7 @@ const server = Bun.serve({
           await $`git -C ${CONTENT_DIR} commit -m ${`feat: update notes ${syncTimestamp()}`}`;
           await $`git -C ${CONTENT_DIR} push`;
         } catch (error) {
-          return errorResponse(error, 500);
+          return errorResponse(error, SERVER_ERROR);
         }
 
         if (!deploy) {

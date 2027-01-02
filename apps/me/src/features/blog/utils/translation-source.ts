@@ -3,12 +3,14 @@ import { parseFrontmatter } from "@astrojs/markdown-remark";
 
 type Parsed = ReturnType<typeof parseFrontmatter>;
 
+const DIGEST_LENGTH = 15;
+
 const hashOf = ({ frontmatter, content }: Parsed): string => {
   const body = content.replaceAll("\r\n", "\n").trim();
   const digest = createHash("sha256")
     .update(`${String(frontmatter.title ?? "")}\n${body}`)
     .digest("hex")
-    .slice(0, 15);
+    .slice(0, DIGEST_LENGTH);
 
   // The letter keeps YAML from reading a digest of digits alone (or of the
   // form `12e34`) as a number, which the collection's schema rejects.

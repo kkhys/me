@@ -54,11 +54,13 @@ const processor = remark();
 /** Count the rendered text of a body: markdown syntax is excluded. */
 export const countNoteChars = (body: string): number => mdastToString(processor.parse(body)).length;
 
+const MINUTE_PRECISION_LENGTH = 16;
+
 /** Normalize a datetime-local input value to `YYYY-MM-DD HH:mm:ss`. */
 export const toCreatedAt = (value: string): string | undefined => {
   if (value === "") {
     return undefined;
   }
   const normalized = value.replace("T", " ");
-  return normalized.length === 16 ? `${normalized}:00` : normalized;
+  return normalized.length === MINUTE_PRECISION_LENGTH ? `${normalized}:00` : normalized;
 };

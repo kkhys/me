@@ -12,10 +12,10 @@ export default defineConfig({
     coverage: {
       include: ["src/utils/*.ts"],
       thresholds: {
-        lines: 93.67,
+        lines: 93.92,
         functions: 91.89,
         branches: 89.47,
-        statements: 92.97,
+        statements: 93.22,
         autoUpdate: true,
       },
     },

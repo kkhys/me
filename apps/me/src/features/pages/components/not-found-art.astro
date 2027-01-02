@@ -39,6 +39,7 @@
   /** Gripping snaps shut quickly; letting go relaxes slowly. */
   const GRIP_EASE_IN = 0.35;
   const GRIP_EASE_OUT = 0.08;
+  const MS_PER_SECOND = 1000;
 
   const clampVel = (value: number): number => Math.min(Math.max(value, -1), 1);
 
@@ -250,7 +251,7 @@
     };
 
     const loop = (now: number): void => {
-      const time = now / 1000;
+      const time = now / MS_PER_SECOND;
       pointer.x += (target.x - pointer.x) * POINTER_EASE;
       pointer.y += (target.y - pointer.y) * POINTER_EASE;
       pointerStrength += (pointerStrengthTarget - pointerStrength) * POINTER_STRENGTH_EASE;
@@ -308,7 +309,7 @@
       ripples = addRipple(ripples, {
         x: world.x,
         y: world.y,
-        born: performance.now() / 1000,
+        born: performance.now() / MS_PER_SECOND,
         strength: 0.35,
       });
     });
@@ -331,7 +332,7 @@
       ripples = addRipple(ripples, {
         x: world.x,
         y: world.y,
-        born: performance.now() / 1000,
+        born: performance.now() / MS_PER_SECOND,
         strength: 1,
       });
     });

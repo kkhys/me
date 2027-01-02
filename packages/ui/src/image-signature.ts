@@ -40,13 +40,15 @@ export const isRasterImage = (bytes: Uint8Array): boolean => {
 export const isIcoImage = (bytes: Uint8Array): boolean =>
   matchesAt(bytes, 0, [0x00, 0x00, 0x01, 0x00]);
 
+const SVG_SNIFF_BYTES = 1024;
+
 /**
  * An HTML error page can mention "<svg" somewhere in its body, so only accept
  * documents that open with an SVG root or an XML prolog leading to one.
  */
 export const isSvgDocument = (bytes: Uint8Array): boolean => {
   const head = new TextDecoder()
-    .decode(bytes.slice(0, 1024))
+    .decode(bytes.slice(0, SVG_SNIFF_BYTES))
     .replace(/^\uFEFF/u, "")
     .trimStart();
   return head.startsWith("<svg") || (head.startsWith("<?xml") && head.includes("<svg"));

@@ -8,6 +8,7 @@ import { countNoteChars, isNoteSummary, jsonField, toCreatedAt } from "./note-fo
 import type { NoteSummary } from "./note-format";
 
 const FEED_PAGE_SIZE = 20;
+const REPLY_EXCERPT_CHARS = 60;
 const SITE_URL = "https://kkhys.me/notes";
 
 const getElement = <T extends HTMLElement>(id: string, type: new () => T): T => {
@@ -115,7 +116,7 @@ const addImages = (files: Iterable<File>): void => {
 const setReplyTarget = (type: "comment" | "quote", note: NoteSummary): void => {
   replyTarget = { type, note };
   replyLabel.textContent = type === "comment" ? "Reply to" : "Quote";
-  replyExcerpt.textContent = note.body.slice(0, 60) || note.dirName;
+  replyExcerpt.textContent = note.body.slice(0, REPLY_EXCERPT_CHARS) || note.dirName;
   replyBanner.hidden = false;
   bodyInput.focus();
 };
