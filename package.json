@@ -21,7 +21,6 @@
     "build:design": "pnpm --filter @kkhys/design build",
     "dev:design": "pnpm --filter @kkhys/design dev",
     "deploy:design": "pnpm --filter @kkhys/design run deploy",
-    "dev:studio": "pnpm --filter @kkhys/studio dev",
     "release": "bun run scripts/release.ts"
   },
   "devDependencies": {

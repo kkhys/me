@@ -100,8 +100,8 @@ export default defineConfig({
       "eslint/capitalized-comments": "off",
       // Hooks are how the tests reset mocks and modules between cases
       "vitest/no-hooks": "off",
-      // `../` is the way to a module where no alias resolves: in the packages,
-      // in studio, and in the plugins `astro.config.ts` loads
+      // `../` is the way to a module where no alias resolves: in the packages
+      // and in the plugins `astro.config.ts` loads
       "import/no-relative-parent-imports": "off",
       // `continue` is the guard clause of a loop; without it the body nests
       "eslint/no-continue": "off",
@@ -194,8 +194,8 @@ export default defineConfig({
         rules: { "eslint/no-console": "off", "unicorn/no-process-exit": "off" },
       },
       {
-        // The release CLI and the local studio server log to the terminal
-        files: ["packages/release/src/index.ts", "apps/studio/src/server.ts"],
+        // The release CLI logs to the terminal
+        files: ["packages/release/src/index.ts"],
         rules: { "eslint/no-console": "off" },
       },
       {

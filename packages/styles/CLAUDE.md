@@ -15,8 +15,7 @@ by every app.
   transitions and smooth scrolling (animations are left alone on
   purpose).
 - `components.css` — shared component classes (`.btn` and its
-  `--outline` / `--ghost` / `--size-*` modifiers), used by me / studio /
-  design.
+  `--outline` / `--ghost` / `--size-*` modifiers), used by me / design.
 - `src/colors.ts` (`@kkhys/styles/colors`) — hex mirrors of uchu values for
   Satori, which cannot resolve CSS custom properties.
 
