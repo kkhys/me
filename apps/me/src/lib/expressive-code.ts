@@ -3,6 +3,11 @@ import type { AstroExpressiveCodeOptions } from "astro-expressive-code";
 
 export const expressiveCodeOptions: AstroExpressiveCodeOptions = {
   themes: ["poimandres", "min-light"],
+  // The reader's choice of scheme is written to the color-scheme meta
+  // (src/utils/color-scheme.ts); without one the media query decides.
+  // Single quotes: Expressive Code escapes a double quote in its stylesheet,
+  // which leaves a selector no browser matches.
+  themeCssSelector: (theme) => `:has(> head > meta[name='color-scheme'][content='${theme.type}'])`,
   plugins: [pluginLineNumbers()],
   defaultProps: {
     showLineNumbers: false,

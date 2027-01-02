@@ -44,32 +44,35 @@ vi.mock("node:fs", () => ({
 }));
 
 describe("rehypeMermaidCached", () => {
-  it("converts language-mermaid code block to <picture> element", async () => {
+  it("converts language-mermaid code block to a block of images", async () => {
     const { rehypeMermaidCached } = await import("#/lib/rehype-mermaid-cached");
     const source = "graph TD; A-->B;";
     const tree = makeMermaidTree(source);
 
     rehypeMermaidCached()(tree);
 
-    const picture = elementAt(tree, 0);
+    const figure = elementAt(tree, 0);
 
-    expect(picture.tagName).toBe("picture");
+    expect(figure.tagName).toBe("span");
+    expect(figure.children).toHaveLength(2);
   });
 
-  it("creates <source> with dark media query and <img> with light src", async () => {
+  it("renders one <img> per scheme, each shown in its scheme alone", async () => {
     const { rehypeMermaidCached } = await import("#/lib/rehype-mermaid-cached");
     const source = "graph TD; A-->B;";
     const tree = makeMermaidTree(source);
 
     rehypeMermaidCached()(tree);
 
-    const picture = elementAt(tree, 0);
-    const sourceEl = elementAt(picture, 0);
-    const imgEl = elementAt(picture, 1);
+    const figure = elementAt(tree, 0);
+    const lightEl = elementAt(figure, 0);
+    const darkEl = elementAt(figure, 1);
 
-    expect(sourceEl.tagName).toBe("source");
-    expect(sourceEl.properties.media).toBe("(prefers-color-scheme: dark)");
-    expect(imgEl.tagName).toBe("img");
+    expect(lightEl.tagName).toBe("img");
+    expect(lightEl.properties.className).toStrictEqual(["scheme-light"]);
+    expect(darkEl.tagName).toBe("img");
+    expect(darkEl.properties.className).toStrictEqual(["scheme-dark"]);
+    expect(darkEl.properties.src).not.toBe(lightEl.properties.src);
   });
 
   it("extracts width and height from SVG", async () => {
@@ -79,8 +82,7 @@ describe("rehypeMermaidCached", () => {
 
     rehypeMermaidCached()(tree);
 
-    const picture = elementAt(tree, 0);
-    const imgEl = elementAt(picture, 1);
+    const imgEl = elementAt(elementAt(tree, 0), 1);
 
     expect(imgEl.properties.width).toBe("200");
     expect(imgEl.properties.height).toBe("100");
@@ -153,8 +155,7 @@ describe("rehypeMermaidCached", () => {
 
     rehypeMermaidCached()(tree);
 
-    const picture = elementAt(tree, 0);
-    const imgEl = elementAt(picture, 1);
+    const imgEl = elementAt(elementAt(tree, 0), 1);
 
     expect(imgEl.properties.width).toBeUndefined();
     expect(imgEl.properties.height).toBeUndefined();

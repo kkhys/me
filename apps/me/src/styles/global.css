@@ -13,6 +13,17 @@
   :root {
     color-scheme: light dark;
 
+    /* The reader's choice of scheme is written to the color-scheme meta
+       (src/utils/color-scheme.ts), and a declaration here outranks the meta:
+       follow it. Without script the meta stays "light dark", the system's. */
+    &:has(> head > meta[name="color-scheme"][content="light"]) {
+      color-scheme: light;
+    }
+
+    &:has(> head > meta[name="color-scheme"][content="dark"]) {
+      color-scheme: dark;
+    }
+
     --c-prose-text: light-dark(var(--uchu-yin-8), var(--uchu-gray-2));
 
     --c-strong: light-dark(var(--uchu-yellow-1), var(--uchu-orange-9));
@@ -198,6 +209,30 @@
 @layer layout {
   .page-title {
     font-weight: var(--fw-medium);
+  }
+}
+
+/* ===== Scheme-only pieces ===== */
+
+/* What a token cannot swap (an image per scheme) is rendered twice and shown
+   in its scheme alone: the reader's choice where there is one, the system's
+   otherwise. A <source media> would go by the system only. */
+@layer utilities {
+  :root:has(> head > meta[name="color-scheme"][content="light"]) .scheme-dark,
+  :root:has(> head > meta[name="color-scheme"][content="dark"]) .scheme-light {
+    display: none !important;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:has(> head > meta[name="color-scheme"][content="light dark"]) .scheme-light {
+      display: none !important;
+    }
+  }
+
+  @media not (prefers-color-scheme: dark) {
+    :root:has(> head > meta[name="color-scheme"][content="light dark"]) .scheme-dark {
+      display: none !important;
+    }
   }
 }
 

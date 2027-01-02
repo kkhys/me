@@ -23,6 +23,25 @@ const extractDimensions = (svg: string): { width: string; height: string } | und
   return { width, height };
 };
 
+// One image per scheme, each shown in its scheme alone (`.scheme-*`,
+// global.css): a <source media> would go by the system and miss the reader's
+// own choice of scheme.
+const image = (scheme: "light" | "dark", svg: string): Element => {
+  const dims = extractDimensions(svg);
+
+  return {
+    type: "element",
+    tagName: "img",
+    properties: {
+      className: [`scheme-${scheme}`],
+      alt: "",
+      src: svgToMiniDataURI(svg),
+      ...(dims && { width: dims.width, height: dims.height }),
+    },
+    children: [],
+  };
+};
+
 const readCachedSvgs = (hash: string): { lightSvg: string; darkSvg: string } => {
   try {
     return {
@@ -69,47 +88,13 @@ export const rehypeMermaidCached =
 
       const { lightSvg, darkSvg } = readCachedSvgs(getMermaidHash(trimmedSource));
 
-      const lightDims = extractDimensions(lightSvg);
-      const darkDims = extractDimensions(darkSvg);
-
-      const lightDataUri = svgToMiniDataURI(lightSvg);
-      const darkSrcset = svgToMiniDataURI.toSrcset(darkSvg);
-
-      const sourceEl: Element = {
+      // A span, as the <picture> this replaced was inline: the diagram keeps
+      // its place in the flow of the post.
+      parent.children[index] = {
         type: "element",
-        tagName: "source",
-        properties: {
-          media: "(prefers-color-scheme: dark)",
-          srcSet: darkSrcset,
-          ...(darkDims && {
-            width: darkDims.width,
-            height: darkDims.height,
-          }),
-        },
-        children: [],
-      };
-
-      const imgEl: Element = {
-        type: "element",
-        tagName: "img",
-        properties: {
-          alt: "",
-          src: lightDataUri,
-          ...(lightDims && {
-            width: lightDims.width,
-            height: lightDims.height,
-          }),
-        },
-        children: [],
-      };
-
-      const pictureEl: Element = {
-        type: "element",
-        tagName: "picture",
+        tagName: "span",
         properties: {},
-        children: [sourceEl, imgEl],
+        children: [image("light", lightSvg), image("dark", darkSvg)],
       };
-
-      parent.children[index] = pictureEl;
     });
   };

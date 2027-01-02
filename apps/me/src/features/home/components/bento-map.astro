@@ -14,10 +14,20 @@ const [light, dark] = await Promise.all(
 
 <BentoTile size="2x2">
   <span class="map">
-    <picture>
-      <source srcset={dark?.src} media="(prefers-color-scheme: dark)" />
-      <img src={light?.src} alt="" width={WIDTH} height={WIDTH} loading="lazy" decoding="async" />
-    </picture>
+    {[
+      { image: light, scheme: "scheme-light" },
+      { image: dark, scheme: "scheme-dark" },
+    ].map(({ image, scheme }) => (
+      <img
+        class={scheme}
+        src={image?.src}
+        alt=""
+        width={WIDTH}
+        height={WIDTH}
+        loading="lazy"
+        decoding="async"
+      />
+    ))}
     <span class="marker">
       <span class="ping"></span>
       <span class="dot"></span>

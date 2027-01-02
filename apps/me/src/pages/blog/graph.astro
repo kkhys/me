@@ -80,7 +80,9 @@ const description = "これまでに書いた記事と、記事どうしのつ�
 
     const svg = new DOMParser().parseFromString(await response.text(), "image/svg+xml")
       .documentElement as unknown as SVGSVGElement;
-    svg.style.cssText = "display:block;width:100%;height:auto";
+    // The file declares both schemes for itself, which inside the page would
+    // go by the system: take the page's scheme instead.
+    svg.style.cssText = "display:block;width:100%;height:auto;color-scheme:inherit";
 
     const frame = document.createElement("div");
     frame.setAttribute("role", "img");
