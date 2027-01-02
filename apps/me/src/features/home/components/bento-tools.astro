@@ -1,0 +1,115 @@
+---
+import { getEntry } from "astro:content";
+import BentoTile from "#/features/home/components/bento-tile.astro";
+import { featuredTools } from "#/features/home/config/featured";
+import { pick } from "#/features/home/utils/featured";
+import ToolIcon from "#/features/tools/components/tool-icon.astro";
+
+const entry = await getEntry("tools", "data");
+
+if (!entry) {
+  throw new Error("Tools not found");
+}
+
+const tools = entry.data;
+const fan = featuredTools.map((name) => pick(tools, name, (tool) => tool.name, "tool"));
+---
+
+<BentoTile size="2x2" narrowBar href="/tools" track="tools">
+  <span class="tools" style={`--behind: ${fan.length - 1}`}>
+    <span class="fan" aria-hidden="true">
+      {fan
+        .map((tool, place) => (
+          <span class="card" style={`--place: ${place}`}>
+            <ToolIcon tool={tool} size={2.5} />
+          </span>
+        ))
+        .toReversed()}
+    </span>
+    <span class="text">
+      <span class="title">Tools</span>
+      <span class="sub">{tools.length} apps</span>
+    </span>
+  </span>
+</BentoTile>
+
+<style>
+  .tools {
+    --icon: 2.5rem;
+    --card-offset: 1.15rem;
+
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .fan {
+    --tilt: -8deg;
+    --spread: 5deg;
+
+    display: grid;
+    width: var(--icon);
+    height: var(--icon);
+    margin-left: 0.15rem;
+  }
+
+  .card {
+    grid-area: 1 / 1;
+    rotate: calc(var(--tilt) + var(--place) * var(--spread));
+    translate: calc(var(--place) * var(--card-offset)) 0;
+    scale: calc(1 - var(--place) * 0.05);
+    transform-origin: 50% 100%;
+    filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.16));
+    transition:
+      rotate 0.32s cubic-bezier(0.18, 0.82, 0.32, 1.13),
+      translate 0.32s cubic-bezier(0.18, 0.82, 0.32, 1.13);
+  }
+
+  @media (width >= 640px) {
+    :global(.tile:hover) .fan {
+      --card-offset: 1.85rem;
+      --tilt: -12deg;
+      --spread: 11deg;
+    }
+  }
+
+  .text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    margin-top: var(--space-4);
+  }
+
+  .title {
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
+  }
+
+  .sub {
+    color: var(--c-sub);
+    font-size: var(--fs-xs);
+    line-height: var(--lh-sm);
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (width < 640px) {
+    .tools {
+      --icon: 2rem;
+      --card-offset: 0.9rem;
+
+      flex-direction: row;
+      align-items: center;
+    }
+
+    .text {
+      flex: 1;
+      flex-direction: row;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-3);
+      margin-top: 0;
+      margin-left: calc(var(--space-3) + var(--behind) * var(--card-offset));
+    }
+  }
+</style>

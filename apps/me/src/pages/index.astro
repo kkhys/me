@@ -28,6 +28,7 @@ import BentoPlaylist from "#/features/home/components/bento-playlist.astro";
 import BentoPost from "#/features/home/components/bento-post.astro";
 import BentoRandom from "#/features/home/components/bento-random.astro";
 import BentoSlides from "#/features/home/components/bento-slides.astro";
+import BentoTools from "#/features/home/components/bento-tools.astro";
 import BentoVideo from "#/features/home/components/bento-video.astro";
 import { coverPath, findByPath, layoutPosts, NEWEST_COUNT } from "#/features/home/utils/posts";
 import { formatDate, formatTime } from "#/features/notes/utils/date";
@@ -153,6 +154,7 @@ const siteTiles = {
       <BentoLink href="/about" track="about" title="About" sub={me.name}>
         <Image src={profileImage} alt="" width={80} height={80} slot="icon" />
       </BentoLink>
+      <BentoTools />
       <BentoGithub />
 
       <BentoHeading>Writing</BentoHeading>

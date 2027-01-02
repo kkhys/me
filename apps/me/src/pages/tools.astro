@@ -1,0 +1,132 @@
+---
+import { getEntry } from "astro:content";
+import Budoux from "@kkhys/ui/budoux.astro";
+import SEO from "#/components/seo/seo.astro";
+import SiteBrand from "#/components/ui/site-brand.astro";
+import ToolIcon from "#/features/tools/components/tool-icon.astro";
+import { toolCategories } from "#/features/tools/config/category";
+import BaseLayout from "#/layouts/base-layout.astro";
+
+const entry = await getEntry("tools", "data");
+
+if (!entry) {
+  throw new Error("Tools not found");
+}
+
+const groups = toolCategories.flatMap(({ slug, label }) => {
+  const tools = entry.data.filter(({ category }) => category === slug);
+  return tools.length === 0 ? [] : [{ slug, label, tools }];
+});
+
+const description = "仕事と暮らしで使っているソフトウェアの一覧です。";
+---
+
+<BaseLayout>
+  <SEO title="Tools" description={description} slot="seo" />
+  <SiteBrand />
+  <h1 class="page-title">Tools</h1>
+  <Budoux>
+    <p class="page-description">{description}</p>
+  </Budoux>
+  {groups.map(({ slug, label, tools }) => (
+    <section class="tool-section" aria-labelledby={`tools-${slug}`}>
+      <h2 class="section-title" id={`tools-${slug}`}>
+        {label}
+      </h2>
+      <ul class="tool-grid">
+        {tools.map((tool) => (
+          <li>
+            <a href={tool.url} target="_blank" rel="noreferrer" class="tool">
+              <ToolIcon tool={tool} size={3.5} />
+              <span class="tool-name">
+                {tool.name}
+                <span class="sr-only">(新しいタブで開く)</span>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+</BaseLayout>
+
+<style>
+  .page-description {
+    margin-top: var(--space-2);
+    font-size: var(--fs-sm);
+    color: var(--c-sub);
+  }
+
+  .tool-section {
+    padding-block: var(--space-6);
+    border-top: 1px solid var(--c-border);
+  }
+
+  .tool-section:first-of-type {
+    margin-top: var(--space-8);
+  }
+
+  @media (width >= 640px) {
+    .tool-section {
+      display: grid;
+      grid-template-columns: 7rem minmax(0, 1fr);
+      align-items: start;
+    }
+  }
+
+  .section-title {
+    margin: 0 0 var(--space-3);
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-normal);
+    line-height: var(--lh-sm);
+    color: var(--c-sub);
+  }
+
+  .tool-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-4) var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (width >= 640px) {
+    .tool-grid {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+  }
+
+  .tool-grid > li {
+    margin: 0;
+    padding: 0;
+  }
+
+  .tool {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-1);
+    border-radius: var(--radius-md);
+    color: inherit;
+    text-decoration: none;
+    transition: transform 0.15s;
+  }
+
+  .tool:active {
+    transform: scale(0.98);
+  }
+
+  .tool-name {
+    min-width: 0;
+    font-size: var(--fs-xs);
+    line-height: var(--lh-sm);
+    text-align: center;
+    overflow-wrap: anywhere;
+    color: var(--c-sub);
+    transition: color 0.2s;
+  }
+
+  .tool:hover .tool-name {
+    color: var(--c-text);
+  }
+</style>

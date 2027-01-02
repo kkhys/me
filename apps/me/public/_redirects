@@ -8,6 +8,11 @@
 /memo /notes 301
 /legal/privacy-policy /privacy 301
 
+# There is no English home yet. Temporary, so a reader's browser does not keep
+# the redirect once there is one.
+/en /en/blog 302
+/en/ /en/blog 302
+
 # The blog index was /posts, and a post was /posts/p<hash> before it was
 # /blog/posts/b<hash>. A placeholder cannot stand for part of a segment, so
 # only the addresses something still points at are listed: the ones Google
