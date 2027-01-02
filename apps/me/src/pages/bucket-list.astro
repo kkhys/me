@@ -5,7 +5,6 @@ import CheckIcon from "@kkhys/ui/icons/check.svg";
 import SEO from "#/components/seo/seo.astro";
 import SiteBrand from "#/components/ui/site-brand.astro";
 import Separator from "#/components/ui/separator.astro";
-import { defaultOgImage } from "#/config/constant";
 import BaseLayout from "#/layouts/base-layout.astro";
 import { getLastUpdatedTimeByFile } from "#/lib/api/github";
 import { convertDateToString } from "#/utils/date";
@@ -48,7 +47,7 @@ const seoDescription = "これは僕がこの人生で達成したいこと、�
 ---
 
 <BaseLayout>
-  <SEO title="バケットリスト" description={seoDescription} image={defaultOgImage} slot="seo" />
+  <SEO title="バケットリスト" description={seoDescription} slot="seo" />
   <SiteBrand />
   <h1 class="page-title">バケットリスト</h1>
   <Budoux>

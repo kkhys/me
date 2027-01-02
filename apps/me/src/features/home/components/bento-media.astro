@@ -3,8 +3,9 @@ import type { ImageMetadata } from "astro";
 import BlurImage from "@kkhys/ui/blur-image.astro";
 import BentoLabel from "#/features/home/components/bento-label.astro";
 import BentoTile from "#/features/home/components/bento-tile.astro";
-import { IMAGE_TILES } from "#/features/home/config/tile";
+import { IMAGE_TILES, PAPER_TONE } from "#/features/home/config/tile";
 import { coverSources } from "#/features/home/utils/image";
+import { labelTone } from "#/features/home/utils/tone";
 
 interface Props {
   size: "2x2" | "4x2" | "4x4";
@@ -19,12 +20,14 @@ interface Props {
 
 const { size, href, src, alt, label, track, sheet = false } = Astro.props;
 const box = IMAGE_TILES[size];
+
+const tone = sheet ? PAPER_TONE : await labelTone(src, box);
 ---
 
 <BentoTile size={size} href={href} track={track}>
   <span class:list={["media", sheet && "media--sheet"]}>
     <BlurImage src={src} alt={alt} {...coverSources(src, box)} aspectRatio={String(box.ratio)} />
-    {label && <BentoLabel>{label}</BentoLabel>}
+    {label && <BentoLabel tone={tone}>{label}</BentoLabel>}
   </span>
 </BentoTile>
 

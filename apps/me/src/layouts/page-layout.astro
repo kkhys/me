@@ -2,7 +2,6 @@
 import type { InferEntrySchema } from "astro:content";
 import SEO from "#/components/seo/seo.astro";
 import SiteBrand from "#/components/ui/site-brand.astro";
-import { defaultOgImage } from "#/config/constant";
 import BaseLayout from "#/layouts/base-layout.astro";
 
 type Props = InferEntrySchema<"pages">;
@@ -11,7 +10,7 @@ const { title, description } = Astro.props;
 ---
 
 <BaseLayout>
-  <SEO title={title} description={description} image={defaultOgImage} type="article" slot="seo" />
+  <SEO title={title} description={description} type="article" slot="seo" />
   <slot name="head" slot="head" />
   <SiteBrand />
   <h1 class="page-title">{title}</h1>

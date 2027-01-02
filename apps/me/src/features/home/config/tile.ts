@@ -21,6 +21,24 @@ export const IMAGE_TILES = {
   "4x4": { ratio: 1, desktop: 21, mobile: "(100vw - 2rem)" },
 } as const satisfies Partial<Record<TileSize, { ratio: number; desktop: number; mobile: string }>>;
 
+/** One of the boxes of `IMAGE_TILES`. */
+export type ImageTile = (typeof IMAGE_TILES)[keyof typeof IMAGE_TILES];
+
+/** Which way a glass label turns: light glass with dark text, or the reverse. */
+export type Tone = "light" | "dark";
+
+/**
+ * The box of a label (bento-label.astro) in px, for `labelRegion`: its inset
+ * from the tile's lower left corner (`--space-2`), its height (one line of
+ * `--fs-xs` and its padding), and a width about that of the longest word the
+ * tiles carry. They follow from the label's CSS: change one and the other
+ * with it.
+ */
+export const LABEL_BOX = { inset: 8, height: 26, width: 64 } as const;
+
+/** The tone of a sheet's ground, `--c-paper`: paper is light under either colour scheme. */
+export const PAPER_TONE = "light" satisfies Tone;
+
 /** The box of a post's cover inside its tile, like `IMAGE_TILES`. */
 export const POST_COVERS = {
   // Below 640px the wide tile is as tall as a cell, half the column less half
